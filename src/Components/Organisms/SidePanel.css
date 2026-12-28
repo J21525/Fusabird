@@ -1,0 +1,42 @@
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 360px;
+  min-height: 0;
+  padding: 20px 20px 0;
+  background-color: var(--surface-2);
+  border-left: 1px solid var(--border);
+}
+
+.side-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+}
+
+.side-panel-title {
+  min-width: 0;
+}
+
+.side-panel-title .texto-secundario {
+  margin: 2px 0 0;
+}
+
+.side-panel-body {
+  flex: 1;
+  min-height: 0;
+}
+
+/* En pantallas pequeñas no hay sitio al lado: el panel se coloca sobre el contenido principal */
+@media (max-width: 1023px) {
+  .side-panel {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    z-index: 40;
+    border-left: none;
+  }
+}

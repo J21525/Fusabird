@@ -1,0 +1,99 @@
+.btn-icono {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  padding: 8px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.btn-icono:hover:not(:disabled) {
+  color: var(--text);
+  background-color: rgb(var(--fg-rgb) / 0.1);
+}
+
+.btn-icono.activo {
+  color: var(--text);
+  background-color: rgb(var(--fg-rgb) / 0.15);
+}
+
+.btn-icono:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.btn-icono:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* El botón principal de play/pausa: círculo blanco */
+.btn-icono.grande {
+  background-color: var(--accent);
+  color: var(--on-accent);
+  padding: 10px;
+}
+
+.btn-icono.grande:hover:not(:disabled) {
+  background-color: var(--text-soft);
+  color: var(--on-accent);
+}
+
+/* Mientras se recargan datos, el ícono gira */
+.btn-icono.girando svg {
+  animation: icon-spin 0.9s linear infinite;
+}
+
+@keyframes icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Nombre del botón (y su atajo entre paréntesis) al pasar el mouse o enfocarlo con el teclado */
+.btn-icono[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 400;
+  max-width: 260px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background-color: rgb(24 24 24 / 0.96);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.12s ease 0.35s;
+}
+
+.btn-icono[data-tip]:hover::after,
+.btn-icono[data-tip]:focus-visible::after {
+  opacity: 1;
+}
+
+/* Botones de la parte alta de la pantalla: el nombre aparece debajo para no salirse */
+.now-playing-top .btn-icono[data-tip]::after,
+.now-playing-mode .btn-icono[data-tip]::after,
+.navbar-superior .btn-icono[data-tip]::after {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+
+/* En pantallas táctiles no existe "pasar el mouse" */
+@media (hover: none) {
+  .btn-icono[data-tip]::after {
+    display: none;
+  }
+}

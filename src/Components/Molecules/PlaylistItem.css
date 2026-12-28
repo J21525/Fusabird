@@ -1,0 +1,20 @@
+.playlist-item {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  min-width: 0;
+}
+
+.playlist-item .texto-menu {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.playlist-item:hover,
+.playlist-item.activo {
+  background-color: rgb(var(--fg-rgb) / 0.08);
+}

@@ -1,0 +1,94 @@
+/* Las columnas llegan desde TrackList mediante las variables --cols y --cols-sm */
+.track-row,
+.track-list-header {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  column-gap: 8px;
+  padding: var(--row-pad-y) 12px;
+}
+
+.track-row {
+  border-radius: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.track-row:hover {
+  background-color: rgb(var(--fg-rgb) / 0.08);
+}
+
+.track-row.activo {
+  background-color: rgb(var(--fg-rgb) / 0.14);
+}
+
+.track-row-lead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: calc(13px * var(--text-scale));
+}
+
+.track-row-cover {
+  width: var(--row-cover);
+  height: var(--row-cover);
+  border-radius: 4px;
+  object-fit: cover;
+  background-color: var(--surface-2);
+}
+
+.track-row-main {
+  min-width: 0;
+}
+
+.track-row-cell {
+  min-width: 0;
+  font-size: calc(13px * var(--text-scale));
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.col-time,
+.col-plays {
+  text-align: center;
+}
+
+.track-row-heart .btn-icono.activo {
+  color: var(--heart);
+  background-color: transparent;
+}
+
+.track-row-heart,
+.track-row-actions {
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  .track-row,
+  .track-list-header {
+    grid-template-columns: var(--cols-sm) !important;
+  }
+
+  .col-album,
+  .col-time,
+  .col-plays {
+    display: none;
+  }
+}
+
+/* Icono de video junto a la duración */
+.track-row-cell.col-time {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.track-row-video {
+  display: inline-flex;
+  color: var(--text-muted);
+}

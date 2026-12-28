@@ -1,0 +1,72 @@
+/* Barra lateral. En pantallas grandes ocupa su columna; en pequeñas es un panel deslizante (ver layout.css) */
+.sidebar-lateral {
+  box-sizing: border-box;
+  min-height: 0;
+  background-color: var(--bg-chrome);
+  border-right: 1px solid rgb(var(--fg-rgb) / 0.1);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.sidebar-logo-contenedor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 4px 20px 4px;
+}
+
+.logo-yt-music {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.texto-logo {
+  line-height: 1.15;
+  color: var(--text);
+  font-size: calc(20px * var(--text-scale));
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.lista-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-divisor {
+  border: none;
+  border-top: 1px solid rgb(var(--fg-rgb) / 0.12);
+  margin: 16px 8px;
+  width: 100%;
+}
+
+.sidebar-playlists-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 8px;
+  min-height: 0;
+}
+
+.sidebar-playlists-seccion .btn-secundario {
+  width: 100%;
+}
+
+.lista-playlists {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+

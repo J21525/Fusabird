@@ -1,0 +1,384 @@
+/* Cubre la fila de contenido de la cuadrícula (sidebar + main + panel) y deja libre la barra de abajo */
+.now-playing {
+  /* Siempre sobre un fondo oscuro, sea cual sea el tema elegido: se redefinen las variables de color */
+  --text: #ffffff;
+  --text-soft: rgba(255, 255, 255, 0.9);
+  --text-muted: rgba(255, 255, 255, 0.7);
+  --text-faint: rgba(255, 255, 255, 0.4);
+  --fg-rgb: 255 255 255;
+  /* El acento (línea activa de la letra, visualizador, botones activos) lo elige el usuario */
+  --accent: var(--np-accent, #ffffff);
+  --on-accent: #000000;
+  --surface: rgba(255, 255, 255, 0.1);
+  --surface-2: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.2);
+
+  grid-row: 1 / 2; /* explícito: con "auto" al final, un elemento absoluto llegaría hasta el borde inferior y quedaría detrás de la barra */
+  grid-column: 1 / -1;
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: #000000;
+  color: var(--text);
+}
+
+.now-playing.background-gradient {
+  background: radial-gradient(
+    circle at 20% 15%,
+    color-mix(in srgb, var(--np-accent, #ffffff) 38%, #000000) 0%,
+    #050505 78%
+  );
+}
+
+.now-playing.background-black {
+  background-color: #000000;
+}
+
+.now-playing.background-gradient .now-playing-shade,
+.now-playing.background-black .now-playing-shade {
+  display: none;
+}
+
+.now-playing-backdrop {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  inset: -80px;
+  width: calc(100% + 160px);
+  height: calc(100% + 160px);
+  object-fit: cover;
+  filter: blur(70px) brightness(0.5) saturate(1.3);
+}
+
+.now-playing-shade {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.55));
+}
+
+/* ---------- Distribución ----------
+   El contenedor es una columna: barra superior · cuerpo (la única zona con scroll en pantallas
+   pequeñas) · barra de vistas. Así nada queda tapado ni fuera de alcance en ningún dispositivo. */
+.now-playing-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  padding: 10px 12px 0;
+}
+
+.now-playing-views {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 6px 20px calc(8px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- Pantallas grandes: dos columnas, cada una con su propio scroll ---------- */
+.now-playing-body {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
+  padding: 8px 56px 8px;
+}
+
+.now-playing-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  text-align: center;
+}
+
+.now-playing-cover {
+  width: min(100%, var(--np-cover-size, 52vh), 52dvh);
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  border-radius: 6px;
+  object-fit: cover;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.now-playing-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.now-playing-title {
+  margin: 0;
+  font-size: calc(32px * var(--text-scale));
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.now-playing-info .texto-secundario {
+  margin: 0;
+  font-size: calc(18px * var(--text-scale));
+  color: var(--text-soft);
+}
+
+.now-playing-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.now-playing-chip {
+  padding: 3px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+  background-color: rgba(0, 0, 0, 0.35);
+  font-size: calc(12px * var(--text-scale));
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.now-playing-side {
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.now-playing-side > .np-panel,
+.now-playing-side > .queue-view {
+  height: 100%;
+}
+
+.now-playing-side .queue-view {
+  padding-top: 8px;
+}
+
+/* Ajustes: ocupan el lugar del cuerpo y se desplazan por su cuenta */
+.now-playing-settings {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 56px;
+}
+
+.now-playing-settings .np-panel {
+  max-width: 760px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+/* ---------- Tablet y móvil en vertical: UNA columna y todo el cuerpo se desplaza ---------- */
+@media (max-width: 1023px) {
+  .now-playing-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 8px 20px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .now-playing-main {
+    flex-direction: row;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 16px;
+    overflow: visible;
+    text-align: left;
+  }
+
+  .now-playing-cover {
+    width: min(38vw, 180px);
+  }
+
+  .now-playing-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .now-playing-title {
+    font-size: calc(22px * var(--text-scale));
+  }
+
+  .now-playing-chips {
+    display: none;
+  }
+
+  /* El lado derecho pasa debajo con una altura propia, para que SIEMPRE se vea completo al bajar */
+  .now-playing-side {
+    flex-shrink: 0;
+    overflow: visible;
+  }
+
+  /* Letra y cola se desplazan dentro de su caja (la letra sigue la canción por su cuenta) */
+  .now-playing-side.view-lyrics,
+  .now-playing-side.view-queue,
+  .now-playing-side.view-suggested {
+    height: clamp(300px, 62dvh, 640px);
+  }
+
+  /* El resto muestra todo su contenido y es el cuerpo el que se desplaza */
+  .now-playing-side.view-playback > .np-panel,
+  .now-playing-side.view-details > .np-panel,
+  .now-playing-side.view-visualizer > .np-panel {
+    height: auto;
+    overflow: visible;
+  }
+
+  .now-playing-side .visualizer-stage {
+    flex: none;
+    height: clamp(220px, 45dvh, 420px);
+  }
+
+  .now-playing-settings {
+    padding: 8px 16px;
+  }
+
+  .now-playing-views {
+    justify-content: center;
+    gap: 0;
+    padding-inline: 8px;
+  }
+}
+
+/* ---------- Móvil en horizontal (poco alto): dos columnas compactas, cada una con scroll ---------- */
+@media (max-width: 1023px) and (orientation: landscape) and (min-width: 560px) {
+  .now-playing-body {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 20px;
+    overflow: hidden;
+    padding: 4px 16px 4px;
+  }
+
+  .now-playing-main {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: center;
+    overflow-y: auto;
+    text-align: center;
+  }
+
+  .now-playing-cover {
+    width: min(100%, 44dvh);
+  }
+
+  .now-playing-side {
+    overflow-y: auto;
+  }
+
+  .now-playing-side.view-lyrics,
+  .now-playing-side.view-queue,
+  .now-playing-side.view-suggested {
+    height: auto;
+  }
+
+  .now-playing-side.view-playback > .np-panel,
+  .now-playing-side.view-details > .np-panel,
+  .now-playing-side.view-visualizer > .np-panel {
+    height: auto;
+  }
+
+  .now-playing-side .visualizer-stage {
+    height: clamp(160px, 55dvh, 320px);
+  }
+
+  .now-playing-views {
+    padding-top: 0;
+  }
+}
+
+/* Pantallas muy angostas: portada centrada y arriba, datos debajo */
+@media (max-width: 420px) {
+  .now-playing-main {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .now-playing-cover {
+    width: min(72vw, 260px);
+  }
+}
+
+/* Dos iconos arriba de la columna izquierda: solo audio / ver video */
+.now-playing-mode {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.35);
+}
+
+/* Vista "Video": ocupa las dos columnas, con el video completo y solo */
+.now-playing-body.now-playing-body-video {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 24px 8px;
+  overflow: hidden;
+}
+
+.now-playing-video-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  text-align: center;
+}
+
+.now-playing-video-caption strong {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(18px * var(--text-scale));
+}
+
+.now-playing-video-caption span {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(14px * var(--text-scale));
+  color: var(--text-soft);
+}
+
+/* Móvil en vertical: el video a todo el ancho (16:9) y el resto se desplaza */
+@media (max-width: 1023px) and (orientation: portrait) {
+  .now-playing-body.now-playing-body-video {
+    justify-content: flex-start;
+    padding-top: 12px;
+    overflow-y: auto;
+  }
+}

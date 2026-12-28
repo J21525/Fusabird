@@ -1,0 +1,37 @@
+.contenedor-busqueda {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: rgb(var(--fg-rgb) / 0.12);
+  border: 1px solid rgb(var(--fg-rgb) / 0.15);
+  border-radius: 8px;
+  padding: 4px 8px 4px 16px;
+  width: 100%;
+  max-width: 480px;
+  min-width: 0;
+}
+
+.contenedor-busqueda:focus-within {
+  border-color: rgb(var(--fg-rgb) / 0.5);
+}
+
+.icono-lupa {
+  display: flex;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.input-busqueda {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: calc(14px * var(--text-scale));
+  width: 100%;
+  min-width: 0;
+  padding: 6px 0;
+}
+
+.input-busqueda::placeholder {
+  color: var(--text-muted);
+}

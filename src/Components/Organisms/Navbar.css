@@ -1,0 +1,25 @@
+.navbar-superior {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 40px;
+  border-bottom: 1px solid rgb(var(--fg-rgb) / 0.1);
+  background-color: var(--bg-chrome);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .navbar-superior {
+    padding: 10px 16px;
+  }
+}

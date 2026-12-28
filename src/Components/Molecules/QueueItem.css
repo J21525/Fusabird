@@ -1,0 +1,37 @@
+.queue-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  /* No se pinta lo que está fuera de pantalla: colas largas siguen siendo fluidas */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60px;
+}
+
+.queue-item:hover {
+  background-color: rgb(var(--fg-rgb) / 0.08);
+}
+
+.queue-item.activo {
+  background-color: rgb(var(--fg-rgb) / 0.15);
+}
+
+.queue-item-cover {
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  object-fit: cover;
+  background-color: var(--surface-2);
+}
+
+.queue-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.queue-item-duration {
+  font-size: calc(12px * var(--text-scale));
+  color: var(--text-muted);
+}

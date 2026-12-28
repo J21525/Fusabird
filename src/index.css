@@ -1,0 +1,58 @@
+@import './themes.css';
+@import './customization.css';
+
+:root {
+  /* Valores por defecto; SettingsProvider los sobrescribe según la configuración del usuario */
+  --text-scale: 1;
+  --row-pad-y: 6px;
+  --row-cover: 44px;
+  --card-min: 150px;
+  --card-width: 180px;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-app);
+  color: var(--text);
+  font-family: Roboto, Arial, sans-serif;
+  overflow: hidden; /* el scroll vive dentro del contenido: la barra de reproducción nunca se tapa */
+}
+
+#root {
+  height: 100%;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+/* Barras de desplazamiento discretas que siguen la paleta */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--fg-rgb) / 0.25) transparent;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

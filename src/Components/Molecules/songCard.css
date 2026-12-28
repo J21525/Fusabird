@@ -1,0 +1,31 @@
+/* Cuadrícula adaptable: se acomoda sola según el ancho disponible */
+.grid-canciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr));
+  gap: 24px 20px;
+}
+
+.tarjeta-cancion {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+  width: var(--card-width);
+  min-width: 0;
+}
+
+/* Si la tarjeta es de tipo video, es más ancha pero mantiene la altura */
+.tarjeta-cancion.tarjeta-video {
+  width: 320px;
+}
+
+/* Dentro de una cuadrícula la tarjeta ocupa su celda completa */
+.grid-canciones .tarjeta-cancion {
+  width: 100%;
+}
+
+.grid-canciones .tarjeta-cancion .espacio-imagen {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
