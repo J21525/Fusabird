@@ -319,7 +319,7 @@ function SettingsDialog() {
               <SettingRow title="Video waits for audio" description="If the music is loading, the video stops and resumes along with it.">
                 <Toggle label="Video waits for audio" checked={settings.videoWaitsAudio} onChange={(value) => updateSetting('videoWaitsAudio', value)} />
               </SettingRow>
-              <Text text="If the video stalls 3 times within 30 seconds, it pauses so it doesn't affect the audio. You can retry it at any time." />
+              <Text text="If the connection can't keep up with a video, its lite version is used when there is one. Otherwise the video pauses so it doesn't affect the audio, and you can retry it at any time." />
             </section>
           )}
 

@@ -214,7 +214,7 @@ MusicVideos/
 ```
 
 - The server finds the videos when it scans the library.
-- Videos must be `.mp4`, ideally with H.264 video and AAC audio, which every browser decodes in hardware. They are sent as they are, so playing them takes almost no CPU.
+- Videos must be `.mp4`, ideally with H.264 video and AAC audio, which every browser decodes in hardware. They are sent as they are, so playing them takes almost no CPU. To find the ones that may play badly, see [check-videos.sh](tools/video-compressor/README.md#checking-the-videos).
 - The flat `Artist - Title.mp4` style is also accepted, in any folder.
 
 ### Matching videos to songs

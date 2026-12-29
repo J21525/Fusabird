@@ -8,10 +8,10 @@ import { refreshVideoIndex } from '../services/musicVideoService.js';
 import { getVideoTiming } from '../services/videoSyncStore.js';
 import { isSlowConnection } from '../utils/connection.js';
 
-const STALLS_BEFORE_SUSPEND = 3;
-const STALL_WINDOW_MS = 30_000;
+const NETWORK_RETRY_DELAYS_MS = [1000, 3000, 8000];
+const MEDIA_ERR_NETWORK = 2;
 const ADJUST_SAVE_DELAY_MS = 600;
-const DEFAULT_STATE = { errorCode: null, suspended: false, userAllowed: false };
+const DEFAULT_STATE = { errorCode: null, suspended: false, userAllowed: false, preferLite: false };
 
 const createVideoElement = () => {
   const element = document.createElement('video');
@@ -42,7 +42,8 @@ function SharedVideoProvider({ children }) {
   const [element] = useState(createVideoElement);
   const videoRef = useRef(element);
   const keyRef = useRef(null);
-  const stallsRef = useRef([]);
+  const urlRef = useRef(null);
+  const networkRetriesRef = useRef(0);
   const [slots, setSlots] = useState([]);
   const [states, setStates] = useState({});
   const [adjusts, setAdjusts] = useState({});
@@ -61,7 +62,10 @@ function SharedVideoProvider({ children }) {
   // Loading follows the current settings; the "Load video" button only authorizes this video
   const autoAllowed = settings.videoLoadMode === 'always' || (settings.videoLoadMode === 'auto' && !isSlowConnection());
   const enabled = Boolean(video) && (autoAllowed || state.userAllowed) && !state.suspended && state.errorCode === null;
-  const url = video ? pickUrl(video, active.variant, settings.videoQuality) : null;
+  const pickedUrl = video ? pickUrl(video, active.variant, settings.videoQuality) : null;
+  // The lite version takes over when the connection can't keep up with the original
+  const canUseLite = Boolean(video?.liteUrl) && pickedUrl !== video.liteUrl && settings.videoQuality !== 'original';
+  const url = canUseLite && state.preferLite ? video.liteUrl : pickedUrl;
   // The thumbnail is shown until the first frame arrives
   const poster = video?.thumbnail ?? active?.poster ?? '';
 
@@ -91,32 +95,53 @@ function SharedVideoProvider({ children }) {
     }
   }, [enabled, url, poster, element]);
 
-  /* Errors and stalls */
+  /* Errors. An interrupted download is retried a few times before asking the user. */
+  const key = video?.key ?? null;
   useEffect(() => {
-    keyRef.current = video?.key ?? null;
-    stallsRef.current = [];
-  }, [video?.key]);
+    keyRef.current = key;
+    networkRetriesRef.current = 0;
+    // A video that was paused by a slow connection gets another chance the next time it is shown
+    return () => {
+      if (key) patchState(key, { suspended: false });
+    };
+  }, [key, patchState]);
 
   useEffect(() => {
+    urlRef.current = enabled ? url : null;
+  }, [enabled, url]);
+
+  useEffect(() => {
+    let timer = null;
     const handleError = () => {
-      if (keyRef.current && element.getAttribute('src')) patchState(keyRef.current, { errorCode: element.error?.code ?? 4 });
-    };
-    const handleWaiting = () => {
-      if (!keyRef.current) return;
-      const now = Date.now();
-      stallsRef.current = [...stallsRef.current.filter((time) => now - time < STALL_WINDOW_MS), now];
-      if (stallsRef.current.length >= STALLS_BEFORE_SUSPEND) {
-        stallsRef.current = [];
-        patchState(keyRef.current, { suspended: true });
+      const src = element.getAttribute('src');
+      if (!keyRef.current || !src) return;
+      const code = element.error?.code ?? 4;
+      const delay = NETWORK_RETRY_DELAYS_MS[networkRetriesRef.current];
+      if (code !== MEDIA_ERR_NETWORK || delay === undefined) {
+        patchState(keyRef.current, { errorCode: code });
+        return;
       }
+      networkRetriesRef.current += 1;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (urlRef.current === src) element.src = src; // useVideoSync puts it back in position
+      }, delay);
+    };
+    const handlePlaying = () => {
+      networkRetriesRef.current = 0;
     };
     element.addEventListener('error', handleError);
-    element.addEventListener('waiting', handleWaiting);
+    element.addEventListener('playing', handlePlaying);
     return () => {
+      clearTimeout(timer);
       element.removeEventListener('error', handleError);
-      element.removeEventListener('waiting', handleWaiting);
+      element.removeEventListener('playing', handlePlaying);
     };
   }, [element, patchState]);
+
+  const handleStarved = useCallback(() => {
+    if (key) patchState(key, canUseLite && !state.preferLite ? { preferLite: true } : { suspended: true });
+  }, [key, canUseLite, state.preferLite, patchState]);
 
   /* Audio sync (runs once, wherever the video is shown) */
   const timing = video ? getVideoTiming(video) : { offset: 0, rate: 1 };
@@ -130,6 +155,7 @@ function SharedVideoProvider({ children }) {
     audioWaitsVideo: settings.audioWaitsVideo,
     videoWaitsAudio: settings.videoWaitsAudio,
     onHoldChange: setHolding,
+    onStarved: handleStarved,
   });
 
   const register = useCallback((slot) => {
@@ -138,7 +164,7 @@ function SharedVideoProvider({ children }) {
   const unregister = useCallback((id) => setSlots((list) => list.filter((item) => item.id !== id)), []);
 
   const retry = useCallback(() => {
-    stallsRef.current = [];
+    networkRetriesRef.current = 0;
     if (keyRef.current) patchState(keyRef.current, { errorCode: null, suspended: false, userAllowed: true });
   }, [patchState]);
 

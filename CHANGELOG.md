@@ -6,6 +6,13 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 2.0.2 - 2026-12-29
+
+- Videos no longer stop with a "retry" message because of normal loading or after moving to another part of the song. They only pause when the connection really can't keep up.
+- After a jump, the video aims at where the audio will be once it has loaded, instead of falling behind and seeking again and again.
+- When the connection can't keep up with a video, its lite version takes over if there is one. Interrupted downloads are retried automatically.
+- New `check-videos.sh` in [tools/video-compressor](tools/video-compressor/README.md): lists the videos whose encoding makes them play badly. `make-lite-videos.sh` now runs with low priority and half of the processor cores.
+
 ## 2.0.1 - 2026-12-29
 
 - Ready-made Docker image for 64-bit Intel, AMD and ARM: `ghcr.io/j21525/mixvault`. Nothing has to be built or cloned.
