@@ -11,7 +11,7 @@ use axum::{
     http::{HeaderMap, HeaderValue, Method, StatusCode, header},
     middleware::{self, Next},
     response::{IntoResponse, Response},
-    routing::{any, get, post},
+    routing::{any, get, patch, post},
 };
 use r2d2_sqlite::rusqlite::{Connection, OptionalExtension};
 use serde_json::{Value, json};
@@ -21,6 +21,7 @@ use tower_http::{
 };
 
 use crate::{
+    admin::{self, Rejection},
     auth::{self, AuthError, Guard, User},
     config::Config,
     db::Pool,
@@ -77,7 +78,7 @@ async fn login(State(app): State<App>, Json(body): Json<Value>) -> Response {
             let cookie = media_cookie(&session.subsonic_salt, &session.subsonic_token);
             let body = json!({
                 "id": session.user.id, "username": session.user.username, "name": session.user.username,
-                "isAdmin": session.user.is_admin, "token": session.token,
+                "isAdmin": session.user.is_admin, "server": "mixvault", "token": session.token,
                 "subsonicSalt": session.subsonic_salt, "subsonicToken": session.subsonic_token,
             });
             with_cookie(Json(body).into_response(), cookie)
@@ -155,6 +156,64 @@ async fn native_songs(State(app): State<App>, RawQuery(query): RawQuery, headers
 async fn native_song(State(app): State<App>, UrlPath(id): UrlPath<String>, headers: HeaderMap) -> Response {
     native(app, headers, move |conn, user| {
         Ok(library::songs(conn, "WHERE s.id = ?2", &[&user.id, &id])?.pop().map(library::to_native))
+    })
+    .await
+}
+
+/* Administration */
+
+/// Runs `work` if the session belongs to an administrator. The role is read on every request, so removing it
+/// takes effect at once.
+async fn administer(
+    app: App,
+    headers: HeaderMap,
+    work: impl FnOnce(&mut Connection, &User, &str) -> Result<Result<Value, Rejection>> + Send + 'static,
+) -> Response {
+    let Some(token) = bearer(&headers) else { return StatusCode::UNAUTHORIZED.into_response() };
+    let result = app
+        .db(move |conn, _| {
+            let user = auth::from_bearer(conn, &token)?;
+            Ok(if user.is_admin { work(conn, &user, &token) } else { Ok(Err(Rejection(StatusCode::FORBIDDEN, "not_admin"))) })
+        })
+        .await;
+    match result {
+        Err(error) | Ok(Ok(Err(error))) => internal(error),
+        Ok(Err(error)) => auth_status(&error).into_response(),
+        Ok(Ok(Ok(Err(Rejection(status, code))))) => (status, Json(json!({ "error": code }))).into_response(),
+        Ok(Ok(Ok(Ok(value)))) => Json(value).into_response(),
+    }
+}
+
+async fn list_users(State(app): State<App>, headers: HeaderMap) -> Response {
+    administer(app, headers, |conn, _, _| Ok(Ok(admin::list_users(conn)?))).await
+}
+
+async fn create_user(State(app): State<App>, headers: HeaderMap, Json(body): Json<Value>) -> Response {
+    administer(app, headers, move |conn, _, _| admin::create_user(conn, &body)).await
+}
+
+async fn update_user(
+    State(app): State<App>,
+    UrlPath(id): UrlPath<String>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> Response {
+    administer(app, headers, move |conn, actor, token| admin::update_user(conn, actor, token, &id, &body)).await
+}
+
+async fn delete_user(State(app): State<App>, UrlPath(id): UrlPath<String>, headers: HeaderMap) -> Response {
+    administer(app, headers, move |conn, actor, _| admin::delete_user(conn, actor, &id)).await
+}
+
+async fn library_status(State(app): State<App>, headers: HeaderMap) -> Response {
+    administer(app, headers, |conn, _, _| Ok(Ok(admin::library_status(conn)?))).await
+}
+
+async fn start_scan(State(app): State<App>, headers: HeaderMap) -> Response {
+    let scanner = app.clone();
+    administer(app, headers, move |conn, _, _| {
+        spawn_scan(scanner);
+        Ok(Ok(admin::library_status(conn)?))
     })
     .await
 }
@@ -294,9 +353,11 @@ async fn cover(app: App, params: Arc<Params>, user: User, request: Request) -> R
     }
 }
 
+/// Does nothing if a scan is already in progress.
 pub fn spawn_scan(app: App) {
+    let Some(claim) = scan::claim() else { return };
     tokio::task::spawn_blocking(move || {
-        if let Err(error) = scan::run(&app.pool, &app.config) {
+        if let Err(error) = scan::run(claim, &app.pool, &app.config) {
             tracing::error!(%error, "the scan failed");
         }
     });
@@ -363,6 +424,10 @@ pub fn router(app: App) -> Router {
         .route("/navidrome/auth/logout", post(logout))
         .route("/navidrome/api/song", get(native_songs))
         .route("/navidrome/api/song/{id}", get(native_song))
+        .route("/navidrome/api/admin/users", get(list_users).post(create_user))
+        .route("/navidrome/api/admin/users/{id}", patch(update_user).delete(delete_user))
+        .route("/navidrome/api/admin/library", get(library_status))
+        .route("/navidrome/api/admin/scan", post(start_scan))
         .route("/navidrome/rest/{endpoint}", any(rest))
         .route("/rest/{endpoint}", any(rest))
         .route("/music-videos/", get(videos_root))
@@ -481,8 +546,8 @@ mod tests {
         fn scan(&self) -> scan::Report {
             // Scans share a process-wide flag, so tests running in parallel take turns.
             loop {
-                if let Some(report) = scan::run(&self.app.pool, &self.app.config).unwrap() {
-                    return report;
+                if let Some(claim) = scan::claim() {
+                    return scan::run(claim, &self.app.pool, &self.app.config).unwrap();
                 }
                 std::thread::sleep(std::time::Duration::from_millis(5));
             }
@@ -519,7 +584,7 @@ mod tests {
     async fn songs_are_scanned_played_and_streamed() {
         let server = Fixture::new();
         assert_eq!(server.scan().added, 2);
-        assert_eq!(server.scan(), scan::Report { videos: 1, ..Default::default() });
+        assert_eq!(server.scan(), scan::Report { videos: 1, ignored_videos: 1, ..Default::default() });
         let session = server.login("ana", "correct horse").await.2;
 
         let found = server.rest(&session, "search3?query=fir").await;
@@ -567,7 +632,7 @@ mod tests {
         let music = server.dir.path().join("music");
         fs::create_dir(music.join("moved")).unwrap();
         fs::rename(music.join("First.wav"), music.join("moved/First.wav")).unwrap();
-        assert_eq!(server.scan(), scan::Report { moved: 1, videos: 1, ..Default::default() });
+        assert_eq!(server.scan(), scan::Report { moved: 1, videos: 1, ignored_videos: 1, ..Default::default() });
         assert_eq!(ids(&server.rest(&session, "search3?query=first").await), before);
 
         // An unmounted disk looks like an empty folder: the library must survive it.
@@ -670,6 +735,81 @@ mod tests {
         for path in ["%2e%2e/secret.mp4", "..%2fsecret.mp4", "Artist/..%5c..%5csecret.mp4", "Artist/Clip.webm"] {
             assert_eq!(server.send(get(path), Body::empty()).await.0, StatusCode::NOT_FOUND, "{path}");
         }
+    }
+
+    #[tokio::test]
+    async fn administrators_manage_users_and_scans() {
+        let server = Fixture::new();
+        let ana = server.login("ana", "correct horse").await.2;
+        let leo = server.login("leo", "battery staple").await.2;
+        let call = async |session: &Value, method: &str, path: &str, body: Value| {
+            let request = Request::builder()
+                .method(method)
+                .uri(format!("/navidrome/api/admin/{path}"))
+                .header("content-type", "application/json")
+                .header("x-nd-authorization", format!("Bearer {}", session["token"].as_str().unwrap()));
+            let (status, _, body) = server.send(request, body.to_string()).await;
+            (status.as_u16(), serde_json::from_slice::<Value>(&body).unwrap_or_default())
+        };
+        let id_of = async |name: &str| {
+            let users = call(&ana, "GET", "users", json!({})).await.1;
+            let user = users.as_array().unwrap().iter().find(|user| user["username"] == name).cloned();
+            user.map(|user| format!("users/{}", user["id"].as_str().unwrap()))
+        };
+
+        // Every route is closed to other users and to requests without a session.
+        let leo_path = id_of("leo").await.unwrap();
+        for (method, path) in [
+            ("GET", "users"),
+            ("POST", "users"),
+            ("PATCH", &leo_path),
+            ("DELETE", &leo_path),
+            ("GET", "library"),
+            ("POST", "scan"),
+        ] {
+            let body = json!({ "username": "eve", "password": "long enough", "isAdmin": true });
+            assert_eq!(call(&leo, method, path, body.clone()).await.0, 403, "{method} {path}");
+            assert_eq!(call(&json!({ "token": "x" }), method, path, body).await.0, 401, "{method} {path}");
+        }
+        assert_eq!(id_of("eve").await, None);
+
+        let create = |name: &str, password: &str| json!({ "username": name, "password": password });
+        assert_eq!(call(&ana, "POST", "users", create(" eva ", "long enough")).await.0, 200);
+        assert_eq!(call(&ana, "POST", "users", create("EVA", "long enough")).await, (409, json!({ "error": "username_taken" })));
+        assert_eq!(call(&ana, "POST", "users", create("bob", "short")).await.1["error"], "invalid_password");
+        assert_eq!(call(&ana, "POST", "users", create("  ", "long enough")).await.1["error"], "invalid_username");
+        assert_eq!(server.login("eva", "long enough").await.2["isAdmin"], false);
+
+        // A new password closes that user's sessions, but not the one of the administrator changing their own.
+        assert_eq!(call(&ana, "PATCH", &leo_path, json!({ "password": "new password" })).await.0, 200);
+        assert_eq!(server.rest(&leo, "ping").await["error"]["code"], 41);
+        assert_eq!(server.login("leo", "battery staple").await.0, StatusCode::UNAUTHORIZED);
+        let leo = server.login("leo", "new password").await.2;
+        let ana_path = id_of("ana").await.unwrap();
+        let elsewhere = server.login("ana", "correct horse").await.2;
+        assert_eq!(call(&ana, "PATCH", &ana_path, json!({ "password": "another horse" })).await.0, 200);
+        assert_eq!(call(&ana, "GET", "users", json!({})).await.0, 200);
+        assert_eq!(call(&elsewhere, "GET", "users", json!({})).await.0, 401);
+
+        // Nobody can lock themselves out; roles apply to open sessions.
+        assert_eq!(call(&ana, "PATCH", &ana_path, json!({ "isAdmin": false })).await.1["error"], "own_account");
+        assert_eq!(call(&ana, "DELETE", &ana_path, json!({})).await.1["error"], "own_account");
+        assert_eq!(call(&ana, "PATCH", &leo_path, json!({ "isAdmin": true })).await.0, 200);
+        assert_eq!(call(&leo, "GET", "users", json!({})).await.0, 200);
+        assert_eq!(call(&ana, "PATCH", &leo_path, json!({ "isAdmin": false })).await.0, 200);
+        assert_eq!(call(&leo, "GET", "users", json!({})).await.0, 403);
+
+        server.scan();
+        server.rest(&leo, "createPlaylist?name=Mine").await;
+        assert_eq!(call(&ana, "DELETE", &leo_path, json!({})).await.0, 200);
+        assert_eq!(call(&ana, "DELETE", &leo_path, json!({})).await.0, 404);
+        assert_eq!(server.rest(&leo, "ping").await["error"]["code"], 41);
+        let left: i64 = server.app.pool.get().unwrap().query_row("SELECT count(*) FROM playlists", [], |row| row.get(0)).unwrap();
+        assert_eq!(left, 0);
+
+        let status = call(&ana, "POST", "scan", json!({})).await.1;
+        assert_eq!(status["counts"], json!({ "songs": 2, "missing": 0, "albums": 1, "videos": 1 }));
+        assert!(status["lastScan"]["finishedAt"].is_i64());
     }
 
     #[tokio::test]

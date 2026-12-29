@@ -113,14 +113,22 @@ Open `http://localhost:5068`. Your folders are mounted read-only: the server nev
 | Works | Not yet |
 |---|---|
 | MP3, FLAC, Ogg, Opus, M4A, WAV and more, with tags, covers and lyrics (embedded or `.lrc`) | Star ratings |
-| Original files with exact seeking, or MP3, Opus and AAC conversion (cached, needs `ffmpeg`) | Admin screens: users are managed from the command line |
+| Original files with exact seeking, or MP3, Opus and AAC conversion (cached, needs `ffmpeg`) | Converting videos, and adaptive streaming |
 | Several users, each with their own plays, favorites and playlists | Artist biographies and photos from the Internet |
+| Administration screens for users and library scans | Changing your own password without being an administrator |
 | Importing users, plays, favorites and playlists from Navidrome |  |
-| `.mp4` music videos, only for signed-in users | Converting videos, and adaptive streaming |
+| `.mp4` music videos, only for signed-in users |  |
 
 **Videos** must be `.mp4`, ideally with H.264 video and AAC audio, which every browser decodes in hardware. The server sends them as they are, so playing them takes almost no CPU.
 
-**Users.** The guest account of the web client only works if you create it:
+**Administration.** Administrators have an *Administration* entry in the menu, where they can:
+
+- Create and delete users, set their passwords and choose who else is an administrator. A new password signs that user out everywhere. Deleting a user also deletes their plays, favorites and playlists.
+- Scan the library on demand, and see which files couldn't be read and how many videos were skipped for not being `.mp4`.
+
+If you were already signed in when you updated, sign out and in again to see the entry. The guest account of the web client only works if you create it. Its password is public, so never make it an administrator.
+
+Users can also be created from the command line, which is the way back in if you forget the administrator's password:
 
 ```bash
 echo "a-long-password" | docker compose -f docker-compose.server.yml run --rm -T mixvault-server mixvault user maria
@@ -136,7 +144,7 @@ docker start navidrome
 
 - The file is copied and only the copy is read. The import can be repeated without duplicating anything.
 - Songs are matched by path, then by title, artist, album and duration. Those not found are listed.
-- Passwords are not imported: set one for each user with the command above. Users who already exist in MixVault keep theirs.
+- Passwords are not imported: set one for each user in *Administration → Users*. Users who already exist in MixVault keep theirs.
 - Dated plays are only available from recent Navidrome versions; older ones provide play counts and the last date. Star ratings are not imported.
 
 **Moving your browser data.** The profile, settings, photos, listening history and video adjustments are kept in the browser, tied to the web address, so the new port starts empty. Each user can move theirs:

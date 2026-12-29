@@ -5,7 +5,8 @@ import Button from '../Atoms/generalbutton.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
 import MenuItem from '../Molecules/menuItem.jsx';
 import PlaylistItem from '../Molecules/PlaylistItem.jsx';
-import { MENU_ITEMS } from '../../config/menuItems.js';
+import { ADMIN_MENU_ITEM, MENU_ITEMS } from '../../config/menuItems.js';
+import { useAuth } from '../../hooks/useAuth.js';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { useLibrary } from '../../hooks/useLibrary.js';
 import { getPlaylists } from '../../services/musicService.js';
@@ -14,6 +15,8 @@ import '../Organisms/Sidebar.css';
 // onNavigate: called when a destination is picked
 function Sidebar({ isOpen = true, onToggleSidebar, onNavigate }) {
   const navigate = useNavigate();
+  const { isServerAdmin } = useAuth();
+  const items = isServerAdmin ? [...MENU_ITEMS, ADMIN_MENU_ITEM] : MENU_ITEMS;
   const { playlistsVersion } = useLibrary();
   const { data: playlists } = useRemoteData(getPlaylists, playlistsVersion);
 
@@ -34,7 +37,7 @@ function Sidebar({ isOpen = true, onToggleSidebar, onNavigate }) {
 
       <nav aria-label="Sections">
         <ul className="menu-list">
-          {MENU_ITEMS.map((item) => (
+          {items.map((item) => (
             <MenuItem
               key={item.id}
               icon={item.icon}

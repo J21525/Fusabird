@@ -12,6 +12,7 @@ import './layout.css';
 import './pages/pages.css';
 
 // Route-level code splitting: heavy screens are only fetched when first visited.
+const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
 const AlbumPage = lazy(() => import('./pages/AlbumPage.jsx'));
 const AlbumsPage = lazy(() => import('./pages/AlbumsPage.jsx'));
 const ArtistPage = lazy(() => import('./pages/ArtistPage.jsx'));
@@ -74,6 +75,7 @@ function App() {
             <Route path="/search" element={<SearchPage />} />
             <Route path="/stats" element={<StatsPage />} />
             <Route path="/library" element={<LibraryPage />} />
+            <Route path="/admin" element={<AdminPage />} />
             </Routes>
           </Suspense>
         </main>

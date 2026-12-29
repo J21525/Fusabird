@@ -137,6 +137,7 @@ function AuthProvider({ children }) {
       value={{
         session,
         isGuest: Boolean(session?.isGuest),
+        isServerAdmin: Boolean(session?.isServerAdmin && !session.isGuest),
         profiles,
         activeProfile,
         endReason,

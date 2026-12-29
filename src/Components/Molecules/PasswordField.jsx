@@ -3,7 +3,7 @@ import TextField from '../Atoms/generalTextField.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
 
 // Password field with a show/hide toggle
-function PasswordField({ id, label = 'Password', value, onChange, error, disabled, readOnly, autoFocus }) {
+function PasswordField({ id, label = 'Password', value, onChange, error, disabled, readOnly, autoFocus, autoComplete = 'current-password' }) {
   const [isVisible, setIsVisible] = useState(false);
   const shown = isVisible && !readOnly;
 
@@ -13,7 +13,7 @@ function PasswordField({ id, label = 'Password', value, onChange, error, disable
       label={label}
       type={shown ? 'text' : 'password'}
       name="password"
-      autoComplete="current-password"
+      autoComplete={autoComplete}
       value={value}
       onChange={onChange}
       error={error}

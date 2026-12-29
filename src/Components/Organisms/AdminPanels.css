@@ -1,0 +1,99 @@
+.admin-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 460px;
+}
+
+.admin-user .admin-form {
+  padding-top: 16px;
+}
+
+.admin-form-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-form .text-secondary,
+.admin-user .text-secondary {
+  white-space: normal;
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-status,
+.admin-text {
+  max-width: 65ch;
+  margin: 0;
+  font-size: calc(14px * var(--text-scale));
+  line-height: 1.5;
+}
+
+.admin-status:empty {
+  display: none;
+}
+
+.admin-status.is-error {
+  color: var(--heart);
+}
+
+.admin-list,
+.admin-files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-user {
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+}
+
+.admin-user-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.admin-user-text {
+  min-width: 0;
+}
+
+.admin-user-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.admin-tag {
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: calc(12px * var(--text-scale));
+  font-weight: 500;
+}
+
+.admin-files {
+  max-height: 260px;
+  overflow-y: auto;
+  font-size: calc(13px * var(--text-scale));
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}

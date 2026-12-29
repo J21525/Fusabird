@@ -1,0 +1,130 @@
+//! User management and library status, for administrators.
+
+use anyhow::Result;
+use axum::http::StatusCode;
+use r2d2_sqlite::rusqlite::{Connection, OptionalExtension, params};
+use serde_json::{Value, json};
+
+use crate::{auth, scan};
+
+const MAX_USERNAME: usize = 64;
+const MAX_PASSWORD: usize = 256;
+
+/// A request that can't be carried out, with a code the client turns into a message.
+#[derive(Debug, PartialEq)]
+pub struct Rejection(pub StatusCode, pub &'static str);
+
+type Outcome = Result<Result<Value, Rejection>>;
+
+fn reject(status: StatusCode, code: &'static str) -> Outcome {
+    Ok(Err(Rejection(status, code)))
+}
+
+fn valid_password(password: &str) -> bool {
+    (auth::MIN_PASSWORD..=MAX_PASSWORD).contains(&password.chars().count())
+}
+
+pub fn list_users(conn: &Connection) -> Result<Value> {
+    let users = conn
+        .prepare(
+            "SELECT u.id, u.username, u.is_admin, u.password_hash LIKE '$argon2%', u.created_at, count(a.item_id),
+                    coalesce(sum(a.play_count), 0), max(a.last_played)
+             FROM users u LEFT JOIN annotations a ON a.user_id = u.id AND a.item_type = 'song'
+             GROUP BY u.id ORDER BY u.username COLLATE NOCASE",
+        )?
+        .query_map([], |row| {
+            Ok(json!({
+                "id": row.get::<_, String>(0)?, "username": row.get::<_, String>(1)?, "isAdmin": row.get::<_, bool>(2)?,
+                "hasPassword": row.get::<_, bool>(3)?, "createdAt": row.get::<_, i64>(4)?, "plays": row.get::<_, i64>(6)?,
+                "lastPlayed": row.get::<_, Option<i64>>(7)?,
+            }))
+        })?
+        .collect::<Result<_, _>>()?;
+    Ok(Value::Array(users))
+}
+
+pub fn create_user(conn: &Connection, body: &Value) -> Outcome {
+    let username = body["username"].as_str().unwrap_or_default().trim();
+    let password = body["password"].as_str().unwrap_or_default();
+    if username.is_empty() || username.chars().count() > MAX_USERNAME || username.chars().any(char::is_control) {
+        return reject(StatusCode::BAD_REQUEST, "invalid_username");
+    }
+    if !valid_password(password) {
+        return reject(StatusCode::BAD_REQUEST, "invalid_password");
+    }
+    if !auth::create_user(conn, username, password, body["isAdmin"].as_bool().unwrap_or(false))? {
+        return reject(StatusCode::CONFLICT, "username_taken");
+    }
+    Ok(Ok(json!({})))
+}
+
+/// `token` is the session making the request, which stays open when administrators change their own password.
+pub fn update_user(conn: &mut Connection, actor: &auth::User, token: &str, id: &str, body: &Value) -> Outcome {
+    let found = conn.query_row("SELECT username FROM users WHERE id = ?1", [id], |row| row.get::<_, String>(0)).optional()?;
+    let Some(username) = found else { return reject(StatusCode::NOT_FOUND, "user_not_found") };
+    let password = body["password"].as_str();
+    if password.is_some_and(|password| !valid_password(password)) {
+        return reject(StatusCode::BAD_REQUEST, "invalid_password");
+    }
+    if let Some(is_admin) = body["isAdmin"].as_bool() {
+        if id == actor.id {
+            return reject(StatusCode::CONFLICT, "own_account");
+        }
+        // The condition is part of the statement, so two administrators can't demote each other at the same time.
+        let changed = conn.execute(
+            "UPDATE users SET is_admin = ?2 WHERE id = ?1 AND (?2 OR EXISTS (SELECT 1 FROM users WHERE is_admin AND id <> ?1))",
+            params![id, is_admin],
+        )?;
+        if changed == 0 {
+            return reject(StatusCode::CONFLICT, "last_admin");
+        }
+    }
+    if let Some(password) = password {
+        auth::change_password(conn, &username, password, Some(token))?;
+    }
+    Ok(Ok(json!({})))
+}
+
+/// Their plays, favorites, playlists and sessions go with them (`ON DELETE CASCADE`).
+pub fn delete_user(conn: &Connection, actor: &auth::User, id: &str) -> Outcome {
+    if id == actor.id {
+        return reject(StatusCode::CONFLICT, "own_account");
+    }
+    let deleted =
+        conn.execute("DELETE FROM users WHERE id = ?1 AND EXISTS (SELECT 1 FROM users WHERE is_admin AND id <> ?1)", [id])?;
+    if deleted == 0 {
+        return reject(StatusCode::NOT_FOUND, "user_not_found");
+    }
+    Ok(Ok(json!({})))
+}
+
+pub fn library_status(conn: &Connection) -> Result<Value> {
+    let counts = conn.query_row(
+        "SELECT (SELECT count(*) FROM songs WHERE missing = 0), (SELECT count(*) FROM songs WHERE missing = 1),
+                (SELECT count(*) FROM albums WHERE song_count > 0), (SELECT count(*) FROM videos)",
+        [],
+        |row| {
+            Ok(json!({
+                "songs": row.get::<_, i64>(0)?, "missing": row.get::<_, i64>(1)?,
+                "albums": row.get::<_, i64>(2)?, "videos": row.get::<_, i64>(3)?,
+            }))
+        },
+    )?;
+    let last = scan::last().map(|last| {
+        let mut value = json!({ "finishedAt": last.finished_at, "seconds": last.elapsed.as_secs_f64() });
+        match last.report {
+            None => value["error"] = json!(true),
+            Some(report) => {
+                value["added"] = json!(report.added);
+                value["updated"] = json!(report.updated);
+                value["moved"] = json!(report.moved);
+                value["missing"] = json!(report.missing);
+                value["failed"] = json!(report.failed);
+                value["failedFiles"] = json!(report.failed_files);
+                value["ignoredVideos"] = json!(report.ignored_videos);
+            }
+        }
+        value
+    });
+    Ok(json!({ "scanning": scan::is_running(), "counts": counts, "lastScan": last }))
+}

@@ -4,8 +4,11 @@ use std::{
     collections::{HashMap, HashSet},
     fs,
     path::{Path, PathBuf},
-    sync::atomic::{AtomicBool, Ordering},
-    time::{Instant, UNIX_EPOCH},
+    sync::{
+        Mutex,
+        atomic::{AtomicBool, Ordering},
+    },
+    time::{Duration, Instant, UNIX_EPOCH},
 };
 
 use anyhow::Result;
@@ -31,7 +34,36 @@ const COVERS: &[&str] = &["cover", "folder", "front", "album", "albumart"];
 const IMAGES: &[&str] = &["jpg", "jpeg", "png", "webp"];
 const BATCH: usize = 256;
 
+const MAX_LISTED: usize = 100;
+
 static RUNNING: AtomicBool = AtomicBool::new(false);
+static LAST: Mutex<Option<Finished>> = Mutex::new(None);
+
+/// The latest scan since the server started. There is no report if it failed.
+#[derive(Clone)]
+pub struct Finished {
+    pub finished_at: i64,
+    pub elapsed: Duration,
+    pub report: Option<Report>,
+}
+
+pub fn last() -> Option<Finished> {
+    LAST.lock().unwrap().clone()
+}
+
+/// The right to scan, held by one scan at a time.
+pub struct Claim(());
+
+impl Drop for Claim {
+    fn drop(&mut self) {
+        RUNNING.store(false, Ordering::Release);
+    }
+}
+
+/// Returns `None` when another scan is already in progress.
+pub fn claim() -> Option<Claim> {
+    (!RUNNING.swap(true, Ordering::AcqRel)).then_some(Claim(()))
+}
 
 pub fn is_running() -> bool {
     RUNNING.load(Ordering::Acquire)
@@ -66,14 +98,18 @@ struct Found {
     size: i64,
 }
 
-#[derive(Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Report {
     pub added: usize,
     pub updated: usize,
     pub moved: usize,
     pub missing: usize,
     pub failed: usize,
+    /// Paths of the first unreadable files.
+    pub failed_files: Vec<String>,
     pub videos: usize,
+    /// Videos that aren't .mp4.
+    pub ignored_videos: usize,
 }
 
 pub fn extension(path: &Path) -> String {
@@ -341,6 +377,9 @@ fn scan_music(conn: &mut Connection, music_dir: &Path, report: &mut Report) -> R
                 Err(error) => {
                     tracing::warn!(path = file.path, %error, "could not read tags");
                     report.failed += 1;
+                    if report.failed_files.len() < MAX_LISTED {
+                        report.failed_files.push(file.path.clone());
+                    }
                 }
             }
         }
@@ -379,6 +418,7 @@ fn scan_videos(conn: &mut Connection, videos_dir: &Path, report: &mut Report) ->
     }
     let (files, complete) = walk(videos_dir, |ext| ext == VIDEO);
     let (other, _) = walk(videos_dir, |ext| ["mkv", "avi", "webm", "mov", "m4v", "wmv"].contains(&ext));
+    report.ignored_videos = other.len();
     if !other.is_empty() {
         tracing::warn!(count = other.len(), "ignored videos that are not .mp4; convert them to make them playable");
     }
@@ -413,26 +453,22 @@ fn scan_videos(conn: &mut Connection, videos_dir: &Path, report: &mut Report) ->
     Ok(())
 }
 
-/// Returns `None` when another scan is already in progress.
-pub fn run(pool: &Pool, config: &Config) -> Result<Option<Report>> {
-    if RUNNING.swap(true, Ordering::AcqRel) {
-        return Ok(None);
-    }
-    struct Release;
-    impl Drop for Release {
-        fn drop(&mut self) {
-            RUNNING.store(false, Ordering::Release);
-        }
-    }
-    let _release = Release;
-
+pub fn run(_claim: Claim, pool: &Pool, config: &Config) -> Result<Report> {
     let start = Instant::now();
+    let result = scan_all(pool, config);
+    let finished = Finished { finished_at: now_ms(), elapsed: start.elapsed(), report: result.as_ref().ok().cloned() };
+    *LAST.lock().unwrap() = Some(finished);
+    let report = result?;
+    tracing::info!(?report, elapsed = ?start.elapsed(), "scan finished");
+    Ok(report)
+}
+
+fn scan_all(pool: &Pool, config: &Config) -> Result<Report> {
     let mut report = Report::default();
     let mut conn = pool.get()?;
     scan_music(&mut conn, &config.music_dir, &mut report)?;
     scan_videos(&mut conn, &config.videos_dir, &mut report)?;
-    tracing::info!(?report, elapsed = ?start.elapsed(), "scan finished");
-    Ok(Some(report))
+    Ok(report)
 }
 
 #[cfg(test)]

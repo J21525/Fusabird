@@ -14,6 +14,7 @@ use sha2::{Digest, Sha256};
 
 use crate::db::{now_ms, random_hex};
 
+pub const MIN_PASSWORD: usize = 8;
 const SESSION_DAYS: i64 = 30;
 const DAY_MS: i64 = 86_400_000;
 const FREE_ATTEMPTS: u32 = 5;
@@ -73,17 +74,40 @@ fn verify(password: &str, hash: &str) -> bool {
 
 /// Creates the user, or changes the password and closes the open sessions if it already exists.
 pub fn set_password(conn: &mut Connection, username: &str, password: &str, admin: bool) -> Result<()> {
+    if !create_user(conn, username, password, admin)? {
+        change_password(conn, username, password, None)?;
+    }
+    Ok(())
+}
+
+/// Returns `false` if the username is taken.
+pub fn create_user(conn: &Connection, username: &str, password: &str, admin: bool) -> Result<bool> {
     anyhow::ensure!(!username.trim().is_empty(), "the username can't be empty");
-    anyhow::ensure!(password.chars().count() >= 8, "the password needs at least 8 characters");
+    ensure_length(password)?;
+    let created = conn.execute(
+        "INSERT INTO users (id, username, password_hash, is_admin, created_at) VALUES (?1, ?2, ?3, ?4, ?5)
+         ON CONFLICT (username) DO NOTHING",
+        params![random_hex::<11>(), username.trim(), hash_password(password)?, admin, now_ms()],
+    )?;
+    Ok(created == 1)
+}
+
+/// Closes the user's sessions, except `keep` (a bearer token).
+pub fn change_password(conn: &mut Connection, username: &str, password: &str, keep: Option<&str>) -> Result<()> {
+    ensure_length(password)?;
     let hash = hash_password(password)?;
     let tx = conn.transaction()?;
+    tx.execute("UPDATE users SET password_hash = ?2 WHERE username = ?1", params![username.trim(), hash])?;
     tx.execute(
-        "INSERT INTO users (id, username, password_hash, is_admin, created_at) VALUES (?1, ?2, ?3, ?4, ?5)
-         ON CONFLICT (username) DO UPDATE SET password_hash = excluded.password_hash",
-        params![random_hex::<11>(), username.trim(), hash, admin, now_ms()],
+        "DELETE FROM sessions WHERE user_id = (SELECT id FROM users WHERE username = ?1) AND token_hash <> ?2",
+        params![username.trim(), keep.map(sha256).unwrap_or_default()],
     )?;
-    tx.execute("DELETE FROM sessions WHERE user_id = (SELECT id FROM users WHERE username = ?1)", [username.trim()])?;
     tx.commit()?;
+    Ok(())
+}
+
+fn ensure_length(password: &str) -> Result<()> {
+    anyhow::ensure!(password.chars().count() >= MIN_PASSWORD, "the password needs at least {MIN_PASSWORD} characters");
     Ok(())
 }
 

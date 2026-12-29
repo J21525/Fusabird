@@ -54,3 +54,8 @@
   font-size: calc(12px * var(--text-scale));
   color: #ff8a8a;
 }
+
+/* Edge adds its own button to show the password, next to ours */
+.text-field-input::-ms-reveal {
+  display: none;
+}

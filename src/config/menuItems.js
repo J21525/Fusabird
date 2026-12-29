@@ -9,3 +9,5 @@ export const MENU_ITEMS = [
   { id: 'stats', label: 'Statistics', to: '/stats', icon: 'stats' },
   { id: 'playlists', label: 'Playlists', to: '/playlists', icon: 'playlist' },
 ];
+
+export const ADMIN_MENU_ITEM = { id: 'admin', label: 'Administration', to: '/admin', icon: 'server' };

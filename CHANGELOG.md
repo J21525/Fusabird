@@ -6,6 +6,12 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 1.5.0 - 2026-12-28
+
+- Built-in server: administrators can create and delete users, set passwords, change roles and scan the library from the new *Administration* page.
+- After a scan, the page lists the files that couldn't be read and counts the videos skipped for not being `.mp4`.
+- Microsoft Edge no longer shows a second "show password" button.
+
 ## 1.4.0 - 2026-12-28
 
 - *Settings → Data* can download your profile, settings, photos, listening history and video adjustments to a file, and restore them in another browser or address. Passwords are never included.

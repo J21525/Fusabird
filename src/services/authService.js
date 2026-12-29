@@ -42,6 +42,8 @@ export const requestLogin = async (username, password) => {
       username: data.username ?? username,
       userId: data.id ?? null,
       serverName: data.name ?? null,
+      // Navidrome administrators have its own screens; ours only work with the built-in server
+      isServerAdmin: data.server === 'mixvault' && data.isAdmin === true,
       token: data.token,
       subsonicSalt,
       subsonicToken,
