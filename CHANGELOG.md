@@ -6,6 +6,10 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 1.6.1 - 2026-12-28
+
+- Built-in server: guests can no longer change the password of the shared guest account. Administrators still can.
+
 ## 1.6.0 - 2026-12-28
 
 - Built-in server: every user can change their own password in *Settings → Account*.

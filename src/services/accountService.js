@@ -3,6 +3,7 @@ import { nativeClient } from './navidromeNativeClient.js';
 const MESSAGES = {
   wrong_password: 'The current password is incorrect.',
   invalid_password: 'The new password needs between 8 and 256 characters.',
+  guest_account: 'Only an administrator can change the password of the guest account.',
   rate_limited: 'Too many attempts. Wait 30 seconds and try again.',
 };
 

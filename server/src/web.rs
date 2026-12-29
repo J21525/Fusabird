@@ -167,6 +167,10 @@ async fn change_password(State(app): State<App>, headers: HeaderMap, Json(body):
     let result = app
         .db(move |conn, guard| -> Result<Result<Value, Rejection>, AuthError> {
             let user = auth::from_bearer(conn, &token)?;
+            // Anyone can sign in as the guest, and one of them could lock out the rest.
+            if user.username.eq_ignore_ascii_case(auth::GUEST_USERNAME) {
+                return Ok(Err(Rejection(StatusCode::FORBIDDEN, "guest_account")));
+            }
             let field = |name: &str| body[name].as_str().unwrap_or_default();
             if !admin::valid_password(field("newPassword")) {
                 return Ok(Err(Rejection(StatusCode::BAD_REQUEST, "invalid_password")));
@@ -795,6 +799,12 @@ mod tests {
         assert_eq!(server.login("leo", "battery staple").await.0, StatusCode::UNAUTHORIZED);
         assert_eq!(server.login("leo", "new password").await.0, StatusCode::OK);
         assert_eq!(server.login("ana", "correct horse").await.0, StatusCode::OK);
+
+        // The guest's password is public, so only administrators can change it.
+        auth::set_password(&mut server.app.pool.get().unwrap(), "Guess", "defaultpass", false).unwrap();
+        let guest = server.login("guess", "defaultpass").await.2;
+        assert_eq!(change(&guest, "defaultpass", "new password").await, (403, json!("guest_account")));
+        assert_eq!(server.login("guess", "defaultpass").await.0, StatusCode::OK);
 
         for _ in 0..5 {
             assert_eq!(change(&here, "guess", "new password 2").await.0, 403);

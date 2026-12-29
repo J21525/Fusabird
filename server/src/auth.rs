@@ -14,6 +14,8 @@ use sha2::{Digest, Sha256};
 
 use crate::db::{now_ms, random_hex};
 
+/// The web client's guest account (`src/config/authConfig.js`). Its password is public.
+pub const GUEST_USERNAME: &str = "guess";
 pub const MIN_PASSWORD: usize = 8;
 const SESSION_DAYS: i64 = 30;
 const DAY_MS: i64 = 86_400_000;

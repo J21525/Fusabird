@@ -154,7 +154,7 @@ docker start navidrome
 
 Plays are matched to the songs of the new library. Passwords are not in the file, but the listening history is, so keep it private. Afterwards, press *Statistics → Library → Sync videos* once.
 
-**Changing your password.** On this server, every user can do it in *Settings → Account*. It asks for the current password and signs out your other devices.
+**Changing your password.** On this server, every user can do it in *Settings → Account*. It asks for the current password and signs out your other devices. The password of the guest account can only be changed by an administrator.
 
 **Other Subsonic apps** can connect to `http://<server>:5068`. Passwords are stored as Argon2 hashes, so the app must send the password itself ("legacy" or "plain text" authentication in most apps), which requires HTTPS outside your home network.
 
