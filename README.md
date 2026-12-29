@@ -1,4 +1,4 @@
-# Navidrome Refurbished
+# MixVault
 
 A modern web client for your [Navidrome](https://www.navidrome.org/) server: a self-generating home feed, statistics and *Wrapped*, music videos synced to your audio, Netflix-style profiles and deep customization. It feels like a standalone app and leaves your music server untouched.
 
@@ -65,8 +65,8 @@ Requirements: Docker with Compose, and a Navidrome server reachable from the con
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/<your-user>/navidrome-refurbished.git
-cd navidrome-refurbished
+git clone https://github.com/<your-user>/<repository>.git mixvault
+cd mixvault
 
 # 2. (Optional) create the music video folder
 mkdir -p MusicVideos
@@ -114,7 +114,7 @@ Open `http://localhost:4534`. Your folders are mounted read-only: the server nev
 **Users.** The guest account of the web client only works if you create it:
 
 ```bash
-echo "a-long-password" | docker compose -f docker-compose.server.yml run --rm -T refurbished-server refurbished-server user maria
+echo "a-long-password" | docker compose -f docker-compose.server.yml run --rm -T mixvault mixvault user maria
 ```
 
 **Other Subsonic apps** can connect to `http://<server>:4534`. Passwords are stored as Argon2 hashes, so the app must send the password itself ("legacy" or "plain text" authentication in most apps), which requires HTTPS outside your home network.
@@ -251,7 +251,7 @@ With *Settings → Video → Video quality* set to **Automatic**, the mini playe
 ## Project structure
 
 ```
-navidrome-refurbished/
+mixvault/
 ├── MusicVideos/            Music videos (Artist/Album/Video.mp4, optionally Video.lite.mp4)
 ├── tools/
 │   └── video-compressor/   Standalone tool: creates lite versions of the videos (ffmpeg)

@@ -12,8 +12,8 @@ use std::{env, fs, io, sync::Arc};
 use anyhow::{Context, Result, bail};
 
 const USAGE: &str = "Usage:
-  refurbished-server                          Start the server
-  refurbished-server user <name> [--admin]    Create a user or change their password (read from standard input)";
+  mixvault                          Start the server
+  mixvault user <name> [--admin]    Create a user or change their password (read from standard input)";
 
 /// The first start needs an administrator: from the environment, or with a generated password shown once.
 fn ensure_admin(conn: &mut db::Connection) -> Result<()> {

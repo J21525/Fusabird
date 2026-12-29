@@ -1,6 +1,6 @@
 [package]
-name = "refurbished-server"
-version = "1.2.0"
+name = "mixvault"
+version = "1.2.1"
 edition = "2024"
 license = "MIT"
 description = "Self-hosted music and music video server with a Subsonic-compatible API"

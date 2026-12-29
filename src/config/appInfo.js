@@ -1,1 +1,1 @@
-export const APP_NAME = 'Navidrome Refurbished';
+export const APP_NAME = 'MixVault';

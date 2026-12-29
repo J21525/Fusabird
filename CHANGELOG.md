@@ -6,6 +6,11 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 1.2.1 - 2026-12-28
+
+- The project is now called **MixVault**: app, documentation, server program and preview container.
+- The container used with Navidrome keeps its old name, so updating needs no changes.
+
 ## 1.2.0 - 2026-12-28
 
 - **Built-in server (preview)**, written in Rust, in `server/`. It replaces Navidrome and nginx with a single program: library scanner, SQLite database, accounts, streaming, transcoding, covers, music videos and a Subsonic-compatible API. The web client works with it unchanged.
