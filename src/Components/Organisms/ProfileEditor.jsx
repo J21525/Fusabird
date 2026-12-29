@@ -4,12 +4,13 @@ import Button from '../Atoms/generalbutton.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
 import ProfileFields from '../Molecules/ProfileFields.jsx';
 import { validateDisplayName } from '../../utils/credentialRules.js';
-import { hasVault } from '../../utils/vault.js';
+import { useHasVault } from '../../hooks/useHasVault.js';
 import '../Organisms/LoginForm.css';
 
 // Renames a saved profile, changes its picture, or forgets it (removing its local data).
 // Everything stays on this device; nothing is sent to Navidrome.
 function ProfileEditor({ profile, onSave, onForget, onRemoveVault, onBack }) {
+  const hasPasscode = useHasVault(profile.accountId);
   const [look, setLook] = useState({
     displayName: profile.displayName,
     avatarId: profile.avatarId,
@@ -44,7 +45,7 @@ function ProfileEditor({ profile, onSave, onForget, onRemoveVault, onBack }) {
 
       <Button variant="primary" text="Save changes" icon="check" onClick={handleSave} />
 
-      {hasVault(profile.accountId) && (
+      {hasPasscode && (
         <Button variant="secondary" text="Remove quick-access passcode" icon="lock" onClick={onRemoveVault} />
       )}
 

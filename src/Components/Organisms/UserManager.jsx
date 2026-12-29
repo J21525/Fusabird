@@ -8,10 +8,9 @@ import PasswordField from '../Molecules/PasswordField.jsx';
 import { createUser, deleteUser, getUsers, updateUser } from '../../services/adminService.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { getAccountId } from '../../utils/accountStorage.js';
-import { validateUsername } from '../../utils/credentialRules.js';
+import { validateNewPassword, validateUsername } from '../../utils/credentialRules.js';
 import '../Organisms/AdminPanels.css';
 
-const MIN_PASSWORD_LENGTH = 8;
 const formatDate = (time) => new Date(time).toLocaleDateString('en', { dateStyle: 'medium' });
 
 const describe = ({ plays, lastPlayed, hasPassword }) => {
@@ -19,9 +18,6 @@ const describe = ({ plays, lastPlayed, hasPassword }) => {
   if (!plays) return 'No plays yet';
   return `${plays.toLocaleString('en')} play${plays === 1 ? '' : 's'}${lastPlayed ? `, the latest on ${formatDate(lastPlayed)}` : ''}`;
 };
-
-const validatePassword = (password) =>
-  [...password].length < MIN_PASSWORD_LENGTH ? `Use at least ${MIN_PASSWORD_LENGTH} characters.` : '';
 
 function NewUserForm({ onSubmit, onCancel, isBusy }) {
   const [username, setUsername] = useState('');
@@ -31,7 +27,7 @@ function NewUserForm({ onSubmit, onCancel, isBusy }) {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    const found = { username: validateUsername(username), password: validatePassword(password) };
+    const found = { username: validateUsername(username), password: validateNewPassword(password) };
     setErrors(found);
     if (!found.username && !found.password) onSubmit({ username: username.trim(), password, isAdmin });
   };
@@ -58,7 +54,7 @@ function PasswordForm({ user, isSelf, onSubmit, onCancel, isBusy }) {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    const found = validatePassword(password);
+    const found = validateNewPassword(password);
     setError(found);
     if (!found) onSubmit(password);
   };

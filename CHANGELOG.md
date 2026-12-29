@@ -6,6 +6,11 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 1.6.0 - 2026-12-28
+
+- Built-in server: every user can change their own password in *Settings → Account*.
+- Removing the quick-access passcode now updates the screen right away.
+
 ## 1.5.0 - 2026-12-28
 
 - Built-in server: administrators can create and delete users, set passwords, change roles and scan the library from the new *Administration* page.

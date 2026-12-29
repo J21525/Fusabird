@@ -115,7 +115,7 @@ Open `http://localhost:5068`. Your folders are mounted read-only: the server nev
 | MP3, FLAC, Ogg, Opus, M4A, WAV and more, with tags, covers and lyrics (embedded or `.lrc`) | Star ratings |
 | Original files with exact seeking, or MP3, Opus and AAC conversion (cached, needs `ffmpeg`) | Converting videos, and adaptive streaming |
 | Several users, each with their own plays, favorites and playlists | Artist biographies and photos from the Internet |
-| Administration screens for users and library scans | Changing your own password without being an administrator |
+| Administration screens for users and library scans |  |
 | Importing users, plays, favorites and playlists from Navidrome |  |
 | `.mp4` music videos, only for signed-in users |  |
 
@@ -153,6 +153,8 @@ docker start navidrome
 2. Open the new address, sign in and choose that file in *Settings → Data → Restore my data*.
 
 Plays are matched to the songs of the new library. Passwords are not in the file, but the listening history is, so keep it private. Afterwards, press *Statistics → Library → Sync videos* once.
+
+**Changing your password.** On this server, every user can do it in *Settings → Account*. It asks for the current password and signs out your other devices.
 
 **Other Subsonic apps** can connect to `http://<server>:5068`. Passwords are stored as Argon2 hashes, so the app must send the password itself ("legacy" or "plain text" authentication in most apps), which requires HTTPS outside your home network.
 

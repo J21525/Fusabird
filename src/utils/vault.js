@@ -34,7 +34,18 @@ const deriveKey = async (secret, salt) => {
 
 export const hasVault = (accountId) => dbGet(vaultKey(accountId)) !== null;
 
-export const clearVault = (accountId) => dbDelete(vaultKey(accountId));
+const listeners = new Set();
+const notify = () => listeners.forEach((listener) => listener());
+
+export const subscribeVault = (listener) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+export const clearVault = (accountId) => {
+  dbDelete(vaultKey(accountId));
+  notify();
+};
 
 export const saveToVault = async (accountId, password, secret) => {
   const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -42,6 +53,7 @@ export const saveToVault = async (accountId, password, secret) => {
   const key = await deriveKey(secret, salt);
   const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoder.encode(password));
   dbSet(vaultKey(accountId), { salt: toBase64(salt), iv: toBase64(iv), data: toBase64(data) });
+  notify();
 };
 
 // Returns the password, or throws an error with code 'locked' | 'bad_secret'

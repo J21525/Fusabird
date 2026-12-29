@@ -20,7 +20,7 @@ fn reject(status: StatusCode, code: &'static str) -> Outcome {
     Ok(Err(Rejection(status, code)))
 }
 
-fn valid_password(password: &str) -> bool {
+pub fn valid_password(password: &str) -> bool {
     (auth::MIN_PASSWORD..=MAX_PASSWORD).contains(&password.chars().count())
 }
 

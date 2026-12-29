@@ -9,7 +9,8 @@ import ProfileFields from '../Molecules/ProfileFields.jsx';
 import LoginSkeleton from '../Molecules/LoginSkeleton.jsx';
 import { DEFAULT_AVATAR_ID, GUEST_CREDENTIALS } from '../../config/authConfig.js';
 import { validateDisplayName, validatePassword, validateUsername } from '../../utils/credentialRules.js';
-import { MIN_VAULT_SECRET_LENGTH, hasVault, isVaultAvailable } from '../../utils/vault.js';
+import { useHasVault } from '../../hooks/useHasVault.js';
+import { MIN_VAULT_SECRET_LENGTH, isVaultAvailable } from '../../utils/vault.js';
 import '../Organisms/LoginForm.css';
 
 // Sign-in form with three modes:
@@ -29,7 +30,8 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
   const isExisting = mode === 'existing';
   // Profiles with a quick-access passcode use it by default, but can fall back to the password
   const [usePassword, setUsePassword] = useState(false);
-  const isQuickLogin = isExisting && hasVault(profile.accountId) && isVaultAvailable() && !usePassword;
+  const hasPasscode = useHasVault(profile?.accountId);
+  const isQuickLogin = isExisting && hasPasscode && isVaultAvailable() && !usePassword;
 
   const handleSubmit = async (event) => {
     event.preventDefault();

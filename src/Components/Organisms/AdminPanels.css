@@ -11,7 +11,8 @@
   max-width: 460px;
 }
 
-.admin-user .admin-form {
+.admin-user .admin-form,
+.password-form {
   padding-top: 16px;
 }
 
@@ -36,9 +37,13 @@
 .admin-status,
 .admin-text {
   max-width: 65ch;
-  margin: 0;
+  margin-block: 0;
   font-size: calc(14px * var(--text-scale));
   line-height: 1.5;
+}
+
+.password-status {
+  margin-top: 12px;
 }
 
 .admin-status:empty {

@@ -160,6 +160,38 @@ async fn native_song(State(app): State<App>, UrlPath(id): UrlPath<String>, heade
     .await
 }
 
+/// The current password is required, so an unattended session isn't enough to take over the account. A wrong one
+/// isn't a 401: that status tells the client that its session has ended.
+async fn change_password(State(app): State<App>, headers: HeaderMap, Json(body): Json<Value>) -> Response {
+    let Some(token) = bearer(&headers) else { return StatusCode::UNAUTHORIZED.into_response() };
+    let result = app
+        .db(move |conn, guard| -> Result<Result<Value, Rejection>, AuthError> {
+            let user = auth::from_bearer(conn, &token)?;
+            let field = |name: &str| body[name].as_str().unwrap_or_default();
+            if !admin::valid_password(field("newPassword")) {
+                return Ok(Err(Rejection(StatusCode::BAD_REQUEST, "invalid_password")));
+            }
+            match guard.check_password(conn, &user.username, field("currentPassword")) {
+                Ok(_) => {}
+                Err(AuthError::RateLimited) => return Ok(Err(Rejection(StatusCode::TOO_MANY_REQUESTS, "rate_limited"))),
+                Err(AuthError::Internal) => return Err(AuthError::Internal),
+                Err(_) => return Ok(Err(Rejection(StatusCode::FORBIDDEN, "wrong_password"))),
+            }
+            auth::change_password(conn, &user.username, field("newPassword"), Some(&token)).map_err(|error| {
+                tracing::error!(%error, "could not change the password");
+                AuthError::Internal
+            })?;
+            Ok(Ok(json!({})))
+        })
+        .await;
+    match result {
+        Err(error) => internal(error),
+        Ok(Err(error)) => auth_status(&error).into_response(),
+        Ok(Ok(Err(Rejection(status, code)))) => (status, Json(json!({ "error": code }))).into_response(),
+        Ok(Ok(Ok(value))) => Json(value).into_response(),
+    }
+}
+
 /* Administration */
 
 /// Runs `work` if the session belongs to an administrator. The role is read on every request, so removing it
@@ -424,6 +456,7 @@ pub fn router(app: App) -> Router {
         .route("/navidrome/auth/logout", post(logout))
         .route("/navidrome/api/song", get(native_songs))
         .route("/navidrome/api/song/{id}", get(native_song))
+        .route("/navidrome/api/password", post(change_password))
         .route("/navidrome/api/admin/users", get(list_users).post(create_user))
         .route("/navidrome/api/admin/users/{id}", patch(update_user).delete(delete_user))
         .route("/navidrome/api/admin/library", get(library_status))
@@ -735,6 +768,38 @@ mod tests {
         for path in ["%2e%2e/secret.mp4", "..%2fsecret.mp4", "Artist/..%5c..%5csecret.mp4", "Artist/Clip.webm"] {
             assert_eq!(server.send(get(path), Body::empty()).await.0, StatusCode::NOT_FOUND, "{path}");
         }
+    }
+
+    #[tokio::test]
+    async fn users_change_their_own_password() {
+        let server = Fixture::new();
+        let here = server.login("leo", "battery staple").await.2;
+        let elsewhere = server.login("leo", "battery staple").await.2;
+        let change = async |session: &Value, current: &str, new: &str| {
+            let request = Request::builder()
+                .method("POST")
+                .uri("/navidrome/api/password")
+                .header("content-type", "application/json")
+                .header("x-nd-authorization", format!("Bearer {}", session["token"].as_str().unwrap()));
+            let body = json!({ "currentPassword": current, "newPassword": new }).to_string();
+            let (status, _, body) = server.send(request, body).await;
+            (status.as_u16(), serde_json::from_slice::<Value>(&body).unwrap_or_default()["error"].take())
+        };
+        assert_eq!(change(&json!({ "token": "x" }), "battery staple", "new password").await.0, 401);
+        assert_eq!(change(&here, "battery staple", "short").await, (400, json!("invalid_password")));
+        assert_eq!(change(&here, "wrong one", "new password").await, (403, json!("wrong_password")));
+        assert_eq!(change(&here, "battery staple", "new password").await.0, 200);
+
+        assert_eq!(server.rest(&here, "ping").await["status"], "ok");
+        assert_eq!(server.rest(&elsewhere, "ping").await["error"]["code"], 41);
+        assert_eq!(server.login("leo", "battery staple").await.0, StatusCode::UNAUTHORIZED);
+        assert_eq!(server.login("leo", "new password").await.0, StatusCode::OK);
+        assert_eq!(server.login("ana", "correct horse").await.0, StatusCode::OK);
+
+        for _ in 0..5 {
+            assert_eq!(change(&here, "guess", "new password 2").await.0, 403);
+        }
+        assert_eq!(change(&here, "new password", "new password 2").await, (429, json!("rate_limited")));
     }
 
     #[tokio::test]

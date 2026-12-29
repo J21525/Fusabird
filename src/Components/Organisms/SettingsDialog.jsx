@@ -10,6 +10,7 @@ import ColorPicker from '../Molecules/ColorPicker.jsx';
 import ChoiceSelect from '../Molecules/ChoiceSelect.jsx';
 import WallpaperPicker from '../Molecules/WallpaperPicker.jsx';
 import AccountTransfer from './AccountTransfer.jsx';
+import ChangePassword from './ChangePassword.jsx';
 import ProfileInfoEditor from './ProfileInfoEditor.jsx';
 import {
   ACCENT_PRESETS,
@@ -29,10 +30,10 @@ import { VIDEO_LOAD_OPTIONS, VIDEO_QUALITY_OPTIONS, VIDEO_SIZE_OPTIONS } from '.
 import { SHORTCUTS, bindingLabel } from '../../config/shortcuts.js';
 import { TRANSCODE_BITRATES, TRANSCODE_FILE_TYPES, TRANSCODE_FORMATS } from '../../config/transcodingOptions.js';
 import { isAppDbPersistent } from '../../services/appDb.js';
-import { hasVault } from '../../utils/vault.js';
 import { useSettings } from '../../hooks/useSettings.js';
 import { useUi } from '../../hooks/useUi.js';
 import { useAuth } from '../../hooks/useAuth.js';
+import { useHasVault } from '../../hooks/useHasVault.js';
 import { useReloadData } from '../../hooks/useReloadData.js';
 import '../Organisms/SettingsDialog.css';
 
@@ -52,7 +53,8 @@ function SettingsDialog() {
   const { settings, updateSetting, resetSettings, updateTranscoding, updateTranscodingType } = useSettings();
   const [tab, setTab] = useState('account');
   const { clearStoredData } = useReloadData();
-  const { activeProfile, isGuest, signOut, removeVault } = useAuth();
+  const { activeProfile, canChangePassword, isGuest, signOut, removeVault } = useAuth();
+  const hasPasscode = useHasVault(activeProfile?.accountId);
 
   useEffect(() => {
     if (!isSettingsOpen) return undefined;
@@ -100,7 +102,9 @@ function SettingsDialog() {
                 <Button text="Sign out" variant="secondary" icon="logout" onClick={signOut} />
               </SettingRow>
 
-              {!isGuest && hasVault(activeProfile.accountId) && (
+              {canChangePassword && <ChangePassword />}
+
+              {!isGuest && hasPasscode && (
                 <SettingRow title="Quick-access passcode" description="Your password is stored encrypted on this device.">
                   <Button text="Remove" variant="secondary" icon="lock" onClick={() => removeVault(activeProfile.accountId)} />
                 </SettingRow>

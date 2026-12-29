@@ -74,16 +74,10 @@ function AuthProvider({ children }) {
     } catch (error) {
       if (error instanceof AuthError && error.code === 'bad_credentials') {
         clearVault(accountId); // the password changed in Navidrome, so the stored copy is useless
-        commitProfiles((current) => [...current]);
         throw new AuthError('stale_vault', 'The saved password is no longer valid. Enter the new one.');
       }
       throw error;
     }
-  };
-
-  const removeVault = (accountId) => {
-    clearVault(accountId);
-    commitProfiles((current) => [...current]); // force the UI to refresh
   };
 
   // Guest credentials always come from the config, never from the form
@@ -137,13 +131,14 @@ function AuthProvider({ children }) {
       value={{
         session,
         isGuest: Boolean(session?.isGuest),
+        canChangePassword: Boolean(session?.isBuiltInServer && !session.isGuest),
         isServerAdmin: Boolean(session?.isServerAdmin && !session.isGuest),
         profiles,
         activeProfile,
         endReason,
         signIn,
         signInWithVault,
-        removeVault,
+        removeVault: clearVault,
         signInAsGuest,
         signOut,
         updateProfile,
