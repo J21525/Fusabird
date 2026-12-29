@@ -64,7 +64,7 @@
   padding: 8px 14px;
   background-color: rgb(var(--fg-rgb) / 0.1);
   border: 1px solid rgb(var(--fg-rgb) / 0.2);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   color: var(--text);
   font-size: calc(14px * var(--text-scale));
 }

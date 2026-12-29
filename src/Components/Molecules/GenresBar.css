@@ -1,8 +1,8 @@
-/* Genre chips */
+/* Genres, as a row of tabs */
 .bar {
   display: flex;
-  gap: 12px;
-  padding: 0 0 12px 0;
+  gap: 24px;
+  border-bottom: 1px solid var(--border);
   overflow-x: auto;
   margin-bottom: 24px;
 }
@@ -25,24 +25,25 @@
 
 .btn-bar {
   flex-shrink: 0;
-  padding: 8px 14px;
-  border-radius: 8px;
+  padding: 8px 0 10px;
   border: none;
-  background-color: rgb(var(--fg-rgb) / .15);
-  color: var(--text);
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-muted);
   font-size: calc(14px * var(--text-scale));
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: color 0.2s, border-color 0.2s;
 }
 
 .btn-bar:hover {
-  background-color: rgb(var(--fg-rgb) / 0.3);
+  color: var(--text);
 }
 
 .btn-bar.active {
-  background-color: rgb(var(--fg-rgb) / 0.4);
+  border-bottom-color: var(--accent);
+  color: var(--text);
 }
 
 .btn-bar:focus-visible {

@@ -6,7 +6,6 @@
   font-size: calc(12px * var(--text-scale));
   font-weight: 600;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 

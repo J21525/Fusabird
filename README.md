@@ -1,6 +1,6 @@
 # Navidrome Refurbished
 
-A modern web client for your [Navidrome](https://www.navidrome.org/) server: a self-generating home feed, statistics and *Wrapped*, music videos synced to your audio, Netflix-style profiles and deep customization. It feels like a standalone app (in the spirit of Feishin or YouTube Music) and leaves your music server untouched.
+A modern web client for your [Navidrome](https://www.navidrome.org/) server: a self-generating home feed, statistics and *Wrapped*, music videos synced to your audio, Netflix-style profiles and deep customization. It feels like a standalone app and leaves your music server untouched.
 
 > Independent open source project, not affiliated with Navidrome. Your music and videos stay yours: the app only displays them.
 
@@ -18,7 +18,7 @@ A modern web client for your [Navidrome](https://www.navidrome.org/) server: a s
 
 ## Features
 
-**Home (infinite feed, YouTube Music style)**
+**Home (infinite feed)**
 - Quick picks, weekly recaps, songs of the moment, "For this time of day", mixes by year, decade, mood and region, "Similar to…", covers and remixes, live performances, rediscoveries and more. New sections are generated as you scroll.
 - **Video** sections: new, popular, favorite, random and per-artist videos, with a frame of the video on each card.
 
@@ -56,7 +56,7 @@ A modern web client for your [Navidrome](https://www.navidrome.org/) server: a s
 - Local browser database (IndexedDB) for profiles, settings, history and uploaded images.
 
 **Customization**
-- Palettes, accent and background colors, wallpapers (built-in SVGs or your own photo), fonts per area (general, headings, player bar, lyrics), player bar and list styles, cover shape, corners, text/list/card sizes, animations and more.
+- Palettes (Petrol by default, plus Midnight, Forest, Wine, Black and Light), accent and background colors, wallpapers (built-in SVGs or your own photo), fonts per area (general, headings, player bar, lyrics), player bar and list styles, cover shape, corners, text/list/card sizes, animations and more.
 
 ## Docker installation
 

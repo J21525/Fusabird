@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { APP_NAME } from '../config/appInfo.js';
+import BrandMark from '../Components/Atoms/BrandMark.jsx';
 import LoginForm from '../Components/Organisms/LoginForm.jsx';
 import ProfileEditor from '../Components/Organisms/ProfileEditor.jsx';
 import ProfileSelector from '../Components/Organisms/ProfileSelector.jsx';
@@ -43,7 +44,10 @@ function LoginPage() {
   return (
     <div className="login-page">
       <header className="login-header">
-        <span className="text-logo">{APP_NAME}</span>
+        <span className="brand">
+          <BrandMark />
+          <span className="text-logo">{APP_NAME}</span>
+        </span>
       </header>
 
       <main className="login-main">

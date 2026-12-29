@@ -10,9 +10,9 @@ function PlaybackActions({ tracks }) {
   return (
     <div className="playback-actions">
       <Button text="Play" variant="primary" icon="play" disabled={isEmpty} onClick={() => playQueue(tracks)} />
-      <Button text="Shuffle" variant="primary" icon="shuffle" disabled={isEmpty} onClick={() => playShuffled(tracks)} />
-      <Button text="Play next" variant="primary" icon="queue-next" disabled={isEmpty} onClick={() => enqueueNext(tracks)} />
-      <Button text="Add to queue" variant="primary" icon="next" disabled={isEmpty} onClick={() => enqueueLast(tracks)} />
+      <Button text="Shuffle" variant="secondary" icon="shuffle" disabled={isEmpty} onClick={() => playShuffled(tracks)} />
+      <Button text="Play next" variant="secondary" icon="queue-next" disabled={isEmpty} onClick={() => enqueueNext(tracks)} />
+      <Button text="Add to queue" variant="secondary" icon="next" disabled={isEmpty} onClick={() => enqueueLast(tracks)} />
     </div>
   );
 }

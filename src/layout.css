@@ -1,10 +1,10 @@
 /* App structure
    Full-screen grid:
    ┌──────────┬───────────────────┬──────────┐
-   │ sidebar  │      main         │  panel   │   ← row 1: takes all the available height
-   ├──────────┴───────────────────┴──────────┤
-   │              player (footer)            │   ← row 2: own height, never covers anything
-   └─────────────────────────────────────────┘
+   │          │      main         │  panel   │   ← row 1: takes all the available height
+   │ sidebar  ├───────────────────┴──────────┤
+   │          │            player            │   ← row 2: own height, never covers anything
+   └──────────┴──────────────────────────────┘
    Each area scrolls on its own, so the player behaves as a permanent footer. */
 
 .layout-app {
@@ -14,10 +14,17 @@
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas:
     'sidebar main panel'
-    'player player player';
+    'sidebar player player';
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
+}
+
+/* The now-playing screen takes the whole width, and the player with it */
+.layout-app:has(> .now-playing) {
+  grid-template-areas:
+    'sidebar main panel'
+    'player player player';
 }
 
 .layout-app.sidebar-closed {

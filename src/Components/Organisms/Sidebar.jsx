@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { APP_NAME } from '../../config/appInfo.js';
+import BrandMark from '../Atoms/BrandMark.jsx';
 import Button from '../Atoms/generalbutton.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
 import MenuItem from '../Molecules/menuItem.jsx';
@@ -25,7 +26,8 @@ function Sidebar({ isOpen = true, onToggleSidebar, onNavigate }) {
     <aside className="sidebar" aria-label="Main menu" inert={!isOpen}>
       <div className="sidebar-logo">
         <IconButton icon="menu" label="Hide menu" onClick={onToggleSidebar} />
-        <Link to="/" className="logo-yt-music" onClick={onNavigate}>
+        <Link to="/" className="brand" onClick={onNavigate}>
+          <BrandMark />
           <span className="text-logo">{APP_NAME}</span>
         </Link>
       </div>

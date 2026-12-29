@@ -116,7 +116,7 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
 
       <TextField
         id="login-username"
-        label="Navidrome username"
+        label="Username"
         name="username"
         autoComplete="username"
         value={isGuest ? GUEST_CREDENTIALS.username : isExisting ? profile.username : username}

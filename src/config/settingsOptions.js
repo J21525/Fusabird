@@ -39,11 +39,12 @@ export const DEFAULT_SETTINGS = {
 
 // "colors" is only used for the swatch in the settings dialog
 export const THEME_OPTIONS = [
-  { value: 'dark', label: 'Dark', colors: ['#000000', '#212121', '#ffffff'] },
+  { value: 'dark', label: 'Petrol', colors: ['#101c20', '#1a2a2f', '#ff9b71'] },
   { value: 'midnight', label: 'Midnight', colors: ['#070b16', '#172036', '#8fb0ff'] },
   { value: 'forest', label: 'Forest', colors: ['#060b08', '#17251c', '#6fdc97'] },
   { value: 'wine', label: 'Wine', colors: ['#0d0609', '#2a1219', '#ff8fa3'] },
-  { value: 'light', label: 'Light', colors: ['#f5f5f7', '#ffffff', '#121212'] },
+  { value: 'black', label: 'Black', colors: ['#000000', '#212121', '#ffffff'] },
+  { value: 'light', label: 'Light', colors: ['#edf2f1', '#f9fbfa', '#b5431b'] },
 ];
 
 export const TEXT_SIZE_OPTIONS = [
@@ -66,12 +67,12 @@ export const CARD_SIZE_OPTIONS = [
 ];
 
 // Accent presets (besides the palette color and a custom one)
-export const ACCENT_PRESETS = ['#ff5a7a', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'];
-export const BACKGROUND_PRESETS = ['#000000', '#0b0f1a', '#14101f', '#10201a', '#2a1218', '#1c1c1c', '#f5f5f7', '#fdf6e3'];
+export const ACCENT_PRESETS = ['#ff9b71', '#ff5a7a', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'];
+export const BACKGROUND_PRESETS = ['#101c20', '#000000', '#0b0f1a', '#14101f', '#10201a', '#2a1218', '#1c1c1c', '#f5f5f7', '#fdf6e3'];
 
-// System font stacks only: nothing to download, and they work offline
+// Archivo ships with the app and the rest are system stacks, so everything works offline
 export const FONT_OPTIONS = [
-  { value: 'default', label: 'Default', stack: 'Roboto, Arial, sans-serif' },
+  { value: 'default', label: 'Default', stack: '"Archivo Variable", system-ui, sans-serif' },
   { value: 'system', label: 'System', stack: 'system-ui, -apple-system, "Segoe UI", sans-serif' },
   { value: 'serif', label: 'Serif', stack: 'Georgia, "Times New Roman", serif' },
   { value: 'mono', label: 'Monospace', stack: 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace' },

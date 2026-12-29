@@ -6,6 +6,14 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 1.1.0 - 2026-12-28
+
+- New visual identity: petrol and apricot palette, Archivo typeface (bundled, works offline), new logo, genre tabs, fader-style sliders and a wide play key.
+- The sidebar now takes the full height, with the player next to it.
+- The previous look is still available as the **Black** theme. The **Light** theme was redrawn to match.
+- Album and playlist pages highlight a single main action.
+- Fixed a stray horizontal scrollbar in the sidebar.
+
 ## 1.0.2 - 2026-12-28
 
 - The video compressor is now a standalone tool in `tools/video-compressor`, with its own documentation.

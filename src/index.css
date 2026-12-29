@@ -8,6 +8,7 @@
   --row-cover: 44px;
   --card-min: 150px;
   --card-width: 180px;
+  --radius-control: 8px; /* buttons, menu items, fields */
 }
 
 html,
@@ -19,12 +20,17 @@ body {
   margin: 0;
   background: var(--bg-app);
   color: var(--text);
-  font-family: Roboto, Arial, sans-serif;
+  font-family: 'Archivo Variable', system-ui, sans-serif;
   overflow: hidden; /* scrolling happens inside the content area, so the player bar is never covered */
 }
 
 #root {
   height: 100%;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--on-accent);
 }
 
 button,
