@@ -6,6 +6,12 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 2.0.1 - 2026-12-29
+
+- Ready-made Docker image for 64-bit Intel, AMD and ARM: `ghcr.io/j21525/mixvault`. Nothing has to be built or cloned.
+- The whole configuration is in `docker-compose.yml`; `.env` is no longer used. See [how to update](README.md#updating-from-200).
+- The container no longer starts if the music or videos folder doesn't exist, instead of showing an empty library.
+
 ## 2.0.0 - 2026-12-28
 
 MixVault is a complete server: a single container, without Navidrome or nginx. The steps to update are in the [README](README.md#updating-from-1x).

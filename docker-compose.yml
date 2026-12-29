@@ -1,22 +1,42 @@
-# Project and volume keep the names they had in the 1.x preview, so updating finds the existing data. Don't change them.
+# MixVault: everything needed to run the server is in this file.
+# Edit the lines marked with "<--", then run: docker compose up -d
+# Your copy may contain a password, so keep it private.
+
+# The project and volume names are where existing installations keep their data. Don't change them.
 name: mixvault-server
 
 services:
   mixvault:
-    build: .
+    image: ghcr.io/j21525/mixvault:2
     container_name: mixvault
     restart: unless-stopped
     ports:
-      - "5068:5068"
+      - "5068:5068" # To use another port, change only the first number
     environment:
-      # Only used on the first start. Set the password in .env, which Git ignores; if it is empty, one is generated
-      # and printed in the log.
-      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
-      SCAN_INTERVAL_MINUTES: 60
+      # First administrator. Only used on the first start.
+      ADMIN_USERNAME: "admin" # <--
+      # At least 8 characters; write $$ for each $. If empty, a password is generated and printed in the log.
+      ADMIN_PASSWORD: "" # <--
+      # Minutes between library scans; 0 scans only at startup
+      SCAN_INTERVAL_MINUTES: "60"
+      # debug, info, warn or error
+      LOG_LEVEL: "info"
     volumes:
-      - ${MUSIC_DIR:-./Music}:/music:ro
-      - ${VIDEOS_DIR:-./MusicVideos}:/videos:ro
+      # Full paths on the server. They are only read, and the container doesn't start if one doesn't exist.
+      - type: bind
+        source: /path/to/your/music # <--
+        target: /music
+        read_only: true
+        bind:
+          create_host_path: false
+      # No videos? Delete the next six lines.
+      - type: bind
+        source: /path/to/your/videos # <--
+        target: /videos
+        read_only: true
+        bind:
+          create_host_path: false
+      # Database, profiles, photos and caches
       - mixvault-data:/data
 
 volumes:

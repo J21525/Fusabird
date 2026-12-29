@@ -8,6 +8,7 @@ A self-hosted music and music video server with its own web client: a self-gener
 
 - [Features](#features)
 - [Installation](#installation)
+- [Updating from 2.0.0](#updating-from-200)
 - [Updating from 1.x](#updating-from-1x)
 - [Moving from Navidrome](#moving-from-navidrome)
 - [Administration](#administration)
@@ -65,44 +66,54 @@ A self-hosted music and music video server with its own web client: a self-gener
 
 ## Installation
 
-Requirements: Docker with Compose. Nothing else has to be installed.
+Requirements: Docker with Compose, on a 64-bit Intel, AMD or ARM computer. One file, [`docker-compose.yml`](docker-compose.yml), holds the whole configuration; the image is downloaded ready to use.
 
 ```bash
-git clone https://github.com/J21525/MixVault.git mixvault
-cd mixvault
-cp .env.example .env        # set ADMIN_PASSWORD, MUSIC_DIR and VIDEOS_DIR
-docker compose up -d --build
+mkdir mixvault && cd mixvault
+curl -fLO https://raw.githubusercontent.com/J21525/MixVault/master/docker-compose.yml
+chmod 600 docker-compose.yml
+nano docker-compose.yml        # administrator, music folder and videos folder, marked with <--
+docker compose up -d
 ```
 
 Open `http://localhost:5068` and sign in as `admin`. If you leave `ADMIN_PASSWORD` empty, a password is generated and printed once in the log (`docker logs mixvault`).
 
-To update later: `git pull`, then `docker compose up -d --build`. Your data is in the `mixvault-data` volume, outside the container.
+- The server must be able to read your folders: it runs as user 1000, not as root.
+- Your copy of the file may contain a password. Keep it outside any Git repository.
+
+**To update**, from the same folder: `docker compose pull`, then `docker compose up -d`. Your data is in the `mixvault-data` volume, outside the container. The `:2` tag follows every 2.x version; use `:2.0.1` to stay on a specific one.
+
+To build the image yourself, clone the repository, run `docker build -t mixvault .` and set `image: mixvault` in the file.
 
 If the server can be reached from the Internet, put it behind a reverse proxy with HTTPS: without it, passwords travel unencrypted.
 
+## Updating from 2.0.0
+
+2.0.0 was built from a clone of the repository and configured in `.env`. Now you only need the compose file. Follow [Installation](#installation) in a **new folder**, copying `MUSIC_DIR` and `VIDEOS_DIR` from your `.env` as full paths. The administrator settings can stay as they are, because they are only used on the first start.
+
+`docker compose up -d` replaces the old container and keeps your data. Once it works, the clone and its `.env` are no longer needed. Don't delete them before if your music or videos are inside that folder.
+
 ## Updating from 1.x
 
-Version 2.0.0 leaves a single container, `mixvault`, on port 5068. The web client in front of Navidrome (port 8080) is gone. The data of the 1.x built-in server is kept.
+Version 2.0.0 left a single container, `mixvault`, on port 5068. The web client in front of Navidrome (port 8080) is gone. The data of the 1.x built-in server is kept.
 
 **Before you start:** if someone still has data at the old 8080 address, download it there first with *Settings → Data → Download my data*.
 
 ```bash
-cd mixvault-server                        # the folder where you cloned the project
 docker rm -f mixvault mixvault-server     # the containers hold no data; the volume stays
 docker run --rm -v mixvault-data:/data:ro -v "$HOME":/backup alpine tar czf /backup/mixvault-data.tgz -C /data .
-git pull
-docker compose up -d --build
 ```
 
-The third line saves a copy of your data in your home folder. Keep it until you have checked the new version: the database can't be opened by 1.x afterwards. Never add `-v` to `docker compose down`, because it deletes the volume.
+The second line saves a copy of your data in your home folder. Keep it until you have checked the new version: the database can't be opened by 1.x afterwards. Never add `-v` to `docker compose down`, because it deletes the volume.
 
-Then sign in **first from the browser an administrator normally uses**. Its video sync, adjustments and thumbnails are moved to the server, so nothing has to be analyzed again. Each user's profile, settings and photos are uploaded the first time they open the app; use the browser that has the version you want to keep.
+Then follow [Installation](#installation) in a new folder, and sign in **first from the browser an administrator normally uses**. Its video sync, adjustments and thumbnails are moved to the server, so nothing has to be analyzed again. Each user's profile, settings and photos are uploaded the first time they open the app; use the browser that has the version you want to keep.
 
 ## Moving from Navidrome
 
 Start MixVault with the same music folder and wait for its first scan. Then stop Navidrome for a moment, so its database is complete on disk, and import it (`/path/to/navidrome/data` is the folder that contains `navidrome.db`):
 
 ```bash
+# In the folder of your docker-compose.yml
 docker stop navidrome
 docker compose run --rm -v /path/to/navidrome/data:/navidrome:ro mixvault mixvault import-navidrome /navidrome/navidrome.db
 docker start navidrome
@@ -141,6 +152,8 @@ echo "a-long-password" | docker compose run --rm -T mixvault mixvault reset-pass
 | `.mp4` music videos, only for signed-in users | Listening history shared between devices |
 
 **Other Subsonic apps** can connect to `http://<server>:5068`. Passwords are stored as Argon2 hashes, so the app must send the password itself ("legacy" or "plain text" authentication in most apps), which requires HTTPS outside your home network.
+
+The image already sets the folders, so `docker-compose.yml` only shows the options worth changing. When running the program without Docker:
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -295,7 +308,8 @@ mixvault/
 │   ├── config/             Catalogs and options (home sections, settings, avatars, wallpapers…)
 │   └── assets/avatars/     Your own profile photos (picked up automatically)
 ├── Dockerfile              Client and server in one image
-├── docker-compose.yml
+├── docker-compose.yml      The whole installation in one file
+├── .github/workflows/      Builds and publishes the image for each version tag
 ├── vite.config.js          Development: proxy to the server
 └── LICENSE
 ```
