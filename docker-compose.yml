@@ -1,8 +1,7 @@
-# The service keeps its original name: renaming it would leave the old container running and holding the port.
 services:
-  navidrome-refurbished:
+  mixvault:
     build: .
-    container_name: navidrome-refurbished
+    container_name: mixvault
     restart: unless-stopped
     ports:
       - "8080:80"

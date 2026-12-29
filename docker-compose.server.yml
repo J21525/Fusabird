@@ -1,10 +1,13 @@
 # Preview of the built-in server: replaces Navidrome and nginx. The setup with Navidrome is in docker-compose.yml.
+# Its own project, so Compose never mistakes the containers of one setup for leftovers of the other.
+name: mixvault-server
+
 services:
-  mixvault:
+  mixvault-server:
     build:
       context: .
       dockerfile: server/Dockerfile
-    container_name: mixvault
+    container_name: mixvault-server
     restart: unless-stopped
     ports:
       - "4534:4534"
@@ -21,3 +24,4 @@ services:
 
 volumes:
   mixvault-data:
+    name: mixvault-data

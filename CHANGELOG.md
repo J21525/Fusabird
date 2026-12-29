@@ -6,6 +6,12 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 1.2.2 - 2026-12-28
+
+- The containers are now called `mixvault` (with Navidrome) and `mixvault-server` (built-in server preview).
+- **Before updating**, remove the old container with `docker rm -f navidrome-refurbished`; otherwise it keeps port 8080 busy. It holds no data.
+- The preview server uses its own Compose project and a volume named `mixvault-data`. If you already started the preview, it begins with an empty database.
+
 ## 1.2.1 - 2026-12-28
 
 - The project is now called **MixVault**: app, documentation, server program and preview container.

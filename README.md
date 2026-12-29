@@ -89,6 +89,14 @@ Open `http://localhost:8080` and sign in with your Navidrome user.
 
 To update: `git pull && docker compose up -d --build`.
 
+When updating from 1.2.1 or earlier, remove the container with the old name first, as it would keep port 8080 busy. It holds no data:
+
+```bash
+git pull
+docker rm -f navidrome-refurbished
+docker compose up -d --build
+```
+
 > **Production:** use HTTPS (for example behind a reverse proxy such as Caddy, Traefik or nginx Proxy Manager). Over plain HTTP the password travels unencrypted and the quick-access passcode is unavailable.
 
 ## Built-in server (preview)
@@ -114,7 +122,7 @@ Open `http://localhost:4534`. Your folders are mounted read-only: the server nev
 **Users.** The guest account of the web client only works if you create it:
 
 ```bash
-echo "a-long-password" | docker compose -f docker-compose.server.yml run --rm -T mixvault mixvault user maria
+echo "a-long-password" | docker compose -f docker-compose.server.yml run --rm -T mixvault-server mixvault user maria
 ```
 
 **Other Subsonic apps** can connect to `http://<server>:4534`. Passwords are stored as Argon2 hashes, so the app must send the password itself ("legacy" or "plain text" authentication in most apps), which requires HTTPS outside your home network.
