@@ -11,12 +11,12 @@ const WrappedStory = lazy(() => import('./WrappedStory.jsx'));
 
 const SOURCE_OPTIONS = [
   { value: 'page', label: 'This app' },
-  { value: 'navidrome', label: 'My Navidrome account' },
+  { value: 'server', label: 'My account' },
 ];
 
 const SOURCE_HELP = {
   page: "Uses the history this app logs on this device whenever you listen to something: exact dates, times and habits. It only covers what you've played here since logging started.",
-  navidrome: 'Uses your Navidrome play counts, which include every app you listen from. “All time” is exact; a specific period is approximate (Navidrome only keeps the last play date of each song) and has no listening habits.',
+  server: 'Uses the play counts of the server, which include every app you listen from. “All time” is exact; a specific period is approximate (the server only keeps the last play date of each song) and has no listening habits.',
 };
 
 const toInputDate = (date) => {

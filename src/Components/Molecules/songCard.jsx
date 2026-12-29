@@ -2,7 +2,6 @@ import CoverImage from '../Atoms/generalImage.jsx';
 import Text from '../Atoms/generalText.jsx';
 import TextLink from '../Atoms/generalLink.jsx';
 import { useVideoFor } from '../../hooks/useVideoLibrary.js';
-import { getImageUrl } from '../../services/appDb.js';
 import '../Molecules/songCard.css';
 
 function SongCard({
@@ -22,8 +21,7 @@ function SongCard({
   // Video sections pass the video and show a frame of it; everywhere else the card only gets the badge.
   const matchedVideo = useVideoFor(track);
   const cardVideo = video ?? matchedVideo;
-  // Frame captured locally during video sync, so it costs no network traffic
-  const thumbnail = cardVideo ? getImageUrl(`vthumb:${cardVideo.key}`) : null;
+  const thumbnail = cardVideo?.thumbnail ?? null;
   return (
     <div className={`song-card song-card-${variant}`}>
       {/* Cover: plays the item */}

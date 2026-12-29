@@ -1,8 +1,8 @@
-// Navidrome session store. A plain module rather than a component, so the HTTP clients can read the current
+// Session store. A plain module rather than a component, so the HTTP clients can read the current
 // session without depending on React.
 //
 // Security:
-// - The password is never kept here or in any storage. Only the tokens Navidrome issues at sign-in are
+// - The password is never kept here or in any storage. Only the tokens the server issues at sign-in are
 //   (JWT + Subsonic token/salt).
 // - Sessions live in sessionStorage by default and are cleared with the tab. localStorage is only used
 //   when the user chooses to stay signed in.
@@ -87,12 +87,12 @@ export const startSession = (session) => {
   setState({ session, endReason: null });
 };
 
-// Navidrome renews the JWT periodically; store the new one silently
-export const refreshToken = (token) => {
-  if (!state.session || state.session.token === token) return;
-  const session = { ...state.session, token };
+// Changes details of the open session, such as the role
+export const updateSession = (changes) => {
+  if (!state.session) return;
+  const session = { ...state.session, ...changes };
   persist(session);
-  state = { ...state, session };
+  setState({ ...state, session });
 };
 
 export const endSession = (reason = 'signed_out') => {

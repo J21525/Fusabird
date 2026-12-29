@@ -8,7 +8,7 @@
 // Stores:
 //   kv      key → JSON value  (e.g. "settings:maria", "profiles", "history:maria", "vault:maria")
 //   images  id → Blob         (e.g. "banner:maria", "wallpaper:maria", "vthumb:Artist/Album/Video.mp4")
-//   covers  id → Blob         (Navidrome cover cache, read on demand)
+//   covers  id → Blob         (cover cache, read on demand)
 
 const DB_NAME = 'music-app-db';
 const DB_VERSION = 2;

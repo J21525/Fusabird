@@ -1,0 +1,44 @@
+import { useState } from 'react';
+import SegmentedControl from '../Molecules/SegmentedControl.jsx';
+import SettingRow from '../Molecules/SettingRow.jsx';
+import VideoSyncPanel from './VideoSyncPanel.jsx';
+import { updateVideos } from '../../services/adminService.js';
+import { refreshVideoIndex } from '../../services/musicVideoService.js';
+import { useVideoLibrary } from '../../hooks/useVideoLibrary.js';
+import '../Organisms/AdminPanels.css';
+
+const MATCHING_OPTIONS = [
+  { value: 'exact', label: 'Exact' },
+  { value: 'flexible', label: 'Flexible' },
+];
+
+// Video options that apply to everyone
+function VideoAdminPanel() {
+  const { index } = useVideoLibrary();
+  const [error, setError] = useState('');
+
+  const handleMatching = async (matching) => {
+    setError('');
+    try {
+      await updateVideos({ matching });
+      await refreshVideoIndex();
+    } catch (caught) {
+      setError(caught.message);
+    }
+  };
+
+  return (
+    <div className="admin-panel">
+      <VideoSyncPanel />
+      <SettingRow
+        title="Video matching"
+        description="Exact: artist and title must be the same as the song's (including parentheses, “Remastered”, “Take”...) and the album must match the folder. Flexible: ignores those details to find more videos. It applies to every user."
+      >
+        <SegmentedControl label="Video matching" options={MATCHING_OPTIONS} value={index?.matching ?? 'exact'} onChange={handleMatching} />
+      </SettingRow>
+      {error && <p className="admin-status is-error" role="alert">{error}</p>}
+    </div>
+  );
+}
+
+export default VideoAdminPanel;

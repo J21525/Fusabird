@@ -5,8 +5,10 @@ mod db;
 mod library;
 mod media;
 mod navidrome;
+mod profile;
 mod scan;
 mod subsonic;
+mod videos;
 mod web;
 
 use std::{env, fs, io, path::Path, sync::Arc};
@@ -15,7 +17,7 @@ use anyhow::{Context, Result, bail};
 
 const USAGE: &str = "Usage:
   mixvault                              Start the server
-  mixvault user <name> [--admin]        Create a user or change their password (read from standard input)
+  mixvault reset-password <name>        Set a user's password (read from standard input)
   mixvault import-navidrome <file>      Import users, plays, favorites and playlists from a navidrome.db";
 
 /// The first start needs an administrator: from the environment, or with a generated password shown once.
@@ -25,10 +27,10 @@ fn ensure_admin(conn: &mut db::Connection) -> Result<()> {
     }
     let username = env::var("ADMIN_USERNAME").ok().filter(|value| !value.is_empty()).unwrap_or_else(|| "admin".into());
     match env::var("ADMIN_PASSWORD").ok().filter(|value| !value.is_empty()) {
-        Some(password) => auth::set_password(conn, &username, &password, true).context("ADMIN_PASSWORD"),
+        Some(password) => auth::create_user(conn, &username, &password, true).map(drop).context("ADMIN_PASSWORD"),
         None => {
             let password = db::random_hex::<9>();
-            auth::set_password(conn, &username, &password, true)?;
+            auth::create_user(conn, &username, &password, true)?;
             println!("\n  First start: administrator created\n  Username: {username}\n  Password: {password}\n");
             Ok(())
         }
@@ -47,11 +49,14 @@ async fn main() -> Result<()> {
     let args: Vec<String> = env::args().skip(1).collect();
     match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         [] => {}
-        ["user", name] | ["user", name, "--admin"] => {
+        // Users are created in the administration page. This is the way back in for a locked out administrator.
+        ["reset-password", name] => {
             let mut password = String::new();
             io::stdin().read_line(&mut password)?;
-            auth::set_password(&mut *pool.get()?, name, password.trim_end_matches(['\r', '\n']), args.len() == 3)?;
-            println!("Saved user {name}");
+            if !auth::change_password(&mut *pool.get()?, name, password.trim_end_matches(['\r', '\n']), None)? {
+                bail!("there is no user called {name}");
+            }
+            println!("Password changed for {name}");
             return Ok(());
         }
         ["import-navidrome", file] => {

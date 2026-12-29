@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import App from './App.jsx';
 import { APP_NAME } from './config/appInfo.js';
+import AccountGate from './Components/Organisms/AccountGate.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import AccountProviders from './context/AccountProviders.jsx';
 import { useAuth } from './hooks/useAuth.js';
@@ -24,9 +25,11 @@ function AppShell() {
   if (!session) return <LoginPage />;
 
   return (
-    <AccountProviders key={getAccountId(session.username)}>
-      <App />
-    </AccountProviders>
+    <AccountGate key={getAccountId(session.username)}>
+      <AccountProviders>
+        <App />
+      </AccountProviders>
+    </AccountGate>
   );
 }
 

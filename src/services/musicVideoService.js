@@ -1,106 +1,32 @@
-import { MUSIC_VIDEOS_URL, VIDEO_EXTENSIONS } from '../config/musicVideos.js';
-import { dbDelete, dbGet, dbSet } from './appDb.js';
+import { MUSIC_VIDEOS_URL } from '../config/musicVideos.js';
 import { buildVideoIndex, parseVideoPath } from '../utils/musicVideoMatching.js';
+import { apiClient } from './apiClient.js';
+import { queryClient } from './queryClient.js';
 
-// Video catalog. /MusicVideos is walked (Artist → Album → files) by reading nginx's JSON "autoindex" (or the Vite
-// plugin's): [{ name, type: 'file'|'directory', mtime, size }]. Only folders are requested, never the videos.
-// The scan is manual ("Sync videos"); its result is kept in the local database and used from then on.
+// Video catalog. The server finds the videos when it scans the library, and keeps with each one what administrators
+// have prepared: automatic sync, manual adjustment, duration and thumbnail.
 
-const CATALOG_KEY = 'video-catalog';
-const WALK_CONCURRENCY = 6;
-const MAX_DEPTH = 3; // Artist / Album / (disc) / file
+const encodePath = (path) => path.split('/').map(encodeURIComponent).join('/');
+const fileUrl = (path) => `${MUSIC_VIDEOS_URL}/${encodePath(path)}`;
 
-const dirUrl = (segments) =>
-  `${MUSIC_VIDEOS_URL}/${segments.map((segment) => encodeURIComponent(segment)).join('/')}${segments.length ? '/' : ''}`;
+const toEntry = ({ path, size, mtime, hasLite, thumbnail, ...details }) => ({
+  ...parseVideoPath(path.split('/'), { mtime, size }),
+  ...details,
+  url: fileUrl(path),
+  liteUrl: hasLite ? fileUrl(path.replace(/\.mp4$/i, '.lite.mp4')) : undefined,
+  // The version makes browsers fetch the image again when it changes
+  thumbnail: thumbnail ? `${MUSIC_VIDEOS_URL}/.thumbnails/${encodePath(path)}?v=${thumbnail}` : null,
+});
 
-const fetchDirectory = async (segments) => {
-  try {
-    const response = await fetch(dirUrl(segments), { headers: { Accept: 'application/json' }, cache: 'no-cache' });
-    if (!response.ok) return [];
-    const list = await response.json();
-    return Array.isArray(list) ? list.filter((item) => typeof item?.name === 'string') : [];
-  } catch {
-    return [];
-  }
+const loadIndex = async () => {
+  const { data } = await apiClient.get('/videos');
+  return { ...buildVideoIndex(data.videos.map(toEntry)), matching: data.matching };
 };
 
-const isVideoFile = (name) => VIDEO_EXTENSIONS.includes(name.split('.').pop().toLowerCase());
+// One query for the whole app. It is refetched by "Reload data", like the rest of the library.
+export const VIDEO_INDEX_QUERY = { queryKey: ['videos'], queryFn: loadIndex, staleTime: Infinity, gcTime: Infinity };
 
-const LITE_PATTERN = /\.lite(\.[^./]+)$/i;
-const withoutExtension = (path) => path.join('/').replace(/\.[^./]+$/, '');
+// Null if the catalog can't be loaded: the app works the same without videos
+export const getVideoIndex = () => queryClient.fetchQuery(VIDEO_INDEX_QUERY).catch(() => null);
 
-// Walks the folders with at most 6 concurrent requests
-const walkLibrary = async () => {
-  const found = [];
-  const queue = [[]];
-
-  const worker = async () => {
-    while (queue.length > 0) {
-      const segments = queue.shift();
-      const items = await fetchDirectory(segments);
-      items.forEach((item) => {
-        if (item.type === 'directory') {
-          if (segments.length < MAX_DEPTH) queue.push([...segments, item.name]);
-        } else if (isVideoFile(item.name)) {
-          const path = [...segments, item.name];
-          found.push({
-            ...parseVideoPath(path, { mtime: Date.parse(item.mtime) || 0, size: Number(item.size) || 0 }),
-            url: `${MUSIC_VIDEOS_URL}/${path.map((segment) => encodeURIComponent(segment)).join('/')}`,
-          });
-        }
-      });
-    }
-  };
-
-  await Promise.all(Array.from({ length: WALK_CONCURRENCY }, worker));
-
-  // "Title.lite.mp4" is the lite version of "Title.mp4": it is linked to the original, not listed separately
-  const originals = new Map();
-  const lites = [];
-  found.forEach((entry) => {
-    if (LITE_PATTERN.test(entry.fileName)) lites.push(entry);
-  });
-  found.forEach((entry) => {
-    if (!LITE_PATTERN.test(entry.fileName)) originals.set(withoutExtension(entry.path), entry);
-  });
-  lites.forEach((lite) => {
-    const baseName = lite.fileName.replace(LITE_PATTERN, '');
-    const original = originals.get([...lite.path.slice(0, -1), baseName].join('/'));
-    if (original) original.liteUrl = lite.url;
-  });
-  return [...originals.values()];
-};
-
-let indexPromise = null;
-
-// Scans the video folder and stores the catalog. Only called from "Sync videos" (Statistics → Library).
-export const refreshVideoCatalog = async () => {
-  const entries = await walkLibrary();
-  dbSet(CATALOG_KEY, { fetchedAt: Date.now(), entries });
-  indexPromise = null; // rebuild the index from the new catalog next time
-  return entries;
-};
-
-export const getCatalogInfo = () => {
-  const cached = dbGet(CATALOG_KEY);
-  return { fetchedAt: cached?.fetchedAt ?? null, count: cached?.entries?.length ?? 0 };
-};
-
-// Search index, built once per session from the stored catalog. Empty when there is no catalog.
-export const getVideoIndex = () => {
-  if (!indexPromise) indexPromise = Promise.resolve(buildVideoIndex(dbGet(CATALOG_KEY)?.entries ?? []));
-  return indexPromise;
-};
-
-/* Manual sync adjustment (per file, on this device) */
-
-export const VIDEO_OFFSETS_KEY = 'video-offsets';
-
-export const readVideoAdjust = (key) => dbGet(VIDEO_OFFSETS_KEY)?.[key] ?? 0;
-
-export const saveVideoAdjust = (key, seconds) => {
-  const offsets = { ...(dbGet(VIDEO_OFFSETS_KEY) ?? {}) };
-  if (seconds === 0) delete offsets[key];
-  else offsets[key] = Math.round(seconds * 10) / 10;
-  dbSet(VIDEO_OFFSETS_KEY, offsets);
-};
+export const refreshVideoIndex = () => queryClient.fetchQuery({ ...VIDEO_INDEX_QUERY, staleTime: 0 });

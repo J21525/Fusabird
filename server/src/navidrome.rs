@@ -388,7 +388,7 @@ mod tests {
         let (pool, source) = (library(dir.path()), navidrome(dir.path()));
         let before = fs::read(&source).unwrap();
         let mut conn = pool.get().unwrap();
-        auth::set_password(&mut conn, "ana", "correct horse", false).unwrap();
+        auth::create_user(&conn, "ana", "correct horse", false).unwrap();
 
         let report = import(&mut conn, &source, dir.path()).unwrap();
         assert_eq!((report.songs, &report.unmatched[..]), (2, &["/music/Other/01.mp3".to_owned()][..]));

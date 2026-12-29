@@ -2,10 +2,10 @@ import { getRecentlyPlayedSongs } from './musicService.js';
 import { readHistory, readPlaylistActivity } from '../utils/listeningHistory.js';
 
 // Recent user activity, from two sources:
-//  - Navidrome: last play date of each song (includes other apps)
+//  - The server: last play date of each song (includes other apps)
 //  - This app: every logged play, with its date, and every playlist played
 export const loadActivity = async () => {
-  const navidromeSongs = await getRecentlyPlayedSongs(100).catch(() => []);
+  const serverSongs = await getRecentlyPlayedSongs(100).catch(() => []);
   const history = readHistory();
 
   const songs = new Map();
@@ -14,7 +14,7 @@ export const loadActivity = async () => {
     if (!current || entry.ts > current.ts) songs.set(id, { ...entry, plays: (current?.plays ?? 0) });
   };
 
-  navidromeSongs.forEach((song) =>
+  serverSongs.forEach((song) =>
     keepNewest(song.id, {
       ts: Date.parse(song.playDate) || 0,
       song: {

@@ -5,23 +5,21 @@ import TextField from '../Atoms/generalTextField.jsx';
 import ProfileAvatar from '../Atoms/ProfileAvatar.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
 import PasswordField from '../Molecules/PasswordField.jsx';
-import ProfileFields from '../Molecules/ProfileFields.jsx';
 import LoginSkeleton from '../Molecules/LoginSkeleton.jsx';
-import { DEFAULT_AVATAR_ID, GUEST_CREDENTIALS } from '../../config/authConfig.js';
-import { validateDisplayName, validatePassword, validateUsername } from '../../utils/credentialRules.js';
+import { GUEST_CREDENTIALS } from '../../config/authConfig.js';
+import { validatePassword, validateUsername } from '../../utils/credentialRules.js';
 import { useHasVault } from '../../hooks/useHasVault.js';
 import { MIN_VAULT_SECRET_LENGTH, isVaultAvailable } from '../../utils/vault.js';
 import '../Organisms/LoginForm.css';
 
 // Sign-in form with three modes:
 // - "existing": saved profile, only asks for the password (never stored)
-// - "new": username, password and profile details
+// - "new": another account of the server, with username and password
 // - "guest": fixed guest credentials, prefilled and read-only
 function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(false);
-  const [look, setLook] = useState({ displayName: '', avatarId: DEFAULT_AVATAR_ID, customImage: null });
   const [errors, setErrors] = useState({});
   const [saveVault, setSaveVault] = useState(false);
   const [vaultSecret, setVaultSecret] = useState('');
@@ -59,7 +57,6 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
           : '',
       username: isExisting ? '' : validateUsername(username),
       password: validatePassword(password),
-      displayName: isExisting ? '' : validateDisplayName(look.displayName),
     };
     setErrors(nextErrors);
     if (Object.values(nextErrors).some(Boolean)) return;
@@ -69,7 +66,6 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
       password,
       remember,
       vaultSecret: saveVault ? vaultSecret : undefined,
-      ...(isExisting ? {} : look),
     };
     // Secrets are cleared from the form as soon as they are submitted, whatever the outcome
     setPassword('');
@@ -88,9 +84,9 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
   return (
     <form className="login-form" onSubmit={handleSubmit} noValidate>
       <div className="login-form-header">
-        <IconButton icon="chevron-left" label="Back to profiles" onClick={onBack} />
+        <IconButton icon="chevron-left" label="Back to accounts" onClick={onBack} />
         <Text
-          text={isGuest ? 'Continue as guest' : isExisting ? `Hi, ${profile.displayName}` : 'Add account'}
+          text={isGuest ? 'Continue as guest' : isExisting ? `Hi, ${profile.username}` : 'Sign in'}
           variant="section"
         />
       </div>
@@ -98,7 +94,7 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
       {isExisting && (
         <div className="login-form-profile">
           <ProfileAvatar avatarId={profile.avatarId} customImage={profile.customImage} name="" size={72} />
-          <Text text="Enter your Navidrome password to continue." />
+          <Text text="Enter your password to continue." />
         </div>
       )}
 
@@ -106,15 +102,7 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
         <Text text="The guest credentials are prefilled and can't be changed." />
       )}
 
-      {mode === 'new' && (
-        <ProfileFields
-          displayName={look.displayName}
-          avatarId={look.avatarId}
-          customImage={look.customImage}
-          nameError={errors.displayName}
-          onChange={(changes) => setLook((current) => ({ ...current, ...changes }))}
-        />
-      )}
+      {mode === 'new' && <Text text="Accounts are created by the server's administrator. Ask them if you don't have one." />}
 
       <TextField
         id="login-username"
@@ -140,7 +128,7 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
             autoFocus
           />
           <button type="button" className="login-form-link" onClick={() => setUsePassword(true)}>
-            Use my Navidrome password
+            Use my password
           </button>
         </>
       ) : (

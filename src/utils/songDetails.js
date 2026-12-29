@@ -1,4 +1,4 @@
-// Turns a full track record, as returned by Navidrome, into readable sections covering all of its data.
+// Turns a full track record, as returned by the server, into readable sections covering all of its data.
 // Anything outside a known group goes to "Other data", so no field is lost if the server adds more later.
 import { formatTime } from './formatTime.js';
 
@@ -93,7 +93,7 @@ const formatScalar = (key, value) => {
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
   if (typeof value === 'string' && ISO_DATE_PATTERN.test(value)) {
     const date = new Date(value);
-    // Navidrome uses 0001-01-01 for "never", which makes no sense as a date
+    // The server uses 0001-01-01 for "never", which makes no sense as a date
     return date.getFullYear() <= 1 ? null : date.toLocaleString('en');
   }
   if (typeof value === 'string' && DATE_KEY_PATTERN.test(name) && !Number.isNaN(Date.parse(value))) {

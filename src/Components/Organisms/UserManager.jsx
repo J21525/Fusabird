@@ -142,6 +142,7 @@ function UserManager() {
                 <div className="admin-user-text">
                   <span className="admin-user-name">
                     {user.username}
+                    {user.alias && <span className="admin-user-alias">{user.alias}</span>}
                     {isSelf && <span className="admin-tag">You</span>}
                     {user.isAdmin && <span className="admin-tag">Administrator</span>}
                   </span>

@@ -4,19 +4,21 @@ import EmptyState from '../Components/Molecules/EmptyState.jsx';
 import SegmentedControl from '../Components/Molecules/SegmentedControl.jsx';
 import LibraryScanPanel from '../Components/Organisms/LibraryScanPanel.jsx';
 import UserManager from '../Components/Organisms/UserManager.jsx';
+import VideoAdminPanel from '../Components/Organisms/VideoAdminPanel.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 
 const TABS = [
   { value: 'users', label: 'Users' },
   { value: 'library', label: 'Library' },
+  { value: 'videos', label: 'Videos' },
 ];
 
-// Only for administrators of the built-in server. Hiding it is a courtesy: the server checks the role on every request.
+// Only for administrators. Hiding it is a courtesy: the server checks the role on every request.
 function AdminPage() {
   const { isServerAdmin } = useAuth();
   const [tab, setTab] = useState('users');
 
-  if (!isServerAdmin) return <EmptyState message="Only administrators of a MixVault server can open this page." />;
+  if (!isServerAdmin) return <EmptyState message="Only administrators can open this page." />;
 
   return (
     <section>
@@ -27,7 +29,9 @@ function AdminPage() {
         <SegmentedControl label="Administration sections" options={TABS} value={tab} onChange={setTab} />
       </div>
 
-      {tab === 'users' ? <UserManager /> : <LibraryScanPanel />}
+      {tab === 'users' && <UserManager />}
+      {tab === 'library' && <LibraryScanPanel />}
+      {tab === 'videos' && <VideoAdminPanel />}
     </section>
   );
 }

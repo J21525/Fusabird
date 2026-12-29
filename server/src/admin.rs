@@ -14,9 +14,9 @@ const MAX_PASSWORD: usize = 256;
 #[derive(Debug, PartialEq)]
 pub struct Rejection(pub StatusCode, pub &'static str);
 
-type Outcome = Result<Result<Value, Rejection>>;
+pub type Outcome = Result<Result<Value, Rejection>>;
 
-fn reject(status: StatusCode, code: &'static str) -> Outcome {
+pub fn reject(status: StatusCode, code: &'static str) -> Outcome {
     Ok(Err(Rejection(status, code)))
 }
 
@@ -27,15 +27,16 @@ pub fn valid_password(password: &str) -> bool {
 pub fn list_users(conn: &Connection) -> Result<Value> {
     let users = conn
         .prepare(
-            "SELECT u.id, u.username, u.is_admin, u.password_hash LIKE '$argon2%', u.created_at, count(a.item_id),
+            "SELECT u.id, u.username, u.is_admin, u.password_hash LIKE '$argon2%', u.created_at, coalesce(p.alias, ''),
                     coalesce(sum(a.play_count), 0), max(a.last_played)
-             FROM users u LEFT JOIN annotations a ON a.user_id = u.id AND a.item_type = 'song'
+             FROM users u LEFT JOIN profiles p ON p.user_id = u.id
+             LEFT JOIN annotations a ON a.user_id = u.id AND a.item_type = 'song'
              GROUP BY u.id ORDER BY u.username COLLATE NOCASE",
         )?
         .query_map([], |row| {
             Ok(json!({
                 "id": row.get::<_, String>(0)?, "username": row.get::<_, String>(1)?, "isAdmin": row.get::<_, bool>(2)?,
-                "hasPassword": row.get::<_, bool>(3)?, "createdAt": row.get::<_, i64>(4)?, "plays": row.get::<_, i64>(6)?,
+                "hasPassword": row.get::<_, bool>(3)?, "createdAt": row.get::<_, i64>(4)?, "alias": row.get::<_, String>(5)?, "plays": row.get::<_, i64>(6)?,
                 "lastPlayed": row.get::<_, Option<i64>>(7)?,
             }))
         })?

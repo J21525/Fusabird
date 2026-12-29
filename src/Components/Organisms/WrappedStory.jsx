@@ -4,9 +4,10 @@ import IconButton from '../Atoms/generalIconButton.jsx';
 import LazyImage from '../Atoms/generalLazyImage.jsx';
 import Skeleton from '../Atoms/generalSkeleton.jsx';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
+import { profileName } from '../../utils/profileStorage.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { loadWrappedPlays } from '../../services/statsService.js';
-import { getCoverArtUrl } from '../../services/navidromeClient.js';
+import { getCoverArtUrl } from '../../services/subsonicClient.js';
 import { decadeLabel } from '../../config/mixCatalog.js';
 import { downloadWrappedImage } from '../../utils/wrappedImage.js';
 import {
@@ -254,8 +255,8 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
 };
 
 const SOURCE_NOTES = {
-  'navidrome-approx': 'Approximate: based on the last play date kept by Navidrome (each song counts once).',
-  navidrome: 'Data from your Navidrome account.',
+  'server-approx': 'Approximate: based on the last play date kept by the server (each song counts once).',
+  server: 'Data from your account.',
   page: "Data from this app's history.",
 };
 
@@ -276,7 +277,7 @@ function WrappedStory({ period, onClose }) {
   const progressRef = useRef(0);
   const holdTimerRef = useRef(null);
 
-  const name = activeProfile?.displayName ?? 'You';
+  const name = activeProfile ? profileName(activeProfile) : 'You';
   const summary = data ? summarizePlays(data.plays, 10) : null;
   // Times of day are only reliable with this app's own history
   const habits = data?.source === 'page' ? summarizeHabits(data.plays) : null;
@@ -387,7 +388,7 @@ function WrappedStory({ period, onClose }) {
         <p className="wrapped-text">
           {period.source === 'page'
             ? 'This app logs your plays from the moment you start using it. Try “All time”, another source, or listen to something and come back later.'
-            : 'Navidrome has no plays for your account in this period. Try “All time” or another source.'}
+            : 'There are no plays for your account in this period. Try “All time” or another source.'}
         </p>
       </>
     );

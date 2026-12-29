@@ -31,6 +31,12 @@ pub struct User {
     pub is_admin: bool,
 }
 
+impl User {
+    pub fn is_guest(&self) -> bool {
+        self.username.eq_ignore_ascii_case(GUEST_USERNAME)
+    }
+}
+
 pub struct Session {
     pub user: User,
     pub token: String,
@@ -74,14 +80,6 @@ fn verify(password: &str, hash: &str) -> bool {
     PasswordHash::new(hash).is_ok_and(|hash| Argon2::default().verify_password(password.as_bytes(), &hash).is_ok())
 }
 
-/// Creates the user, or changes the password and closes the open sessions if it already exists.
-pub fn set_password(conn: &mut Connection, username: &str, password: &str, admin: bool) -> Result<()> {
-    if !create_user(conn, username, password, admin)? {
-        change_password(conn, username, password, None)?;
-    }
-    Ok(())
-}
-
 /// Returns `false` if the username is taken.
 pub fn create_user(conn: &Connection, username: &str, password: &str, admin: bool) -> Result<bool> {
     anyhow::ensure!(!username.trim().is_empty(), "the username can't be empty");
@@ -94,18 +92,18 @@ pub fn create_user(conn: &Connection, username: &str, password: &str, admin: boo
     Ok(created == 1)
 }
 
-/// Closes the user's sessions, except `keep` (a bearer token).
-pub fn change_password(conn: &mut Connection, username: &str, password: &str, keep: Option<&str>) -> Result<()> {
+/// Closes the user's sessions, except `keep` (a bearer token). Returns `false` if there is no such user.
+pub fn change_password(conn: &mut Connection, username: &str, password: &str, keep: Option<&str>) -> Result<bool> {
     ensure_length(password)?;
     let hash = hash_password(password)?;
     let tx = conn.transaction()?;
-    tx.execute("UPDATE users SET password_hash = ?2 WHERE username = ?1", params![username.trim(), hash])?;
+    let changed = tx.execute("UPDATE users SET password_hash = ?2 WHERE username = ?1", params![username.trim(), hash])?;
     tx.execute(
         "DELETE FROM sessions WHERE user_id = (SELECT id FROM users WHERE username = ?1) AND token_hash <> ?2",
         params![username.trim(), keep.map(sha256).unwrap_or_default()],
     )?;
     tx.commit()?;
-    Ok(())
+    Ok(changed == 1)
 }
 
 fn ensure_length(password: &str) -> Result<()> {

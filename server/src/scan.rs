@@ -431,11 +431,13 @@ fn scan_videos(conn: &mut Connection, videos_dir: &Path, report: &mut Report) ->
             tx.execute("DELETE FROM videos WHERE path = ?1", [path])?;
         }
     }
+    // `Title.lite.mp4` is the light version of `Title.mp4`, not another video.
+    let lites: HashSet<&str> = files.iter().filter_map(|file| file.path.strip_suffix(".lite.mp4")).collect();
     for file in files.iter().filter(|file| !file.path.to_lowercase().ends_with(".lite.mp4")) {
         let (title, artist, album) = video_names(&file.path);
         tx.prepare_cached(
-            "INSERT INTO videos (id, path, title, artist, album, size, mtime, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
-             ON CONFLICT (path) DO UPDATE SET size = excluded.size, mtime = excluded.mtime",
+            "INSERT INTO videos (id, path, title, artist, album, size, mtime, created_at, has_lite) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+             ON CONFLICT (path) DO UPDATE SET size = excluded.size, mtime = excluded.mtime, has_lite = excluded.has_lite",
         )?
         .execute(params![
             format!("vi-{}", random_hex::<11>()),
@@ -445,7 +447,8 @@ fn scan_videos(conn: &mut Connection, videos_dir: &Path, report: &mut Report) ->
             album,
             file.size,
             file.mtime,
-            now_ms()
+            now_ms(),
+            file.path.strip_suffix(".mp4").is_some_and(|stem| lites.contains(stem))
         ])?;
         report.videos += 1;
     }

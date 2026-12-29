@@ -1,7 +1,7 @@
 import { dbDelete, dbGet, dbSet } from '../services/appDb.js';
 import { createGuard } from './loginGuard.js';
 
-// Quick-access passcode: stores the Navidrome password encrypted in the local database, so the user can sign in
+// Quick-access passcode: stores the account password encrypted in the local database, so the user can sign in
 // with a shorter secret. Optional.
 //
 // Security: the password is never stored in plain text. It is encrypted with AES-256-GCM using a key derived from the

@@ -1,11 +1,12 @@
 import ProfileAvatar from '../Atoms/ProfileAvatar.jsx';
 import Icon from '../Atoms/generalIcon.jsx';
+import { profileName } from '../../utils/profileStorage.js';
 import '../Molecules/ProfileCard.css';
 
 // Profile card: large picture with the name underneath.
-// isAdd draws the "+" tile used to add an account.
+// isAdd draws the "+" tile used to sign in with another account.
 function ProfileCard({ profile, label, isAdd = false, isEditing = false, isSelected = false, onSelect }) {
-  const name = isAdd ? label : profile.displayName;
+  const name = isAdd ? label : profileName(profile);
 
   return (
     <li className="profile-card-item">
@@ -13,7 +14,7 @@ function ProfileCard({ profile, label, isAdd = false, isEditing = false, isSelec
         type="button"
         className={`profile-card${isSelected ? ' is-selected' : ''}`}
         onClick={onSelect}
-        aria-label={isEditing && !isAdd ? `Edit profile ${name}` : name}
+        aria-label={isEditing && !isAdd ? `Manage ${name}` : name}
       >
         <span className="profile-card-image">
           {isAdd ? (
@@ -30,7 +31,9 @@ function ProfileCard({ profile, label, isAdd = false, isEditing = false, isSelec
           )}
         </span>
         <span className="profile-card-name">{name}</span>
-        {!isAdd && profile.isGuest && <span className="profile-card-note">No account needed</span>}
+        {!isAdd && (profile.isGuest || profile.alias) && (
+          <span className="profile-card-note">{profile.isGuest ? 'No account needed' : profile.alias}</span>
+        )}
       </button>
     </li>
   );

@@ -1,6 +1,6 @@
 // Failed attempt throttling on this device. A courtesy barrier that doesn't replace the server's own protection:
 // after 5 consecutive failures it locks for increasing periods.
-// Used for the Navidrome password and, separately, for the quick-access passcode.
+// Used for the account password and, separately, for the quick-access passcode.
 
 const FREE_ATTEMPTS = 5;
 const BASE_LOCK_MS = 30_000;

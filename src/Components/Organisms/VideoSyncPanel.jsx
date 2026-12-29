@@ -4,8 +4,8 @@ import Button from '../Atoms/generalbutton.jsx';
 import StatCard from '../Molecules/StatCard.jsx';
 import { useVideoLibrary } from '../../hooks/useVideoLibrary.js';
 import { cancelVideoSyncWork, runVideoSync } from '../../plugins/videoSync/index.js';
-import { getCatalogInfo } from '../../services/musicVideoService.js';
-import { readSyncMap, summarizeVideos } from '../../services/videoSyncStore.js';
+import { refreshVideoIndex } from '../../services/musicVideoService.js';
+import { summarizeVideos } from '../../services/videoSyncStore.js';
 import { formatDuration } from '../../utils/statsAggregation.js';
 import { relativeTime } from '../../utils/timeLabels.js';
 import '../Organisms/VideoSyncPanel.css';
@@ -22,19 +22,16 @@ const PHASE_LABELS = { scan: 'Looking for videos', probe: 'Reading durations and
 
 const number = (value) => value.toLocaleString('en');
 
-// "Music videos" panel in Statistics → Library: video count, total duration and the sync action
+// Administration → Videos: video count, total duration and the sync action
 function VideoSyncPanel() {
-  const { index, refreshIndex } = useVideoLibrary();
+  const { index } = useVideoLibrary();
   const [progress, setProgress] = useState(null);
   const [isRunning, setIsRunning] = useState(false);
   const [message, setMessage] = useState('');
-  const [, setRevision] = useState(0); // bumped whenever the plugin saves something, to re-read the data
   const abortRef = useRef(null);
 
   const entries = index?.entries ?? [];
   const summary = summarizeVideos(entries);
-  const syncMap = readSyncMap();
-  const catalog = getCatalogInfo();
 
   const start = async (mode) => {
     const controller = new AbortController();
@@ -45,11 +42,7 @@ function VideoSyncPanel() {
       const result = await runVideoSync({
         mode,
         signal: controller.signal,
-        onProgress: (event) => {
-          setProgress(event);
-          if (event.changed) setRevision((value) => value + 1);
-        },
-        onCatalogChanged: refreshIndex,
+        onProgress: setProgress,
       });
       setMessage(`Done: ${result.analyzed} analyzed, ${result.ok} synced, ${result.low} low confidence, ${result.noSong} without a song, ${result.failed} failed.`);
     } catch (error) {
@@ -58,12 +51,12 @@ function VideoSyncPanel() {
       cancelVideoSyncWork();
       setIsRunning(false);
       setProgress(null);
-      setRevision((value) => value + 1);
+      refreshVideoIndex().catch(() => {});
     }
   };
 
   const percent = progress?.total ? Math.round((progress.index / progress.total) * 100) : null;
-  const problems = entries.filter((entry) => ['low', 'failed', 'no-song'].includes(syncMap[entry.key]?.status));
+  const problems = entries.filter((entry) => ['low', 'failed', 'no-song'].includes(entry.sync?.status));
 
   return (
     <section className="video-sync-panel">
@@ -83,9 +76,9 @@ function VideoSyncPanel() {
 
       <Text
         text={
-          catalog.fetchedAt
-            ? `Last sync: ${relativeTime(catalog.fetchedAt)}. The app doesn't look for new videos on its own: press “Sync videos” after adding files.`
-            : 'No videos have been indexed yet. Press “Sync videos” to scan the MusicVideos folder.'
+          summary.lastSync
+            ? `Last sync: ${relativeTime(summary.lastSync)}. New videos appear with each library scan; press “Sync videos” to align them with their songs and create their thumbnails.`
+            : 'Press “Sync videos” to align the videos with their songs and create their thumbnails.'
         }
       />
 
@@ -115,7 +108,7 @@ function VideoSyncPanel() {
           <Text text="Videos that need attention" variant="song" />
           <ul>
             {problems.map((entry) => {
-              const record = syncMap[entry.key];
+              const record = entry.sync;
               return (
                 <li key={entry.key}>
                   <span className="video-sync-problem-name">{entry.path.join(' / ')}</span>
@@ -128,7 +121,7 @@ function VideoSyncPanel() {
         </div>
       )}
 
-      <Text text="The analysis compares each video's audio with its song in Navidrome (it runs in your browser) and stores the offset and speed. Videos aren't played during the process." />
+      <Text text="The analysis compares each video's audio with its song and saves the offset and speed for every user. It runs in this browser, so keep the page open until it finishes." />
     </section>
   );
 }

@@ -3,7 +3,7 @@ import { PlaybackContext } from './PlaybackContext.js';
 import { usePlayer } from '../hooks/usePlayer.js';
 import { useSettings } from '../hooks/useSettings.js';
 import { getRandomSongs, scrobbleSong } from '../services/musicService';
-import { getStreamUrl } from '../services/navidromeClient';
+import { getStreamUrl } from '../services/subsonicClient';
 import { mapSongToTrack } from '../utils/mappers.js';
 import { getTranscodeRule } from '../config/transcodingOptions.js';
 import { recordPlay } from '../utils/listeningHistory.js';

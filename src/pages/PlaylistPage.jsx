@@ -12,7 +12,7 @@ import { useRemoteData } from '../hooks/useRemoteData.js';
 import { useLibrary } from '../hooks/useLibrary.js';
 import { useSongList } from '../hooks/useSongList.js';
 import { deletePlaylist, getPlaylistDetails, removeSongFromPlaylist } from '../services/musicService.js';
-import { getCoverArtUrl } from '../services/navidromeClient.js';
+import { getCoverArtUrl } from '../services/subsonicClient.js';
 import { formatDuration } from '../utils/formatTime.js';
 
 // The key combines the id and the playlists version, so it refetches after every change

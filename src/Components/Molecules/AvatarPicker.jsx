@@ -5,7 +5,7 @@ import { AVATAR_GROUPS } from '../../config/avatarOptions.js';
 import { imageFileToAvatar } from '../../utils/profileStorage.js';
 import '../Molecules/AvatarPicker.css';
 
-// Avatar picker: grouped illustrations or an uploaded photo (kept on this device only)
+// Avatar picker: grouped illustrations or an uploaded photo
 function AvatarPicker({ avatarId, customImage, onChange }) {
   const fileInputRef = useRef(null);
   const [uploadError, setUploadError] = useState('');

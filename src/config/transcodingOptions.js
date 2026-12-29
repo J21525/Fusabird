@@ -1,7 +1,7 @@
 // Transcoding: the server converts audio to a lighter format before sending it.
 // It can be limited to certain file types (FLAC and WAV are heavy, for instance; MP3 rarely needs it).
 
-// "suffixes" are the extensions Navidrome reports for each track
+// "suffixes" are the extensions the server reports for each track
 export const TRANSCODE_FILE_TYPES = [
   { id: 'flac', label: 'FLAC', note: 'Lossless', suffixes: ['flac'] },
   { id: 'wav', label: 'WAV / AIFF', note: 'Uncompressed', suffixes: ['wav', 'aiff', 'aif'] },

@@ -10,7 +10,7 @@ import '../pages/LoginPage.css';
 
 // Sign-in screen. Views: select | existing | new | guest | edit
 function LoginPage() {
-  const { profiles, endReason, signIn, signInWithVault, removeVault, signInAsGuest, updateProfile, forgetProfile } = useAuth();
+  const { profiles, endReason, signIn, signInWithVault, removeVault, signInAsGuest, forgetProfile } = useAuth();
   const [view, setView] = useState({ name: 'select' });
   const [isEditing, setIsEditing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -117,10 +117,6 @@ function LoginPage() {
             profile={selectedProfile}
             onRemoveVault={() => removeVault(selectedProfile.accountId)}
             onBack={() => goTo({ name: 'select' })}
-            onSave={(changes) => {
-              updateProfile(selectedProfile.accountId, changes);
-              goTo({ name: 'select' });
-            }}
             onForget={() => {
               forgetProfile(selectedProfile.accountId);
               goTo({ name: 'select' });

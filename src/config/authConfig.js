@@ -5,7 +5,7 @@ export const GUEST_CREDENTIALS = Object.freeze({ username: 'guess', password: 'd
 export const GUEST_PROFILE = Object.freeze({
   accountId: 'guess',
   username: GUEST_CREDENTIALS.username,
-  displayName: 'Guest',
+  alias: '',
   avatarId: 'guest',
   customImage: null,
   bio: '',

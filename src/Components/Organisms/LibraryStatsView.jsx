@@ -2,7 +2,6 @@ import Text from '../Atoms/generalText.jsx';
 import StatCard from '../Molecules/StatCard.jsx';
 import BarList from '../Molecules/BarList.jsx';
 import StatsSkeleton from '../Molecules/StatsSkeleton.jsx';
-import VideoSyncPanel from './VideoSyncPanel.jsx';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { loadLibraryStats } from '../../services/statsService.js';
 import { decadeLabel } from '../../config/mixCatalog.js';
@@ -11,7 +10,7 @@ import '../Organisms/StatsView.css';
 
 const number = (value) => value.toLocaleString('en');
 
-// Library-wide Navidrome statistics (not user specific)
+// Library-wide statistics (not user specific)
 function LibraryStatsView() {
   const { data: stats, isLoading, error } = useRemoteData(loadLibraryStats, null);
 
@@ -70,8 +69,6 @@ function LibraryStatsView() {
           />
         </section>
       </div>
-
-      <VideoSyncPanel />
     </div>
   );
 }

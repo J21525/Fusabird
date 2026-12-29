@@ -1,13 +1,24 @@
+# Project and volume keep the names they had in the 1.x preview, so updating finds the existing data. Don't change them.
+name: mixvault-server
+
 services:
   mixvault:
     build: .
     container_name: mixvault
     restart: unless-stopped
     ports:
-      - "8080:80"
+      - "5068:5068"
     environment:
-      # Navidrome address as seen from this container
-      NAVIDROME_URL: http://192.168.1.215:4533
+      # Only used on the first start. Set the password in .env, which Git ignores; if it is empty, one is generated
+      # and printed in the log.
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      SCAN_INTERVAL_MINUTES: 60
     volumes:
-      # Music videos (read-only): MusicVideos/Artist/Album/Video.mp4
-      - ./MusicVideos:/usr/share/nginx/music-videos:ro
+      - ${MUSIC_DIR:-./Music}:/music:ro
+      - ${VIDEOS_DIR:-./MusicVideos}:/videos:ro
+      - mixvault-data:/data
+
+volumes:
+  mixvault-data:
+    name: mixvault-data

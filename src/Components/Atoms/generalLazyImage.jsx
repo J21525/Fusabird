@@ -4,7 +4,7 @@ import { getCachedCoverUrl, isCoverUrl } from '../../services/coverCache.js';
 import '../Atoms/generalLazyImage.css';
 
 // Image that isn't downloaded until it's about to scroll into view; a skeleton holds its place meanwhile.
-// Navidrome covers go through the local cache (services/coverCache.js), so each one is downloaded once.
+// Covers go through the local cache (services/coverCache.js), so each one is downloaded once.
 function LazyImage({ src, alt = '', className = '' }) {
   const [setNode, isSeen] = useInView();
   const [resolved, setResolved] = useState({ source: null, url: null });

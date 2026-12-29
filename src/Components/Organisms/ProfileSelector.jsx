@@ -3,7 +3,7 @@ import ProfileCard from '../Molecules/ProfileCard.jsx';
 import { GUEST_PROFILE, MAX_PROFILES } from '../../config/authConfig.js';
 import '../Organisms/ProfileSelector.css';
 
-// Profile picker: profiles saved on this device, plus guest and add account
+// Profile picker: profiles saved on this device, plus guest and another account
 function ProfileSelector({ profiles, isEditing, onToggleEditing, onSelectProfile, onAddAccount, onSelectGuest }) {
   const canAdd = profiles.length < MAX_PROFILES;
 
@@ -23,7 +23,7 @@ function ProfileSelector({ profiles, isEditing, onToggleEditing, onSelectProfile
           />
         ))}
         {!isEditing && <ProfileCard profile={GUEST_PROFILE} onSelect={onSelectGuest} />}
-        {!isEditing && canAdd && <ProfileCard isAdd label="Add account" onSelect={onAddAccount} />}
+        {!isEditing && canAdd && <ProfileCard isAdd label="Use another account" onSelect={onAddAccount} />}
       </ul>
 
       {profiles.length > 0 && (

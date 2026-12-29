@@ -4,6 +4,7 @@ import Icon from '../Atoms/generalIcon.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useUi } from '../../hooks/useUi.js';
 import { bannerCss } from '../../utils/banner.js';
+import { profileName } from '../../utils/profileStorage.js';
 import '../Molecules/ProfileMenu.css';
 
 // Top bar profile button: shows who is signed in and gives access to sign-out
@@ -39,7 +40,7 @@ function ProfileMenu() {
         onClick={() => setIsOpen((open) => !open)}
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        aria-label={`Account: ${activeProfile.displayName}`}
+        aria-label={`Account: ${profileName(activeProfile)}`}
       >
         <ProfileAvatar avatarId={activeProfile.avatarId} customImage={activeProfile.customImage} name="" size={34} />
       </button>
@@ -52,8 +53,8 @@ function ProfileMenu() {
           >
             <ProfileAvatar avatarId={activeProfile.avatarId} customImage={activeProfile.customImage} name="" size={44} />
             <div className="profile-menu-names">
-              <strong>{activeProfile.displayName}</strong>
-              <span>{isGuest ? 'Guest session' : `@${activeProfile.username}`}</span>
+              <strong>{profileName(activeProfile)}</strong>
+              {activeProfile.alias && <span>{activeProfile.alias}</span>}
               {activeProfile.bio && <span>{activeProfile.bio}</span>}
             </div>
           </div>

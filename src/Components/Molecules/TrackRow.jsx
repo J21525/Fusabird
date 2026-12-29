@@ -9,7 +9,7 @@ import { getSongCoverUrl } from '../../utils/mappers.js';
 import { formatTime } from '../../utils/formatTime.js';
 import '../Molecules/TrackRow.css';
 
-// song: a song as returned by Navidrome
+// song: a song as returned by the server
 // lead: 'number' (track number) or 'cover'
 function TrackRow({
   song,

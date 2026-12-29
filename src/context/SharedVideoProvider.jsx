@@ -3,13 +3,14 @@ import { SharedVideoContext } from './SharedVideoContext.js';
 import { usePlayback } from '../hooks/usePlayback.js';
 import { useSettings } from '../hooks/useSettings.js';
 import { useVideoSync } from '../hooks/useVideoSync.js';
-import { getImageUrl } from '../services/appDb.js';
-import { readVideoAdjust, saveVideoAdjust } from '../services/musicVideoService.js';
+import { updateVideos } from '../services/adminService.js';
+import { refreshVideoIndex } from '../services/musicVideoService.js';
 import { getVideoTiming } from '../services/videoSyncStore.js';
 import { isSlowConnection } from '../utils/connection.js';
 
 const STALLS_BEFORE_SUSPEND = 3;
 const STALL_WINDOW_MS = 30_000;
+const ADJUST_SAVE_DELAY_MS = 600;
 const DEFAULT_STATE = { errorCode: null, suspended: false, userAllowed: false };
 
 const createVideoElement = () => {
@@ -45,6 +46,8 @@ function SharedVideoProvider({ children }) {
   const [slots, setSlots] = useState([]);
   const [states, setStates] = useState({});
   const [adjusts, setAdjusts] = useState({});
+  const [adjustError, setAdjustError] = useState('');
+  const adjustTimerRef = useRef(null);
   const [holding, setHolding] = useState(false);
 
   const active = slots.length > 0 ? slots[slots.length - 1] : null; // the most recently mounted slot wins
@@ -59,8 +62,8 @@ function SharedVideoProvider({ children }) {
   const autoAllowed = settings.videoLoadMode === 'always' || (settings.videoLoadMode === 'auto' && !isSlowConnection());
   const enabled = Boolean(video) && (autoAllowed || state.userAllowed) && !state.suspended && state.errorCode === null;
   const url = video ? pickUrl(video, active.variant, settings.videoQuality) : null;
-  // The thumbnail (a locally stored frame of the video) is shown until the first frame arrives
-  const poster = (video && getImageUrl(`vthumb:${video.key}`)) ?? active?.poster ?? '';
+  // The thumbnail is shown until the first frame arrives
+  const poster = video?.thumbnail ?? active?.poster ?? '';
 
   /* Keep the element inside the active slot's container */
   const container = active?.container ?? null;
@@ -117,7 +120,7 @@ function SharedVideoProvider({ children }) {
 
   /* Audio sync (runs once, wherever the video is shown) */
   const timing = video ? getVideoTiming(video) : { offset: 0, rate: 1 };
-  const adjust = video ? (adjusts[video.key] ?? readVideoAdjust(video.key)) : 0;
+  const adjust = video ? (adjusts[video.key] ?? video.adjust) : 0;
   useVideoSync(videoRef, {
     enabled,
     getAudio: getAudioElement,
@@ -139,10 +142,17 @@ function SharedVideoProvider({ children }) {
     if (keyRef.current) patchState(keyRef.current, { errorCode: null, suspended: false, userAllowed: true });
   }, [patchState]);
 
-  const getAdjust = (key) => adjusts[key] ?? readVideoAdjust(key);
+  // Manual adjustment, for administrators. It is applied at once and saved for everyone when they stop pressing.
+  const getAdjust = (item) => adjusts[item.key] ?? item.adjust;
   const setAdjust = useCallback((key, seconds) => {
     setAdjusts((current) => ({ ...current, [key]: seconds }));
-    saveVideoAdjust(key, seconds);
+    setAdjustError('');
+    clearTimeout(adjustTimerRef.current);
+    adjustTimerRef.current = setTimeout(() => {
+      updateVideos({ items: [{ path: key, adjust: seconds }] })
+        .then(refreshVideoIndex)
+        .catch((error) => setAdjustError(error.message));
+    }, ADJUST_SAVE_DELAY_MS);
   }, []);
 
   const value = {
@@ -157,6 +167,7 @@ function SharedVideoProvider({ children }) {
     retry,
     getAdjust,
     setAdjust,
+    adjustError,
   };
 
   return <SharedVideoContext.Provider value={value}>{children}</SharedVideoContext.Provider>;

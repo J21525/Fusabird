@@ -29,6 +29,7 @@ import {
 import { VIDEO_LOAD_OPTIONS, VIDEO_QUALITY_OPTIONS, VIDEO_SIZE_OPTIONS } from '../../config/musicVideos.js';
 import { SHORTCUTS, bindingLabel } from '../../config/shortcuts.js';
 import { TRANSCODE_BITRATES, TRANSCODE_FILE_TYPES, TRANSCODE_FORMATS } from '../../config/transcodingOptions.js';
+import { profileName } from '../../utils/profileStorage.js';
 import { isAppDbPersistent } from '../../services/appDb.js';
 import { useSettings } from '../../hooks/useSettings.js';
 import { useUi } from '../../hooks/useUi.js';
@@ -47,13 +48,13 @@ const TABS = [
   { value: 'data', label: 'Data' },
 ];
 
-// Tabbed settings dialog. Changes apply immediately and are stored per account in this device's local database.
+// Tabbed settings dialog. Changes apply immediately and are saved for the account.
 function SettingsDialog() {
   const { isSettingsOpen, closeSettings } = useUi();
   const { settings, updateSetting, resetSettings, updateTranscoding, updateTranscodingType } = useSettings();
   const [tab, setTab] = useState('account');
   const { clearStoredData } = useReloadData();
-  const { activeProfile, canChangePassword, isGuest, signOut, removeVault } = useAuth();
+  const { activeProfile, isGuest, signOut, removeVault } = useAuth();
   const hasPasscode = useHasVault(activeProfile?.accountId);
 
   useEffect(() => {
@@ -92,17 +93,17 @@ function SettingsDialog() {
             <section className="dialog-section">
               <Text text="Account" variant="song" />
               <SettingRow
-                title={activeProfile?.displayName ?? 'Account'}
+                title={activeProfile ? profileName(activeProfile) : 'Account'}
                 description={
                   isGuest
-                    ? 'Guest session. Its credentials are fixed, and settings are saved for the guest account on this device.'
-                    : `Signed in as @${activeProfile?.username}. These settings belong only to your account on this device.`
+                    ? 'Guest session. It is shared by everyone who visits, so its settings only stay in this browser.'
+                    : 'Your profile, settings and photos are kept on the server, so you will find them on every device.'
                 }
               >
                 <Button text="Sign out" variant="secondary" icon="logout" onClick={signOut} />
               </SettingRow>
 
-              {canChangePassword && <ChangePassword />}
+              {!isGuest && <ChangePassword />}
 
               {!isGuest && hasPasscode && (
                 <SettingRow title="Quick-access passcode" description="Your password is stored encrypted on this device.">
@@ -120,8 +121,8 @@ function SettingsDialog() {
               <Text
                 text={
                   isAppDbPersistent()
-                    ? "Your data (profile, settings, history and images) is stored in this browser's local database."
-                    : "This browser doesn't allow local databases: settings are saved in basic mode and your own images only last for this session."
+                    ? "Your listening history and a copy of your profile are stored in this browser's local database."
+                    : "This browser doesn't allow local databases: the listening history is saved in basic mode."
                 }
               />
             </section>
@@ -288,17 +289,6 @@ function SettingsDialog() {
                 <Toggle label="Show music videos" checked={settings.musicVideos} onChange={(value) => updateSetting('musicVideos', value)} />
               </SettingRow>
               <SettingRow
-                title="Video matching"
-                description="Exact: artist and title must match Navidrome (including parentheses, “Remastered”, “Take”...) and the album must match the folder. Flexible: ignores those details to find more videos."
-              >
-                <SegmentedControl
-                  label="Video matching"
-                  options={[{ value: 'exact', label: 'Exact' }, { value: 'flexible', label: 'Flexible' }]}
-                  value={settings.videoMatching}
-                  onChange={(value) => updateSetting('videoMatching', value)}
-                />
-              </SettingRow>
-              <SettingRow
                 title="Video size"
                 description="Size in the left column of the now-playing screen. For a larger picture, use the video icon in the view bar."
               >
@@ -346,7 +336,7 @@ function SettingsDialog() {
                 <Button text="Clear and reload" variant="secondary" icon="refresh" onClick={clearStoredData} />
               </SettingRow>
 
-              <Text text="Move to another browser or address" variant="song" />
+              <Text text="Backup" variant="song" />
               <AccountTransfer />
             </section>
           )}

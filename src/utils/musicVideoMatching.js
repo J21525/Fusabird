@@ -12,7 +12,7 @@
 //   rate=N    video speed relative to the audio (1 = same)      loop  repeat the video
 // A bracket that isn't a known tag (e.g. "[Take 18]") is treated as part of the title.
 //
-// Exact mode (default): artist and title must equal Navidrome's, including parentheses and text such as
+// Exact mode (default): artist and title must equal the server's, including parentheses and text such as
 // "Remastered 2014" or "Take 18"; only case, accents and punctuation are ignored. A video in an album folder requires
 // the track to be from that album; in "Singles" it applies to any album.
 // Flexible mode: also ignores "remaster", tries the title without parentheses, and accepts other albums and files

@@ -1,5 +1,6 @@
 import { DEFAULT_AUDIO_PREFS } from '../config/audioOptions.js';
 import { AUDIO_KEY, readAccountJson, writeAccountJson } from './accountStorage.js';
+import { markUnsaved } from './unsavedChanges.js';
 
 // Speed and equalizer are stored per account, like the rest of the settings
 export const readAudioPrefs = () => {
@@ -12,4 +13,8 @@ export const readAudioPrefs = () => {
   return { ...DEFAULT_AUDIO_PREFS, ...stored, eqGains: gains };
 };
 
-export const saveAudioPrefs = (prefs) => writeAccountJson(AUDIO_KEY, prefs);
+export const saveAudioPrefs = (prefs) => {
+  if (JSON.stringify(prefs) === JSON.stringify(readAudioPrefs())) return;
+  writeAccountJson(AUDIO_KEY, prefs);
+  markUnsaved(['audio']);
+};

@@ -2,7 +2,7 @@ import { getCoverBlob, putCoverBlob } from './appDb.js';
 
 // Local cover cache. Cover URLs carry the session token, which changes on every sign-in, so the browser cache can't
 // reuse them. Covers are stored in the local database under a stable key (id + size) instead, and each one is
-// downloaded from Navidrome only once, even across sign-outs and reloads.
+// downloaded from the server only once, even across sign-outs and reloads.
 
 const MAX_PARALLEL = 6;
 const objectUrls = new Map(); // key → object URL already created

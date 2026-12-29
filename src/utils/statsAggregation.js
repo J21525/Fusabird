@@ -1,6 +1,6 @@
 // Statistics from a list of plays. Each item is a song with its counter:
 // { id, title, artist, artistId, album, albumId, genre, year, duration, count, timestamp? }.
-// Works for both Navidrome data (count = times played) and this app's history (count = 1).
+// Works for both server data (count = times played) and this app's history (count = 1).
 
 const topEntries = (map, limit) =>
   [...map.values()].sort((a, b) => b.plays - a.plays || b.seconds - a.seconds).slice(0, limit);

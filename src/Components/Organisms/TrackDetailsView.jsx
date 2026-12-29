@@ -5,7 +5,7 @@ import { buildDetailSections } from '../../utils/songDetails.js';
 import '../Organisms/NowPlayingPanels.css';
 import '../Organisms/TrackDetailsView.css';
 
-// Every field Navidrome stores for the track: tags, audio, file, statistics and identifiers.
+// Every field the server stores for the track: tags, audio, file, statistics and identifiers.
 function TrackDetailsView({ track }) {
   const { data: song, isLoading, error } = useRemoteData(getSongDetails, track.id);
   const sections = buildDetailSections(song);

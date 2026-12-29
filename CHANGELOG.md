@@ -6,6 +6,23 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 2.0.0 - 2026-12-28
+
+MixVault is a complete server: a single container, without Navidrome or nginx. The steps to update are in the [README](README.md#updating-from-1x).
+
+**Incompatible changes**
+
+- One container, `mixvault`, on port 5068. The web client in front of Navidrome (port 8080) and its nginx configuration are gone. Existing data is kept.
+- The web client's API moved from `/navidrome/...` to `/api`, `/auth` and `/rest`. Other Subsonic apps are not affected.
+- Accounts are only created in *Administration → Users*. The `mixvault user` command is replaced by `mixvault reset-password`, for existing users.
+
+**New**
+
+- The username is the name shown everywhere. The profile name becomes an optional alias next to it.
+- Alias, picture, banner, bio, color, settings and wallpaper are kept on the server and shared by all of a user's devices.
+- *Administration → Videos*: video sync and matching for the whole library. Results, manual adjustments and thumbnails are shared by every user; only administrators can change them.
+- The profile and video data already in each browser are moved to the server automatically.
+
 ## 1.6.1 - 2026-12-28
 
 - Built-in server: guests can no longer change the password of the shared guest account. Administrators still can.

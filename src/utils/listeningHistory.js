@@ -1,8 +1,8 @@
 import { ACTIVITY_KEY, HISTORY_KEY, readAccountJson, writeAccountJson } from './accountStorage.js';
 
-// This app's listening history, per account and only on this device. Navidrome just keeps the play count and last
+// This app's listening history, per account and only on this device. The server just keeps the play count and last
 // play date of each song, so every play is logged here for the date-based Wrapped (at the halfway point,
-// like Navidrome's own counter).
+// like the server's own counter).
 //
 // Compact entry format:
 //   { s: id, t: title, a: artist, ai: artistId, b: album, bi: albumId, g: genre, y: year, d: seconds, ts: date }
@@ -50,7 +50,7 @@ export const historyToPlays = (entries) =>
   }));
 
 /* Playlists played */
-// Navidrome doesn't count playlist plays, so they are logged here.
+// The server doesn't count playlist plays, so they are logged here.
 
 export const MAX_ACTIVITY = 500;
 

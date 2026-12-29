@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { getSession, invalidateSession } from './authStore.js';
 
-const API_PATH = '/navidrome/rest';
+const API_PATH = '/rest';
 const API_VERSION = '1.16.1';
 const CLIENT_NAME = 'my-music-web';
 
@@ -9,7 +9,7 @@ const CLIENT_NAME = 'my-music-web';
 const SUBSONIC_AUTH_ERRORS = [40, 41, 44];
 
 // Token authentication parameters (u + t + s). The password is never sent or stored:
-// "t" and "s" were issued by Navidrome at sign-in.
+// "t" and "s" were issued by the server at sign-in.
 const buildAuthParams = (session) => ({
   u: session.username,
   t: session.subsonicToken,
@@ -19,10 +19,10 @@ const buildAuthParams = (session) => ({
   f: 'json',
 });
 
-export const navidromeClient = axios.create({ baseURL: API_PATH, timeout: 20000 });
+export const subsonicClient = axios.create({ baseURL: API_PATH, timeout: 20000 });
 
 // Added to every request, reading the session at call time
-navidromeClient.interceptors.request.use((config) => {
+subsonicClient.interceptors.request.use((config) => {
   const session = getSession();
   if (!session) return Promise.reject(new axios.CanceledError('No active session'));
   config.params = { ...buildAuthParams(session), ...config.params };
@@ -30,7 +30,7 @@ navidromeClient.interceptors.request.use((config) => {
 });
 
 // Subsonic answers 200 even on errors, so the envelope is inspected to detect invalid sessions
-navidromeClient.interceptors.response.use(
+subsonicClient.interceptors.response.use(
   (response) => {
     const errorCode = response.data?.['subsonic-response']?.error?.code;
     if (SUBSONIC_AUTH_ERRORS.includes(errorCode)) invalidateSession();
@@ -55,7 +55,7 @@ export const getCoverArtUrl = (coverArtId, size = 300) =>
 
 // Without a transcoding rule the original file is requested ("raw"): the server supports range requests, so the
 // browser downloads in chunks and can seek anywhere.
-// With a rule (see config/transcodingOptions.js) Navidrome converts the audio to the requested format and quality;
+// With a rule (see config/transcodingOptions.js) the server converts the audio to the requested format and quality;
 // estimateContentLength keeps duration and seeking available even though the file is generated on the fly.
 export const getStreamUrl = (songId, transcodeRule = null) =>
   buildUrl(

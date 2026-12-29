@@ -1,5 +1,5 @@
-import { nativeClient } from './navidromeNativeClient.js';
-import { navidromeClient } from './navidromeClient.js';
+import { apiClient } from './apiClient.js';
+import { subsonicClient } from './subsonicClient.js';
 import { getArtists, getGenres, getPlaylists, getStarredSongs } from './musicService.js';
 import { readHistory, historyToPlays } from '../utils/listeningHistory.js';
 import { summarizePlays } from '../utils/statsAggregation.js';
@@ -15,7 +15,7 @@ const MAX_ALBUM_PAGES = 40; // up to 20,000 albums
 const fetchAllAlbums = async () => {
   const albums = [];
   for (let page = 0; page < MAX_ALBUM_PAGES; page += 1) {
-    const { data } = await navidromeClient.get('/getAlbumList2', {
+    const { data } = await subsonicClient.get('/getAlbumList2', {
       params: { type: 'alphabeticalByName', size: ALBUM_PAGE_SIZE, offset: page * ALBUM_PAGE_SIZE },
     });
     const batch = data['subsonic-response']?.albumList2?.album ?? [];
@@ -70,7 +70,7 @@ export const loadLibraryStats = async () => {
 export const fetchPlayedSongs = async () => {
   const played = [];
   for (let page = 0; page < MAX_SONG_PAGES; page += 1) {
-    const { data } = await nativeClient.get('/api/song', {
+    const { data } = await apiClient.get('/song', {
       params: { _start: page * SONG_PAGE_SIZE, _end: (page + 1) * SONG_PAGE_SIZE, _sort: 'playCount', _order: 'DESC' },
     });
     const batch = data.filter((song) => song.playCount > 0);
@@ -94,7 +94,7 @@ const songToPlay = (song) => ({
   timestamp: song.playDate ? Date.parse(song.playDate) || null : null,
 });
 
-// All-time figures: what Navidrome has counted for this account, plus what this app has logged
+// All-time figures: what the server has counted for this account, plus what this app has logged
 export const loadUserStats = async () => {
   const [playedSongs, starred, playlists] = await Promise.all([
     fetchPlayedSongs(),
@@ -115,7 +115,7 @@ export const loadUserStats = async () => {
 
 // Plays for the Wrapped, depending on the chosen source:
 //  - 'page'      history logged by this app (exact dates, but only since it has been in use)
-//  - 'navidrome' Navidrome's counters for the user. "All time" uses the full counts; a specific period is approximate,
+//  - 'server' the server's counters for the user. "All time" uses the full counts; a specific period is approximate,
 //                since each song counts once, by its last play date
 export const loadWrappedPlays = async ({ from, to, source, isAll }) => {
   const inRange = (timestamp) => timestamp && timestamp >= from && timestamp <= to;
@@ -126,9 +126,9 @@ export const loadWrappedPlays = async ({ from, to, source, isAll }) => {
   }
 
   const played = (await fetchPlayedSongs()).map(songToPlay);
-  if (isAll) return { plays: played, source: 'navidrome' };
+  if (isAll) return { plays: played, source: 'server' };
   return {
     plays: played.filter((play) => inRange(play.timestamp)).map((play) => ({ ...play, count: 1 })),
-    source: 'navidrome-approx',
+    source: 'server-approx',
   };
 };

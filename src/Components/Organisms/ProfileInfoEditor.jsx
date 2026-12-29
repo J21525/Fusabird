@@ -4,28 +4,27 @@ import TextField from '../Atoms/generalTextField.jsx';
 import ColorPicker from '../Molecules/ColorPicker.jsx';
 import ProfileFields from '../Molecules/ProfileFields.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
-import { deleteImage, saveImage } from '../../services/appDb.js';
+import { deleteAccountImage, saveAccountImage } from '../../services/accountSync.js';
 import { bannerCss } from '../../utils/banner.js';
 import { WALLPAPERS } from '../../config/wallpapers.js';
-import { validateDisplayName } from '../../utils/credentialRules.js';
+import { validateAlias } from '../../utils/credentialRules.js';
 import { imageFileToBlob } from '../../utils/profileStorage.js';
 import { ACCENT_PRESETS } from '../../config/settingsOptions.js';
 import '../Organisms/ProfileInfoEditor.css';
 
-// Edits the in-app profile: name, picture, banner, bio and color.
-// Stored in this device's local database; nothing changes in Navidrome.
+// Edits the profile: alias, picture, banner, bio and color. The server keeps it, so it is the same on every device.
 function ProfileInfoEditor() {
   const { activeProfile, updateProfile } = useAuth();
   const bannerInputRef = useRef(null);
   const [look, setLook] = useState({
-    displayName: activeProfile.displayName,
+    alias: activeProfile.alias,
     avatarId: activeProfile.avatarId,
     customImage: activeProfile.customImage,
   });
   const [bio, setBio] = useState(activeProfile.bio ?? '');
   const [color, setColor] = useState(activeProfile.color ?? 'theme');
   const [bannerId, setBannerId] = useState(activeProfile.bannerImageId);
-  const [nameError, setNameError] = useState('');
+  const [aliasError, setAliasError] = useState('');
   const [message, setMessage] = useState('');
 
   const bannerImage = bannerCss(bannerId);
@@ -35,9 +34,7 @@ function ProfileInfoEditor() {
     event.target.value = '';
     if (!file) return;
     try {
-      const id = `banner:${activeProfile.accountId}`;
-      await saveImage(id, await imageFileToBlob(file, 1200));
-      setBannerId(id);
+      setBannerId(await saveAccountImage('banner', await imageFileToBlob(file, 1200)));
       setMessage('');
     } catch (error) {
       setMessage(error.message);
@@ -45,17 +42,17 @@ function ProfileInfoEditor() {
   };
 
   const removeBanner = async () => {
-    await deleteImage(`banner:${activeProfile.accountId}`);
+    await deleteAccountImage('banner');
     setBannerId(null);
   };
 
   const handleSave = () => {
-    const error = validateDisplayName(look.displayName);
-    setNameError(error);
+    const error = validateAlias(look.alias);
+    setAliasError(error);
     if (error) return;
-    updateProfile(activeProfile.accountId, {
+    updateProfile({
       ...look,
-      displayName: look.displayName.trim() || activeProfile.username,
+      alias: look.alias.trim(),
       bio: bio.trim().slice(0, 120),
       color: color === 'theme' ? null : color,
       bannerImageId: bannerId,
@@ -93,10 +90,10 @@ function ProfileInfoEditor() {
       </div>
 
       <ProfileFields
-        displayName={look.displayName}
+        alias={look.alias}
         avatarId={look.avatarId}
         customImage={look.customImage}
-        nameError={nameError}
+        aliasError={aliasError}
         onChange={(changes) => setLook((current) => ({ ...current, ...changes }))}
       />
 

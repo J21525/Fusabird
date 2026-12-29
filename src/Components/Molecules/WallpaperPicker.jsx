@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 import Button from '../Atoms/generalbutton.jsx';
 import { WALLPAPERS, wallpaperToCss } from '../../config/wallpapers.js';
-import { deleteImage, getImageUrl, saveImage } from '../../services/appDb.js';
+import { deleteAccountImage, saveAccountImage } from '../../services/accountSync.js';
+import { getImageUrl } from '../../services/appDb.js';
 import { imageFileToBlob } from '../../utils/profileStorage.js';
 import '../Molecules/WallpaperPicker.css';
 
-// Wallpaper picker: none, a built-in drawing, or an uploaded photo (kept on this device only)
+// Wallpaper picker: none, a built-in drawing, or an uploaded photo
 function WallpaperPicker({ accountId, value, onChange }) {
   const fileInputRef = useRef(null);
   const [error, setError] = useState('');
@@ -16,7 +17,7 @@ function WallpaperPicker({ accountId, value, onChange }) {
     event.target.value = '';
     if (!file) return;
     try {
-      await saveImage(`wallpaper:${accountId}`, await imageFileToBlob(file, 1920));
+      await saveAccountImage('wallpaper', await imageFileToBlob(file, 1920));
       setError('');
       onChange('custom'); // the caller bumps the revision counter
     } catch (caught) {
@@ -25,7 +26,7 @@ function WallpaperPicker({ accountId, value, onChange }) {
   };
 
   const removeCustom = async () => {
-    await deleteImage(`wallpaper:${accountId}`);
+    await deleteAccountImage('wallpaper');
     onChange('none');
   };
 

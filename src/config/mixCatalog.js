@@ -1,5 +1,5 @@
 // Moods and regions for the home mixes.
-// Navidrome stores neither, so they are inferred from each song's genre: every entry lists keywords that are
+// The server stores neither, so they are inferred from each song's genre: every entry lists keywords that are
 // looked up in the genres present in the library. A mix only shows up when at least one genre matches.
 // To add one, append an entry to MOODS or REGIONS.
 

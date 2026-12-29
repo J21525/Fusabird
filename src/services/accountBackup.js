@@ -1,13 +1,15 @@
 import { isValidAvatarId } from '../config/avatarOptions.js';
-import { DEFAULT_SETTINGS } from '../config/settingsOptions.js';
 import { ACTIVITY_KEY, AUDIO_KEY, HISTORY_KEY, SETTINGS_KEY } from '../utils/accountStorage.js';
 import { readProfiles, sanitizeProfile, saveProfiles } from '../utils/profileStorage.js';
+import { cleanSettings } from '../utils/settingsStorage.js';
+import { markUnsaved } from '../utils/unsavedChanges.js';
 import { MAX_ACTIVITY, MAX_ENTRIES } from '../utils/listeningHistory.js';
 import { dbFlush, dbGet, dbSet, getImageUrl, saveImage } from './appDb.js';
 import { getAllSongs } from './musicService.js';
-import { VIDEO_OFFSETS_KEY } from './musicVideoService.js';
+import { pushAccount } from './accountSync.js';
 
-// Moves an account's local data between browsers or addresses, as a JSON file. Tokens and the encrypted password are
+// Copy of an account's data as a JSON file: a backup, and the way to move the listening history, which is only kept in
+// the browser. Tokens and the encrypted password are
 // never included. Data that can be produced again (covers, thumbnails, video catalog and analysis) is left out.
 
 const FORMAT = 'mixvault-account';
@@ -43,7 +45,6 @@ export const createBackup = async (profile) => {
     audio: dbGet(`${AUDIO_KEY}:${accountId}`),
     history: dbGet(`${HISTORY_KEY}:${accountId}`) ?? [],
     activity: dbGet(`${ACTIVITY_KEY}:${accountId}`) ?? [],
-    videoOffsets: dbGet(VIDEO_OFFSETS_KEY) ?? {},
     images: {
       banner: await readImage(`banner:${accountId}`),
       wallpaper: await readImage(`wallpaper:${accountId}`),
@@ -59,12 +60,6 @@ const text = (value) => (typeof value === 'string' ? value.slice(0, 500) : '');
 const idOrNull = (value) => (typeof value === 'string' && value ? value.slice(0, 100) : null);
 const numberOrNull = (value) => (Number.isFinite(value) ? value : null);
 const isValidDate = (value) => Number.isFinite(value) && value > 0;
-
-// Known options only, with the type they are supposed to have
-const cleanSettings = (value) =>
-  isObject(value)
-    ? Object.fromEntries(Object.entries(value).filter(([key, item]) => key in DEFAULT_SETTINGS && typeof item === typeof DEFAULT_SETTINGS[key]))
-    : null;
 
 const cleanHistory = (list) =>
   (Array.isArray(list) ? list : [])
@@ -102,13 +97,10 @@ export const readBackup = async (file) => {
   return {
     createdAt: Date.parse(data.createdAt) || null,
     profile: sanitizeProfile(data.profile),
-    settings: cleanSettings(data.settings),
+    settings: isObject(data.settings) ? cleanSettings(data.settings) : null,
     audio: isObject(data.audio) ? data.audio : null,
     history: cleanHistory(data.history),
     activity: cleanActivity(data.activity),
-    videoOffsets: isObject(data.videoOffsets)
-      ? Object.fromEntries(Object.entries(data.videoOffsets).filter(([, seconds]) => Number.isFinite(seconds)))
-      : {},
     images: { banner: cleanImage(data.images?.banner), wallpaper: cleanImage(data.images?.wallpaper) },
   };
 };
@@ -180,19 +172,29 @@ export const restoreBackup = async (backup, activeProfile) => {
     `${ACTIVITY_KEY}:${accountId}`,
     mergeByDate(dbGet(`${ACTIVITY_KEY}:${accountId}`) ?? [], backup.activity, (entry) => entry.id, MAX_ACTIVITY),
   );
-  dbSet(VIDEO_OFFSETS_KEY, { ...(dbGet(VIDEO_OFFSETS_KEY) ?? {}), ...backup.videoOffsets });
 
   if (backup.profile) {
-    const { displayName, avatarId, customImage, bio, color, bannerImageId } = backup.profile;
+    const { alias, avatarId, customImage, bio, color, bannerImageId } = backup.profile;
     const banner = bannerImageId?.startsWith('builtin:') ? bannerImageId : (images.banner ?? null);
     saveProfiles(
       readProfiles().map((profile) =>
         profile.accountId === accountId
-          ? { ...profile, displayName, avatarId: isValidAvatarId(avatarId) ? avatarId : profile.avatarId, customImage, bio, color, bannerImageId: banner }
+          ? { ...profile, alias, avatarId: isValidAvatarId(avatarId) ? avatarId : profile.avatarId, customImage, bio, color, bannerImageId: banner }
           : profile,
       ),
     );
   }
+  markUnsaved(
+    [
+      backup.profile && 'profile',
+      backup.settings && 'settings',
+      backup.audio && 'audio',
+      images.banner && 'image:banner',
+      images.wallpaper && 'image:wallpaper',
+    ].filter(Boolean),
+    accountId,
+  );
+  await pushAccount();
   await dbFlush();
   return { plays: history.length, missingSongs: missing.size };
 };

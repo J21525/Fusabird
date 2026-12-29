@@ -3,6 +3,7 @@ import { DEFAULT_TRANSCODING } from '../config/transcodingOptions.js';
 import { getImageUrl } from '../services/appDb.js';
 import { WALLPAPERS, wallpaperToCss } from '../config/wallpapers.js';
 import { SETTINGS_KEY, getActiveAccountId, readAccountJson, writeAccountJson } from './accountStorage.js';
+import { markUnsaved } from './unsavedChanges.js';
 import {
   CARD_SIZE_OPTIONS,
   COVER_SHAPE_OPTIONS,
@@ -13,7 +14,7 @@ import {
   TEXT_SIZE_OPTIONS,
 } from '../config/settingsOptions.js';
 
-// Settings are stored per account (see accountStorage.js), on this device.
+// Settings are stored per account (see accountStorage.js) and sent to the server (see accountSync.js).
 // Defaults are used without an active account.
 export const readStoredSettings = () => {
   const stored = readAccountJson(SETTINGS_KEY);
@@ -36,7 +37,17 @@ export const readStoredSettings = () => {
   };
 };
 
-export const saveSettings = (settings) => writeAccountJson(SETTINGS_KEY, settings);
+// Known options only, with the type they are supposed to have
+export const cleanSettings = (value) =>
+  Object.fromEntries(
+    Object.entries(value ?? {}).filter(([key, item]) => key in DEFAULT_SETTINGS && typeof item === typeof DEFAULT_SETTINGS[key]),
+  );
+
+export const saveSettings = (settings) => {
+  if (JSON.stringify(settings) === JSON.stringify(readStoredSettings())) return;
+  writeAccountJson(SETTINGS_KEY, settings);
+  markUnsaved(['settings']);
+};
 
 const findOption = (options, value) => options.find((option) => option.value === value) ?? options[1] ?? options[0];
 

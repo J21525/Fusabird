@@ -1,5 +1,5 @@
-//! HTTP routes. The paths under `/navidrome` and `/music-videos` are the ones the web client already uses,
-//! so the same build works against this server or against Navidrome behind nginx.
+//! HTTP routes: accounts under `/auth`, the web client's own API under `/api`, the Subsonic API under `/rest`,
+//! videos under `/music-videos`, and the web client everywhere else.
 
 use std::{net::SocketAddr, sync::Arc};
 
@@ -7,11 +7,11 @@ use anyhow::Result;
 use axum::{
     Json, Router,
     body::{Body, Bytes},
-    extract::{Path as UrlPath, RawQuery, Request, State},
+    extract::{DefaultBodyLimit, Path as UrlPath, RawQuery, Request, State},
     http::{HeaderMap, HeaderValue, Method, StatusCode, header},
     middleware::{self, Next},
     response::{IntoResponse, Response},
-    routing::{any, get, patch, post},
+    routing::{any, get, patch, post, put},
 };
 use r2d2_sqlite::rusqlite::{Connection, OptionalExtension};
 use serde_json::{Value, json};
@@ -21,12 +21,13 @@ use tower_http::{
 };
 
 use crate::{
-    admin::{self, Rejection},
+    admin::{self, Outcome, Rejection},
     auth::{self, AuthError, Guard, User},
     config::Config,
     db::Pool,
-    library, media, scan,
+    library, media, profile, scan,
     subsonic::{self, Failure, Params},
+    videos,
 };
 
 const COOKIE: &str = "media_session";
@@ -78,7 +79,7 @@ async fn login(State(app): State<App>, Json(body): Json<Value>) -> Response {
             let cookie = media_cookie(&session.subsonic_salt, &session.subsonic_token);
             let body = json!({
                 "id": session.user.id, "username": session.user.username, "name": session.user.username,
-                "isAdmin": session.user.is_admin, "server": "mixvault", "token": session.token,
+                "isAdmin": session.user.is_admin, "token": session.token,
                 "subsonicSalt": session.subsonic_salt, "subsonicToken": session.subsonic_token,
             });
             with_cookie(Json(body).into_response(), cookie)
@@ -110,8 +111,7 @@ fn with_cookie(mut response: Response, cookie: Option<String>) -> Response {
 }
 
 fn bearer(headers: &HeaderMap) -> Option<String> {
-    let value = headers.get("x-nd-authorization").or_else(|| headers.get(header::AUTHORIZATION))?;
-    value.to_str().ok()?.strip_prefix("Bearer ").map(str::to_owned)
+    headers.get(header::AUTHORIZATION)?.to_str().ok()?.strip_prefix("Bearer ").map(str::to_owned)
 }
 
 /* Native API */
@@ -168,7 +168,7 @@ async fn change_password(State(app): State<App>, headers: HeaderMap, Json(body):
         .db(move |conn, guard| -> Result<Result<Value, Rejection>, AuthError> {
             let user = auth::from_bearer(conn, &token)?;
             // Anyone can sign in as the guest, and one of them could lock out the rest.
-            if user.username.eq_ignore_ascii_case(auth::GUEST_USERNAME) {
+            if user.is_guest() {
                 return Ok(Err(Rejection(StatusCode::FORBIDDEN, "guest_account")));
             }
             let field = |name: &str| body[name].as_str().unwrap_or_default();
@@ -196,20 +196,66 @@ async fn change_password(State(app): State<App>, headers: HeaderMap, Json(body):
     }
 }
 
-/* Administration */
+/* Profile */
 
-/// Runs `work` if the session belongs to an administrator. The role is read on every request, so removing it
-/// takes effect at once.
-async fn administer(
+async fn read_profile(State(app): State<App>, headers: HeaderMap) -> Response {
+    signed_in(app, headers, |conn, user, _| Ok(Ok(profile::read(conn, user)?))).await
+}
+
+/// The guest account is shared: whatever one person saved would show up for the rest.
+async fn personalize(
     app: App,
     headers: HeaderMap,
-    work: impl FnOnce(&mut Connection, &User, &str) -> Result<Result<Value, Rejection>> + Send + 'static,
+    work: impl FnOnce(&mut Connection, &User) -> Outcome + Send + 'static,
+) -> Response {
+    signed_in(app, headers, move |conn, user, _| {
+        if user.is_guest() { admin::reject(StatusCode::FORBIDDEN, "guest_account") } else { work(conn, user) }
+    })
+    .await
+}
+
+async fn update_profile(State(app): State<App>, headers: HeaderMap, Json(body): Json<Value>) -> Response {
+    personalize(app, headers, move |conn, user| profile::update(conn, user, &body)).await
+}
+
+async fn save_image(State(app): State<App>, UrlPath(kind): UrlPath<String>, headers: HeaderMap, body: Bytes) -> Response {
+    personalize(app, headers, move |conn, user| profile::save_image(conn, user, &kind, &body)).await
+}
+
+async fn delete_image(State(app): State<App>, UrlPath(kind): UrlPath<String>, headers: HeaderMap) -> Response {
+    personalize(app, headers, move |conn, user| profile::delete_image(conn, user, &kind)).await
+}
+
+async fn image(State(app): State<App>, UrlPath(kind): UrlPath<String>, headers: HeaderMap) -> Response {
+    let Some(token) = bearer(&headers) else { return StatusCode::UNAUTHORIZED.into_response() };
+    let found = app.db(move |conn, _| auth::from_bearer(conn, &token).map(|user| profile::image(conn, &user, &kind))).await;
+    match found {
+        Err(error) | Ok(Ok(Err(error))) => internal(error),
+        Ok(Err(error)) => auth_status(&error).into_response(),
+        Ok(Ok(Ok(None))) => StatusCode::NOT_FOUND.into_response(),
+        Ok(Ok(Ok(Some((content_type, data))))) => {
+            ([(header::CONTENT_TYPE, content_type), (header::CACHE_CONTROL, "no-store".into())], data).into_response()
+        }
+    }
+}
+
+async fn list_videos(State(app): State<App>, headers: HeaderMap) -> Response {
+    signed_in(app, headers, |conn, _, _| Ok(Ok(videos::list(conn)?))).await
+}
+
+/* Administration */
+
+/// Runs `work` with the user of the session.
+async fn signed_in(
+    app: App,
+    headers: HeaderMap,
+    work: impl FnOnce(&mut Connection, &User, &str) -> Outcome + Send + 'static,
 ) -> Response {
     let Some(token) = bearer(&headers) else { return StatusCode::UNAUTHORIZED.into_response() };
     let result = app
         .db(move |conn, _| {
             let user = auth::from_bearer(conn, &token)?;
-            Ok(if user.is_admin { work(conn, &user, &token) } else { Ok(Err(Rejection(StatusCode::FORBIDDEN, "not_admin"))) })
+            Ok(work(conn, &user, &token))
         })
         .await;
     match result {
@@ -218,6 +264,28 @@ async fn administer(
         Ok(Ok(Ok(Err(Rejection(status, code))))) => (status, Json(json!({ "error": code }))).into_response(),
         Ok(Ok(Ok(Ok(value)))) => Json(value).into_response(),
     }
+}
+
+/// Runs `work` if the session belongs to an administrator. The role is read on every request, so removing it
+/// takes effect at once.
+async fn administer(
+    app: App,
+    headers: HeaderMap,
+    work: impl FnOnce(&mut Connection, &User, &str) -> Outcome + Send + 'static,
+) -> Response {
+    signed_in(app, headers, move |conn, user, token| {
+        if user.is_admin { work(conn, user, token) } else { admin::reject(StatusCode::FORBIDDEN, "not_admin") }
+    })
+    .await
+}
+
+async fn update_videos(State(app): State<App>, headers: HeaderMap, Json(body): Json<Value>) -> Response {
+    administer(app, headers, move |conn, _, _| videos::update(conn, &body)).await
+}
+
+async fn save_thumbnail(State(app): State<App>, RawQuery(query): RawQuery, headers: HeaderMap, body: Bytes) -> Response {
+    let params = Params(serde_urlencoded::from_str(&query.unwrap_or_default()).unwrap_or_default());
+    administer(app, headers, move |conn, _, _| videos::save_thumbnail(conn, params.get("path").unwrap_or_default(), &body)).await
 }
 
 async fn list_users(State(app): State<App>, headers: HeaderMap) -> Response {
@@ -405,7 +473,8 @@ async fn videos_root(state: State<App>, headers: HeaderMap, request: Request) ->
     videos(state, UrlPath(String::new()), headers, request).await
 }
 
-async fn videos(State(app): State<App>, UrlPath(path): UrlPath<String>, headers: HeaderMap, request: Request) -> Response {
+/// The response to send when the cookie doesn't belong to an open session.
+async fn check_cookie(app: &App, headers: &HeaderMap) -> Result<(), Response> {
     let session = headers
         .get_all(header::COOKIE)
         .iter()
@@ -413,11 +482,31 @@ async fn videos(State(app): State<App>, UrlPath(path): UrlPath<String>, headers:
         .flat_map(|value| value.split(';'))
         .find_map(|pair| pair.trim().strip_prefix(COOKIE)?.strip_prefix('=')?.split_once('.'))
         .map(|(salt, token)| (salt.to_owned(), token.to_owned()));
-    let Some((salt, token)) = session else { return StatusCode::UNAUTHORIZED.into_response() };
+    let Some((salt, token)) = session else { return Err(StatusCode::UNAUTHORIZED.into_response()) };
     match app.db(move |conn, _| auth::from_cookie(conn, &token, &salt)).await {
-        Err(error) => return internal(error),
-        Ok(Err(error)) => return auth_status(&error).into_response(),
-        Ok(Ok(_)) => {}
+        Err(error) => Err(internal(error)),
+        Ok(Err(error)) => Err(auth_status(&error).into_response()),
+        Ok(Ok(_)) => Ok(()),
+    }
+}
+
+/// Under `/music-videos` because, like the videos, images are authorized by the cookie of that path.
+async fn thumbnail(State(app): State<App>, UrlPath(path): UrlPath<String>, headers: HeaderMap) -> Response {
+    if let Err(response) = check_cookie(&app, &headers).await {
+        return response;
+    }
+    match app.db(move |conn, _| videos::thumbnail(conn, &path)).await {
+        Err(error) | Ok(Err(error)) => internal(error),
+        Ok(Ok(None)) => StatusCode::NOT_FOUND.into_response(),
+        Ok(Ok(Some(data))) => {
+            ([(header::CONTENT_TYPE, "image/jpeg"), (header::CACHE_CONTROL, PRIVATE_CACHE)], data).into_response()
+        }
+    }
+}
+
+async fn videos(State(app): State<App>, UrlPath(path): UrlPath<String>, headers: HeaderMap, request: Request) -> Response {
+    if let Err(response) = check_cookie(&app, &headers).await {
+        return response;
     }
 
     let Some(target) = media::resolve(&app.config.videos_dir, &path) else { return StatusCode::NOT_FOUND.into_response() };
@@ -436,7 +525,7 @@ async fn videos(State(app): State<App>, UrlPath(path): UrlPath<String>, headers:
 
 async fn common_headers(request: Request, next: Next) -> Response {
     let hashed = request.uri().path().starts_with("/assets/");
-    let page = !request.uri().path().starts_with("/navidrome") && !request.uri().path().starts_with("/rest");
+    let page = !["/api/", "/auth/", "/rest/"].iter().any(|prefix| request.uri().path().starts_with(prefix));
     let mut response = next.run(request).await;
     let headers = response.headers_mut();
     headers.insert(header::X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff"));
@@ -456,21 +545,27 @@ pub fn router(app: App) -> Router {
         DefaultPredicate::new().and(NotForContentType::const_new("audio/")).and(NotForContentType::const_new("video/"));
     Router::new()
         .route("/health", get(|| async { "ok" }))
-        .route("/navidrome/auth/login", post(login))
-        .route("/navidrome/auth/logout", post(logout))
-        .route("/navidrome/api/song", get(native_songs))
-        .route("/navidrome/api/song/{id}", get(native_song))
-        .route("/navidrome/api/password", post(change_password))
-        .route("/navidrome/api/admin/users", get(list_users).post(create_user))
-        .route("/navidrome/api/admin/users/{id}", patch(update_user).delete(delete_user))
-        .route("/navidrome/api/admin/library", get(library_status))
-        .route("/navidrome/api/admin/scan", post(start_scan))
-        .route("/navidrome/rest/{endpoint}", any(rest))
+        .route("/auth/login", post(login))
+        .route("/auth/logout", post(logout))
+        .route("/api/song", get(native_songs))
+        .route("/api/song/{id}", get(native_song))
+        .route("/api/password", post(change_password))
+        .route("/api/me", get(read_profile).patch(update_profile))
+        .route("/api/me/images/{kind}", get(image).put(save_image).delete(delete_image))
+        .route("/api/videos", get(list_videos))
+        .route("/api/admin/videos", patch(update_videos))
+        .route("/api/admin/videos/thumbnail", put(save_thumbnail))
+        .route("/api/admin/users", get(list_users).post(create_user))
+        .route("/api/admin/users/{id}", patch(update_user).delete(delete_user))
+        .route("/api/admin/library", get(library_status))
+        .route("/api/admin/scan", post(start_scan))
         .route("/rest/{endpoint}", any(rest))
         .route("/music-videos/", get(videos_root))
+        .route("/music-videos/.thumbnails/{*path}", get(thumbnail))
         .route("/music-videos/{*path}", get(videos))
         .nest_service("/assets", ServeDir::new(app.config.web_dir.join("assets")))
         .fallback_service(ServeDir::new(&app.config.web_dir).fallback(ServeFile::new(index)))
+        .layer(DefaultBodyLimit::max(profile::MAX_IMAGE))
         .layer(CompressionLayer::new().compress_when(compress))
         .layer(middleware::from_fn(common_headers))
         .with_state(app)
@@ -547,8 +642,8 @@ mod tests {
             };
             media::prepare(&config).unwrap();
             let pool = db::open(&path("data/library.db")).unwrap();
-            auth::set_password(&mut pool.get().unwrap(), "ana", "correct horse", true).unwrap();
-            auth::set_password(&mut pool.get().unwrap(), "leo", "battery staple", false).unwrap();
+            auth::create_user(&pool.get().unwrap(), "ana", "correct horse", true).unwrap();
+            auth::create_user(&pool.get().unwrap(), "leo", "battery staple", false).unwrap();
             Self { app: App { pool, config: Arc::new(config), guard: Arc::default() }, dir }
         }
 
@@ -559,8 +654,7 @@ mod tests {
         }
 
         async fn login(&self, username: &str, password: &str) -> (StatusCode, HeaderMap, Value) {
-            let request =
-                Request::builder().method("POST").uri("/navidrome/auth/login").header("content-type", "application/json");
+            let request = Request::builder().method("POST").uri("/auth/login").header("content-type", "application/json");
             let body = json!({ "username": username, "password": password }).to_string();
             let (status, headers, body) = self.send(request, body).await;
             (status, headers, serde_json::from_slice(&body).unwrap_or_default())
@@ -574,7 +668,7 @@ mod tests {
                 session["subsonicSalt"].as_str().unwrap()
             );
             let separator = if call.contains('?') { '&' } else { '?' };
-            let request = Request::builder().uri(format!("/navidrome/rest/{call}{separator}{auth}"));
+            let request = Request::builder().uri(format!("/rest/{call}{separator}{auth}"));
             let (status, _, body) = self.send(request, Body::empty()).await;
             assert_eq!(status, StatusCode::OK);
             serde_json::from_slice::<Value>(&body).unwrap()["subsonic-response"].take()
@@ -596,17 +690,14 @@ mod tests {
         let server = Fixture::new();
         let wrong = json!({ "username": "ana", "subsonicToken": "x", "subsonicSalt": "y" });
         assert_eq!(server.rest(&wrong, "ping").await["error"]["code"], 41);
-        assert_eq!(server.send(Request::builder().uri("/navidrome/api/song"), Body::empty()).await.0, StatusCode::UNAUTHORIZED);
+        assert_eq!(server.send(Request::builder().uri("/api/song"), Body::empty()).await.0, StatusCode::UNAUTHORIZED);
         assert_eq!(server.login("nobody", "whatever1").await.0, StatusCode::UNAUTHORIZED);
 
         let (status, headers, session) = server.login("ana", "correct horse").await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(server.rest(&session, "ping").await["status"], "ok");
         let token = session["token"].as_str().unwrap();
-        let logout = Request::builder()
-            .method("POST")
-            .uri("/navidrome/auth/logout")
-            .header("x-nd-authorization", format!("Bearer {token}"));
+        let logout = Request::builder().method("POST").uri("/auth/logout").header("authorization", format!("Bearer {token}"));
         assert!(headers.contains_key(header::SET_COOKIE));
         assert_eq!(server.send(logout, Body::empty()).await.0, StatusCode::NO_CONTENT);
         assert_eq!(server.rest(&session, "ping").await["error"]["code"], 41);
@@ -633,7 +724,7 @@ mod tests {
         server.rest(&session, &format!("star?id={id}")).await;
         let native = |query: &str| {
             let token = session["token"].as_str().unwrap();
-            Request::builder().uri(format!("/navidrome/api/song{query}")).header("x-nd-authorization", format!("Bearer {token}"))
+            Request::builder().uri(format!("/api/song{query}")).header("authorization", format!("Bearer {token}"))
         };
         let (_, _, body) = server.send(native("?_start=0&_end=1&_sort=playCount&_order=DESC"), Body::empty()).await;
         let top: Value = serde_json::from_slice(&body).unwrap();
@@ -782,9 +873,9 @@ mod tests {
         let change = async |session: &Value, current: &str, new: &str| {
             let request = Request::builder()
                 .method("POST")
-                .uri("/navidrome/api/password")
+                .uri("/api/password")
                 .header("content-type", "application/json")
-                .header("x-nd-authorization", format!("Bearer {}", session["token"].as_str().unwrap()));
+                .header("authorization", format!("Bearer {}", session["token"].as_str().unwrap()));
             let body = json!({ "currentPassword": current, "newPassword": new }).to_string();
             let (status, _, body) = server.send(request, body).await;
             (status.as_u16(), serde_json::from_slice::<Value>(&body).unwrap_or_default()["error"].take())
@@ -801,7 +892,7 @@ mod tests {
         assert_eq!(server.login("ana", "correct horse").await.0, StatusCode::OK);
 
         // The guest's password is public, so only administrators can change it.
-        auth::set_password(&mut server.app.pool.get().unwrap(), "Guess", "defaultpass", false).unwrap();
+        auth::create_user(&server.app.pool.get().unwrap(), "Guess", "defaultpass", false).unwrap();
         let guest = server.login("guess", "defaultpass").await.2;
         assert_eq!(change(&guest, "defaultpass", "new password").await, (403, json!("guest_account")));
         assert_eq!(server.login("guess", "defaultpass").await.0, StatusCode::OK);
@@ -820,9 +911,9 @@ mod tests {
         let call = async |session: &Value, method: &str, path: &str, body: Value| {
             let request = Request::builder()
                 .method(method)
-                .uri(format!("/navidrome/api/admin/{path}"))
+                .uri(format!("/api/admin/{path}"))
                 .header("content-type", "application/json")
-                .header("x-nd-authorization", format!("Bearer {}", session["token"].as_str().unwrap()));
+                .header("authorization", format!("Bearer {}", session["token"].as_str().unwrap()));
             let (status, _, body) = server.send(request, body.to_string()).await;
             (status.as_u16(), serde_json::from_slice::<Value>(&body).unwrap_or_default())
         };
@@ -885,6 +976,127 @@ mod tests {
         let status = call(&ana, "POST", "scan", json!({})).await.1;
         assert_eq!(status["counts"], json!({ "songs": 2, "missing": 0, "albums": 1, "videos": 1 }));
         assert!(status["lastScan"]["finishedAt"].is_i64());
+    }
+
+    impl Fixture {
+        async fn api(&self, session: &Value, method: &str, path: &str, body: impl Into<Body>) -> (u16, Value) {
+            let request = Request::builder()
+                .method(method)
+                .uri(format!("/api/{path}"))
+                .header("content-type", "application/json")
+                .header("authorization", format!("Bearer {}", session["token"].as_str().unwrap()));
+            let (status, _, body) = self.send(request, body).await;
+            (status.as_u16(), serde_json::from_slice(&body).unwrap_or_default())
+        }
+    }
+
+    const JPEG: &[u8] = &[0xff, 0xd8, 0xff, 0xe0, 1, 2, 3];
+
+    #[tokio::test]
+    async fn profiles_follow_their_user() {
+        let server = Fixture::new();
+        let ana = server.login("ana", "correct horse").await.2;
+        let leo = server.login("LEO", "battery staple").await.2;
+        let empty = server.api(&leo, "GET", "me", "").await.1;
+        assert_eq!((&empty["username"], &empty["isAdmin"], &empty["profile"]), (&json!("leo"), &json!(false), &Value::Null));
+
+        let profile = json!({
+            "alias": " Leo ", "avatarId": "jazz", "photo": "data:image/jpeg;base64,AAAA", "bio": "Hi", "color": "#a1B2c3",
+            "banner": "custom",
+        });
+        let body = json!({ "profile": profile, "settings": { "theme": "wine" } }).to_string();
+        assert_eq!(server.api(&leo, "PATCH", "me", body).await.0, 200);
+        assert_eq!(server.api(&leo, "PATCH", "me", json!({ "audio": { "speed": 1 } }).to_string()).await.0, 200);
+        assert_eq!(server.api(&leo, "PUT", "me/images/banner", JPEG).await.0, 200);
+
+        // Another device of the same user gets everything; other users get nothing.
+        let phone = server.login("leo", "battery staple").await.2;
+        let saved = server.api(&phone, "GET", "me", "").await.1;
+        assert_eq!((&saved["profile"]["alias"], &saved["profile"]["photo"]), (&json!("Leo"), &profile["photo"]));
+        assert_eq!((&saved["settings"]["theme"], &saved["audio"]["speed"]), (&json!("wine"), &json!(1)));
+        assert!(saved["images"]["banner"].is_i64() && saved["images"]["wallpaper"].is_null());
+        assert_eq!(server.api(&ana, "GET", "me", "").await.1["profile"], Value::Null);
+        assert_eq!(server.api(&ana, "GET", "me/images/banner", "").await.0, 404);
+        assert_eq!(server.api(&ana, "GET", "admin/users", "").await.1[1]["alias"], "Leo");
+
+        for (field, value) in [
+            ("alias", json!("x".repeat(25))),
+            ("alias", json!("a\nb")),
+            ("photo", json!("https://example.com/a.jpg")),
+            ("color", json!("red")),
+            ("bio", json!(5)),
+        ] {
+            let mut changed = profile.clone();
+            changed[field] = value;
+            assert_eq!(server.api(&leo, "PATCH", "me", json!({ "profile": changed }).to_string()).await.0, 400, "{field}");
+        }
+        let huge = json!({ "settings": { "x": "x".repeat(40_000) } }).to_string();
+        assert_eq!(server.api(&leo, "PATCH", "me", huge).await.0, 413);
+        assert_eq!(server.api(&leo, "PUT", "me/images/banner", "<svg onload=alert(1)>").await.0, 400);
+        assert_eq!(server.api(&leo, "PUT", "me/images/other", JPEG).await.0, 400);
+        assert_eq!(server.api(&leo, "GET", "me", "").await.1["profile"]["alias"], "Leo");
+
+        assert_eq!(server.api(&leo, "DELETE", "me/images/banner", "").await.0, 200);
+        assert_eq!(server.api(&leo, "GET", "me/images/banner", "").await.0, 404);
+
+        // Nothing sticks to the shared guest account.
+        auth::create_user(&server.app.pool.get().unwrap(), "guess", "defaultpass", false).unwrap();
+        let guest = server.login("guess", "defaultpass").await.2;
+        assert_eq!(server.api(&guest, "GET", "me", "").await.1["isGuest"], true);
+        assert_eq!(server.api(&guest, "PATCH", "me", json!({ "settings": {} }).to_string()).await.0, 403);
+        assert_eq!(server.api(&guest, "PUT", "me/images/banner", JPEG).await.0, 403);
+    }
+
+    #[tokio::test]
+    async fn administrators_prepare_videos_for_everyone() {
+        let server = Fixture::new();
+        fs::write(server.dir.path().join("videos/Artist/Clip.lite.mp4"), b"lite").unwrap();
+        server.scan();
+        let (_, headers, ana) = server.login("ana", "correct horse").await;
+        let leo = server.login("leo", "battery staple").await.2;
+        let path = "Artist/Clip.mp4";
+        let list = server.api(&leo, "GET", "videos", "").await.1;
+        assert_eq!((list["videos"].as_array().unwrap().len(), &list["matching"]), (1, &json!("exact")));
+        assert_eq!((&list["videos"][0]["path"], &list["videos"][0]["hasLite"]), (&json!(path), &json!(true)));
+
+        let sync = json!({ "status": "ok", "offset": -1.5, "rate": 1.0, "confidence": 0.9, "mtime": 5 });
+        let changes = json!({
+            "matching": "flexible",
+            "items": [
+                { "path": path, "adjust": 0.3, "probe": { "duration": 61.5, "mtime": 5 }, "sync": sync },
+                { "path": "gone.mp4", "adjust": 1 },
+            ],
+        })
+        .to_string();
+        let thumbnail = "admin/videos/thumbnail?path=Artist%2FClip.mp4";
+        assert_eq!(server.api(&leo, "PATCH", "admin/videos", changes.clone()).await.0, 403);
+        assert_eq!(server.api(&leo, "PUT", thumbnail, JPEG).await.0, 403);
+        assert_eq!(server.api(&ana, "PATCH", "admin/videos", changes).await.0, 200);
+        assert_eq!(server.api(&ana, "PUT", thumbnail, JPEG).await.0, 200);
+        assert_eq!(server.api(&ana, "PUT", "admin/videos/thumbnail?path=gone.mp4", JPEG).await.0, 404);
+        for wrong in [
+            json!({ "matching": "none" }),
+            json!({ "items": [{ "path": path, "adjust": "1" }] }),
+            json!({ "items": [{ "path": path, "adjust": 9, "sync": { "status": "ok", "offset": 0, "rate": 0 } }] }),
+        ] {
+            assert_eq!(server.api(&ana, "PATCH", "admin/videos", wrong.to_string()).await.0, 400, "{wrong}");
+        }
+
+        server.scan();
+        let list = server.api(&leo, "GET", "videos", "").await.1;
+        let video = &list["videos"][0];
+        assert_eq!((&list["matching"], &video["adjust"], &video["duration"]), (&json!("flexible"), &json!(0.3), &json!(61.5)));
+        assert_eq!((&video["sync"]["offset"], &video["sync"]["status"]), (&json!(-1.5), &json!("ok")));
+        assert!(video["thumbnail"].is_i64());
+
+        let image = || Request::builder().uri("/music-videos/.thumbnails/Artist/Clip.mp4");
+        assert_eq!(server.send(image(), Body::empty()).await.0, StatusCode::UNAUTHORIZED);
+        let cookie = headers[header::SET_COOKIE].to_str().unwrap().split(';').next().unwrap();
+        let (status, headers, body) = server.send(image().header("cookie", cookie), Body::empty()).await;
+        assert_eq!(
+            (status, body.as_slice(), &headers[header::CONTENT_TYPE]),
+            (StatusCode::OK, JPEG, &HeaderValue::from_static("image/jpeg"))
+        );
     }
 
     #[tokio::test]

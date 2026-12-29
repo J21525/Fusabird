@@ -7,7 +7,7 @@ import StatsSkeleton from '../Components/Molecules/StatsSkeleton.jsx';
 import { usePlayer } from '../hooks/usePlayer.js';
 import { useRemoteData } from '../hooks/useRemoteData.js';
 import { loadActivity } from '../services/activityService.js';
-import { getCoverArtUrl } from '../services/navidromeClient.js';
+import { getCoverArtUrl } from '../services/subsonicClient.js';
 import { mapSongToTrack } from '../utils/mappers.js';
 import '../Components/Organisms/StatsView.css';
 

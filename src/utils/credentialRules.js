@@ -27,10 +27,10 @@ export const validateNewPassword = (value) => {
   return validatePassword(value);
 };
 
-export const validateDisplayName = (value) => {
+export const validateAlias = (value) => {
   const name = value.trim();
-  if (name.length > 24) return "The name can't be longer than 24 characters.";
-  if (CONTROL_CHARACTERS.test(name)) return 'The name contains invalid characters.';
+  if (name.length > 24) return "The alias can't be longer than 24 characters.";
+  if (CONTROL_CHARACTERS.test(name)) return 'The alias contains invalid characters.';
   return '';
 };
 

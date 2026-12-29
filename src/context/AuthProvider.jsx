@@ -2,12 +2,27 @@ import { useState, useSyncExternalStore } from 'react';
 import { AuthContext } from './AuthContext.js';
 import { GUEST_CREDENTIALS, GUEST_PROFILE, DEFAULT_AVATAR_ID, MAX_PROFILES } from '../config/authConfig.js';
 import { AuthError, requestLogin, requestLogout } from '../services/authService.js';
-import { endSession, getAuthState, startSession, subscribeAuth } from '../services/authStore.js';
+import { pushAccount } from '../services/accountSync.js';
+import { endSession, getAuthState, startSession, subscribeAuth, updateSession } from '../services/authStore.js';
 import { queryClient } from '../services/queryClient.js';
 import { getLockRemainingMs, registerFailedAttempt, resetLoginGuard } from '../utils/loginGuard.js';
 import { getAccountId, removeAccountData } from '../utils/accountStorage.js';
 import { readProfiles, saveProfiles } from '../utils/profileStorage.js';
+import { markUnsaved } from '../utils/unsavedChanges.js';
 import { clearVault, openVault, saveToVault } from '../utils/vault.js';
+
+const SIGN_OUT_WAIT_MS = 3000;
+
+const emptyProfile = (username) => ({
+  accountId: getAccountId(username),
+  username,
+  alias: '',
+  avatarId: DEFAULT_AVATAR_ID,
+  customImage: null,
+  bio: '',
+  color: null,
+  bannerImageId: null,
+});
 
 // Owns the session: sign-in and sign-out, profiles saved on the device, and guest access.
 function AuthProvider({ children }) {
@@ -21,7 +36,7 @@ function AuthProvider({ children }) {
       return next;
     });
 
-  const signIn = async ({ username, password, remember = false, displayName, avatarId, customImage, vaultSecret }) => {
+  const signIn = async ({ username, password, remember = false, vaultSecret }) => {
     const lockMs = getLockRemainingMs();
     if (lockMs > 0) {
       throw new AuthError('locked', `Too many failed attempts. Wait ${Math.ceil(lockMs / 1000)} s.`);
@@ -43,15 +58,7 @@ function AuthProvider({ children }) {
     }
 
     commitProfiles((current) => {
-      const profile = {
-        ...existing,
-        accountId,
-        username: result.username,
-        displayName: displayName?.trim() || existing?.displayName || result.username,
-        avatarId: avatarId ?? existing?.avatarId ?? DEFAULT_AVATAR_ID,
-        customImage: customImage === undefined ? (existing?.customImage ?? null) : customImage,
-        lastLoginAt: Date.now(),
-      };
+      const profile = { ...(existing ?? emptyProfile(result.username)), username: result.username, lastLoginAt: Date.now() };
       return existing
         ? current.map((item) => (item.accountId === accountId ? profile : item))
         : [...current, profile];
@@ -73,7 +80,7 @@ function AuthProvider({ children }) {
       await signIn({ username: profile.username, password, remember });
     } catch (error) {
       if (error instanceof AuthError && error.code === 'bad_credentials') {
-        clearVault(accountId); // the password changed in Navidrome, so the stored copy is useless
+        clearVault(accountId); // the password changed, so the stored copy is useless
         throw new AuthError('stale_vault', 'The saved password is no longer valid. Enter the new one.');
       }
       throw error;
@@ -92,16 +99,29 @@ function AuthProvider({ children }) {
     startSession({ ...result, remember: false, isGuest: true });
   };
 
-  const signOut = () => {
+  const signOut = async () => {
+    await Promise.race([pushAccount(), new Promise((resolve) => setTimeout(resolve, SIGN_OUT_WAIT_MS))]);
     if (session) requestLogout(session.token);
     queryClient.clear();
     endSession('signed_out');
   };
 
-  const updateProfile = (accountId, changes) =>
+  const patchProfile = (accountId, changes) =>
     commitProfiles((current) =>
       current.map((profile) => (profile.accountId === accountId ? { ...profile, ...changes } : profile)),
     );
+
+  // Profile of the signed-in user. It is sent to the server shortly after.
+  const updateProfile = (changes) => {
+    patchProfile(getAccountId(session.username), changes);
+    markUnsaved(['profile']);
+  };
+
+  // What the server says about the account when the app opens
+  const applyServerAccount = ({ isAdmin, profile }) => {
+    updateSession({ isAdmin });
+    if (profile) patchProfile(getAccountId(session.username), profile);
+  };
 
   // Forgetting a profile also deletes its local settings
   const forgetProfile = (accountId) => {
@@ -114,16 +134,7 @@ function AuthProvider({ children }) {
   else if (session) {
     const accountId = getAccountId(session.username);
     activeProfile =
-      profiles.find((profile) => profile.accountId === accountId) ?? {
-        bio: '',
-        color: null,
-        bannerImageId: null,
-        accountId,
-        username: session.username,
-        displayName: session.username,
-        avatarId: DEFAULT_AVATAR_ID,
-        customImage: null,
-      };
+      profiles.find((profile) => profile.accountId === accountId) ?? emptyProfile(session.username);
   }
 
   return (
@@ -131,8 +142,7 @@ function AuthProvider({ children }) {
       value={{
         session,
         isGuest: Boolean(session?.isGuest),
-        canChangePassword: Boolean(session?.isBuiltInServer && !session.isGuest),
-        isServerAdmin: Boolean(session?.isServerAdmin && !session.isGuest),
+        isServerAdmin: Boolean(session?.isAdmin && !session.isGuest),
         profiles,
         activeProfile,
         endReason,
@@ -142,6 +152,7 @@ function AuthProvider({ children }) {
         signInAsGuest,
         signOut,
         updateProfile,
+        applyServerAccount,
         forgetProfile,
       }}
     >

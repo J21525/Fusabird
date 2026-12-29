@@ -42,7 +42,6 @@ import { shuffleArray } from '../utils/shuffle.js';
 import { getVideoIndex } from '../services/musicVideoService.js';
 import { resolveVideoSong } from '../services/videoSongResolver.js';
 import { findVideo } from '../utils/musicVideoMatching.js';
-import { readStoredSettings } from '../utils/settingsStorage.js';
 import { historySince, rankHistorySongs } from '../utils/listeningHistory.js';
 import { MOODS, REGIONS, decadeLabel, matchGenreNames } from './mixCatalog.js';
 
@@ -142,7 +141,7 @@ const discovery = (index) =>
 
 const MIX_SONGS = 80;
 
-// Random songs between two years (Navidrome filters by fromYear / toYear)
+// Random songs between two years (the server filters by fromYear / toYear)
 const yearMixItem = (fromYear, toYear, title, description) => ({
   id: `years-${fromYear}-${toYear}`,
   title,
@@ -195,7 +194,7 @@ const titleMatchSection = (id, title, subtitle, queries, pattern) => ({
   },
 });
 
-// Uses Navidrome's similar songs; falls back to the same genre when it has none
+// Uses the server's similar songs; falls back to the same genre when it has none
 const similarTo = (index) => ({
   id: `similar-${index}`,
   kind: 'carousel',
@@ -245,11 +244,10 @@ const hourDistance = (first, second) => Math.min(Math.abs(first - second), 24 - 
 
 
 /* Music videos */
-// These sections read the /MusicVideos catalog (Artist / Album folders) and only look up in Navidrome the songs
+// These sections read the /MusicVideos catalog (Artist / Album folders) and only look up in the server the songs
 // of the selected videos. Their cards are wide and show a frame of the video.
 
 const VIDEO_SECTION_SIZE = 12;
-const videoMode = () => readStoredSettings().videoMatching;
 
 const videoCard = (song, entry) => ({
   ...mapSongToCard(song),
@@ -284,7 +282,7 @@ const withVideoSection = (id, title, subtitle, loadSongs, minimum = 3) => ({
     const index = await getVideoIndex();
     if (!index || index.size === 0) return EMPTY;
     const pairs = (await loadSongs())
-      .map((song) => ({ song, entry: findVideo(index, song, videoMode()) }))
+      .map((song) => ({ song, entry: findVideo(index, song, index.matching) }))
       .filter(({ entry }) => entry)
       .slice(0, VIDEO_SECTION_SIZE);
     if (pairs.length < minimum) return EMPTY;
@@ -456,7 +454,7 @@ export const DYNAMIC_FEED_SECTIONS = [
           items: songCards(rankHistorySongs(week)),
         };
       }
-      // No local history: use the latest plays Navidrome knows about
+      // No local history: use the latest plays the server knows about
       return { title: 'Your recent recap', subtitle: 'The last things you listened to', items: songCards(await loadRecentlyPlayedSongs()) };
     },
   },

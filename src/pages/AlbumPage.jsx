@@ -15,7 +15,7 @@ import { getAlbumCoverUrl } from '../utils/mappers.js';
 import { formatBytes, formatDuration } from '../utils/formatTime.js';
 import { buildAlbumLinks } from '../utils/externalLinks.js';
 
-// Navidrome returns genres in different shapes depending on the version; normalize them
+// The server returns genres in different shapes depending on the version; normalize them
 const readGenres = (album) => {
   if (album.genres?.length) return album.genres.map((genre) => genre.name);
   if (album.genre) return album.genre.split(/[;/]/).map((genre) => genre.trim()).filter(Boolean);

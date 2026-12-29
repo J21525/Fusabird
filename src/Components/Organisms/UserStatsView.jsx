@@ -5,14 +5,14 @@ import RankedList from '../Molecules/RankedList.jsx';
 import StatsSkeleton from '../Molecules/StatsSkeleton.jsx';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { loadUserStats } from '../../services/statsService.js';
-import { getCoverArtUrl } from '../../services/navidromeClient.js';
+import { getCoverArtUrl } from '../../services/subsonicClient.js';
 import { decadeLabel } from '../../config/mixCatalog.js';
 import { formatDuration } from '../../utils/statsAggregation.js';
 import '../Organisms/StatsView.css';
 
 const number = (value) => value.toLocaleString('en');
 
-// Statistics for the current account, as counted by Navidrome
+// Statistics for the current account, as counted by the server
 function UserStatsView() {
   const { data: stats, isLoading, error } = useRemoteData(loadUserStats, null);
 
@@ -101,7 +101,7 @@ function UserStatsView() {
       </div>
 
       <p className="stats-note">
-        These figures come from Navidrome's play counts for your account. This app also logs every play
+        These figures come from the server's play counts for your account. This app also logs every play
         since you started using it ({number(stats.trackedPlays)} logged on this device),
         which is what makes a Wrapped by date possible.
       </p>

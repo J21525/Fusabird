@@ -1,9 +1,9 @@
-import { getCoverArtUrl } from '../services/navidromeClient';
+import { getCoverArtUrl } from '../services/subsonicClient';
 
-// Songs use their album's cover ("al-" is Navidrome's album prefix)
+// Songs use their album's cover ("al-" is the server's album prefix)
 export const getSongCoverUrl = (song, size) => getCoverArtUrl(`al-${song.albumId}`, size);
 
-// Artist photo ("ar-" is Navidrome's artist prefix)
+// Artist photo ("ar-" is the server's artist prefix)
 export const getArtistPhotoUrl = (artist, size = 300) =>
   getCoverArtUrl(artist.coverArt ?? `ar-${artist.id}`, size);
 

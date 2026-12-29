@@ -11,7 +11,6 @@ export const DEFAULT_SETTINGS = {
   cardSize: 'md',
   useCache: true,
   autoQueue: false,
-  videoMatching: 'exact', // 'exact' = names must match; 'flexible' = ignores remaster tags, parentheses and artist
   videoQuality: 'auto', // 'auto' (lite version in the mini player and left column) | 'saver' (always lite) | 'original'
   videoLoadMode: 'auto', // 'auto' (holds back on slow connections) | 'always' | 'manual' (only after pressing "Load video")
   audioWaitsVideo: false, // pause the audio while the video loads

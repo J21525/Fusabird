@@ -102,3 +102,8 @@
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
+
+.admin-user-alias {
+  color: var(--text-secondary);
+  font-weight: 400;
+}

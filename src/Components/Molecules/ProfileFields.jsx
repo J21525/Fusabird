@@ -5,8 +5,8 @@ import Button from '../Atoms/generalbutton.jsx';
 import AvatarPicker from './AvatarPicker.jsx';
 import '../Molecules/ProfileFields.css';
 
-// Profile name and picture, shared by account creation and profile editing.
-function ProfileFields({ displayName, avatarId, customImage, nameError, onChange, disabled = false }) {
+// Alias and picture of the profile
+function ProfileFields({ alias, avatarId, customImage, aliasError, onChange, disabled = false }) {
   const [isPickerOpen, setIsPickerOpen] = useState(false);
 
   return (
@@ -15,13 +15,13 @@ function ProfileFields({ displayName, avatarId, customImage, nameError, onChange
         <ProfileAvatar avatarId={avatarId} customImage={customImage} name="Profile picture" size={84} />
         <div className="profile-fields-name">
           <TextField
-            id="profile-display-name"
-            label="Profile name"
-            value={displayName}
-            onChange={(value) => onChange({ displayName: value })}
+            id="profile-alias"
+            label="Alias (optional)"
+            value={alias}
+            onChange={(value) => onChange({ alias: value })}
             autoComplete="nickname"
             maxLength={24}
-            error={nameError}
+            error={aliasError}
             disabled={disabled}
           />
           <Button
