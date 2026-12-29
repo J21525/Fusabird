@@ -10,7 +10,7 @@ services:
     container_name: mixvault-server
     restart: unless-stopped
     ports:
-      - "4534:4534"
+      - "5068:5068"
     environment:
       # Only used on the first start. Set the password in .env, which Git ignores; if it is empty, one is generated
       # and printed in the log.

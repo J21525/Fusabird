@@ -108,7 +108,7 @@ cp .env.example .env        # set ADMIN_PASSWORD, MUSIC_DIR and VIDEOS_DIR
 docker compose -f docker-compose.server.yml up -d --build
 ```
 
-Open `http://localhost:4534`. Your folders are mounted read-only: the server never writes to them. If you leave `ADMIN_PASSWORD` empty, one is generated and printed once in the log.
+Open `http://localhost:5068`. Your folders are mounted read-only: the server never writes to them. If you leave `ADMIN_PASSWORD` empty, one is generated and printed once in the log.
 
 | Works | Not yet |
 |---|---|
@@ -125,14 +125,14 @@ Open `http://localhost:4534`. Your folders are mounted read-only: the server nev
 echo "a-long-password" | docker compose -f docker-compose.server.yml run --rm -T mixvault-server mixvault user maria
 ```
 
-**Other Subsonic apps** can connect to `http://<server>:4534`. Passwords are stored as Argon2 hashes, so the app must send the password itself ("legacy" or "plain text" authentication in most apps), which requires HTTPS outside your home network.
+**Other Subsonic apps** can connect to `http://<server>:5068`. Passwords are stored as Argon2 hashes, so the app must send the password itself ("legacy" or "plain text" authentication in most apps), which requires HTTPS outside your home network.
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `MUSIC_DIR`, `VIDEOS_DIR` | `./Music`, `./MusicVideos` | Media folders |
 | `DATA_DIR` | `./data` | Database and caches. Back up `library.db` |
 | `WEB_DIR` | `./dist` | Built web client |
-| `LISTEN_ADDR` | `0.0.0.0:4534` | Address and port |
+| `LISTEN_ADDR` | `0.0.0.0:5068` | Address and port |
 | `SCAN_INTERVAL_MINUTES` | `60` | Time between scans; `0` scans only at startup |
 | `FFMPEG_PATH` | `ffmpeg` | Used for audio conversion |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |

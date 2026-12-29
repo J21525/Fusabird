@@ -21,7 +21,7 @@ fn dir(name: &str, default: &str) -> Result<PathBuf> {
 
 impl Config {
     pub fn from_env() -> Result<Self> {
-        let addr = env::var("LISTEN_ADDR").unwrap_or_else(|_| "0.0.0.0:4534".into());
+        let addr = env::var("LISTEN_ADDR").unwrap_or_else(|_| "0.0.0.0:5068".into());
         let minutes = env::var("SCAN_INTERVAL_MINUTES").unwrap_or_else(|_| "60".into());
         let minutes: u64 = minutes.parse().context("SCAN_INTERVAL_MINUTES must be a number")?;
         Ok(Self {

@@ -6,6 +6,10 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 1.2.3 - 2026-12-28
+
+- The built-in server now uses port **5068** by default (it was 4534).
+
 ## 1.2.2 - 2026-12-28
 
 - The containers are now called `mixvault` (with Navidrome) and `mixvault-server` (built-in server preview).

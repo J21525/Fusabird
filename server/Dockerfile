@@ -25,6 +25,6 @@ COPY --from=web /app/dist /web
 ENV MUSIC_DIR=/music VIDEOS_DIR=/videos DATA_DIR=/data WEB_DIR=/web
 USER app
 VOLUME /data
-EXPOSE 4534
-HEALTHCHECK CMD wget -qO- http://127.0.0.1:4534/health || exit 1
+EXPOSE 5068
+HEALTHCHECK CMD wget -qO- http://127.0.0.1:5068/health || exit 1
 CMD ["mixvault"]
