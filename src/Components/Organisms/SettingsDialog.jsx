@@ -306,7 +306,7 @@ function SettingsDialog() {
               <Text text="Quality and data" variant="song" />
               <SettingRow
                 title="Video quality"
-                description="When a video has a lite version next to it (“Title.lite.mp4”, created with tools/make-lite-videos.sh), Automatic uses it in the mini player and left column, and keeps the original for the large video view. Data saver always uses the lite version; Original never does."
+                description="When a video has a lite version next to it (“Title.lite.mp4”), Automatic uses it in the mini player and left column, and keeps the original for the large video view. Data saver always uses the lite version; Original never does."
               >
                 <SegmentedControl label="Video quality" options={VIDEO_QUALITY_OPTIONS} value={settings.videoQuality} onChange={(value) => updateSetting('videoQuality', value)} />
               </SettingRow>

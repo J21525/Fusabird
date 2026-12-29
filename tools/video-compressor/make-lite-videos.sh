@@ -3,9 +3,9 @@
 # The app uses it in the mini player and left column (Settings > Video > Video quality) and keeps the original for the
 # large video view. Videos that already have a lite version are skipped.
 #
-# Usage: ./tools/make-lite-videos.sh [folder]        (default: ./MusicVideos)
+# Usage: ./make-lite-videos.sh [folder]        (default: ./MusicVideos)
 # Requires ffmpeg. Without a local install, use Docker:
-#   docker run --rm -v "$PWD:/work" -w /work --entrypoint bash jrottenberg/ffmpeg:6-alpine ./tools/make-lite-videos.sh
+#   docker run --rm -v "/path/to/MusicVideos:/videos" -v "$PWD:/tool:ro" --entrypoint bash jrottenberg/ffmpeg:6-alpine /tool/make-lite-videos.sh /videos
 set -euo pipefail
 
 ROOT="${1:-MusicVideos}"

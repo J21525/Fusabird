@@ -2,3 +2,11 @@ node_modules
 dist
 .git
 .env
+.env.*
+.claude
+My Files
+Music
+MusicVideos
+data
+tools
+server/target

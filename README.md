@@ -196,9 +196,7 @@ Notes: the analysis downloads each video in full once (files over 400 MB are ski
 
 A single video player serves every view, so a video is never downloaded twice. Smaller versions can also be used where full quality isn't needed:
 
-```bash
-./tools/make-lite-videos.sh          # creates "Title.lite.mp4" (480p, no audio) next to each video
-```
+The app plays them when a `Title.lite.mp4` sits next to `Title.mp4`. Creating them is a separate job: see [`tools/video-compressor`](tools/video-compressor/README.md).
 
 With *Settings → Video → Video quality* set to **Automatic**, the mini player and left column use the lite version and the large video view uses the original. **Data saver** always uses the lite version; **Original** never does. `.lite` files aren't counted as separate videos.
 
@@ -215,7 +213,7 @@ With *Settings → Video → Video quality* set to **Automatic**, the mini playe
 navidrome-refurbished/
 ├── MusicVideos/            Music videos (Artist/Album/Video.mp4, optionally Video.lite.mp4)
 ├── tools/
-│   └── make-lite-videos.sh Creates the lite versions of the videos (ffmpeg)
+│   └── video-compressor/   Standalone tool: creates lite versions of the videos (ffmpeg)
 ├── src/
 │   ├── Components/         Atomic Design
 │   │   ├── Atoms/          Buttons, icons, images, fields, skeletons…

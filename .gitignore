@@ -23,6 +23,25 @@ dist-ssr
 *.sln
 *.sw?
 
+
+# Secrets
 .env
-MusicVideos/
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Personal files and assistant settings
+My Files/
 .claude/
+
+# Media, server data and build output
+MusicVideos/
+/Music/
+/data/
+*.db
+*.db-shm
+*.db-wal
+/server/target/
