@@ -23,13 +23,10 @@ use tokio::{process::Command, sync::Semaphore};
 use tower::ServiceExt;
 use tower_http::services::ServeFile;
 
-use crate::{config::Config, db::random_hex, scan};
+use crate::{config::Config, db::random_hex, performance::Limits, scan};
 
 const COVER_SIZES: &[u32] = &[100, 200, 300, 400, 500, 800, 1200];
-/// Oldest transcodes are dropped above this size.
-const TRANSCODE_CACHE_BYTES: u64 = 4 * 1024 * 1024 * 1024;
 
-static ENCODERS: Semaphore = Semaphore::const_new(2);
 pub static RESIZERS: Semaphore = Semaphore::const_new(4);
 static IN_FLIGHT: LazyLock<Mutex<HashMap<PathBuf, Arc<tokio::sync::Mutex<()>>>>> = LazyLock::new(Default::default);
 
@@ -73,7 +70,13 @@ pub fn target(format: Option<&str>, max_bit_rate: u32, original_bit_rate: u32) -
 }
 
 /// Converts once and keeps the result, so seeking is exact and replays cost nothing.
-pub async fn transcode(config: Arc<Config>, song_id: String, source: PathBuf, target: Target) -> Result<PathBuf> {
+pub async fn transcode(
+    config: Arc<Config>,
+    limits: Arc<Limits>,
+    song_id: String,
+    source: PathBuf,
+    target: Target,
+) -> Result<PathBuf> {
     // Detached from the request: a client that skips the song doesn't throw the work away.
     tokio::spawn(async move {
         let mtime = tokio::fs::metadata(&source).await?.modified()?.duration_since(UNIX_EPOCH)?.as_millis();
@@ -88,9 +91,17 @@ pub async fn transcode(config: Arc<Config>, song_id: String, source: PathBuf, ta
                 let _ = file.set_modified(SystemTime::now()); // marks it as recently used
                 return Ok(output.clone());
             }
-            let _permit = ENCODERS.acquire().await?;
+            let _permit = limits.encoder().await?;
             let partial = dir.join(format!("{}.part", random_hex::<8>()));
-            let status = Command::new(&config.ffmpeg)
+            // Other programs go first; on an idle machine it takes the same time
+            let mut command = if cfg!(unix) && limits.settings().low_priority {
+                let mut nice = Command::new("nice");
+                nice.args(["-n", "19"]).arg(&config.ffmpeg);
+                nice
+            } else {
+                Command::new(&config.ffmpeg)
+            };
+            let status = command
                 .args(["-nostdin", "-v", "error", "-i"])
                 .arg(&source)
                 .args(["-map", "0:a:0", "-map_metadata", "-1", "-b:a", &format!("{}k", target.bit_rate)])
@@ -107,7 +118,7 @@ pub async fn transcode(config: Arc<Config>, song_id: String, source: PathBuf, ta
                 bail!("ffmpeg could not convert {}", source.display());
             }
             tokio::fs::rename(&partial, &output).await?;
-            prune(&dir, TRANSCODE_CACHE_BYTES, &output);
+            prune(&dir, limits.settings().cache_bytes(), &output);
             Ok(output.clone())
         }
         .await;

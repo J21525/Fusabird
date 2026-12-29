@@ -25,7 +25,9 @@ use crate::{
     auth::{self, AuthError, Guard, User},
     config::Config,
     db::Pool,
-    library, media, profile, scan,
+    library, media, performance,
+    performance::Limits,
+    profile, scan,
     subsonic::{self, Failure, Params},
     videos,
 };
@@ -38,6 +40,7 @@ pub struct App {
     pub pool: Pool,
     pub config: Arc<Config>,
     pub guard: Arc<Guard>,
+    pub limits: Arc<Limits>,
 }
 
 impl App {
@@ -322,6 +325,32 @@ async fn start_scan(State(app): State<App>, headers: HeaderMap) -> Response {
     .await
 }
 
+async fn performance_status(State(app): State<App>, headers: HeaderMap) -> Response {
+    let server = app.clone();
+    administer(app, headers, move |_, _, _| Ok(Ok(performance::status(&server.config, &server.limits)))).await
+}
+
+async fn update_performance(State(app): State<App>, headers: HeaderMap, Json(body): Json<Value>) -> Response {
+    let server = app.clone();
+    administer(app, headers, move |conn, _, _| performance::update(conn, &server.config, &server.limits, &body)).await
+}
+
+async fn run_maintenance(State(app): State<App>, UrlPath(action): UrlPath<String>, headers: HeaderMap) -> Response {
+    let server = app.clone();
+    administer(app, headers, move |conn, _, _| performance::run(conn, &server.config, &server.limits, &action)).await
+}
+
+async fn about(State(app): State<App>, headers: HeaderMap) -> Response {
+    let started_at = app.limits.started_at;
+    administer(app, headers, move |_, _, _| {
+        Ok(Ok(json!({
+            "version": env!("CARGO_PKG_VERSION"), "startedAt": started_at,
+            "system": std::env::consts::OS, "processor": std::env::consts::ARCH,
+        })))
+    })
+    .await
+}
+
 /* Subsonic API */
 
 fn authenticate(conn: &Connection, guard: &Guard, params: &Params) -> Result<User, Failure> {
@@ -431,7 +460,7 @@ async fn stream(app: App, params: Arc<Params>, original: bool, request: Request)
     let target = if original { None } else { media::target(params.get("format"), params.number("maxBitRate", 0), bit_rate) };
     match target {
         None => media::serve(&source, Some(library::content_type(&suffix)), PRIVATE_CACHE, request).await,
-        Some(target) => match media::transcode(app.config.clone(), id, source, target).await {
+        Some(target) => match media::transcode(app.config.clone(), app.limits.clone(), id, source, target).await {
             Ok(file) => media::serve(&file, Some(target.content_type), PRIVATE_CACHE, request).await,
             Err(error) => internal(error),
         },
@@ -559,6 +588,9 @@ pub fn router(app: App) -> Router {
         .route("/api/admin/users/{id}", patch(update_user).delete(delete_user))
         .route("/api/admin/library", get(library_status))
         .route("/api/admin/scan", post(start_scan))
+        .route("/api/admin/performance", get(performance_status).patch(update_performance))
+        .route("/api/admin/performance/{action}", post(run_maintenance))
+        .route("/api/admin/about", get(about))
         .route("/rest/{endpoint}", any(rest))
         .route("/music-videos/", get(videos_root))
         .route("/music-videos/.thumbnails/{*path}", get(thumbnail))
@@ -644,7 +676,8 @@ mod tests {
             let pool = db::open(&path("data/library.db")).unwrap();
             auth::create_user(&pool.get().unwrap(), "ana", "correct horse", true).unwrap();
             auth::create_user(&pool.get().unwrap(), "leo", "battery staple", false).unwrap();
-            Self { app: App { pool, config: Arc::new(config), guard: Arc::default() }, dir }
+            let limits = Arc::new(Limits::load(&pool.get().unwrap()).unwrap());
+            Self { app: App { pool, config: Arc::new(config), guard: Arc::default(), limits }, dir }
         }
 
         async fn send(&self, request: axum::http::request::Builder, body: impl Into<Body>) -> (StatusCode, HeaderMap, Vec<u8>) {
@@ -1097,6 +1130,43 @@ mod tests {
             (status, body.as_slice(), &headers[header::CONTENT_TYPE]),
             (StatusCode::OK, JPEG, &HeaderValue::from_static("image/jpeg"))
         );
+    }
+
+    #[tokio::test]
+    async fn administrators_control_the_load_of_the_server() {
+        let server = Fixture::new();
+        let ana = server.login("ana", "correct horse").await.2;
+        let leo = server.login("leo", "battery staple").await.2;
+        assert_eq!(server.api(&ana, "GET", "admin/about", "").await.1["version"], env!("CARGO_PKG_VERSION"));
+        for (method, path) in [("GET", "about"), ("GET", "performance"), ("PATCH", "performance"), ("POST", "performance/optimize")] {
+            assert_eq!(server.api(&leo, method, &format!("admin/{path}"), "{}").await.0, 403, "{path}");
+        }
+
+        let changes = json!({ "conversions": 1, "scanMinutes": 180 }).to_string();
+        let (status, saved) = server.api(&ana, "PATCH", "admin/performance", changes).await;
+        assert_eq!((status, &saved["settings"]["conversions"], &saved["settings"]["cacheGb"]), (200, &json!(1), &json!(4)));
+        assert_eq!(server.api(&ana, "PATCH", "admin/performance", json!({ "conversions": 9 }).to_string()).await.0, 400);
+        // They are still there after a restart
+        let reloaded = Limits::load(&server.app.pool.get().unwrap()).unwrap();
+        assert_eq!(reloaded.settings(), server.app.limits.settings());
+        assert_eq!(reloaded.scan_interval(&server.app.config), Some(std::time::Duration::from_secs(180 * 60)));
+
+        let cached = server.dir.path().join("data/transcodes/song.mp3");
+        let converting = server.dir.path().join("data/transcodes/other.part");
+        fs::write(&cached, [0; 10]).unwrap();
+        fs::write(&converting, [0; 10]).unwrap();
+        let before = server.api(&ana, "GET", "admin/performance", "").await.1;
+        assert_eq!(before["conversions"], json!({ "files": 1, "bytes": 10 }));
+        let after = server.api(&ana, "POST", "admin/performance/clear-conversions", "").await.1;
+        assert_eq!(after["conversions"], json!({ "files": 0, "bytes": 0 }));
+        assert!(!cached.exists() && converting.exists() && server.dir.path().join("music/First.wav").exists());
+        assert_eq!(server.api(&ana, "POST", "admin/performance/other", "").await.0, 404);
+
+        // Tests running in parallel may be scanning
+        while server.api(&ana, "POST", "admin/performance/optimize", "").await.0 == 409 {
+            tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+        }
+        assert_eq!(server.api(&ana, "GET", "admin/users", "").await.1.as_array().unwrap().len(), 2);
     }
 
     #[tokio::test]

@@ -6,6 +6,19 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 2.1.0 - 2026-12-29
+
+**New**
+
+- *Administration → About*: the version that is running, a button to check for updates, the changes of every version and the credits.
+- *Administration → Performance*: memory, machine load and space in use, with options to limit audio conversions, their space on disk and how often the library is scanned.
+- Maintenance actions: delete converted songs, delete resized covers and optimize the database.
+
+**Improved**
+
+- Audio conversions give way to the other services of the machine by default.
+- `docker compose up -d` now looks for a newer image by itself. To get this in an existing installation, add `pull_policy: always` below the `image` line of your `docker-compose.yml`.
+
 ## 2.0.2 - 2026-12-29
 
 - Videos no longer stop with a "retry" message because of normal loading or after moving to another part of the song. They only pause when the connection really can't keep up.

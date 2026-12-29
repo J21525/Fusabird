@@ -2,6 +2,8 @@ import { apiClient } from './apiClient.js';
 
 // Everything here requires an administrator; the server checks it on every request.
 
+const MAINTENANCE_TIMEOUT_MS = 180_000; // a large database takes a while to optimize
+
 const MESSAGES = {
   invalid_username: 'Enter a username of up to 64 characters.',
   invalid_password: 'The password needs between 8 and 256 characters.',
@@ -12,12 +14,14 @@ const MESSAGES = {
   video_not_found: 'That video is no longer in the library.',
   invalid_video: "The server didn't accept the video data.",
   invalid_image: "The server didn't accept the thumbnail.",
+  invalid_performance: "The server didn't accept that value.",
+  scan_running: 'The library is being scanned. Try again when it finishes.',
   not_admin: "Your account isn't an administrator anymore.",
 };
 
-const call = async (method, path, data, params) => {
+const call = async (method, path, data, params, timeout) => {
   try {
-    return (await apiClient.request({ method, url: `/admin/${path}`, data, params })).data;
+    return (await apiClient.request({ method, url: `/admin/${path}`, data, params, timeout })).data;
   } catch (error) {
     const known = MESSAGES[error.response?.data?.error];
     throw new Error(known ?? (error.response ? 'The server had a problem. Try again.' : "Couldn't connect to the server."), { cause: error });
@@ -32,6 +36,10 @@ export const updateUser = (id, changes) => call('patch', userPath(id), changes);
 export const deleteUser = (id) => call('delete', userPath(id));
 export const getLibraryStatus = () => call('get', 'library');
 export const startScan = () => call('post', 'scan');
+export const getServerInfo = () => call('get', 'about');
+export const getPerformance = () => call('get', 'performance');
+export const updatePerformance = (changes) => call('patch', 'performance', changes);
+export const runMaintenance = (action) => call('post', `performance/${action}`, undefined, undefined, MAINTENANCE_TIMEOUT_MS);
 
 // { matching } for the whole library, and items: [{ path, adjust?, probe?, sync? }]
 export const updateVideos = (changes) => call('patch', 'videos', changes);

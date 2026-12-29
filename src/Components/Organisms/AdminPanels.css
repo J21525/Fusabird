@@ -107,3 +107,87 @@
   color: var(--text-secondary);
   font-weight: 400;
 }
+
+.admin-code {
+  margin: 0;
+  padding: 12px;
+  overflow-x: auto;
+  border-radius: 8px;
+  background-color: var(--bg-app);
+  font-size: calc(13px * var(--text-scale));
+}
+
+.admin-credits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: calc(14px * var(--text-scale));
+  line-height: 1.9;
+}
+
+.admin-credits span,
+.changelog-version summary span {
+  color: var(--text-secondary);
+}
+
+.admin-credits span {
+  display: inline-block;
+  min-width: 13em;
+}
+
+.admin-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.admin-text a,
+.changelog-entry a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.changelog-entry {
+  max-width: 75ch;
+  font-size: calc(14px * var(--text-scale));
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.changelog-entry h4 {
+  margin: 12px 0 4px;
+  font-size: inherit;
+}
+
+.changelog-entry p {
+  margin: 0 0 8px;
+}
+
+.changelog-entry ul {
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.changelog-entry li + li {
+  margin-top: 6px;
+}
+
+.changelog-version {
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.changelog-version summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.changelog-version summary span {
+  margin-left: 8px;
+  font-weight: 400;
+}
+
+.changelog-version .changelog-entry {
+  padding-top: 10px;
+}

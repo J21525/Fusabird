@@ -5,13 +5,19 @@ mod db;
 mod library;
 mod media;
 mod navidrome;
+mod performance;
 mod profile;
 mod scan;
 mod subsonic;
 mod videos;
 mod web;
 
-use std::{env, fs, io, path::Path, sync::Arc};
+use std::{
+    env, fs, io,
+    path::Path,
+    sync::Arc,
+    time::{Duration, Instant},
+};
 
 use anyhow::{Context, Result, bail};
 
@@ -70,15 +76,20 @@ async fn main() -> Result<()> {
     media::prepare(&config)?;
 
     let addr = config.addr;
-    let interval = config.scan_interval;
-    let app = web::App { pool, config: Arc::new(config), guard: Arc::default() };
+    let limits = Arc::new(performance::Limits::load(&*pool.get()?)?);
+    let app = web::App { pool, config: Arc::new(config), guard: Arc::default(), limits };
 
     let scanner = app.clone();
     tokio::spawn(async move {
+        web::spawn_scan(scanner.clone());
+        let mut last = Instant::now();
+        // Checked often because administrators can change the interval at any time
         loop {
-            web::spawn_scan(scanner.clone());
-            let Some(interval) = interval else { break };
-            tokio::time::sleep(interval).await;
+            tokio::time::sleep(Duration::from_secs(30)).await;
+            if scanner.limits.scan_interval(&scanner.config).is_some_and(|interval| last.elapsed() >= interval) {
+                last = Instant::now();
+                web::spawn_scan(scanner.clone());
+            }
         }
     });
     web::listen(app, addr).await

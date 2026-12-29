@@ -1,4 +1,4 @@
-# Builds the Docker image and checks that it starts. Version tags (v2.0.1) also publish it to GitHub Packages.
+# Tests the server, builds the Docker image and checks that it starts. Version tags (v2.0.1) also publish it to GitHub Packages.
 name: Docker image
 
 on:
@@ -14,6 +14,14 @@ env:
   IMAGE: ghcr.io/j21525/mixvault
 
 jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: cargo test --locked
+        working-directory: server
+
   build:
     strategy:
       matrix:
@@ -50,7 +58,7 @@ jobs:
 
   # Joins both processors under the tags people use: 2.0.1, 2.0, 2 and latest
   publish:
-    needs: build
+    needs: [test, build]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     steps:

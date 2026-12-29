@@ -81,7 +81,7 @@ Open `http://localhost:5068` and sign in as `admin`. If you leave `ADMIN_PASSWOR
 - The server must be able to read your folders: it runs as user 1000, not as root.
 - Your copy of the file may contain a password. Keep it outside any Git repository.
 
-**To update**, from the same folder: `docker compose pull`, then `docker compose up -d`. Your data is in the `mixvault-data` volume, outside the container. The `:2` tag follows every 2.x version; use `:2.0.1` to stay on a specific one.
+**To update**, from the same folder: `docker compose pull`, then `docker compose up -d`. Your data is in the `mixvault-data` volume, outside the container. The `:2` tag follows every 2.x version; use a full one, such as `:2.1.0`, to stay on it. *Administration → About* shows which version is running.
 
 To build the image yourself, clone the repository, run `docker build -t mixvault .` and set `image: mixvault` in the file.
 
@@ -131,6 +131,8 @@ Administrators have an *Administration* entry in the menu:
 - **Users:** create and delete users, set their passwords and choose who else is an administrator. This is the only place where accounts are created. A new password signs that user out everywhere. Deleting a user also deletes their profile, plays, favorites and playlists.
 - **Library:** scan on demand, and see which files couldn't be read and how many videos were skipped for not being `.mp4`.
 - **Videos:** sync the videos with their songs and choose how they are matched. It applies to everyone.
+- **Performance:** see the memory, load and space in use, limit audio conversions and library scans, delete cached files and optimize the database.
+- **About:** the version that is running, a check for updates, the changes of every version and the credits.
 
 Administrators also have a **Sync** button on each video to fine-tune it for everyone.
 
@@ -162,7 +164,7 @@ The image already sets the folders, so `docker-compose.yml` only shows the optio
 | `DATA_DIR` | `./data` | Database and caches. Back up `library.db` |
 | `WEB_DIR` | `./dist` | Built web client |
 | `LISTEN_ADDR` | `0.0.0.0:5068` | Address and port |
-| `SCAN_INTERVAL_MINUTES` | `60` | Time between scans; `0` scans only at startup |
+| `SCAN_INTERVAL_MINUTES` | `60` | Time between scans; `0` scans only at startup. *Administration → Performance* can override it |
 | `FFMPEG_PATH` | `ffmpeg` | Used for audio conversion |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 
