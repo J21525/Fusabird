@@ -1,0 +1,23 @@
+# Preview of the built-in server: replaces Navidrome and nginx. The setup with Navidrome is in docker-compose.yml.
+services:
+  refurbished-server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    container_name: refurbished-server
+    restart: unless-stopped
+    ports:
+      - "4534:4534"
+    environment:
+      # Only used on the first start. Set the password in .env, which Git ignores; if it is empty, one is generated
+      # and printed in the log.
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      SCAN_INTERVAL_MINUTES: 60
+    volumes:
+      - ${MUSIC_DIR:-./Music}:/music:ro
+      - ${VIDEOS_DIR:-./MusicVideos}:/videos:ro
+      - refurbished-data:/data
+
+volumes:
+  refurbished-data:

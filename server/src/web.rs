@@ -1,0 +1,683 @@
+//! HTTP routes. The paths under `/navidrome` and `/music-videos` are the ones the web client already uses,
+//! so the same build works against this server or against Navidrome behind nginx.
+
+use std::{net::SocketAddr, sync::Arc};
+
+use anyhow::Result;
+use axum::{
+    Json, Router,
+    body::{Body, Bytes},
+    extract::{Path as UrlPath, RawQuery, Request, State},
+    http::{HeaderMap, HeaderValue, Method, StatusCode, header},
+    middleware::{self, Next},
+    response::{IntoResponse, Response},
+    routing::{any, get, post},
+};
+use r2d2_sqlite::rusqlite::{Connection, OptionalExtension};
+use serde_json::{Value, json};
+use tower_http::{
+    compression::{CompressionLayer, DefaultPredicate, Predicate, predicate::NotForContentType},
+    services::{ServeDir, ServeFile},
+};
+
+use crate::{
+    auth::{self, AuthError, Guard, User},
+    config::Config,
+    db::Pool,
+    library, media, scan,
+    subsonic::{self, Failure, Params},
+};
+
+const COOKIE: &str = "media_session";
+const PRIVATE_CACHE: &str = "private, max-age=604800";
+
+#[derive(Clone)]
+pub struct App {
+    pub pool: Pool,
+    pub config: Arc<Config>,
+    pub guard: Arc<Guard>,
+}
+
+impl App {
+    /// Runs database work on the blocking pool, so queries never stall the network threads.
+    async fn db<T: Send + 'static>(&self, work: impl FnOnce(&mut Connection, &Guard) -> T + Send + 'static) -> Result<T> {
+        let app = self.clone();
+        tokio::task::spawn_blocking(move || Ok(work(&mut *app.pool.get()?, &app.guard))).await?
+    }
+}
+
+fn internal(error: anyhow::Error) -> Response {
+    tracing::error!(%error, "request failed");
+    StatusCode::INTERNAL_SERVER_ERROR.into_response()
+}
+
+fn auth_status(error: &AuthError) -> StatusCode {
+    match error {
+        AuthError::RateLimited => StatusCode::TOO_MANY_REQUESTS,
+        AuthError::Internal => StatusCode::INTERNAL_SERVER_ERROR,
+        AuthError::BadCredentials | AuthError::TokenUnsupported => StatusCode::UNAUTHORIZED,
+    }
+}
+
+/* Sign-in */
+
+async fn login(State(app): State<App>, Json(body): Json<Value>) -> Response {
+    let field = |name: &str| body[name].as_str().unwrap_or_default().to_owned();
+    let (username, password) = (field("username"), field("password"));
+    let session = app
+        .db(move |conn, guard| {
+            let user = guard.check_password(conn, &username, &password)?;
+            auth::create_session(conn, user)
+        })
+        .await;
+    match session {
+        Err(error) => internal(error),
+        Ok(Err(error)) => auth_status(&error).into_response(),
+        Ok(Ok(session)) => {
+            let cookie = media_cookie(&session.subsonic_salt, &session.subsonic_token);
+            let body = json!({
+                "id": session.user.id, "username": session.user.username, "name": session.user.username,
+                "isAdmin": session.user.is_admin, "token": session.token,
+                "subsonicSalt": session.subsonic_salt, "subsonicToken": session.subsonic_token,
+            });
+            with_cookie(Json(body).into_response(), cookie)
+        }
+    }
+}
+
+async fn logout(State(app): State<App>, headers: HeaderMap) -> Response {
+    if let Some(token) = bearer(&headers)
+        && let Err(error) = app.db(move |conn, _| auth::delete_session(conn, &token)).await
+    {
+        return internal(error);
+    }
+    with_cookie(StatusCode::NO_CONTENT.into_response(), Some(format!("{COOKIE}=; Path=/music-videos; Max-Age=0")))
+}
+
+/// `<video>` can't send headers and its URLs carry no token, so videos are authorized with a cookie that is only
+/// valid for that path. It lasts as long as the browser session and is renewed by regular API calls.
+fn media_cookie(salt: &str, token: &str) -> Option<String> {
+    let safe = |value: &str| !value.is_empty() && value.bytes().all(|byte| byte.is_ascii_hexdigit());
+    (safe(salt) && safe(token)).then(|| format!("{COOKIE}={salt}.{token}; Path=/music-videos; HttpOnly; SameSite=Strict"))
+}
+
+fn with_cookie(mut response: Response, cookie: Option<String>) -> Response {
+    if let Some(cookie) = cookie.and_then(|cookie| HeaderValue::from_str(&cookie).ok()) {
+        response.headers_mut().append(header::SET_COOKIE, cookie);
+    }
+    response
+}
+
+fn bearer(headers: &HeaderMap) -> Option<String> {
+    let value = headers.get("x-nd-authorization").or_else(|| headers.get(header::AUTHORIZATION))?;
+    value.to_str().ok()?.strip_prefix("Bearer ").map(str::to_owned)
+}
+
+/* Native API */
+
+async fn native(
+    app: App,
+    headers: HeaderMap,
+    work: impl FnOnce(&Connection, User) -> Result<Option<Value>> + Send + 'static,
+) -> Response {
+    let Some(token) = bearer(&headers) else { return StatusCode::UNAUTHORIZED.into_response() };
+    let result = app.db(move |conn, _| auth::from_bearer(conn, &token).map(|user| work(conn, user))).await;
+    match result {
+        Err(error) | Ok(Ok(Err(error))) => internal(error),
+        Ok(Err(error)) => auth_status(&error).into_response(),
+        Ok(Ok(Ok(None))) => StatusCode::NOT_FOUND.into_response(),
+        Ok(Ok(Ok(Some(value)))) => Json(value).into_response(),
+    }
+}
+
+async fn native_songs(State(app): State<App>, RawQuery(query): RawQuery, headers: HeaderMap) -> Response {
+    let params = Params(serde_urlencoded::from_str(&query.unwrap_or_default()).unwrap_or_default());
+    native(app, headers, move |conn, user| {
+        let start = params.number("_start", 0);
+        let size = params.number("_end", start + 50).saturating_sub(start).min(500);
+        let descending = params.get("_order").is_some_and(|order| order.eq_ignore_ascii_case("desc"));
+        let column = match params.get("_sort") {
+            Some("playCount") => "coalesce(a.play_count, 0)",
+            Some("playDate") => "a.last_played",
+            Some("createdAt") => "s.created_at",
+            Some("artist") => "s.artist COLLATE NOCASE",
+            Some("album") => "s.album COLLATE NOCASE",
+            _ => "s.title COLLATE NOCASE",
+        };
+        let order = if descending { "DESC" } else { "ASC" };
+        let tail = format!("WHERE s.missing = 0 ORDER BY {column} {order}, s.id LIMIT ?2 OFFSET ?3");
+        let songs = library::songs(conn, &tail, &[&user.id, &size, &start])?;
+        Ok(Some(songs.into_iter().map(library::to_native).collect()))
+    })
+    .await
+}
+
+async fn native_song(State(app): State<App>, UrlPath(id): UrlPath<String>, headers: HeaderMap) -> Response {
+    native(app, headers, move |conn, user| {
+        Ok(library::songs(conn, "WHERE s.id = ?2", &[&user.id, &id])?.pop().map(library::to_native))
+    })
+    .await
+}
+
+/* Subsonic API */
+
+fn authenticate(conn: &Connection, guard: &Guard, params: &Params) -> Result<User, Failure> {
+    let username = params.get("u").ok_or_else(|| Failure::new(10, "Required parameter is missing: u"))?;
+    let result = match (params.get("p"), params.get("t"), params.get("s")) {
+        (Some(password), ..) => {
+            let decoded = password.strip_prefix("enc:").and_then(|encoded| String::from_utf8(hex::decode(encoded).ok()?).ok());
+            guard.check_password(conn, username, decoded.as_deref().unwrap_or(password))
+        }
+        (_, Some(token), Some(salt)) => auth::from_subsonic_token(conn, username, token, salt),
+        _ => return Err(Failure::new(10, "Required parameter is missing: p, or t and s")),
+    };
+    result.map_err(|error| match error {
+        AuthError::BadCredentials => Failure::new(40, "Wrong username or password"),
+        AuthError::TokenUnsupported => {
+            Failure::new(41, "The session has expired, or this app must be set to send the password instead of a token")
+        }
+        AuthError::RateLimited => Failure::new(0, "Too many attempts. Try again in a moment"),
+        AuthError::Internal => Failure::new(0, "Internal server error"),
+    })
+}
+
+async fn rest(
+    State(app): State<App>,
+    UrlPath(endpoint): UrlPath<String>,
+    method: Method,
+    RawQuery(query): RawQuery,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    let endpoint = endpoint.strip_suffix(".view").unwrap_or(&endpoint).to_owned();
+    let mut pairs: Vec<(String, String)> = serde_urlencoded::from_str(&query.unwrap_or_default()).unwrap_or_default();
+    if method == Method::POST {
+        pairs.extend(serde_urlencoded::from_bytes::<Vec<(String, String)>>(&body).unwrap_or_default());
+    }
+    let params = Arc::new(Params(pairs));
+
+    let shared = params.clone();
+    let user = app.db(move |conn, guard| authenticate(conn, guard, &shared)).await;
+    let user = match user {
+        Err(error) => return internal(error),
+        Ok(Err(failure)) => return subsonic::respond(&params, Err(failure)),
+        Ok(Ok(user)) => user,
+    };
+
+    let mut request = Request::builder().method(if method == Method::HEAD { Method::HEAD } else { Method::GET });
+    for name in [header::RANGE, header::IF_RANGE, header::IF_MODIFIED_SINCE, header::IF_UNMODIFIED_SINCE] {
+        if let Some(value) = headers.get(&name) {
+            request = request.header(name, value);
+        }
+    }
+    let request = request.body(Body::empty()).unwrap_or_default();
+
+    match endpoint.as_str() {
+        "stream" | "download" => stream(app, params, endpoint == "download", request).await,
+        "getCoverArt" => cover(app, params, user, request).await,
+        "startScan" => {
+            if !user.is_admin {
+                return subsonic::respond(&params, Err(Failure::new(50, "Only administrators can start a scan")));
+            }
+            spawn_scan(app);
+            subsonic::respond(&params, Ok(json!({ "scanStatus": { "scanning": true } })))
+        }
+        _ => {
+            let cookie = params.get("t").zip(params.get("s")).and_then(|(token, salt)| media_cookie(salt, token));
+            let present = headers
+                .get_all(header::COOKIE)
+                .iter()
+                .filter_map(|value| value.to_str().ok())
+                .any(|value| value.contains(COOKIE));
+            let shared = params.clone();
+            match app.db(move |conn, _| subsonic::dispatch(conn, &user, &endpoint, &shared)).await {
+                Err(error) => internal(error),
+                Ok(result) => with_cookie(subsonic::respond(&params, result), cookie.filter(|_| !present)),
+            }
+        }
+    }
+}
+
+async fn stream(app: App, params: Arc<Params>, original: bool, request: Request) -> Response {
+    let missing = |params: &Params| subsonic::respond(params, Err(Failure::new(70, "File not found")));
+    let Some(id) = params.get("id").map(str::to_owned) else { return missing(&params) };
+
+    let key = id.clone();
+    let found = app
+        .db(move |conn, _| {
+            let sql = if key.starts_with("vi-") {
+                "SELECT path, 0, '' FROM videos WHERE id = ?1"
+            } else {
+                "SELECT path, coalesce(bit_rate, 0), suffix FROM songs WHERE id = ?1 AND missing = 0"
+            };
+            conn.query_row(sql, [&key], |row| Ok((row.get::<_, String>(0)?, row.get::<_, u32>(1)?, row.get::<_, String>(2)?)))
+                .optional()
+        })
+        .await;
+    let (path, bit_rate, suffix) = match found {
+        Err(error) => return internal(error),
+        Ok(Err(error)) => return internal(error.into()),
+        Ok(Ok(None)) => return missing(&params),
+        Ok(Ok(Some(row))) => row,
+    };
+    if id.starts_with("vi-") {
+        return media::serve(&app.config.videos_dir.join(path), Some("video/mp4"), PRIVATE_CACHE, request).await;
+    }
+
+    let source = app.config.music_dir.join(path);
+    let target = if original { None } else { media::target(params.get("format"), params.number("maxBitRate", 0), bit_rate) };
+    match target {
+        None => media::serve(&source, Some(library::content_type(&suffix)), PRIVATE_CACHE, request).await,
+        Some(target) => match media::transcode(app.config.clone(), id, source, target).await {
+            Ok(file) => media::serve(&file, Some(target.content_type), PRIVATE_CACHE, request).await,
+            Err(error) => internal(error),
+        },
+    }
+}
+
+async fn cover(app: App, params: Arc<Params>, user: User, request: Request) -> Response {
+    let Ok(_permit) = media::RESIZERS.acquire().await else { return media::placeholder() };
+    let config = app.config.clone();
+    let file = app
+        .db(move |conn, _| -> Result<_> {
+            let source = params.get("id").map(|id| media::cover_source(conn, id, &user.id)).transpose()?.flatten();
+            source.map(|source| media::cover(&config, &source, params.number("size", 1200))).transpose()
+        })
+        .await;
+    match file {
+        Ok(Ok(Some(file))) => media::serve(&file, None, PRIVATE_CACHE, request).await,
+        Ok(Ok(None)) => media::placeholder(),
+        Err(error) | Ok(Err(error)) => {
+            tracing::warn!(%error, "could not produce a cover");
+            media::placeholder()
+        }
+    }
+}
+
+pub fn spawn_scan(app: App) {
+    tokio::task::spawn_blocking(move || {
+        if let Err(error) = scan::run(&app.pool, &app.config) {
+            tracing::error!(%error, "the scan failed");
+        }
+    });
+}
+
+/* Videos */
+
+async fn videos_root(state: State<App>, headers: HeaderMap, request: Request) -> Response {
+    videos(state, UrlPath(String::new()), headers, request).await
+}
+
+async fn videos(State(app): State<App>, UrlPath(path): UrlPath<String>, headers: HeaderMap, request: Request) -> Response {
+    let session = headers
+        .get_all(header::COOKIE)
+        .iter()
+        .filter_map(|value| value.to_str().ok())
+        .flat_map(|value| value.split(';'))
+        .find_map(|pair| pair.trim().strip_prefix(COOKIE)?.strip_prefix('=')?.split_once('.'))
+        .map(|(salt, token)| (salt.to_owned(), token.to_owned()));
+    let Some((salt, token)) = session else { return StatusCode::UNAUTHORIZED.into_response() };
+    match app.db(move |conn, _| auth::from_cookie(conn, &token, &salt)).await {
+        Err(error) => return internal(error),
+        Ok(Err(error)) => return auth_status(&error).into_response(),
+        Ok(Ok(_)) => {}
+    }
+
+    let Some(target) = media::resolve(&app.config.videos_dir, &path) else { return StatusCode::NOT_FOUND.into_response() };
+    if scan::extension(&target) == scan::VIDEO && tokio::fs::metadata(&target).await.is_ok_and(|meta| meta.is_file()) {
+        return media::serve(&target, Some("video/mp4"), PRIVATE_CACHE, request).await;
+    }
+    let is_root = path.is_empty();
+    match tokio::task::spawn_blocking(move || (is_root || target.is_dir()).then(|| media::list_dir(&target))).await {
+        Ok(Some(list)) => ([(header::CACHE_CONTROL, "no-cache")], Json(list)).into_response(),
+        Ok(None) => StatusCode::NOT_FOUND.into_response(),
+        Err(error) => internal(error.into()),
+    }
+}
+
+/* Router */
+
+async fn common_headers(request: Request, next: Next) -> Response {
+    let hashed = request.uri().path().starts_with("/assets/");
+    let page = !request.uri().path().starts_with("/navidrome") && !request.uri().path().starts_with("/rest");
+    let mut response = next.run(request).await;
+    let headers = response.headers_mut();
+    headers.insert(header::X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff"));
+    headers.insert(header::REFERRER_POLICY, HeaderValue::from_static("no-referrer"));
+    headers.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("SAMEORIGIN"));
+    if page && !headers.contains_key(header::CACHE_CONTROL) {
+        // Build assets have hashed names; everything else is revalidated so new releases are picked up.
+        let value = if hashed { "public, max-age=31536000, immutable" } else { "no-cache" };
+        headers.insert(header::CACHE_CONTROL, HeaderValue::from_static(value));
+    }
+    response
+}
+
+pub fn router(app: App) -> Router {
+    let index = app.config.web_dir.join("index.html");
+    let compress =
+        DefaultPredicate::new().and(NotForContentType::const_new("audio/")).and(NotForContentType::const_new("video/"));
+    Router::new()
+        .route("/health", get(|| async { "ok" }))
+        .route("/navidrome/auth/login", post(login))
+        .route("/navidrome/auth/logout", post(logout))
+        .route("/navidrome/api/song", get(native_songs))
+        .route("/navidrome/api/song/{id}", get(native_song))
+        .route("/navidrome/rest/{endpoint}", any(rest))
+        .route("/rest/{endpoint}", any(rest))
+        .route("/music-videos/", get(videos_root))
+        .route("/music-videos/{*path}", get(videos))
+        .nest_service("/assets", ServeDir::new(app.config.web_dir.join("assets")))
+        .fallback_service(ServeDir::new(&app.config.web_dir).fallback(ServeFile::new(index)))
+        .layer(CompressionLayer::new().compress_when(compress))
+        .layer(middleware::from_fn(common_headers))
+        .with_state(app)
+}
+
+pub async fn listen(app: App, addr: SocketAddr) -> Result<()> {
+    let listener = tokio::net::TcpListener::bind(addr).await?;
+    tracing::info!(addr = %listener.local_addr()?, "listening");
+    axum::serve(listener, router(app)).with_graceful_shutdown(shutdown()).await?;
+    Ok(())
+}
+
+async fn shutdown() {
+    #[cfg(unix)]
+    {
+        use tokio::signal::unix::{SignalKind, signal};
+        if let Ok(mut terminate) = signal(SignalKind::terminate()) {
+            tokio::select! { _ = terminate.recv() => {}, _ = tokio::signal::ctrl_c() => {} }
+            return;
+        }
+    }
+    let _ = tokio::signal::ctrl_c().await;
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{fs, path::Path};
+
+    use tower::ServiceExt;
+
+    use super::*;
+    use crate::db;
+
+    /// One second of silence, 8 kHz mono, 8 bits.
+    fn wav(path: &Path) {
+        let samples = 8000u32;
+        let mut data = b"RIFF".to_vec();
+        data.extend((36 + samples).to_le_bytes());
+        data.extend(b"WAVEfmt \x10\0\0\0\x01\0\x01\0");
+        data.extend(samples.to_le_bytes());
+        data.extend(samples.to_le_bytes());
+        data.extend(b"\x01\0\x08\0data");
+        data.extend(samples.to_le_bytes());
+        data.resize(44 + samples as usize, 128);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, data).unwrap();
+    }
+
+    struct Fixture {
+        app: App,
+        dir: tempfile::TempDir,
+    }
+
+    impl Fixture {
+        fn new() -> Self {
+            let dir = tempfile::tempdir().unwrap();
+            let path = |name: &str| dir.path().join(name);
+            wav(&path("music/First.wav"));
+            wav(&path("music/Second.wav"));
+            fs::create_dir_all(path("videos/Artist")).unwrap();
+            fs::write(path("videos/Artist/Clip.mp4"), b"0123456789").unwrap();
+            fs::write(path("videos/Artist/Clip.webm"), b"other").unwrap();
+            fs::write(path("secret.mp4"), b"secret").unwrap();
+            fs::create_dir_all(path("web")).unwrap();
+            fs::write(path("web/index.html"), "<title>app</title>").unwrap();
+            let config = Config {
+                addr: ([127, 0, 0, 1], 0).into(),
+                music_dir: path("music"),
+                videos_dir: path("videos"),
+                data_dir: path("data"),
+                web_dir: path("web"),
+                ffmpeg: "ffmpeg".into(),
+                scan_interval: None,
+            };
+            media::prepare(&config).unwrap();
+            let pool = db::open(&path("data/library.db")).unwrap();
+            auth::set_password(&mut pool.get().unwrap(), "ana", "correct horse", true).unwrap();
+            auth::set_password(&mut pool.get().unwrap(), "leo", "battery staple", false).unwrap();
+            Self { app: App { pool, config: Arc::new(config), guard: Arc::default() }, dir }
+        }
+
+        async fn send(&self, request: axum::http::request::Builder, body: impl Into<Body>) -> (StatusCode, HeaderMap, Vec<u8>) {
+            let response = router(self.app.clone()).oneshot(request.body(body.into()).unwrap()).await.unwrap();
+            let (parts, body) = response.into_parts();
+            (parts.status, parts.headers, axum::body::to_bytes(body, usize::MAX).await.unwrap().to_vec())
+        }
+
+        async fn login(&self, username: &str, password: &str) -> (StatusCode, HeaderMap, Value) {
+            let request =
+                Request::builder().method("POST").uri("/navidrome/auth/login").header("content-type", "application/json");
+            let body = json!({ "username": username, "password": password }).to_string();
+            let (status, headers, body) = self.send(request, body).await;
+            (status, headers, serde_json::from_slice(&body).unwrap_or_default())
+        }
+
+        async fn rest(&self, session: &Value, call: &str) -> Value {
+            let auth = format!(
+                "u={}&t={}&s={}&f=json",
+                session["username"].as_str().unwrap(),
+                session["subsonicToken"].as_str().unwrap(),
+                session["subsonicSalt"].as_str().unwrap()
+            );
+            let separator = if call.contains('?') { '&' } else { '?' };
+            let request = Request::builder().uri(format!("/navidrome/rest/{call}{separator}{auth}"));
+            let (status, _, body) = self.send(request, Body::empty()).await;
+            assert_eq!(status, StatusCode::OK);
+            serde_json::from_slice::<Value>(&body).unwrap()["subsonic-response"].take()
+        }
+
+        fn scan(&self) -> scan::Report {
+            // Scans share a process-wide flag, so tests running in parallel take turns.
+            loop {
+                if let Some(report) = scan::run(&self.app.pool, &self.app.config).unwrap() {
+                    return report;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn sign_in_is_required_and_throttled() {
+        let server = Fixture::new();
+        let wrong = json!({ "username": "ana", "subsonicToken": "x", "subsonicSalt": "y" });
+        assert_eq!(server.rest(&wrong, "ping").await["error"]["code"], 41);
+        assert_eq!(server.send(Request::builder().uri("/navidrome/api/song"), Body::empty()).await.0, StatusCode::UNAUTHORIZED);
+        assert_eq!(server.login("nobody", "whatever1").await.0, StatusCode::UNAUTHORIZED);
+
+        let (status, headers, session) = server.login("ana", "correct horse").await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(server.rest(&session, "ping").await["status"], "ok");
+        let token = session["token"].as_str().unwrap();
+        let logout = Request::builder()
+            .method("POST")
+            .uri("/navidrome/auth/logout")
+            .header("x-nd-authorization", format!("Bearer {token}"));
+        assert!(headers.contains_key(header::SET_COOKIE));
+        assert_eq!(server.send(logout, Body::empty()).await.0, StatusCode::NO_CONTENT);
+        assert_eq!(server.rest(&session, "ping").await["error"]["code"], 41);
+
+        for _ in 0..5 {
+            assert_eq!(server.login("leo", "wrong password").await.0, StatusCode::UNAUTHORIZED);
+        }
+        assert_eq!(server.login("leo", "battery staple").await.0, StatusCode::TOO_MANY_REQUESTS);
+    }
+
+    #[tokio::test]
+    async fn songs_are_scanned_played_and_streamed() {
+        let server = Fixture::new();
+        assert_eq!(server.scan().added, 2);
+        assert_eq!(server.scan(), scan::Report { videos: 1, ..Default::default() });
+        let session = server.login("ana", "correct horse").await.2;
+
+        let found = server.rest(&session, "search3?query=fir").await;
+        let song = &found["searchResult3"]["song"][0];
+        assert_eq!((song["title"].as_str(), song["duration"].as_i64()), (Some("First"), Some(1)));
+        let id = song["id"].as_str().unwrap();
+
+        server.rest(&session, &format!("scrobble?id={id}&submission=true")).await;
+        server.rest(&session, &format!("star?id={id}")).await;
+        let native = |query: &str| {
+            let token = session["token"].as_str().unwrap();
+            Request::builder().uri(format!("/navidrome/api/song{query}")).header("x-nd-authorization", format!("Bearer {token}"))
+        };
+        let (_, _, body) = server.send(native("?_start=0&_end=1&_sort=playCount&_order=DESC"), Body::empty()).await;
+        let top: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!((&top[0]["title"], &top[0]["playCount"], &top[0]["starred"]), (&json!("First"), &json!(1), &json!(true)));
+        assert!(top[0]["playDate"].as_str().unwrap().ends_with('Z'));
+        assert_eq!(server.rest(&session, "getStarred2").await["starred2"]["song"].as_array().unwrap().len(), 1);
+
+        // Another user sees the same library, but none of this activity.
+        let other = server.login("leo", "battery staple").await.2;
+        assert!(server.rest(&other, "getStarred2").await["starred2"]["song"].as_array().unwrap().is_empty());
+
+        let uri = format!(
+            "/rest/stream.view?id={id}&format=raw&u=ana&t={}&s={}",
+            session["subsonicToken"].as_str().unwrap(),
+            session["subsonicSalt"].as_str().unwrap()
+        );
+        let (status, headers, body) = server.send(Request::builder().uri(uri).header("range", "bytes=0-3"), Body::empty()).await;
+        assert_eq!((status, body.as_slice()), (StatusCode::PARTIAL_CONTENT, b"RIFF".as_slice()));
+        assert_eq!(headers[header::CONTENT_TYPE], "audio/wav");
+    }
+
+    #[tokio::test]
+    async fn moved_and_missing_files_keep_their_history() {
+        let server = Fixture::new();
+        server.scan();
+        let session = server.login("ana", "correct horse").await.2;
+        let ids = |found: &Value| -> Vec<String> {
+            let songs = found["searchResult3"]["song"].as_array().unwrap();
+            songs.iter().map(|song| song["id"].as_str().unwrap().to_owned()).collect()
+        };
+        let before = ids(&server.rest(&session, "search3?query=first").await);
+
+        let music = server.dir.path().join("music");
+        fs::create_dir(music.join("moved")).unwrap();
+        fs::rename(music.join("First.wav"), music.join("moved/First.wav")).unwrap();
+        assert_eq!(server.scan(), scan::Report { moved: 1, videos: 1, ..Default::default() });
+        assert_eq!(ids(&server.rest(&session, "search3?query=first").await), before);
+
+        // An unmounted disk looks like an empty folder: the library must survive it.
+        fs::rename(&music, server.dir.path().join("unmounted")).unwrap();
+        fs::create_dir(&music).unwrap();
+        server.scan();
+        assert_eq!(ids(&server.rest(&session, "search3?query=first").await), before);
+    }
+
+    #[tokio::test]
+    async fn playlists_belong_to_their_owner() {
+        let server = Fixture::new();
+        server.scan();
+        let ana = server.login("ana", "correct horse").await.2;
+        let leo = server.login("leo", "battery staple").await.2;
+        let songs = server.rest(&ana, "getRandomSongs").await;
+        let id = |index: usize| songs["randomSongs"]["song"][index]["id"].as_str().unwrap().to_owned();
+
+        let created = server.rest(&ana, &format!("createPlaylist?name=Mix&songId={}", id(0))).await;
+        let list = created["playlist"]["id"].as_str().unwrap().to_owned();
+        server.rest(&ana, &format!("updatePlaylist?playlistId={list}&songIdToAdd={}&songIdToAdd={}", id(1), id(0))).await;
+        server.rest(&ana, &format!("updatePlaylist?playlistId={list}&songIndexToRemove=0")).await;
+        let entries = server.rest(&ana, &format!("getPlaylist?id={list}")).await;
+        let entries: Vec<_> = entries["playlist"]["entry"].as_array().unwrap().iter().map(|song| song["id"].clone()).collect();
+        assert_eq!(entries, [json!(id(1)), json!(id(0))]);
+
+        assert_eq!(server.rest(&leo, &format!("getPlaylist?id={list}")).await["error"]["code"], 70);
+        assert_eq!(server.rest(&leo, &format!("deletePlaylist?id={list}")).await["error"]["code"], 50);
+        assert_eq!(server.rest(&ana, &format!("deletePlaylist?id={list}")).await["status"], "ok");
+    }
+
+    #[tokio::test]
+    async fn every_read_endpoint_answers() {
+        let server = Fixture::new();
+        server.scan();
+        let session = server.login("ana", "correct horse").await.2;
+        let song = server.rest(&session, "getRandomSongs").await["randomSongs"]["song"][0].take();
+        let (id, album, artist) =
+            (song["id"].as_str().unwrap(), song["albumId"].as_str().unwrap(), song["artistId"].as_str().unwrap());
+        let mut calls: Vec<String> = [
+            "getLicense",
+            "getOpenSubsonicExtensions",
+            "getMusicFolders",
+            "getUser",
+            "getScanStatus",
+            "getArtists",
+            "getGenres",
+            "getStarred2",
+            "getPlaylists",
+            "getVideos",
+            "search3?query=",
+            "getSongsByGenre?genre=Rock",
+            "getRandomSongs?genre=Rock&fromYear=1990&toYear=2000",
+        ]
+        .map(str::to_owned)
+        .into();
+        let kinds = [
+            "random",
+            "newest",
+            "recent",
+            "frequent",
+            "starred",
+            "alphabeticalByName",
+            "alphabeticalByArtist",
+            "byGenre&genre=Rock",
+            "byYear&fromYear=1990&toYear=2000",
+            "byYear&fromYear=2000&toYear=1990",
+        ];
+        calls.extend(kinds.map(|kind| format!("getAlbumList2?type={kind}")));
+        calls.push(format!("getAlbum?id={album}"));
+        calls.extend([format!("getArtist?id={artist}"), format!("getArtistInfo2?id={artist}")]);
+        calls.extend(["getSong", "getSimilarSongs2", "getLyricsBySongId"].map(|name| format!("{name}?id={id}")));
+        for call in calls {
+            assert_eq!(server.rest(&session, &call).await["status"], "ok", "{call}");
+        }
+        assert_eq!(server.rest(&session, "search3?query=").await["searchResult3"]["song"].as_array().unwrap().len(), 2);
+    }
+
+    #[tokio::test]
+    async fn videos_need_a_session_and_stay_in_their_folder() {
+        let server = Fixture::new();
+        let cookie = server.login("leo", "battery staple").await.1[header::SET_COOKIE].to_str().unwrap().to_owned();
+        assert!(cookie.contains("HttpOnly"));
+        let cookie = cookie.split(';').next().unwrap();
+        let get = |path: &str| Request::builder().uri(format!("/music-videos/{path}")).header("cookie", cookie);
+
+        assert_eq!(
+            server.send(Request::builder().uri("/music-videos/Artist/Clip.mp4"), Body::empty()).await.0,
+            StatusCode::UNAUTHORIZED
+        );
+        assert_eq!(server.send(Request::builder().uri("/music-videos/"), Body::empty()).await.0, StatusCode::UNAUTHORIZED);
+
+        let (_, _, body) = server.send(get("Artist/"), Body::empty()).await;
+        let list: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!((list.as_array().unwrap().len(), &list[0]["name"]), (1, &json!("Clip.mp4")));
+
+        let (status, headers, body) = server.send(get("Artist/Clip.mp4").header("range", "bytes=2-4"), Body::empty()).await;
+        assert_eq!((status, body.as_slice()), (StatusCode::PARTIAL_CONTENT, b"234".as_slice()));
+        assert_eq!(headers[header::CONTENT_TYPE], "video/mp4");
+        for path in ["%2e%2e/secret.mp4", "..%2fsecret.mp4", "Artist/..%5c..%5csecret.mp4", "Artist/Clip.webm"] {
+            assert_eq!(server.send(get(path), Body::empty()).await.0, StatusCode::NOT_FOUND, "{path}");
+        }
+    }
+
+    #[tokio::test]
+    async fn client_routes_fall_back_to_the_app() {
+        let server = Fixture::new();
+        let (status, headers, body) = server.send(Request::builder().uri("/album/123"), Body::empty()).await;
+        assert_eq!((status, body.as_slice()), (StatusCode::OK, b"<title>app</title>".as_slice()));
+        assert_eq!(headers[header::CACHE_CONTROL], "no-cache");
+        assert_eq!(server.send(Request::builder().uri("/assets/missing.js"), Body::empty()).await.0, StatusCode::NOT_FOUND);
+    }
+}

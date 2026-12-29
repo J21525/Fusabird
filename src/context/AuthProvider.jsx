@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import { AuthContext } from './AuthContext.js';
 import { GUEST_CREDENTIALS, GUEST_PROFILE, DEFAULT_AVATAR_ID, MAX_PROFILES } from '../config/authConfig.js';
-import { AuthError, requestLogin } from '../services/authService.js';
+import { AuthError, requestLogin, requestLogout } from '../services/authService.js';
 import { endSession, getAuthState, startSession, subscribeAuth } from '../services/authStore.js';
 import { queryClient } from '../services/queryClient.js';
 import { getLockRemainingMs, registerFailedAttempt, resetLoginGuard } from '../utils/loginGuard.js';
@@ -99,6 +99,7 @@ function AuthProvider({ children }) {
   };
 
   const signOut = () => {
+    if (session) requestLogout(session.token);
     queryClient.clear();
     endSession('signed_out');
   };

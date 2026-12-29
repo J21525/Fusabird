@@ -11,6 +11,14 @@ export class AuthError extends Error {
   }
 }
 
+// Closes the session on the built-in server. Navidrome has no such endpoint: there the token simply expires.
+export const requestLogout = (token) =>
+  fetch('/navidrome/auth/logout', {
+    method: 'POST',
+    headers: { 'X-ND-Authorization': `Bearer ${token}` },
+    keepalive: true,
+  }).catch(() => {});
+
 const createSalt = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, '0')).join('');
 

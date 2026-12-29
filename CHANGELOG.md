@@ -6,6 +6,13 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 1.2.0 - 2026-12-28
+
+- **Built-in server (preview)**, written in Rust, in `server/`. It replaces Navidrome and nginx with a single program: library scanner, SQLite database, accounts, streaming, transcoding, covers, music videos and a Subsonic-compatible API. The web client works with it unchanged.
+- It only accepts `.mp4` videos, and they require signing in.
+- Signing out now closes the session on the built-in server too.
+- The installation with Navidrome keeps working exactly as before.
+
 ## 1.1.0 - 2026-12-28
 
 - New visual identity: petrol and apricot palette, Archivo typeface (bundled, works offline), new logo, genre tabs, fader-style sliders and a wide play key.

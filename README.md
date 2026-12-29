@@ -8,6 +8,7 @@ A modern web client for your [Navidrome](https://www.navidrome.org/) server: a s
 
 - [Features](#features)
 - [Docker installation](#docker-installation)
+- [Built-in server (preview)](#built-in-server-preview)
 - [Local development](#local-development)
 - [Usage](#usage)
 - [Music videos](#music-videos)
@@ -89,6 +90,46 @@ Open `http://localhost:8080` and sign in with your Navidrome user.
 To update: `git pull && docker compose up -d --build`.
 
 > **Production:** use HTTPS (for example behind a reverse proxy such as Caddy, Traefik or nginx Proxy Manager). Over plain HTTP the password travels unencrypted and the quick-access passcode is unavailable.
+
+## Built-in server (preview)
+
+The project is becoming a complete media server. `server/` contains it: one Rust program that stands in for both Navidrome and nginx. It is a preview, so run it next to your current installation rather than instead of it.
+
+```bash
+cp .env.example .env        # set ADMIN_PASSWORD, MUSIC_DIR and VIDEOS_DIR
+docker compose -f docker-compose.server.yml up -d --build
+```
+
+Open `http://localhost:4534`. Your folders are mounted read-only: the server never writes to them. If you leave `ADMIN_PASSWORD` empty, one is generated and printed once in the log.
+
+| Works | Not yet |
+|---|---|
+| MP3, FLAC, Ogg, Opus, M4A, WAV and more, with tags, covers and lyrics (embedded or `.lrc`) | Importing users, plays and playlists from Navidrome |
+| Original files with exact seeking, or MP3, Opus and AAC conversion (cached, needs `ffmpeg`) | Admin screens: users are managed from the command line |
+| Several users, each with their own plays, favorites and playlists | Artist biographies and photos from the Internet |
+| `.mp4` music videos, only for signed-in users | Converting videos, and adaptive streaming |
+
+**Videos** must be `.mp4`, ideally with H.264 video and AAC audio, which every browser decodes in hardware. The server sends them as they are, so playing them takes almost no CPU.
+
+**Users.** The guest account of the web client only works if you create it:
+
+```bash
+echo "a-long-password" | docker compose -f docker-compose.server.yml run --rm -T refurbished-server refurbished-server user maria
+```
+
+**Other Subsonic apps** can connect to `http://<server>:4534`. Passwords are stored as Argon2 hashes, so the app must send the password itself ("legacy" or "plain text" authentication in most apps), which requires HTTPS outside your home network.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `MUSIC_DIR`, `VIDEOS_DIR` | `./Music`, `./MusicVideos` | Media folders |
+| `DATA_DIR` | `./data` | Database and caches. Back up `library.db` |
+| `WEB_DIR` | `./dist` | Built web client |
+| `LISTEN_ADDR` | `0.0.0.0:4534` | Address and port |
+| `SCAN_INTERVAL_MINUTES` | `60` | Time between scans; `0` scans only at startup |
+| `FFMPEG_PATH` | `ffmpeg` | Used for audio conversion |
+| `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
+
+To work on it without Docker: `npm run build`, then `cargo run --manifest-path server/Cargo.toml`. Tests: `cargo test --manifest-path server/Cargo.toml`.
 
 ## Local development
 
@@ -214,6 +255,9 @@ navidrome-refurbished/
 ├── MusicVideos/            Music videos (Artist/Album/Video.mp4, optionally Video.lite.mp4)
 ├── tools/
 │   └── video-compressor/   Standalone tool: creates lite versions of the videos (ffmpeg)
+├── server/                 Built-in server (Rust)
+│   ├── migrations/         Database schema (SQLite)
+│   └── src/                Scanner, accounts, Subsonic API, media and HTTP routes
 ├── src/
 │   ├── Components/         Atomic Design
 │   │   ├── Atoms/          Buttons, icons, images, fields, skeletons…
@@ -243,7 +287,7 @@ Browser ──► nginx ──► /navidrome/*      → your Navidrome server (S
                  └──► /music-videos/*   → MusicVideos folder (JSON listings + videos with Range support)
 ```
 
-- **No backend of its own**: the UI talks directly to the Navidrome API through nginx.
+- **With Navidrome there is no backend of its own**: the UI talks directly to the Navidrome API through nginx.
 - **Remote data** goes through TanStack Query (caching, reloading). Home sections are defined in `src/config/feedSections.js`.
 - **Local database** (`src/services/appDb.js`, IndexedDB): loaded into memory at startup and written in the background. Holds profiles, per-account settings, listening history, the encrypted password, uploaded images and the video catalog.
 - **Listening history**: Navidrome only keeps each song's play count and last play date, so the app logs every play with its date on this device. That feeds date-based Wrapped, "For this time of day" and recent activity.
@@ -256,8 +300,12 @@ Browser ──► nginx ──► /navidrome/*      → your Navidrome server (S
 - The password is **never** stored in plain text. It is sent once at sign-in; afterwards only Navidrome's tokens are kept (in `sessionStorage`, or `localStorage` if you choose to stay signed in).
 - The *quick-access passcode* is optional: it stores the password encrypted with AES-256-GCM (key derived with PBKDF2) and requires HTTPS or localhost.
 - Failed attempts are throttled, error messages don't reveal whether a user exists, and the session closes if the server rejects the token.
-- `MusicVideos` files and listings are served without authentication: anyone who can reach your server can request them. If your instance is public, protect it (proxy authentication, private network or VPN).
+- With nginx, `MusicVideos` files and listings are served without authentication (the built-in server does require it): anyone who can reach your server can request them. If your instance is public, protect it (proxy authentication, private network or VPN).
 - Respect the copyright of your videos and music.
+
+## Versions
+
+Versions follow `MAJOR.MINOR.PATCH`: large or incompatible changes, new features, and fixes or small improvements. See the [changelog](CHANGELOG.md).
 
 ## License
 
