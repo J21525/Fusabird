@@ -9,6 +9,7 @@ import ThemeOption from '../Molecules/ThemeOption.jsx';
 import ColorPicker from '../Molecules/ColorPicker.jsx';
 import ChoiceSelect from '../Molecules/ChoiceSelect.jsx';
 import WallpaperPicker from '../Molecules/WallpaperPicker.jsx';
+import AccountTransfer from './AccountTransfer.jsx';
 import ProfileInfoEditor from './ProfileInfoEditor.jsx';
 import {
   ACCENT_PRESETS,
@@ -340,6 +341,9 @@ function SettingsDialog() {
               <SettingRow title="Stored data" description="Discards cached data and requests what you're currently viewing again.">
                 <Button text="Clear and reload" variant="secondary" icon="refresh" onClick={clearStoredData} />
               </SettingRow>
+
+              <Text text="Move to another browser or address" variant="song" />
+              <AccountTransfer />
             </section>
           )}
         </div>

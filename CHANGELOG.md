@@ -6,6 +6,10 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 1.4.0 - 2026-12-28
+
+- *Settings → Data* can download your profile, settings, photos, listening history and video adjustments to a file, and restore them in another browser or address. Passwords are never included.
+
 ## 1.3.0 - 2026-12-28
 
 - Built-in server: `mixvault import-navidrome` brings users, plays, favorites and playlists from Navidrome without modifying its database. Passwords are not imported.

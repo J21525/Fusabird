@@ -7,7 +7,7 @@ import { ACTIVITY_KEY, HISTORY_KEY, readAccountJson, writeAccountJson } from './
 // Compact entry format:
 //   { s: id, t: title, a: artist, ai: artistId, b: album, bi: albumId, g: genre, y: year, d: seconds, ts: date }
 
-const MAX_ENTRIES = 10000; // ~1.5 MB at most; the oldest entries are dropped past the limit
+export const MAX_ENTRIES = 10000; // ~1.5 MB at most; the oldest entries are dropped past the limit
 
 export const readHistory = () => {
   const stored = readAccountJson(HISTORY_KEY);
@@ -52,7 +52,7 @@ export const historyToPlays = (entries) =>
 /* Playlists played */
 // Navidrome doesn't count playlist plays, so they are logged here.
 
-const MAX_ACTIVITY = 500;
+export const MAX_ACTIVITY = 500;
 
 export const readPlaylistActivity = () => {
   const stored = readAccountJson(ACTIVITY_KEY);

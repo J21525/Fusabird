@@ -8,7 +8,7 @@ const PROFILES_KEY = 'profiles';
 
 const CUSTOM_IMAGE_PATTERN = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 
-const sanitizeProfile = (value) => {
+export const sanitizeProfile = (value) => {
   if (!value || typeof value !== 'object') return null;
   const { accountId, username, displayName, avatarId, customImage, lastLoginAt, bio, color, bannerImageId } = value;
   if (typeof accountId !== 'string' || !accountId || typeof username !== 'string' || !username) return null;

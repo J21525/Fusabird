@@ -94,13 +94,13 @@ export const getVideoIndex = () => {
 
 /* Manual sync adjustment (per file, on this device) */
 
-const OFFSETS_KEY = 'video-offsets';
+export const VIDEO_OFFSETS_KEY = 'video-offsets';
 
-export const readVideoAdjust = (key) => dbGet(OFFSETS_KEY)?.[key] ?? 0;
+export const readVideoAdjust = (key) => dbGet(VIDEO_OFFSETS_KEY)?.[key] ?? 0;
 
 export const saveVideoAdjust = (key, seconds) => {
-  const offsets = { ...(dbGet(OFFSETS_KEY) ?? {}) };
+  const offsets = { ...(dbGet(VIDEO_OFFSETS_KEY) ?? {}) };
   if (seconds === 0) delete offsets[key];
   else offsets[key] = Math.round(seconds * 10) / 10;
-  dbSet(OFFSETS_KEY, offsets);
+  dbSet(VIDEO_OFFSETS_KEY, offsets);
 };

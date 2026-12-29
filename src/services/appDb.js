@@ -131,6 +131,11 @@ export const dbDelete = (key) => {
   }
 };
 
+// Resolves once every earlier write is on disk (transactions on a store run in order). Needed before reloading the page.
+export const dbFlush = async () => {
+  if (db) await requestToPromise(store('kv', 'readwrite').count());
+};
+
 /* Uploaded images */
 
 export const getImageUrl = (id) => imageUrls.get(id) ?? null;
