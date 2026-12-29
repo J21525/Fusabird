@@ -1,8 +1,8 @@
 import '../Molecules/EmptyState.css';
 
-// Mensaje para estados de carga, error o lista vacía
+// Placeholder for loading, error and empty states
 function EmptyState({ message }) {
-  return <p className="estado-mensaje">{message}</p>;
+  return <p className="status-message">{message}</p>;
 }
 
 export default EmptyState;

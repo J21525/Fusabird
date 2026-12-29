@@ -1,17 +1,17 @@
-// Lapsos que se pueden elegir para crear un Wrapped. Cada uno devuelve { from, to, label } en milisegundos.
+// Selectable Wrapped periods. Each one resolves to { from, to, label } in milliseconds.
 const startOfDay = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 const endOfDay = (date) => startOfDay(date) + 24 * 60 * 60 * 1000 - 1;
 
 const formatDay = (timestamp) =>
-  new Date(timestamp).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' });
+  new Date(timestamp).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export const PERIOD_OPTIONS = [
-  { value: 'all', label: 'Todo el tiempo' },
-  { value: 'month', label: 'Último mes' },
-  { value: 'quarter', label: 'Últimos 3 meses' },
-  { value: 'year', label: 'Este año' },
-  { value: 'lastYear', label: 'Año pasado' },
-  { value: 'custom', label: 'Personalizado' },
+  { value: 'all', label: 'All time' },
+  { value: 'month', label: 'Last month' },
+  { value: 'quarter', label: 'Last 3 months' },
+  { value: 'year', label: 'This year' },
+  { value: 'lastYear', label: 'Last year' },
+  { value: 'custom', label: 'Custom' },
 ];
 
 export const buildPeriod = (value, customFrom, customTo) => {
@@ -23,15 +23,15 @@ export const buildPeriod = (value, customFrom, customTo) => {
   switch (value) {
     case 'all':
       from = 0;
-      label = 'todo el tiempo';
+      label = 'all time';
       break;
     case 'month':
       from = startOfDay(new Date(now.getFullYear(), now.getMonth() - 1, now.getDate()));
-      label = 'el último mes';
+      label = 'last month';
       break;
     case 'quarter':
       from = startOfDay(new Date(now.getFullYear(), now.getMonth() - 3, now.getDate()));
-      label = 'los últimos 3 meses';
+      label = 'last 3 months';
       break;
     case 'lastYear':
       from = new Date(now.getFullYear() - 1, 0, 1).getTime();

@@ -1,5 +1,5 @@
-// react-query necesita claves que se puedan comparar. Las funciones no se pueden serializar,
-// así que a cada función de carga le asignamos un identificador estable.
+// react-query needs comparable keys and functions can't be serialized,
+// so each loader gets a stable identifier.
 const functionIds = new WeakMap();
 let nextId = 0;
 

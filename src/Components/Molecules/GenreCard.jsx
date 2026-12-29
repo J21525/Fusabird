@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
-import AtomoTexto from '../Atoms/generalText.jsx';
+import Text from '../Atoms/generalText.jsx';
 import '../Molecules/GenreCard.css';
 
-// Cada género recibe un color propio calculado a partir de su nombre
+// Each genre gets a stable color derived from its name
 const hueFromName = (name) =>
   [...name].reduce((sum, character) => sum + character.charCodeAt(0), 0) % 360;
 
@@ -13,11 +13,11 @@ function GenreCard({ genre }) {
   return (
     <Link
       to={`/genre/${encodeURIComponent(genre.value)}`}
-      className="tarjeta-genero"
+      className="genre-card"
       style={{ background }}
     >
-      <AtomoTexto texto={genre.value} tipo="cancion" />
-      <AtomoTexto texto={`${genre.songCount ?? 0} canciones`} />
+      <Text text={genre.value} variant="song" />
+      <Text text={`${genre.songCount ?? 0} songs`} />
     </Link>
   );
 }

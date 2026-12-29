@@ -1,5 +1,5 @@
-import AtomoTexto from '../Atoms/generalText.jsx';
-import AtomoIconButton from '../Atoms/generalIconButton.jsx';
+import Text from '../Atoms/generalText.jsx';
+import IconButton from '../Atoms/generalIconButton.jsx';
 import LyricsView from './LyricsView.jsx';
 import QueueView from './QueueView.jsx';
 import { usePlayer } from '../../hooks/usePlayer.js';
@@ -7,8 +7,8 @@ import { usePlayback } from '../../hooks/usePlayback.js';
 import { useUi } from '../../hooks/useUi.js';
 import '../Organisms/SidePanel.css';
 
-// Panel lateral con la letra o la cola. Forma parte de la cuadrícula de la app (no flota encima),
-// así que el contenido principal se reduce para hacerle sitio en vez de quedar tapado.
+// Side panel with the lyrics or the queue. It is part of the app grid rather than an overlay,
+// so the main content shrinks to make room for it.
 function SidePanel() {
   const { sidePanel, closeSidePanel } = useUi();
   const { currentTrack: track } = usePlayer();
@@ -19,13 +19,13 @@ function SidePanel() {
   const isLyrics = sidePanel === 'lyrics';
 
   return (
-    <aside className="side-panel" aria-label={isLyrics ? 'Letra' : 'Cola de reproducción'}>
+    <aside className="side-panel" aria-label={isLyrics ? 'Lyrics' : 'Queue'}>
       <div className="side-panel-header">
         <div className="side-panel-title">
-          <AtomoTexto texto={isLyrics ? 'Letra' : 'Cola de reproducción'} tipo="seccion" />
-          {isLyrics && <AtomoTexto texto={`${track.title} · ${track.artist}`} />}
+          <Text text={isLyrics ? 'Lyrics' : 'Queue'} variant="section" />
+          {isLyrics && <Text text={`${track.title} · ${track.artist}`} />}
         </div>
-        <AtomoIconButton icono="close" etiqueta="Cerrar panel" onClick={closeSidePanel} />
+        <IconButton icon="close" label="Close panel" onClick={closeSidePanel} />
       </div>
 
       <div className="side-panel-body">

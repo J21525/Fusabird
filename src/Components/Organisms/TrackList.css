@@ -41,7 +41,7 @@
 }
 
 .track-list-sort:hover,
-.track-list-sort.activo {
+.track-list-sort.active {
   color: var(--text);
 }
 

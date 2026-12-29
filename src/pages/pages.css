@@ -2,7 +2,7 @@
   margin-bottom: 40px;
 }
 
-.page-section > .titulo-seccion {
+.page-section > .title-section {
   margin-bottom: 16px;
 }
 
@@ -10,7 +10,7 @@
   margin-bottom: 20px;
 }
 
-/* Cuadrícula de 12 columnas para páginas de detalle: contenido principal 9 + panel lateral 3 */
+/* 12-column grid for detail pages: 9 for the main content, 3 for the aside */
 .detail-layout {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -83,7 +83,7 @@
   margin-bottom: 20px;
 }
 
-.page-header-row .titulo-seccion {
+.page-header-row .title-section {
   margin: 0;
 }
 

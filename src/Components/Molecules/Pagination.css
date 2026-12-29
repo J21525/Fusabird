@@ -52,12 +52,12 @@
   letter-spacing: 0.04em;
 }
 
-.pagination-page:hover:not(.activo),
+.pagination-page:hover:not(.active),
 .pagination-step:hover:not(:disabled) {
   background-color: rgb(var(--fg-rgb) / 0.12);
 }
 
-.pagination-page.activo {
+.pagination-page.active {
   background-color: var(--accent);
   color: var(--on-accent);
   cursor: default;

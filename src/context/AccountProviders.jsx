@@ -7,8 +7,8 @@ import UiProvider from './UiProvider.jsx';
 import SharedVideoProvider from './SharedVideoProvider.jsx';
 import VideoLibraryProvider from './VideoLibraryProvider.jsx';
 
-// Todo lo que depende de la cuenta que entró. AppShell lo monta con `key` = cuenta, así que al cambiar
-// de cuenta (o cerrar sesión) todo se desmonta: se detiene el audio y se descarta la cola y la configuración.
+// Everything scoped to the signed-in account. AppShell mounts it with `key` = account, so switching accounts
+// or signing out unmounts it all: audio stops, and the queue and settings are discarded.
 function AccountProviders({ children }) {
   return (
     <SettingsProvider>

@@ -1,7 +1,7 @@
 import { DEFAULT_AUDIO_PREFS } from '../config/audioOptions.js';
 import { AUDIO_KEY, readAccountJson, writeAccountJson } from './accountStorage.js';
 
-// Velocidad y ecualizador se guardan por cuenta, igual que el resto de la configuración
+// Speed and equalizer are stored per account, like the rest of the settings
 export const readAudioPrefs = () => {
   const stored = readAccountJson(AUDIO_KEY);
   if (!stored || typeof stored !== 'object') return { ...DEFAULT_AUDIO_PREFS };

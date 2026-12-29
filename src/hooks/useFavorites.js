@@ -3,8 +3,7 @@ import { starSong, unstarSong, getStarredSongs } from '../services/musicService'
 import { queryClient } from '../services/queryClient.js';
 import { getFunctionId } from '../utils/functionId.js';
 
-// Los cambios de favoritos se guardan en un almacén compartido: si marcas una canción
-// en el reproductor, el corazón también cambia en cualquier lista que la muestre.
+// Favorite changes go to a shared store: marking a song in the player updates its heart in every list.
 let overrides = {};
 const listeners = new Set();
 
@@ -30,7 +29,7 @@ export const useFavorites = () => {
     try {
       if (nextValue) await starSong(song.id);
       else await unstarSong(song.id);
-      // La página de favoritos y las secciones que la usan deben volver a pedir sus datos
+      // The favorites page and the sections that use it must refetch
       queryClient.invalidateQueries({ queryKey: [getFunctionId(getStarredSongs)] });
       queryClient.invalidateQueries({ queryKey: ['library', 'starred-songs'] });
     } catch (error) {

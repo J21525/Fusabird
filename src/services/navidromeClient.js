@@ -5,11 +5,11 @@ const API_PATH = '/navidrome/rest';
 const API_VERSION = '1.16.1';
 const CLIENT_NAME = 'my-music-web';
 
-// Códigos de error de Subsonic que significan "credenciales inválidas"
+// Subsonic error codes that mean "invalid credentials"
 const SUBSONIC_AUTH_ERRORS = [40, 41, 44];
 
-// Parámetros de autenticación por token (u + t + s). La contraseña nunca viaja ni se guarda:
-// "t" y "s" los entregó Navidrome al iniciar sesión.
+// Token authentication parameters (u + t + s). The password is never sent or stored:
+// "t" and "s" were issued by Navidrome at sign-in.
 const buildAuthParams = (session) => ({
   u: session.username,
   t: session.subsonicToken,
@@ -21,7 +21,7 @@ const buildAuthParams = (session) => ({
 
 export const navidromeClient = axios.create({ baseURL: API_PATH, timeout: 20000 });
 
-// Los parámetros se agregan a TODAS las peticiones, leyendo la sesión del momento
+// Added to every request, reading the session at call time
 navidromeClient.interceptors.request.use((config) => {
   const session = getSession();
   if (!session) return Promise.reject(new axios.CanceledError('No active session'));
@@ -29,7 +29,7 @@ navidromeClient.interceptors.request.use((config) => {
   return config;
 });
 
-// Subsonic responde 200 incluso con errores: revisamos el envoltorio para detectar sesiones inválidas
+// Subsonic answers 200 even on errors, so the envelope is inspected to detect invalid sessions
 navidromeClient.interceptors.response.use(
   (response) => {
     const errorCode = response.data?.['subsonic-response']?.error?.code;
@@ -42,7 +42,7 @@ navidromeClient.interceptors.response.use(
   },
 );
 
-// Las portadas y el audio se cargan con <img>/<audio>, así que necesitamos la URL completa
+// Covers and audio are loaded by <img>/<audio>, which need the full URL
 const buildUrl = (endpoint, extraParams) => {
   const session = getSession();
   if (!session) return '';
@@ -53,10 +53,10 @@ const buildUrl = (endpoint, extraParams) => {
 export const getCoverArtUrl = (coverArtId, size = 300) =>
   coverArtId ? buildUrl('getCoverArt', { id: coverArtId, size }) : '';
 
-// Sin reglas de transcodificación se pide el archivo ORIGINAL ("raw"): el servidor admite peticiones por rangos
-// (Range), así que el navegador descarga por partes y permite saltar a cualquier punto.
-// Con una regla (ver config/transcodingOptions.js) Navidrome convierte el audio al formato y calidad pedidos;
-// estimateContentLength permite mostrar la duración y saltar aunque el archivo se genere sobre la marcha.
+// Without a transcoding rule the original file is requested ("raw"): the server supports range requests, so the
+// browser downloads in chunks and can seek anywhere.
+// With a rule (see config/transcodingOptions.js) Navidrome converts the audio to the requested format and quality;
+// estimateContentLength keeps duration and seeking available even though the file is generated on the fly.
 export const getStreamUrl = (songId, transcodeRule = null) =>
   buildUrl(
     'stream',

@@ -1,6 +1,6 @@
-import AtomoTexto from '../Atoms/generalText.jsx';
-import AtomoLazyImage from '../Atoms/generalLazyImage.jsx';
-import AtomoIconButton from '../Atoms/generalIconButton.jsx';
+import Text from '../Atoms/generalText.jsx';
+import LazyImage from '../Atoms/generalLazyImage.jsx';
+import IconButton from '../Atoms/generalIconButton.jsx';
 import { formatTime } from '../../utils/formatTime.js';
 import '../Molecules/QueueItem.css';
 
@@ -11,15 +11,15 @@ function QueueItem({ track, isActive, onSelect, onRemove, ref }) {
   };
 
   return (
-    <li ref={ref} className={`queue-item${isActive ? ' activo' : ''}`} onClick={handleClick}>
-      <AtomoLazyImage className="queue-item-cover" src={track.coverUrl} />
+    <li ref={ref} className={`queue-item${isActive ? ' active' : ''}`} onClick={handleClick}>
+      <LazyImage className="queue-item-cover" src={track.coverUrl} />
       <div className="queue-item-info">
-        <AtomoTexto texto={track.title} tipo="cancion" />
-        <AtomoTexto texto={track.artist} />
+        <Text text={track.title} variant="song" />
+        <Text text={track.artist} />
       </div>
       <span className="queue-item-duration">{formatTime(track.duration)}</span>
       {onRemove && (
-        <AtomoIconButton icono="close" etiqueta="Quitar de la cola" tamano={18} onClick={onRemove} />
+        <IconButton icon="close" label="Remove from queue" size={18} onClick={onRemove} />
       )}
     </li>
   );

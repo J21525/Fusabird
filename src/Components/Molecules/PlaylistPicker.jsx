@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import AtomoTexto from '../Atoms/generalText.jsx';
+import Text from '../Atoms/generalText.jsx';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { useLibrary } from '../../hooks/useLibrary.js';
 import { addSongToPlaylist, createPlaylist, getPlaylists } from '../../services/musicService.js';
 import '../Molecules/PlaylistPicker.css';
 
-// Se monta solo cuando el menú está abierto, para no pedir las listas por cada fila
+// Mounted only while the menu is open, so rows don't each request the playlists
 function PlaylistPicker({ songId, onClose }) {
   const { playlistsVersion, notifyPlaylistsChanged } = useLibrary();
   const { data: playlists, isLoading } = useRemoteData(getPlaylists, playlistsVersion);
@@ -21,10 +21,10 @@ function PlaylistPicker({ songId, onClose }) {
   const handleAdd = async (playlist) => {
     try {
       await addSongToPlaylist(playlist.id, songId);
-      finish(`Agregada a "${playlist.name}"`);
+      finish(`Added to "${playlist.name}"`);
     } catch (error) {
       console.error(error);
-      setMessage('No se pudo agregar la canción.');
+      setMessage("The song couldn't be added.");
     }
   };
 
@@ -34,22 +34,22 @@ function PlaylistPicker({ songId, onClose }) {
     if (!name) return;
     try {
       await createPlaylist(name, songId);
-      finish(`Lista "${name}" creada`);
+      finish(`Playlist "${name}" created`);
     } catch (error) {
       console.error(error);
-      setMessage('No se pudo crear la lista.');
+      setMessage("The playlist couldn't be created.");
     }
   };
 
   return (
     <div className="playlist-picker">
-      <AtomoTexto texto="Agregar a una lista" tipo="etiqueta" />
+      <Text text="Add to playlist" variant="label" />
 
       {message ? (
         <p className="playlist-picker-message">{message}</p>
       ) : (
         <>
-          {isLoading && <p className="playlist-picker-message">Cargando listas...</p>}
+          {isLoading && <p className="playlist-picker-message">Loading playlists...</p>}
           <ul className="playlist-picker-list">
             {(playlists ?? []).map((playlist) => (
               <li key={playlist.id}>
@@ -64,11 +64,11 @@ function PlaylistPicker({ songId, onClose }) {
               type="text"
               value={newName}
               onChange={(event) => setNewName(event.target.value)}
-              placeholder="Nueva lista..."
-              aria-label="Nombre de la nueva lista"
+              placeholder="New playlist..."
+              aria-label="New playlist name"
             />
             <button type="submit" disabled={!newName.trim()}>
-              Crear
+              Create
             </button>
           </form>
         </>

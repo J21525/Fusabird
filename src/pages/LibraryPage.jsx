@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import AtomoTexto from '../Components/Atoms/generalText.jsx';
+import Text from '../Components/Atoms/generalText.jsx';
 import ActivityList from '../Components/Molecules/ActivityList.jsx';
 import SegmentedControl from '../Components/Molecules/SegmentedControl.jsx';
 import StatCard from '../Components/Molecules/StatCard.jsx';
@@ -12,12 +12,12 @@ import { mapSongToTrack } from '../utils/mappers.js';
 import '../Components/Organisms/StatsView.css';
 
 const TABS = [
-  { value: 'songs', label: 'Canciones' },
-  { value: 'artists', label: 'Artistas' },
-  { value: 'playlists', label: 'Listas' },
+  { value: 'songs', label: 'Songs' },
+  { value: 'artists', label: 'Artists' },
+  { value: 'playlists', label: 'Playlists' },
 ];
 
-// Biblioteca: tu actividad reciente, por canciones, artistas y listas de reproducción
+// Library: your recent activity by songs, artists and playlists
 function LibraryPage() {
   const [tab, setTab] = useState('songs');
   const { playQueue } = usePlayer();
@@ -27,7 +27,7 @@ function LibraryPage() {
     return (
       <section>
         <div className="page-title">
-          <AtomoTexto texto="Biblioteca" tipo="seccion" />
+          <Text text="Library" variant="section" />
         </div>
         <StatsSkeleton />
       </section>
@@ -40,7 +40,7 @@ function LibraryPage() {
     title: item.song.title,
     subtitle: `${item.song.artist} · ${item.song.album}`,
     cover: getCoverArtUrl(`al-${item.song.albumId}`, 100),
-    meta: item.plays > 1 ? `${item.plays} veces` : undefined,
+    meta: item.plays > 1 ? `${item.plays} plays` : undefined,
     onPlay: () => playQueue(all.map((entry) => mapSongToTrack(entry.song)), index),
   }));
 
@@ -48,47 +48,47 @@ function LibraryPage() {
     key: artist.id ?? artist.name,
     ts: artist.ts,
     title: artist.name,
-    subtitle: `${artist.songs} ${artist.songs === 1 ? 'canción' : 'canciones'} recientes`,
+    subtitle: `${artist.songs} ${artist.songs === 1 ? 'song' : 'songs'} played recently`,
     cover: artist.id ? getCoverArtUrl(`ar-${artist.id}`, 100) : '',
     round: true,
     to: artist.id ? `/artist/${artist.id}` : undefined,
-    meta: `${artist.plays} reproducciones`,
+    meta: `${artist.plays} plays`,
   }));
 
   const playlistItems = (data?.playlists ?? []).map((playlist) => ({
     key: playlist.id,
     ts: playlist.ts,
-    title: playlist.name || 'Lista de reproducción',
+    title: playlist.name || 'Playlist',
     cover: getCoverArtUrl(`pl-${playlist.id}`, 100),
     to: `/playlist/${playlist.id}`,
-    meta: `${playlist.plays} ${playlist.plays === 1 ? 'vez' : 'veces'}`,
+    meta: `${playlist.plays} ${playlist.plays === 1 ? 'play' : 'plays'}`,
   }));
 
   return (
     <section>
       <div className="page-title">
-        <AtomoTexto texto="Biblioteca" tipo="seccion" />
-        <AtomoTexto texto="Tu actividad reciente: lo último que escuchaste y de dónde viene." />
+        <Text text="Library" variant="section" />
+        <Text text="Your recent activity: what you listened to last and where it came from." />
       </div>
 
       {error || !data ? (
-        <AtomoTexto texto="No se pudo cargar tu actividad." />
+        <Text text="Your activity couldn't be loaded." />
       ) : (
         <div className="stats-view">
           <div className="stats-grid">
-            <StatCard label="Reproducciones hoy" value={data.counts.today} />
-            <StatCard label="Últimos 7 días" value={data.counts.week} />
-            <StatCard label="Últimos 30 días" value={data.counts.month} hint="Anotadas por esta web" />
+            <StatCard label="Plays today" value={data.counts.today} />
+            <StatCard label="Last 7 days" value={data.counts.week} />
+            <StatCard label="Last 30 days" value={data.counts.month} hint="Logged by this app" />
           </div>
 
-          <SegmentedControl etiqueta="Tipo de actividad" options={TABS} value={tab} onChange={setTab} />
+          <SegmentedControl label="Activity type" options={TABS} value={tab} onChange={setTab} />
 
-          {tab === 'songs' && <ActivityList items={songItems} emptyText="Aún no hay canciones escuchadas." />}
-          {tab === 'artists' && <ActivityList items={artistItems} emptyText="Aún no hay artistas escuchados." />}
+          {tab === 'songs' && <ActivityList items={songItems} emptyText="No songs played yet." />}
+          {tab === 'artists' && <ActivityList items={artistItems} emptyText="No artists played yet." />}
           {tab === 'playlists' && (
             <ActivityList
               items={playlistItems}
-              emptyText="Reproduce una lista de reproducción desde esta web y aparecerá aquí."
+              emptyText="Play a playlist from this app and it will show up here."
             />
           )}
         </div>

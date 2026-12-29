@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import AtomoTexto from '../Atoms/generalText.jsx';
-import AtomoEnlace from '../Atoms/generalLink.jsx';
-import AtomoIconButton from '../Atoms/generalIconButton.jsx';
+import Text from '../Atoms/generalText.jsx';
+import TextLink from '../Atoms/generalLink.jsx';
+import IconButton from '../Atoms/generalIconButton.jsx';
 import LyricsView from './LyricsView.jsx';
 import QueueView from './QueueView.jsx';
 import SuggestedQueueView from './SuggestedQueueView.jsx';
@@ -27,24 +27,23 @@ import {
 import { getSongCoverUrl } from '../../utils/mappers.js';
 import '../Organisms/NowPlayingScreen.css';
 
-// Vistas del lado derecho, en el orden de los iconos de abajo
+// Right-hand views, in the order of the icons at the bottom
 const SIDE_VIEWS = [
-  { id: 'queue', icon: 'queue', label: 'Ver la cola' },
-  { id: 'suggested', icon: 'sparkle', label: 'Ver la cola sugerida' },
-  { id: 'lyrics', icon: 'lyrics', label: 'Ver la letra' },
-  { id: 'playback', icon: 'tune', label: 'Controles de reproducción' },
-  { id: 'details', icon: 'info', label: 'Datos completos de la pista' },
-  { id: 'visualizer', icon: 'equalizer', label: 'Visualizador de audio' },
+  { id: 'queue', icon: 'queue', label: 'Show queue' },
+  { id: 'suggested', icon: 'sparkle', label: 'Show suggested queue' },
+  { id: 'lyrics', icon: 'lyrics', label: 'Show lyrics' },
+  { id: 'playback', icon: 'tune', label: 'Playback controls' },
+  { id: 'details', icon: 'info', label: 'Full track details' },
+  { id: 'visualizer', icon: 'equalizer', label: 'Audio visualizer' },
 ];
 
-// Solo aparece cuando la canción tiene video musical
-const VIDEO_VIEW = { id: 'video', icon: 'video', label: 'Ver el video en este espacio' };
+// Only offered when the song has a music video
+const VIDEO_VIEW = { id: 'video', icon: 'video', label: 'Watch the video here' };
 
 const findOption = (options, value) => options.find((option) => option.value === value) ?? options[0];
 
-// Pantalla de reproducción: portada grande y datos a la izquierda; a la derecha letra, cola,
-// cola sugerida, controles, datos de la pista o visualizador. El engranaje abre sus ajustes.
-// Ocupa toda el área de contenido pero deja visible la barra de reproducción de abajo.
+// Now-playing screen: cover and details on the left; lyrics, queue, suggested queue, controls, track details
+// or visualizer on the right. It fills the content area but leaves the player bar visible.
 function NowPlayingScreen() {
   const { currentTrack: track } = usePlayer();
   const { currentTime, seekTo } = usePlayback();
@@ -53,15 +52,15 @@ function NowPlayingScreen() {
   const [sideView, setSideView] = useState('lyrics');
   const [isSettingsView, setIsSettingsView] = useState(false);
 
-  // ¿Hay un video musical para esta pista? (se empareja por carpeta y nombre de archivo)
+  // Matched by folder and file name
   const matchedVideo = useVideoFor(track);
   const videoOn = Boolean(matchedVideo) && settings.musicVideos;
-  // Vista "Video" (icono junto a letra y cola): el video ocupa AMBAS columnas, solo. Si no, va en la columna izquierda.
+  // In the video view the video takes both columns; otherwise it goes in the left one.
   const videoOnly = videoOn && sideView === 'video';
   const videoInMain = videoOn && !videoOnly;
-  const activeSideView = sideView === 'video' ? 'lyrics' : sideView; // vista del lado derecho cuando hay dos columnas
+  const activeSideView = sideView === 'video' ? 'lyrics' : sideView; // right-hand view while both columns are visible
 
-  // Si se está viendo el video, al minimizar la pantalla aparece el mini reproductor (abajo a la derecha)
+  // Minimizing the screen while watching a video brings up the mini player
   useEffect(() => {
     if (isNowPlayingOpen) setWatchingVideo(videoOn);
   }, [isNowPlayingOpen, videoOn, setWatchingVideo]);
@@ -70,13 +69,13 @@ function NowPlayingScreen() {
   const accentOption = findOption(ACCENT_OPTIONS, options.accent);
   const coverColor = useCoverColor(track?.coverUrl, accentOption.value === 'cover');
 
-  // Escape cierra la pantalla; L y Q cambian la vista lateral
+  // Escape closes the screen; L and Q switch the side view
   useEffect(() => {
     if (!isNowPlayingOpen) return undefined;
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') closeNowPlaying();
       if (event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) return;
-      // Atajos de las vistas laterales (el resto de atajos los atiende useShortcuts)
+      // Side view shortcuts (useShortcuts handles the rest)
       const action = findShortcutAction(event);
       if (action === 'lyrics' || action === 'queue') {
         setSideView(action);
@@ -105,9 +104,9 @@ function NowPlayingScreen() {
     elements.format && track.suffix?.toUpperCase(),
     elements.genre && track.genre,
     elements.bitrate && track.bitRate ? `${track.bitRate} kbps` : null,
-    elements.plays && track.playCount != null ? `${track.playCount} reproducciones` : null,
+    elements.plays && track.playCount != null ? `${track.playCount} plays` : null,
   ].filter(Boolean);
-  // "Mostrar datos con video": se pueden ocultar título y datos cuando el video está en la columna izquierda
+  // "Show details with video" can hide the title and details while the video is in the left column
   const infoHidden = videoInMain && !settings.videoShowInfo;
   const hasInfo = !infoHidden && (elements.title || elements.artist || elements.album);
 
@@ -117,20 +116,20 @@ function NowPlayingScreen() {
     setIsSettingsView(false);
   };
 
-  // Dos iconos: "solo audio" y "ver video" (arriba de la columna izquierda, o centrados en la vista de video)
+  // Audio only / watch video switch (above the left column, or centered in the video view)
   const modeSwitch = matchedVideo ? (
-    <div className="now-playing-mode" role="group" aria-label="Modo de reproducción">
-      <AtomoIconButton
-        icono="headphones"
-        etiqueta="Solo audio"
-        atajo={shortcutOf('video')}
-        activo={!videoOn}
+    <div className="now-playing-mode" role="group" aria-label="Playback mode">
+      <IconButton
+        icon="headphones"
+        label="Audio only"
+        shortcut={shortcutOf('video')}
+        active={!videoOn}
         onClick={() => {
           updateSetting('musicVideos', false);
           if (sideView === 'video') setSideView('lyrics');
         }}
       />
-      <AtomoIconButton icono="video" etiqueta="Ver video musical" atajo={shortcutOf('video')} activo={videoOn} onClick={() => updateSetting('musicVideos', true)} />
+      <IconButton icon="video" label="Watch music video" shortcut={shortcutOf('video')} active={videoOn} onClick={() => updateSetting('musicVideos', true)} />
     </div>
   ) : null;
 
@@ -163,18 +162,18 @@ function NowPlayingScreen() {
     <section
       className={`now-playing background-${options.background}`}
       style={screenStyle}
-      aria-label="Reproduciendo ahora"
+      aria-label="Now playing"
     >
-      {/* Fondo: la misma portada, muy desenfocada */}
+      {/* Backdrop: heavily blurred copy of the cover */}
       {options.background === 'cover' && <img className="now-playing-backdrop" src={track.coverUrl} alt="" />}
       <div className="now-playing-shade" />
 
       <div className="now-playing-top">
-        <AtomoIconButton icono="chevron-down" etiqueta="Cerrar pantalla de reproducción" atajo={shortcutOf('close')} onClick={closeNowPlaying} />
-        <AtomoIconButton
-          icono="settings"
-          etiqueta="Ajustes de la pantalla de reproducción"
-          activo={isSettingsView}
+        <IconButton icon="chevron-down" label="Close now playing" shortcut={shortcutOf('close')} onClick={closeNowPlaying} />
+        <IconButton
+          icon="settings"
+          label="Now playing settings"
+          active={isSettingsView}
           onClick={() => setIsSettingsView((isOpen) => !isOpen)}
         />
       </div>
@@ -211,7 +210,7 @@ function NowPlayingScreen() {
               <img
                 className="now-playing-cover"
                 src={getSongCoverUrl(track, 800)}
-                alt={`Portada de ${track.album ?? track.title}`}
+                alt={`Cover of ${track.album ?? track.title}`}
               />
             )}
 
@@ -220,19 +219,19 @@ function NowPlayingScreen() {
                 {elements.title && <h2 className="now-playing-title">{track.title}</h2>}
                 {elements.artist &&
                   (track.artistId ? (
-                    <AtomoTexto>
-                      <AtomoEnlace texto={track.artist} to={`/artist/${track.artistId}`} onClick={closeNowPlaying} />
-                    </AtomoTexto>
+                    <Text>
+                      <TextLink text={track.artist} to={`/artist/${track.artistId}`} onClick={closeNowPlaying} />
+                    </Text>
                   ) : (
-                    <AtomoTexto texto={track.artist} />
+                    <Text text={track.artist} />
                   ))}
                 {elements.album &&
                   (track.albumId ? (
-                    <AtomoTexto>
-                      <AtomoEnlace texto={track.album} to={`/album/${track.albumId}`} onClick={closeNowPlaying} />
-                    </AtomoTexto>
+                    <Text>
+                      <TextLink text={track.album} to={`/album/${track.albumId}`} onClick={closeNowPlaying} />
+                    </Text>
                   ) : (
-                    <AtomoTexto texto={track.album} />
+                    <Text text={track.album} />
                   ))}
               </div>
             )}
@@ -254,12 +253,12 @@ function NowPlayingScreen() {
 
       <div className="now-playing-views">
         {(matchedVideo ? [VIDEO_VIEW, ...SIDE_VIEWS] : SIDE_VIEWS).map((view) => (
-          <AtomoIconButton
+          <IconButton
             key={view.id}
-            icono={view.icon}
-            etiqueta={view.label}
-            atajo={shortcutOf(view.id === 'lyrics' ? 'lyrics' : view.id === 'queue' ? 'queue' : view.id === 'video' ? 'video' : '')}
-            activo={!isSettingsView && (view.id === 'video' ? videoOnly : activeSideView === view.id)}
+            icon={view.icon}
+            label={view.label}
+            shortcut={shortcutOf(view.id === 'lyrics' ? 'lyrics' : view.id === 'queue' ? 'queue' : view.id === 'video' ? 'video' : '')}
+            active={!isSettingsView && (view.id === 'video' ? videoOnly : activeSideView === view.id)}
             onClick={() => selectView(view.id)}
           />
         ))}

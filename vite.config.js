@@ -5,13 +5,13 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
 import { defineConfig } from 'vite'
 
-// Carpeta /MusicVideos, junto a /src
+// /MusicVideos, next to /src
 const videosDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'MusicVideos')
 const videoTypes = { mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime' }
 
-// Publica /MusicVideos (con sus subcarpetas Artista/Álbum) en la ruta /music-videos, igual que hará nginx en producción:
-//  - una carpeta  → lista JSON [{ name, type: 'file' | 'directory', mtime, size }]
-//  - un archivo   → el video, con soporte de Range (necesario para saltar dentro del video)
+// Serves /MusicVideos (including its Artist/Album subfolders) at /music-videos, as nginx does in production:
+//  - a folder → JSON listing [{ name, type: 'file' | 'directory', mtime, size }]
+//  - a file   → the video, with Range support (needed for seeking)
 const musicVideos = () => ({
   name: 'music-videos',
   configureServer(server) {
@@ -19,13 +19,13 @@ const musicVideos = () => ({
       const relative = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '')
       const target = path.resolve(videosDir, relative)
 
-      // Evita salir de la carpeta con "../"
+      // Block path traversal
       if (target !== videosDir && !target.startsWith(videosDir + path.sep)) {
         res.statusCode = 403
         return res.end()
       }
 
-      // La carpeta raíz aún no existe: lista vacía, sin error
+      // The root folder doesn't exist yet: empty listing, no error
       if (!fs.existsSync(target)) {
         if (target === videosDir) {
           res.setHeader('Content-Type', 'application/json')

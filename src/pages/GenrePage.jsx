@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom';
-import AtomoTexto from '../Components/Atoms/generalText.jsx';
+import Text from '../Components/Atoms/generalText.jsx';
 import DetailHeader from '../Components/Molecules/DetailHeader.jsx';
 import PlaybackActions from '../Components/Molecules/PlaybackActions.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
@@ -19,15 +19,15 @@ function GenrePage() {
     <>
       <GenreChips activeGenre={genreName} />
 
-      {isLoading && <EmptyState message="Cargando canciones..." />}
-      {!isLoading && error && <EmptyState message="No se pudieron cargar las canciones de este género." />}
+      {isLoading && <EmptyState message="Loading songs..." />}
+      {!isLoading && error && <EmptyState message="The songs in this genre couldn't be loaded." />}
 
       {!isLoading && !error && (
         <>
           <DetailHeader
-            label="Género"
+            label="Genre"
             title={genreName}
-            meta={<AtomoTexto texto={`${songs.length} canciones`} />}
+            meta={<Text text={`${songs.length} songs`} />}
           >
             <PlaybackActions tracks={toTracks(songs)} />
           </DetailHeader>
@@ -35,7 +35,7 @@ function GenrePage() {
             songs={songs}
             lead="cover"
             showAlbum
-            emptyMessage="No hay canciones en este género."
+            emptyMessage="There are no songs in this genre."
             {...listPropsFor(songs)}
           />
         </>

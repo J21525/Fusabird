@@ -20,21 +20,21 @@ const createVideoElement = () => {
   element.disablePictureInPicture = true;
   element.disableRemotePlayback = true;
   element.className = 'shared-video';
-  element.setAttribute('aria-label', 'Video musical (sin audio)');
+  element.setAttribute('aria-label', 'Music video (muted)');
   return element;
 };
 
-// Qué archivo se descarga: con versión ligera ("Título.lite.mp4"), la ligera se usa en el mini reproductor y en la columna
-// izquierda; el original solo en la vista de video grande. "ahorro" usa la ligera siempre; "original" nunca.
+// Which file to download. When there is a lite version ("Title.lite.mp4"), the mini player and left column use it
+// and the large video view gets the original. 'saver' always uses the lite file; 'original' never does.
 const pickUrl = (video, variant, quality) => {
   if (!video.liteUrl || quality === 'original') return video.url;
   if (quality === 'saver') return video.liteUrl;
   return variant === 'full' ? video.url : video.liteUrl;
 };
 
-// UN SOLO <video> para toda la app. Las "ranuras" (VideoSlot) de la pantalla grande, la vista de video y el mini
-// reproductor solo ofrecen un contenedor: el elemento se MUEVE de uno a otro sin recargarse, así el video se descarga una
-// sola vez y no hay que esperar al cambiar de vista. Aquí también vive la sincronía con el audio y el control de conexión.
+// One <video> element for the whole app. The slots (VideoSlot) in the large screen, video view and mini player only
+// provide a container: the element is moved between them without reloading, so the video is downloaded once and view
+// changes are instant. Audio sync and connection handling also live here.
 function SharedVideoProvider({ children }) {
   const { settings } = useSettings();
   const { getAudioElement } = usePlayback();
@@ -47,7 +47,7 @@ function SharedVideoProvider({ children }) {
   const [adjusts, setAdjusts] = useState({});
   const [holding, setHolding] = useState(false);
 
-  const active = slots.length > 0 ? slots[slots.length - 1] : null; // manda la ranura que se montó última
+  const active = slots.length > 0 ? slots[slots.length - 1] : null; // the most recently mounted slot wins
   const video = active?.video ?? null;
   const state = video ? (states[video.key] ?? DEFAULT_STATE) : DEFAULT_STATE;
 
@@ -55,14 +55,14 @@ function SharedVideoProvider({ children }) {
     setStates((current) => ({ ...current, [key]: { ...(current[key] ?? DEFAULT_STATE), ...patch } }));
   }, []);
 
-  // La carga se decide con la configuración ACTUAL; el botón "Cargar video" autoriza solo este video
+  // Loading follows the current settings; the "Load video" button only authorizes this video
   const autoAllowed = settings.videoLoadMode === 'always' || (settings.videoLoadMode === 'auto' && !isSlowConnection());
   const enabled = Boolean(video) && (autoAllowed || state.userAllowed) && !state.suspended && state.errorCode === null;
   const url = video ? pickUrl(video, active.variant, settings.videoQuality) : null;
-  // La miniatura (un fotograma del propio video, guardado localmente) se muestra mientras llega el primer cuadro
+  // The thumbnail (a locally stored frame of the video) is shown until the first frame arrives
   const poster = (video && getImageUrl(`vthumb:${video.key}`)) ?? active?.poster ?? '';
 
-  /* El elemento vive dentro del contenedor de la ranura activa */
+  /* Keep the element inside the active slot's container */
   const container = active?.container ?? null;
   useLayoutEffect(() => {
     if (container) {
@@ -72,7 +72,7 @@ function SharedVideoProvider({ children }) {
     }
   }, [container, element]);
 
-  /* Fuente: solo se descarga mientras haya una ranura activa y la carga esté permitida */
+  /* Source: only downloaded while a slot is active and loading is allowed */
   useEffect(() => {
     if (!enabled) {
       if (element.getAttribute('src')) {
@@ -88,7 +88,7 @@ function SharedVideoProvider({ children }) {
     }
   }, [enabled, url, poster, element]);
 
-  /* Errores y trabas */
+  /* Errors and stalls */
   useEffect(() => {
     keyRef.current = video?.key ?? null;
     stallsRef.current = [];
@@ -115,7 +115,7 @@ function SharedVideoProvider({ children }) {
     };
   }, [element, patchState]);
 
-  /* Sincronía con el audio (una sola vez, sin importar dónde se vea) */
+  /* Audio sync (runs once, wherever the video is shown) */
   const timing = video ? getVideoTiming(video) : { offset: 0, rate: 1 };
   const adjust = video ? (adjusts[video.key] ?? readVideoAdjust(video.key)) : 0;
   useVideoSync(videoRef, {

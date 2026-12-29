@@ -1,12 +1,11 @@
-// Ítems del menú lateral.
 export const MENU_ITEMS = [
-  { id: 'home', label: 'Inicio', to: '/', icon: 'home' },
-  { id: 'library', label: 'Biblioteca', to: '/library', icon: 'history' },
-  { id: 'favorites', label: 'Favoritos', to: '/favorites', icon: 'heart' },
-  { id: 'albums', label: 'Álbumes', to: '/albums', icon: 'album' },
-  { id: 'tracks', label: 'Pistas', to: '/tracks', icon: 'music-note' },
-  { id: 'artists', label: 'Artistas', to: '/artists', icon: 'artist' },
-  { id: 'genres', label: 'Géneros', to: '/genres', icon: 'genre' },
-  { id: 'stats', label: 'Estadísticas', to: '/stats', icon: 'stats' },
-  { id: 'playlists', label: 'Listas de reproducción', to: '/playlists', icon: 'playlist' },
+  { id: 'home', label: 'Home', to: '/', icon: 'home' },
+  { id: 'library', label: 'Library', to: '/library', icon: 'history' },
+  { id: 'favorites', label: 'Favorites', to: '/favorites', icon: 'heart' },
+  { id: 'albums', label: 'Albums', to: '/albums', icon: 'album' },
+  { id: 'tracks', label: 'Tracks', to: '/tracks', icon: 'music-note' },
+  { id: 'artists', label: 'Artists', to: '/artists', icon: 'artist' },
+  { id: 'genres', label: 'Genres', to: '/genres', icon: 'genre' },
+  { id: 'stats', label: 'Statistics', to: '/stats', icon: 'stats' },
+  { id: 'playlists', label: 'Playlists', to: '/playlists', icon: 'playlist' },
 ];

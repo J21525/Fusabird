@@ -1,6 +1,6 @@
-/* ---------- Temas ----------
-   Cada paleta solo redefine variables. Los componentes nunca usan colores fijos,
-   así que agregar una paleta nueva es agregar un bloque aquí y una entrada en config/settingsOptions.js */
+/* Themes
+   A palette only redefines variables; components never use fixed colors.
+   To add one, add a block here and an entry in config/settingsOptions.js */
 
 :root,
 :root[data-theme='dark'] {

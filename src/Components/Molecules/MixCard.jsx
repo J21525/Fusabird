@@ -1,7 +1,7 @@
-import AtomoIcono from '../Atoms/generalIcon.jsx';
+import Icon from '../Atoms/generalIcon.jsx';
 import '../Molecules/MixCard.css';
 
-// Tarjeta de una cola automática. El color sale del título, así cada mix mantiene el suyo.
+// Auto-generated queue card. The hue comes from the title, so each mix keeps its own color.
 const hueFromText = (text) => [...text].reduce((total, char) => (total * 31 + char.charCodeAt(0)) % 360, 7);
 
 function MixCard({ title, description, isLoading, onPlay }) {
@@ -14,15 +14,15 @@ function MixCard({ title, description, isLoading, onPlay }) {
       style={{ '--mix-hue': hue }}
       onClick={onPlay}
       disabled={isLoading}
-      aria-label={`Reproducir ${title}`}
+      aria-label={`Play ${title}`}
     >
       <span className="mix-card-icon">
-        <AtomoIcono nombre="sparkle" tamano={22} />
+        <Icon name="sparkle" size={22} />
       </span>
       <span className="mix-card-title">{title}</span>
       <span className="mix-card-description">{description}</span>
       <span className="mix-card-play">
-        <AtomoIcono nombre={isLoading ? 'refresh' : 'play'} tamano={22} />
+        <Icon name={isLoading ? 'refresh' : 'play'} size={22} />
       </span>
     </button>
   );

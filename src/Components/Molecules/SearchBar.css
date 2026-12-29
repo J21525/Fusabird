@@ -1,4 +1,4 @@
-.contenedor-busqueda {
+.search-container {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -11,17 +11,17 @@
   min-width: 0;
 }
 
-.contenedor-busqueda:focus-within {
+.search-container:focus-within {
   border-color: rgb(var(--fg-rgb) / 0.5);
 }
 
-.icono-lupa {
+.search-icon {
   display: flex;
   color: var(--text-muted);
   flex-shrink: 0;
 }
 
-.input-busqueda {
+.search-input {
   background: transparent;
   border: none;
   outline: none;
@@ -32,6 +32,6 @@
   padding: 6px 0;
 }
 
-.input-busqueda::placeholder {
+.search-input::placeholder {
   color: var(--text-muted);
 }

@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 
-// Avisa cuándo un elemento se acerca a la pantalla por primera vez. Una vez visto, se queda como visto.
-// Respeta el recorte de contenedores con scroll (carruseles, listas), así que lo que está fuera
-// de su caja de desplazamiento NO cuenta como visible.
+// Reports when an element first approaches the viewport, and stays true afterwards.
+// Clipping by scroll containers (carousels, lists) is respected, so items outside their box don't count as visible.
 export const useInView = (rootMargin = '200px') => {
   const [node, setNode] = useState(null);
   const [isSeen, setIsSeen] = useState(() => typeof IntersectionObserver === 'undefined');

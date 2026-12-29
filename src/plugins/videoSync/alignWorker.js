@@ -1,4 +1,4 @@
-// Web Worker: ejecuta la alineación de audio fuera del hilo principal, así la interfaz no se congela.
+// Runs the audio alignment off the main thread so the UI stays responsive.
 import { alignSignals } from './dsp.js';
 
 self.onmessage = ({ data }) => {

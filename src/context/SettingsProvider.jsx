@@ -8,7 +8,7 @@ import {
   saveSettings,
 } from '../utils/settingsStorage.js';
 
-// Guarda la configuración del usuario, la aplica a la página (temas, tamaños) y la recuerda
+// Holds the user's settings, applies them to the page (themes, sizes) and persists them
 function SettingsProvider({ children }) {
   const [settings, setSettings] = useState(readStoredSettings);
 
@@ -20,7 +20,7 @@ function SettingsProvider({ children }) {
   const updateSetting = (key, value) => setSettings((current) => ({ ...current, [key]: value }));
   const resetSettings = () => setSettings({ ...DEFAULT_SETTINGS });
 
-  // Ajustes de la pantalla de reproducción (están agrupados en settings.nowPlaying)
+  // Now-playing settings (grouped under settings.nowPlaying)
   const updateNowPlaying = (key, value) =>
     setSettings((current) => ({ ...current, nowPlaying: { ...current.nowPlaying, [key]: value } }));
   const updateNowPlayingElement = (id, visible) =>
@@ -31,7 +31,7 @@ function SettingsProvider({ children }) {
         elements: { ...current.nowPlaying.elements, [id]: visible },
       },
     }));
-  // Transcodificación (settings.transcoding): opciones generales y un interruptor por tipo de archivo
+  // Transcoding (settings.transcoding): general options and one switch per file type
   const updateTranscoding = (key, value) =>
     setSettings((current) => ({ ...current, transcoding: { ...current.transcoding, [key]: value } }));
   const updateTranscodingType = (typeId, enabled) =>

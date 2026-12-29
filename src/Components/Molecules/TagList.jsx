@@ -1,14 +1,14 @@
 import { Link } from 'react-router-dom';
-import AtomoTexto from '../Atoms/generalText.jsx';
+import Text from '../Atoms/generalText.jsx';
 import '../Molecules/TagList.css';
 
-// items: [{ id, label, to? }]. Si trae "to" la etiqueta es un enlace.
+// items: [{ id, label, to? }]. Tags with "to" render as links.
 function TagList({ title, items }) {
   if (!items || items.length === 0) return null;
 
   return (
     <section className="tag-list-block">
-      <AtomoTexto texto={title} tipo="etiqueta" />
+      <Text text={title} variant="label" />
       <ul className="tag-list">
         {items.map((item) => (
           <li key={item.id}>

@@ -11,9 +11,9 @@
   min-width: 0;
 }
 
-.setting-row-text .texto-secundario {
+.setting-row-text .text-secondary {
   margin-top: 2px;
-  /* Las descripciones pueden ser largas: que se lean enteras en varias líneas */
+  /* Long descriptions wrap instead of being truncated */
   white-space: normal;
   overflow: visible;
   text-overflow: clip;

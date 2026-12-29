@@ -7,8 +7,8 @@
   background-color: var(--surface-2);
 }
 
-.video-sync-panel .titulo-seccion,
-.video-sync-panel .texto-secundario {
+.video-sync-panel .title-section,
+.video-sync-panel .text-secondary {
   margin: 0;
   white-space: normal;
 }

@@ -4,7 +4,7 @@
   align-items: center;
 }
 
-/* Pegado al botón (sin hueco) para que el panel no se cierre mientras el mouse sube o baja */
+/* Flush with the button: a gap would close the panel as the pointer crosses it */
 .volume-popover {
   position: absolute;
   bottom: 100%;

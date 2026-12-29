@@ -1,5 +1,4 @@
-// Desplaza SOLO el contenedor indicado (scrollIntoView podría mover también contenedores padres
-// y descolocar toda la pantalla).
+// Scrolls only the given container (scrollIntoView could also move its ancestors and shift the whole screen).
 export const scrollElementInContainer = (container, element, { center = true, smooth = true } = {}) => {
   if (!container || !element) return;
   const containerRect = container.getBoundingClientRect();

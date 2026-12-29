@@ -4,8 +4,8 @@ import MixCard from '../Molecules/MixCard.jsx';
 import { usePlayer } from '../../hooks/usePlayer.js';
 import { mapSongToTrack } from '../../utils/mappers.js';
 
-// Colas de reproducción automáticas. Las canciones de cada mix se piden solo al pulsarlo
-// (items[].loadSongs), así que mostrar el estante no cuesta ninguna petición extra.
+// Auto-generated queues. Songs are only requested when a mix is played (items[].loadSongs),
+// so rendering the shelf triggers no extra requests.
 function MixShelf({ title, subtitle, items }) {
   const { playShuffled } = usePlayer();
   const [busyId, setBusyId] = useState(null);

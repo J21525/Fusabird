@@ -28,10 +28,10 @@
 
 .quick-picks-grid {
   display: grid;
-  grid-template-rows: repeat(4, auto); /*4 cancionesxcolumna */
-  grid-auto-flow: column;              /* Llena hacia abajo y luego crea otra columna a la derecha */
+  grid-template-rows: repeat(4, auto); /* Four songs per column */
+  grid-auto-flow: column;              /* Fill downward, then start a new column to the right */
   grid-auto-columns: 340px;            
-  gap: 8px 24px;                       /* 8 vertical entre filas, 24 horizontal entre columnas */
+  gap: 8px 24px;                       /* 8px between rows, 24px between columns */
   overflow-x: auto;
   scroll-behavior: smooth;
   scrollbar-width: none;

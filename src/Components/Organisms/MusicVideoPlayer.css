@@ -7,7 +7,7 @@
   flex-shrink: 0;
 }
 
-/* Vista "Video": ocupa todo el espacio disponible; el video se ajusta sin recortarse (barras negras si hace falta) */
+/* Video view: fills the available space, letterboxed rather than cropped */
 .music-video.is-full {
   flex: 1;
   min-height: 0;

@@ -1,14 +1,14 @@
-function AtomoInput({ placeholder = 'Escribir...', tipo = 'text', value, onChange, etiqueta }) {
+function Input({ placeholder = 'Type here...', type = 'text', value, onChange, label }) {
   return (
     <input
-      type={tipo}
+      type={type}
       placeholder={placeholder}
       value={value}
       onChange={onChange}
-      className="input-busqueda"
-      aria-label={etiqueta ?? placeholder}
+      className="search-input"
+      aria-label={label ?? placeholder}
     />
   );
 }
 
-export default AtomoInput;
+export default Input;

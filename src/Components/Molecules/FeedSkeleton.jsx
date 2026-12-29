@@ -1,6 +1,6 @@
 import '../Molecules/FeedSkeleton.css';
 
-// Marcador mientras carga una sección del feed. Reserva el espacio para que la página no "salte".
+// Placeholder for a feed section; reserves its height to avoid layout shift.
 function FeedSkeleton() {
   return (
     <div className="feed-skeleton" aria-hidden="true">

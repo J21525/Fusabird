@@ -1,10 +1,10 @@
-.grid-generos {
+.grid-genres {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 16px;
 }
 
-.tarjeta-genero {
+.genre-card {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -17,15 +17,15 @@
   transition: transform 0.15s;
 }
 
-.tarjeta-genero:hover {
+.genre-card:hover {
   transform: translateY(-2px);
 }
 
-.tarjeta-genero .titulo-cancion {
+.genre-card .title-song {
   font-size: calc(17px * var(--text-scale));
 }
 
-.tarjeta-genero:focus-visible {
+.genre-card:focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }

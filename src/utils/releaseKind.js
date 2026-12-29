@@ -1,5 +1,5 @@
-// Clasifica un lanzamiento como 'album', 'ep' o 'single'.
-// Si Navidrome informa el tipo (releaseTypes) lo usamos; si no, lo deducimos por cantidad de pistas.
+// Classifies a release as 'album', 'ep' or 'single'.
+// Uses Navidrome's releaseTypes when present; otherwise it is inferred from the track count.
 export const getReleaseKind = (album) => {
   const types = (album.releaseTypes ?? []).map((type) => String(type).toLowerCase());
   if (types.includes('single')) return 'single';

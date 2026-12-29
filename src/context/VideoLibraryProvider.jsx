@@ -5,9 +5,9 @@ import { useSettings } from '../hooks/useSettings.js';
 import { getVideoIndex } from '../services/musicVideoService.js';
 import { findVideo } from '../utils/musicVideoMatching.js';
 
-// Una sola consulta del catálogo de videos para toda la app: las filas, tarjetas y la pantalla de reproducción
-// preguntan aquí si una canción tiene video (búsqueda en memoria, sin peticiones).
-// refreshIndex() se llama cuando termina "Sincronizar videos" para que todos vean el catálogo nuevo.
+// Single video catalog query for the whole app: rows, cards and the now-playing screen check here whether a song
+// has a video (in-memory lookup, no requests).
+// refreshIndex() is called after a video sync so everyone sees the new catalog.
 function VideoLibraryProvider({ children }) {
   const [version, setVersion] = useState(0);
   const { data: index } = useRemoteData(getVideoIndex, version);

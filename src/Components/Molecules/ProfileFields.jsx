@@ -1,22 +1,22 @@
 import { useState } from 'react';
 import ProfileAvatar from '../Atoms/ProfileAvatar.jsx';
-import AtomoTextField from '../Atoms/generalTextField.jsx';
-import AtomoBoton from '../Atoms/generalbutton.jsx';
+import TextField from '../Atoms/generalTextField.jsx';
+import Button from '../Atoms/generalbutton.jsx';
 import AvatarPicker from './AvatarPicker.jsx';
 import '../Molecules/ProfileFields.css';
 
-// Nombre e imagen del perfil. Se usa al crear una cuenta y al editar un perfil.
+// Profile name and picture, shared by account creation and profile editing.
 function ProfileFields({ displayName, avatarId, customImage, nameError, onChange, disabled = false }) {
   const [isPickerOpen, setIsPickerOpen] = useState(false);
 
   return (
     <div className="profile-fields">
       <div className="profile-fields-top">
-        <ProfileAvatar avatarId={avatarId} customImage={customImage} name="Imagen de perfil" size={84} />
+        <ProfileAvatar avatarId={avatarId} customImage={customImage} name="Profile picture" size={84} />
         <div className="profile-fields-name">
-          <AtomoTextField
+          <TextField
             id="profile-display-name"
-            label="Nombre del perfil"
+            label="Profile name"
             value={displayName}
             onChange={(value) => onChange({ displayName: value })}
             autoComplete="nickname"
@@ -24,8 +24,8 @@ function ProfileFields({ displayName, avatarId, customImage, nameError, onChange
             error={nameError}
             disabled={disabled}
           />
-          <AtomoBoton
-            texto={isPickerOpen ? 'Ocultar imágenes' : 'Cambiar imagen'}
+          <Button
+            text={isPickerOpen ? 'Hide pictures' : 'Change picture'}
             onClick={() => setIsPickerOpen((open) => !open)}
             disabled={disabled}
           />

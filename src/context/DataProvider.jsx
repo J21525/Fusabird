@@ -3,8 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { buildQueryDefaults, queryClient } from '../services/queryClient.js';
 import { useSettings } from '../hooks/useSettings.js';
 
-// Conecta la caché de datos con la configuración: activar o desactivar los
-// "datos precargados" cambia cuánto tiempo se reutilizan las respuestas.
+// Ties the data cache to the settings: the "cached data" switch decides how long responses are reused.
 function DataProvider({ children }) {
   const { settings } = useSettings();
 

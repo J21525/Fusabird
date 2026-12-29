@@ -1,4 +1,4 @@
-/* Estilos comunes de los paneles de la pantalla de reproducción (todos sobre fondo oscuro) */
+/* Shared styles for the now-playing panels (all on a dark background) */
 .np-panel {
   box-sizing: border-box;
   display: flex;
@@ -24,7 +24,7 @@
   font-weight: 800;
 }
 
-.np-panel .texto-secundario,
+.np-panel .text-secondary,
 .np-hint {
   margin: 0;
   font-size: calc(13px * var(--text-scale));

@@ -1,13 +1,13 @@
 import { ACTIVITY_KEY, HISTORY_KEY, readAccountJson, writeAccountJson } from './accountStorage.js';
 
-// Historial de escucha de ESTA web, por cuenta y solo en este dispositivo. Navidrome únicamente guarda
-// "cuántas veces" y "la última vez" de cada canción, así que para el Wrapped por fechas la web
-// anota cada reproducción (al llegar a la mitad de la canción, igual que el contador de Navidrome).
+// This app's listening history, per account and only on this device. Navidrome just keeps the play count and last
+// play date of each song, so every play is logged here for the date-based Wrapped (at the halfway point,
+// like Navidrome's own counter).
 //
-// Formato compacto de cada anotación:
-//   { s: id, t: título, a: artista, ai: idArtista, b: álbum, bi: idÁlbum, g: género, y: año, d: segundos, ts: fecha }
+// Compact entry format:
+//   { s: id, t: title, a: artist, ai: artistId, b: album, bi: albumId, g: genre, y: year, d: seconds, ts: date }
 
-const MAX_ENTRIES = 10000; // ~1,5 MB como máximo; al pasarse se descartan las más antiguas
+const MAX_ENTRIES = 10000; // ~1.5 MB at most; the oldest entries are dropped past the limit
 
 export const readHistory = () => {
   const stored = readAccountJson(HISTORY_KEY);
@@ -33,7 +33,7 @@ export const recordPlay = (track) => {
   writeAccountJson(HISTORY_KEY, history.length > MAX_ENTRIES ? history.slice(-MAX_ENTRIES) : history);
 };
 
-// Convierte las anotaciones al formato común de las estadísticas (una fila por reproducción)
+// Converts entries to the common statistics format (one row per play)
 export const historyToPlays = (entries) =>
   entries.map((entry) => ({
     id: entry.s,
@@ -49,8 +49,8 @@ export const historyToPlays = (entries) =>
     timestamp: entry.ts,
   }));
 
-/* ---------- Listas reproducidas ---------- */
-// Navidrome no cuenta cuántas veces se reproduce una LISTA, así que la web lo anota por su cuenta.
+/* Playlists played */
+// Navidrome doesn't count playlist plays, so they are logged here.
 
 const MAX_ACTIVITY = 500;
 
@@ -62,21 +62,21 @@ export const readPlaylistActivity = () => {
 export const recordPlaylistPlay = (playlist) => {
   if (!playlist?.id) return;
   const activity = readPlaylistActivity();
-  activity.push({ id: playlist.id, name: playlist.name ?? playlist.titulo ?? '', ts: Date.now() });
+  activity.push({ id: playlist.id, name: playlist.name ?? playlist.title ?? '', ts: Date.now() });
   writeAccountJson(ACTIVITY_KEY, activity.slice(-MAX_ACTIVITY));
 };
 
-/* ---------- Consultas sobre el historial ---------- */
+/* History queries */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// Anotaciones de los últimos N días
+// Entries from the last N days
 export const historySince = (days) => {
   const limit = Date.now() - days * DAY_MS;
   return readHistory().filter((entry) => entry.ts >= limit);
 };
 
-// Convierte anotaciones en canciones "tipo Subsonic" ordenadas por reproducciones (empate: la más reciente)
+// Converts entries to Subsonic-like songs sorted by plays (ties: most recent first)
 export const rankHistorySongs = (entries) => {
   const songs = new Map();
   entries.forEach((entry) => {

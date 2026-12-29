@@ -1,7 +1,7 @@
 import { useParams } from 'react-router-dom';
-import AtomoImagen from '../Components/Atoms/generalImage.jsx';
-import AtomoTexto from '../Components/Atoms/generalText.jsx';
-import AtomoBoton from '../Components/Atoms/generalbutton.jsx';
+import CoverImage from '../Components/Atoms/generalImage.jsx';
+import Text from '../Components/Atoms/generalText.jsx';
+import Button from '../Components/Atoms/generalbutton.jsx';
 import DetailHeader from '../Components/Molecules/DetailHeader.jsx';
 import PlaybackActions from '../Components/Molecules/PlaybackActions.jsx';
 import ExternalLinks from '../Components/Molecules/ExternalLinks.jsx';
@@ -24,8 +24,8 @@ function ArtistPage() {
   const { playItem } = usePlayer();
   const { toTracks, listPropsFor } = useSongList();
 
-  if (isLoading) return <EmptyState message="Cargando artista..." />;
-  if (error || !data?.artist) return <EmptyState message="No se pudo cargar el artista." />;
+  if (isLoading) return <EmptyState message="Loading artist..." />;
+  if (error || !data?.artist) return <EmptyState message="The artist couldn't be loaded." />;
 
   const { artist, info, songs } = data;
   const releases = artist.album ?? [];
@@ -43,17 +43,17 @@ function ArtistPage() {
     <section>
       <DetailHeader
         image={
-          <AtomoImagen
-            imagen={getArtistPhotoUrl(artist, 500)}
-            textoAlt={artist.name}
-            tipo="artista-grande"
+          <CoverImage
+            image={getArtistPhotoUrl(artist, 500)}
+            alt={artist.name}
+            variant="artist-large"
           />
         }
-        label="Artista"
+        label="Artist"
         title={artist.name}
         meta={
-          <AtomoTexto
-            texto={`${releases.length} ${releases.length === 1 ? 'álbum' : 'álbumes'} • ${songs.length} pistas`}
+          <Text
+            text={`${releases.length} ${releases.length === 1 ? 'album' : 'albums'} • ${songs.length} tracks`}
           />
         }
       >
@@ -61,7 +61,7 @@ function ArtistPage() {
       </DetailHeader>
 
       <div className="page-quicklinks">
-        <AtomoBoton texto="Ver discografía" tipo="secundario" onClick={() => scrollToSection('artist-discography')} />
+        <Button text="View discography" variant="secondary" onClick={() => scrollToSection('artist-discography')} />
       </div>
 
       <div className="page-section">
@@ -69,24 +69,24 @@ function ArtistPage() {
       </div>
 
       <section className="page-section">
-        <AtomoTexto texto={`Canciones favoritas (${favoriteSongs.length})`} tipo="seccion" />
+        <Text text={`Favorite songs (${favoriteSongs.length})`} variant="section" />
         <TrackList
           songs={favoriteSongs}
           lead="cover"
           showAlbum
-          emptyMessage="Aún no marcas canciones de este artista como favoritas. Pulsa el corazón en cualquier pista."
+          emptyMessage="You haven't added any songs by this artist to your favorites. Press the heart on any track."
           {...listPropsFor(favoriteSongs)}
         />
       </section>
 
       <section className="page-section" id="artist-discography">
-        <AtomoTexto texto="Álbumes" tipo="seccion" />
-        <CardGrid items={albums} onPlayItem={playItem} emptyMessage="Este artista no tiene álbumes completos." />
+        <Text text="Albums" variant="section" />
+        <CardGrid items={albums} onPlayItem={playItem} emptyMessage="This artist has no full albums." />
       </section>
 
       {smallReleases.length > 0 && (
         <section className="page-section">
-          <AtomoTexto texto="Sencillos y EP" tipo="seccion" />
+          <Text text="Singles and EPs" variant="section" />
           <CardGrid items={smallReleases} onPlayItem={playItem} />
         </section>
       )}

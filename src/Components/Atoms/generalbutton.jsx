@@ -1,34 +1,34 @@
-import AtomoIcono from './generalIcon.jsx';
+import Icon from './generalIcon.jsx';
 import '../Atoms/generalbutton.css';
 
-// icono (opcional): nombre de un ícono de generalIcon.jsx
-function AtomoBoton({ texto, tipo = 'secundario', onClick, activo = false, icono, disabled = false, submit = false }) {
-  const contenido = (
+// icon (optional): icon name from generalIcon.jsx
+function Button({ text, variant = 'secondary', onClick, active = false, icon, disabled = false, submit = false }) {
+  const content = (
     <>
-      {icono && <AtomoIcono nombre={icono} tamano={18} />}
-      {texto}
+      {icon && <Icon name={icon} size={18} />}
+      {text}
     </>
   );
 
-  if (tipo == 'primario') {
+  if (variant == 'primary') {
     return (
-      <button type={submit ? 'submit' : 'button'} className="btn-primario" onClick={onClick} disabled={disabled}>
-        {contenido}
+      <button type={submit ? 'submit' : 'button'} className="btn-primary" onClick={onClick} disabled={disabled}>
+        {content}
       </button>
     );
   }
-  if (tipo == 'barra') {
+  if (variant == 'bar') {
     return (
-      <button type="button" className={`btn-barra ${activo ? 'activo' : ''}`} onClick={onClick} aria-pressed={activo}>
-        {contenido}
+      <button type="button" className={`btn-bar ${active ? 'active' : ''}`} onClick={onClick} aria-pressed={active}>
+        {content}
       </button>
     );
   }
   return (
-    <button type={submit ? 'submit' : 'button'} className="btn-secundario" onClick={onClick} disabled={disabled}>
-      {contenido}
+    <button type={submit ? 'submit' : 'button'} className="btn-secondary" onClick={onClick} disabled={disabled}>
+      {content}
     </button>
   );
 }
 
-export default AtomoBoton;
+export default Button;

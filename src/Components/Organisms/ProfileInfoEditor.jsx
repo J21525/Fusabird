@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import AtomoBoton from '../Atoms/generalbutton.jsx';
-import AtomoTextField from '../Atoms/generalTextField.jsx';
+import Button from '../Atoms/generalbutton.jsx';
+import TextField from '../Atoms/generalTextField.jsx';
 import ColorPicker from '../Molecules/ColorPicker.jsx';
 import ProfileFields from '../Molecules/ProfileFields.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
@@ -12,8 +12,8 @@ import { imageFileToBlob } from '../../utils/profileStorage.js';
 import { ACCENT_PRESETS } from '../../config/settingsOptions.js';
 import '../Organisms/ProfileInfoEditor.css';
 
-// Edita la información del usuario dentro de la app: nombre, imagen, banner, descripción y color de perfil.
-// Se guarda en la base de datos interna de este dispositivo; no cambia nada en Navidrome.
+// Edits the in-app profile: name, picture, banner, bio and color.
+// Stored in this device's local database; nothing changes in Navidrome.
 function ProfileInfoEditor() {
   const { activeProfile, updateProfile } = useAuth();
   const bannerInputRef = useRef(null);
@@ -60,7 +60,7 @@ function ProfileInfoEditor() {
       color: color === 'theme' ? null : color,
       bannerImageId: bannerId,
     });
-    setMessage('Perfil guardado.');
+    setMessage('Profile saved.');
   };
 
   return (
@@ -70,13 +70,13 @@ function ProfileInfoEditor() {
         style={bannerImage ? { backgroundImage: bannerImage } : { backgroundColor: color === 'theme' ? undefined : color }}
       >
         <div className="profile-info-banner-actions">
-          <AtomoBoton texto="Subir mi foto" onClick={() => bannerInputRef.current?.click()} />
-          {bannerImage && <AtomoBoton texto="Quitar" onClick={removeBanner} />}
+          <Button text="Upload my photo" onClick={() => bannerInputRef.current?.click()} />
+          {bannerImage && <Button text="Remove" onClick={removeBanner} />}
         </div>
         <input ref={bannerInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={handleBanner} />
       </div>
 
-      <div className="profile-info-presets" role="radiogroup" aria-label="Banners incluidos">
+      <div className="profile-info-presets" role="radiogroup" aria-label="Built-in banners">
         {WALLPAPERS.map((wallpaper) => (
           <button
             key={wallpaper.id}
@@ -100,15 +100,15 @@ function ProfileInfoEditor() {
         onChange={(changes) => setLook((current) => ({ ...current, ...changes }))}
       />
 
-      <AtomoTextField id="profile-bio" label="Descripción (opcional)" value={bio} onChange={setBio} maxLength={120} autoComplete="off" />
+      <TextField id="profile-bio" label="Bio (optional)" value={bio} onChange={setBio} maxLength={120} autoComplete="off" />
 
       <div className="profile-info-color">
-        <span className="text-field-label">Color de tu perfil</span>
-        <ColorPicker value={color} presets={ACCENT_PRESETS} onChange={setColor} themeLabel="Sin color" />
+        <span className="text-field-label">Profile color</span>
+        <ColorPicker value={color} presets={ACCENT_PRESETS} onChange={setColor} themeLabel="No color" />
       </div>
 
       <div className="profile-info-actions">
-        <AtomoBoton texto="Guardar perfil" tipo="primario" icono="check" onClick={handleSave} />
+        <Button text="Save profile" variant="primary" icon="check" onClick={handleSave} />
         {message && <span className="profile-info-message" role="status">{message}</span>}
       </div>
     </div>

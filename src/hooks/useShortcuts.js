@@ -8,11 +8,10 @@ import { useUi } from './useUi.js';
 
 const SEEK_SECONDS = 10;
 const VOLUME_STEP = 0.05;
-// Teclas que se repiten al mantenerlas pulsadas
+// Keys that repeat while held down
 const REPEATABLE = new Set(['seekBack', 'seekForward', 'volumeUp', 'volumeDown']);
 
-// Atajos globales de reproducción. Los de la pantalla de reproducción grande (letra, cola, cerrar) los atiende
-// esa pantalla; aquí solo lo que sirve en cualquier lugar de la app.
+// Global playback shortcuts. The now-playing screen handles its own (lyrics, queue, close).
 export const useShortcuts = () => {
   const { currentTrack, playNext, toggleShuffle, cycleRepeatMode } = usePlayer();
   const { togglePlay, stop, previous, seekTo, volume, changeVolume, toggleMute, getAudioElement } = usePlayback();
@@ -21,7 +20,7 @@ export const useShortcuts = () => {
   const { settings, updateSetting } = useSettings();
   const handlersRef = useRef({});
 
-  // Siempre se usan las funciones de la última pantalla pintada
+  // Always call the handlers from the latest render
   useEffect(() => {
     const seekBy = (delta) => {
       const audio = getAudioElement();
@@ -42,7 +41,7 @@ export const useShortcuts = () => {
       favorite: () => currentTrack && toggleFavorite(currentTrack),
       nowPlaying: () => (isNowPlayingOpen ? closeNowPlaying() : openNowPlaying()),
       video: () => updateSetting('musicVideos', !settings.musicVideos),
-      // Con la pantalla grande abierta, letra y cola las atiende ella misma (cambian su vista lateral)
+      // With the now-playing screen open, lyrics and queue are handled there (they switch its side view)
       lyrics: () => !isNowPlayingOpen && toggleSidePanel('lyrics'),
       queue: () => !isNowPlayingOpen && toggleSidePanel('queue'),
     };
@@ -55,7 +54,7 @@ export const useShortcuts = () => {
       const handler = action && handlersRef.current[action];
       if (!handler) return;
       if (event.repeat && !REPEATABLE.has(action)) return;
-      // Con un botón o enlace enfocado, Espacio y Enter ya lo "pulsan": no se duplica la acción
+      // Space and Enter already activate a focused button or link, so don't fire the action twice
       if (action === 'playPause' && event.key === ' ' && event.target instanceof HTMLElement && ['BUTTON', 'A'].includes(event.target.tagName)) return;
       event.preventDefault();
       handler();

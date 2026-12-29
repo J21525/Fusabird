@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { LibraryContext } from './LibraryContext.js';
 
-// Guarda un "contador de versión" de las listas de reproducción.
-// Cuando se crea o borra una lista, subimos el contador y todo lo que depende de él se vuelve a pedir.
+// Version counter for playlists. Creating or deleting one bumps it, and everything that depends on it refetches.
 function LibraryProvider({ children }) {
   const [playlistsVersion, setPlaylistsVersion] = useState(0);
 

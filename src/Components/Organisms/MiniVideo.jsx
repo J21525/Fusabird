@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import AtomoIconButton from '../Atoms/generalIconButton.jsx';
+import IconButton from '../Atoms/generalIconButton.jsx';
 import VideoSlot from './VideoSlot.jsx';
 import { usePlayer } from '../../hooks/usePlayer.js';
 import { useSettings } from '../../hooks/useSettings.js';
@@ -11,9 +11,9 @@ import '../Organisms/MiniVideo.css';
 const POSITION_KEY = 'mini-video-position';
 const DRAG_THRESHOLD = 5;
 
-// Mini reproductor de video (abajo a la derecha, como YouTube). Aparece al minimizar la pantalla de reproducción
-// si se estaba viendo el video. Se puede ARRASTRAR a cualquier parte de la pantalla (la posición se recuerda);
-// un toque lo abre en pantalla completa y la X lo cierra (el audio sigue). Usa el mismo <video> que la pantalla grande.
+// Floating mini player (bottom right), shown when the now-playing screen is minimized while watching a video.
+// It can be dragged anywhere and the position is remembered. A tap opens the full screen; X closes it and the audio
+// keeps playing. Shares its <video> element with the large screen.
 function MiniVideo() {
   const { currentTrack: track } = usePlayer();
   const { settings } = useSettings();
@@ -35,7 +35,7 @@ function MiniVideo() {
     };
   };
 
-  // Si la ventana se hace más pequeña, el mini video no se queda fuera de la pantalla
+  // Keep the mini player on screen when the window shrinks
   useEffect(() => {
     if (!position || !isVisible) return undefined;
     const handleResize = () => setPosition((current) => (current ? clampToScreen(current.x, current.y) : current));
@@ -70,19 +70,19 @@ function MiniVideo() {
     if (drag.moved) {
       if (drag.last) dbSet(POSITION_KEY, drag.last);
     } else {
-      openNowPlaying(); // un toque sin arrastrar abre la pantalla completa
+      openNowPlaying(); // a tap without dragging opens the full screen
     }
   };
 
   const style = position ? { left: position.x, top: position.y, right: 'auto', bottom: 'auto' } : undefined;
 
   return (
-    <div className="mini-video" ref={containerRef} style={style} role="region" aria-label="Mini reproductor de video">
+    <div className="mini-video" ref={containerRef} style={style} role="region" aria-label="Mini video player">
       <VideoSlot key={video.key} video={video} poster={track.coverUrl} variant="mini" />
       <button
         type="button"
         className="mini-video-hit"
-        aria-label="Abrir pantalla de reproducción (arrastra para mover)"
+        aria-label="Open now playing (drag to move)"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -94,8 +94,8 @@ function MiniVideo() {
         }}
       />
       <div className="mini-video-actions">
-        <AtomoIconButton icono="open-full" etiqueta="Abrir pantalla de reproducción" tamano={20} onClick={openNowPlaying} />
-        <AtomoIconButton icono="close" etiqueta="Cerrar mini video" tamano={20} onClick={() => setWatchingVideo(false)} />
+        <IconButton icon="open-full" label="Open now playing" size={20} onClick={openNowPlaying} />
+        <IconButton icon="close" label="Close mini video" size={20} onClick={() => setWatchingVideo(false)} />
       </div>
     </div>
   );

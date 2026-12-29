@@ -1,17 +1,17 @@
 import { useId, useLayoutEffect, useState } from 'react';
-import AtomoBoton from '../Atoms/generalbutton.jsx';
+import Button from '../Atoms/generalbutton.jsx';
 import { useSharedVideo } from '../../hooks/useSharedVideo.js';
 import '../Organisms/VideoSlot.css';
 
 const ERROR_MESSAGES = {
-  1: 'La carga del video se canceló.',
-  2: 'Se cortó la descarga del video (problema de red).',
-  3: 'El navegador no pudo decodificar el video: el archivo está dañado o usa un códec no compatible.',
-  4: 'No se pudo abrir el video: el formato o el códec no es compatible (usa MP4 con H.264), o la ruta no se está publicando bien.',
+  1: 'Video loading was cancelled.',
+  2: 'The video download was interrupted (network problem).',
+  3: "The browser couldn't decode the video: the file is damaged or uses an unsupported codec.",
+  4: "The video couldn't be opened: the format or codec isn't supported (use MP4 with H.264), or the path isn't being served correctly.",
 };
 
-// Ranura donde se muestra el video compartido (ver SharedVideoProvider). El <video> real es único y se mueve aquí cuando
-// esta ranura es la activa. variant: 'inline' (columna izquierda) | 'full' (vista de video) | 'mini' (mini reproductor).
+// Slot for the shared video (see SharedVideoProvider). There is a single <video> element, moved here while this slot
+// is the active one. variant: 'inline' (left column) | 'full' (video view) | 'mini' (mini player).
 function VideoSlot({ video, poster, variant = 'inline', className = '' }) {
   const id = useId();
   const [container, setContainer] = useState(null);
@@ -36,7 +36,7 @@ function VideoSlot({ video, poster, variant = 'inline', className = '' }) {
           <div className="video-slot-message">
             <p>{ERROR_MESSAGES[errorCode] ?? ERROR_MESSAGES[4]}</p>
             <small className="video-slot-detail">Error {errorCode} · {video.url}</small>
-            <AtomoBoton texto="Reintentar" tipo="primario" onClick={retry} />
+            <Button text="Retry" variant="primary" onClick={retry} />
           </div>
         </div>
       )}
@@ -47,17 +47,17 @@ function VideoSlot({ video, poster, variant = 'inline', className = '' }) {
           <div className="video-slot-message">
             <p>
               {suspended
-                ? 'La conexión es lenta: el video se pausó para no cortar el audio.'
-                : 'Video disponible. No se carga solo para ahorrar datos.'}
+                ? 'The connection is slow: the video was paused to keep the audio playing.'
+                : "Video available. It isn't loaded automatically to save data."}
             </p>
-            <AtomoBoton texto={suspended ? 'Reintentar video' : 'Cargar video'} tipo="primario" icono="video" onClick={retry} />
+            <Button text={suspended ? 'Retry video' : 'Load video'} variant="primary" icon="video" onClick={retry} />
           </div>
         </div>
       )}
 
       {isActive && holding && (
         <div className="video-slot-hold" role="status">
-          Cargando video…
+          Loading video…
         </div>
       )}
     </div>

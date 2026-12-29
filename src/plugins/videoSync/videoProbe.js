@@ -1,5 +1,5 @@
-// Lee la duración de un video y genera su miniatura (un fotograma en JPEG de buena calidad), sin reproducirlo.
-// Con videos "faststart" solo descarga unos cientos de KB.
+// Reads a video's duration and captures its thumbnail (one JPEG frame) without playing it.
+// Faststart videos only need a few hundred KB.
 
 const wait = (video, eventName) =>
   new Promise((resolve) => {
@@ -19,7 +19,7 @@ const brightnessOf = (context, width, height) => {
 
 const toBlob = (canvas) => new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88));
 
-// Prueba tres momentos y se queda con el primero que no sea casi negro (o el más claro)
+// Tries three moments and keeps the first that isn't almost black (or the brightest one)
 const captureThumbnail = async (video, duration) => {
   const width = Math.min(640, video.videoWidth || 640);
   const height = Math.round((width * (video.videoHeight || 360)) / (video.videoWidth || 640));
@@ -32,12 +32,10 @@ const captureThumbnail = async (video, duration) => {
   for (const fraction of [0.25, 0.45, 0.6]) {
     const seeked = wait(video, 'seeked');
     video.currentTime = Math.max(0, Math.min(duration - 0.5, duration * fraction));
-    // eslint-disable-next-line no-await-in-loop
     await seeked;
     context.drawImage(video, 0, 0, width, height);
     const brightness = brightnessOf(context, width, height);
     if (!best || brightness > best.brightness) {
-      // eslint-disable-next-line no-await-in-loop
       best = { brightness, blob: await toBlob(canvas) };
     }
     if (brightness > 28) break;
@@ -61,9 +59,9 @@ export const probeVideo = (url, timeoutMs = 30_000) =>
       video.load();
       callback(value);
     };
-    const timer = setTimeout(() => finish(reject, new Error('Tiempo de espera agotado')), timeoutMs);
+    const timer = setTimeout(() => finish(reject, new Error('Timed out')), timeoutMs);
 
-    video.onerror = () => finish(reject, new Error('El navegador no pudo leer el video'));
+    video.onerror = () => finish(reject, new Error("The browser couldn't read the video"));
     video.onloadedmetadata = async () => {
       try {
         const { duration } = video;

@@ -21,7 +21,7 @@
   min-width: 0;
 }
 
-.side-panel-title .texto-secundario {
+.side-panel-title .text-secondary {
   margin: 2px 0 0;
 }
 
@@ -30,7 +30,7 @@
   min-height: 0;
 }
 
-/* En pantallas pequeñas no hay sitio al lado: el panel se coloca sobre el contenido principal */
+/* No room beside the content on small screens, so the panel overlays it */
 @media (max-width: 1023px) {
   .side-panel {
     position: absolute;

@@ -1,14 +1,14 @@
-import AtomoIcono from '../Atoms/generalIcon.jsx';
+import Icon from '../Atoms/generalIcon.jsx';
 import '../Molecules/ThemeOption.css';
 
-// Muestra de una paleta predefinida: tres franjas de color y su nombre
+// Theme preview: three color bands and the name
 function ThemeOption({ label, colors, isSelected, onSelect }) {
   return (
     <button
       type="button"
       role="radio"
       aria-checked={isSelected}
-      className={`theme-option${isSelected ? ' activo' : ''}`}
+      className={`theme-option${isSelected ? ' active' : ''}`}
       onClick={onSelect}
     >
       <span className="theme-swatch" aria-hidden="true">
@@ -17,7 +17,7 @@ function ThemeOption({ label, colors, isSelected, onSelect }) {
         ))}
         {isSelected && (
           <span className="theme-check">
-            <AtomoIcono nombre="check" tamano={16} />
+            <Icon name="check" size={16} />
           </span>
         )}
       </span>

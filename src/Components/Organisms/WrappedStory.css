@@ -1,4 +1,4 @@
-/* Wrapped al estilo "historias": tarjeta vertical sobre fondo oscuro */
+/* Story-style Wrapped: portrait card on a dark background */
 .wrapped-overlay {
   position: fixed;
   inset: 0;
@@ -37,7 +37,7 @@
   }
 }
 
-/* Manchas de color que flotan detrás del contenido */
+/* Color blobs drifting behind the content */
 .wrapped-blobs {
   position: absolute;
   inset: 0;
@@ -175,7 +175,7 @@
   border-radius: 50%;
 }
 
-/* Lista que aparece fila por fila */
+/* List revealed row by row */
 .wrapped-reveal {
   display: flex;
   flex-direction: column;
@@ -237,7 +237,7 @@
   color: rgb(255 255 255 / 0.8);
 }
 
-/* Burbujas de géneros */
+/* Genre bubbles */
 .wrapped-bubbles {
   display: flex;
   flex-wrap: wrap;
@@ -265,7 +265,7 @@
   animation-delay: calc(var(--i) * 0.12s);
 }
 
-/* Barras por día de la semana */
+/* Bars per weekday */
 .wrapped-weekdays {
   display: flex;
   align-items: flex-end;
@@ -360,7 +360,7 @@
   }
 }
 
-/* Con "movimiento reducido" las animaciones de entrada se omiten, pero el contenido siempre queda visible */
+/* With reduced motion the entrance animations are skipped but the content stays visible */
 :root[data-motion='reduced'] .wrapped-stage,
 :root[data-motion='reduced'] .wrapped-reveal li,
 :root[data-motion='reduced'] .wrapped-bubble,

@@ -1,72 +1,69 @@
-/* Clase base para todos */
-.espacio-imagen {
+.image-frame {
   position: relative;
   width: 100%;
   height: 180px;
   border-radius: 8px;
-  overflow: hidden; /* Recorta lo que sobresalga */
+  overflow: hidden;
   background-color: var(--surface-2);
   flex-shrink: 0;
 }
 
-/* album = cancion en espacio */
-.espacio-imagen.album,
-.espacio-imagen.cancion {
+.image-frame.album,
+.image-frame.song {
   width: var(--card-width);
   height: var(--card-width);
 }
 
-/* Un poquito más ancho */
-.espacio-imagen.video {
+/* Slightly wider */
+.image-frame.video {
   width: 320px;
   height: 180px;
 }
 
-/* Iconos pequeños del menú */
-.espacio-imagen.icono {
+/* Small menu icons */
+.image-frame.icon {
   width: 24px;
   height: 24px;
   border-radius: 0;
   background-color: transparent;
 }
 
-/* Portada grande de las páginas de detalle (álbum, lista) */
-.espacio-imagen.grande {
+/* Large cover on detail pages (album, playlist) */
+.image-frame.large {
   width: 250px;
   height: 250px;
 }
 
-/* Fotos de artistas: círculo */
-.espacio-imagen.artista {
+/* Artist photos are round */
+.image-frame.artist {
   width: var(--card-width);
   height: var(--card-width);
   border-radius: 50%;
 }
 
-.espacio-imagen.artista-grande {
+.image-frame.artist-large {
   width: 250px;
   height: 250px;
   border-radius: 50%;
 }
 
-.espacio-imagen.clickable {
+.image-frame.clickable {
   cursor: pointer;
 }
 
-.espacio-imagen.clickable:focus-visible {
+.image-frame.clickable:focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }
 
-/* Las imágenes dentro de la imagen se reescalan */
-.imagen {
+.image {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-/* Botón de play sobre la portada */
+/* Play button over the cover */
 .play {
   position: absolute;
   top: 50%;
@@ -86,22 +83,22 @@
   transition: opacity 0.2s ease;
 }
 
-/* En videos siempre se ve el play; en lo demás aparece al pasar el mouse */
-.espacio-imagen.video .play,
-.espacio-imagen:hover .play,
-.espacio-imagen:focus-visible .play {
+/* Always visible on videos; on hover everywhere else */
+.image-frame.video .play,
+.image-frame:hover .play,
+.image-frame:focus-visible .play {
   opacity: 1;
 }
 
 @media (max-width: 640px) {
-  .espacio-imagen.grande,
-  .espacio-imagen.artista-grande {
+  .image-frame.large,
+  .image-frame.artist-large {
     width: 160px;
     height: 160px;
   }
 }
 
-/* Símbolo de video sobre la portada */
+/* Video badge over the cover */
 .video-badge {
   position: absolute;
   top: 6px;

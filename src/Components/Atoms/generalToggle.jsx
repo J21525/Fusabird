@@ -1,14 +1,14 @@
 import './generalToggle.css';
 
-// Interruptor de encendido/apagado accesible (role="switch")
-function AtomoToggle({ checked, onChange, etiqueta }) {
+// Accessible on/off switch (role="switch")
+function Toggle({ checked, onChange, label }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
-      aria-label={etiqueta}
-      className={`toggle${checked ? ' activo' : ''}`}
+      aria-label={label}
+      className={`toggle${checked ? ' active' : ''}`}
       onClick={() => onChange(!checked)}
     >
       <span className="toggle-knob" />
@@ -16,4 +16,4 @@ function AtomoToggle({ checked, onChange, etiqueta }) {
   );
 }
 
-export default AtomoToggle;
+export default Toggle;

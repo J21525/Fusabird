@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-// true cuando la pantalla cumple la regla CSS indicada, ej. '(min-width: 1024px)'
+// True while the given CSS media query matches, e.g. '(min-width: 1024px)'
 export const useMediaQuery = (query) =>
   useSyncExternalStore(
     (onChange) => {

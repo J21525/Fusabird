@@ -1,10 +1,10 @@
-.grid-artistas {
+.grid-artists {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(calc(var(--card-min) - 10px), 1fr));
   gap: 28px 20px;
 }
 
-.tarjeta-artista {
+.artist-card {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -15,29 +15,29 @@
   text-align: center;
 }
 
-.tarjeta-artista .espacio-imagen {
+.artist-card .image-frame {
   width: 100%;
   height: auto;
   aspect-ratio: 1 / 1;
 }
 
-.tarjeta-artista .titulo-cancion,
-.tarjeta-artista .texto-secundario {
+.artist-card .title-song,
+.artist-card .text-secondary {
   max-width: 100%;
 }
 
-.tarjeta-artista:hover .titulo-cancion {
+.artist-card:hover .title-song {
   text-decoration: underline;
 }
 
-.tarjeta-artista:focus-visible {
+.artist-card:focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 4px;
   border-radius: 8px;
 }
 
-/* Dentro de un carrusel la tarjeta tiene el ancho de las demás tarjetas */
-.carrusel-pista .tarjeta-artista {
+/* Inside a carousel the card matches the width of the other cards */
+.carousel-track .artist-card {
   flex-shrink: 0;
   width: var(--card-width);
 }

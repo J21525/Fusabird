@@ -11,7 +11,7 @@
   transition: background-color 0.2s;
 }
 
-.toggle.activo {
+.toggle.active {
   background-color: var(--accent);
 }
 
@@ -26,11 +26,11 @@
   transition: transform 0.2s;
 }
 
-.toggle.activo .toggle-knob {
+.toggle.active .toggle-knob {
   transform: translateX(20px);
 }
 
-.toggle:not(.activo) .toggle-knob {
+.toggle:not(.active) .toggle-knob {
   background-color: var(--text);
 }
 

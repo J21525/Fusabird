@@ -1,13 +1,13 @@
 import { dbDelete, dbGet, dbSet } from '../services/appDb.js';
 import { createGuard } from './loginGuard.js';
 
-// "Clave de acceso rápido": guarda la contraseña de Navidrome CIFRADA en la base de datos interna, para
-// entrar luego con una clave corta en vez de la contraseña completa. Es opcional.
+// Quick-access passcode: stores the Navidrome password encrypted in the local database, so the user can sign in
+// with a shorter secret. Optional.
 //
-// SEGURIDAD: la contraseña nunca se guarda en claro. Se cifra con AES-256-GCM usando una llave derivada de
-// la clave rápida con PBKDF2 (250 000 vueltas, sal propia). Es más débil que escribir la contraseña: quien
-// copie la base de datos del dispositivo puede intentar adivinar la clave, por eso se exige una clave larga.
-// Requiere HTTPS o localhost (el navegador no ofrece criptografía en conexiones HTTP).
+// Security: the password is never stored in plain text. It is encrypted with AES-256-GCM using a key derived from the
+// passcode with PBKDF2 (250,000 iterations, own salt). This is weaker than typing the password: anyone who copies the
+// device's database can try to guess the passcode, hence the minimum length.
+// Requires HTTPS or localhost (browsers don't expose Web Crypto over HTTP).
 
 export const MIN_VAULT_SECRET_LENGTH = 6;
 const ITERATIONS = 250_000;
@@ -44,11 +44,11 @@ export const saveToVault = async (accountId, password, secret) => {
   dbSet(vaultKey(accountId), { salt: toBase64(salt), iv: toBase64(iv), data: toBase64(data) });
 };
 
-// Devuelve la contraseña, o lanza un error con code 'locked' | 'bad_secret'
+// Returns the password, or throws an error with code 'locked' | 'bad_secret'
 export const openVault = async (accountId, secret) => {
   const lockMs = vaultGuard.getLockRemainingMs();
   if (lockMs > 0) {
-    throw Object.assign(new Error(`Demasiados intentos. Espera ${Math.ceil(lockMs / 1000)} s.`), { code: 'locked' });
+    throw Object.assign(new Error(`Too many attempts. Wait ${Math.ceil(lockMs / 1000)} s.`), { code: 'locked' });
   }
   const stored = dbGet(vaultKey(accountId));
   try {
@@ -59,6 +59,6 @@ export const openVault = async (accountId, secret) => {
     return new TextDecoder().decode(plain);
   } catch {
     vaultGuard.registerFailedAttempt();
-    throw Object.assign(new Error('Clave de acceso rápido incorrecta.'), { code: 'bad_secret' });
+    throw Object.assign(new Error('Incorrect quick-access passcode.'), { code: 'bad_secret' });
   }
 };

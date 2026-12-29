@@ -1,15 +1,13 @@
 import '../Molecules/QuickPicker.css';
 
-// Selector rápido: una cuadrícula de opciones (con nombre y descripción corta) donde solo una
-// está activa. Sirve para elegir de un vistazo entre varias alternativas (tipo de visualizador,
-// preajuste del ecualizador...).
-// options: [{ value, label, description?, fontFamily? }]  (fontFamily muestra la opción con esa tipografía)
-function QuickPicker({ options, value, onChange, etiqueta, compact = false }) {
+// Single-choice grid with a name and short description per option (visualizer type, EQ preset...).
+// options: [{ value, label, description?, fontFamily? }]  (fontFamily previews the option in that typeface)
+function QuickPicker({ options, value, onChange, label, compact = false }) {
   return (
     <div
       className={`quick-picker${compact ? ' compact' : ''}`}
       role="radiogroup"
-      aria-label={etiqueta}
+      aria-label={label}
     >
       {options.map((option) => (
         <button
@@ -17,7 +15,7 @@ function QuickPicker({ options, value, onChange, etiqueta, compact = false }) {
           type="button"
           role="radio"
           aria-checked={option.value === value}
-          className={`quick-picker-option${option.value === value ? ' activo' : ''}`}
+          className={`quick-picker-option${option.value === value ? ' active' : ''}`}
           onClick={() => onChange(option.value)}
         >
           <span

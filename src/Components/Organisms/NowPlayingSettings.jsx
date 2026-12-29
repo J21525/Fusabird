@@ -1,5 +1,5 @@
-import AtomoBoton from '../Atoms/generalbutton.jsx';
-import AtomoToggle from '../Atoms/generalToggle.jsx';
+import Button from '../Atoms/generalbutton.jsx';
+import Toggle from '../Atoms/generalToggle.jsx';
 import SegmentedControl from '../Molecules/SegmentedControl.jsx';
 import SettingRow from '../Molecules/SettingRow.jsx';
 import QuickPicker from '../Molecules/QuickPicker.jsx';
@@ -23,8 +23,7 @@ const fontPickerOptions = LYRICS_FONT_OPTIONS.map((font) => ({
   fontFamily: font.stack,
 }));
 
-// Apartado de ajustes de la pantalla de reproducción: letra, colores, portada y qué datos se muestran.
-// Los cambios se aplican al instante y se recuerdan.
+// Now-playing settings: lyrics, colors, cover and visible details. Changes apply immediately and are remembered.
 function NowPlayingSettings({ accentColor }) {
   const { settings, updateNowPlaying, updateNowPlayingElement, resetNowPlaying } = useSettings();
   const options = settings.nowPlaying;
@@ -41,39 +40,39 @@ function NowPlayingSettings({ accentColor }) {
   return (
     <div className="np-panel">
       <div className="np-panel-header">
-        <h3 className="np-panel-title">Ajustes de la pantalla de reproducción</h3>
-        <AtomoBoton texto="Restablecer" tipo="secundario" icono="refresh" onClick={resetNowPlaying} />
+        <h3 className="np-panel-title">Now playing settings</h3>
+        <Button text="Reset" variant="secondary" icon="refresh" onClick={resetNowPlaying} />
       </div>
 
-      <section className="np-card np-settings-preview" aria-label="Vista previa de la letra">
-        <p style={{ ...previewStyle, opacity: 0.4 }}>Una línea anterior de la canción</p>
-        <p style={{ ...previewStyle, color: accentColor, fontWeight: 800 }}>Así se verá la letra activa</p>
-        <p style={{ ...previewStyle, opacity: 0.4 }}>Y la línea que viene después</p>
+      <section className="np-card np-settings-preview" aria-label="Lyrics preview">
+        <p style={{ ...previewStyle, opacity: 0.4 }}>An earlier line of the song</p>
+        <p style={{ ...previewStyle, color: accentColor, fontWeight: 800 }}>This is how the current line looks</p>
+        <p style={{ ...previewStyle, opacity: 0.4 }}>And the line that comes next</p>
       </section>
 
       <section className="np-card">
-        <h4 className="np-card-title">Letra</h4>
+        <h4 className="np-card-title">Lyrics</h4>
         <div className="np-settings-block">
-          <span className="np-settings-label">Tipografía</span>
+          <span className="np-settings-label">Font</span>
           <QuickPicker
             compact
-            etiqueta="Tipografía de la letra"
+            label="Lyrics font"
             options={fontPickerOptions}
             value={options.lyricsFont}
             onChange={(value) => updateNowPlaying('lyricsFont', value)}
           />
         </div>
-        <SettingRow title="Tamaño" description="Tamaño del texto de la letra.">
+        <SettingRow title="Size" description="Size of the lyrics text.">
           <SegmentedControl
-            etiqueta="Tamaño de la letra"
+            label="Lyrics size"
             options={LYRICS_SIZE_OPTIONS}
             value={options.lyricsSize}
             onChange={(value) => updateNowPlaying('lyricsSize', value)}
           />
         </SettingRow>
-        <SettingRow title="Alineación">
+        <SettingRow title="Alignment">
           <SegmentedControl
-            etiqueta="Alineación de la letra"
+            label="Lyrics alignment"
             options={LYRICS_ALIGN_OPTIONS}
             value={options.lyricsAlign}
             onChange={(value) => updateNowPlaying('lyricsAlign', value)}
@@ -82,10 +81,10 @@ function NowPlayingSettings({ accentColor }) {
       </section>
 
       <section className="np-card">
-        <h4 className="np-card-title">Colores</h4>
+        <h4 className="np-card-title">Colors</h4>
         <div className="np-settings-block">
-          <span className="np-settings-label">Color de acento</span>
-          <div className="np-swatches" role="radiogroup" aria-label="Color de acento">
+          <span className="np-settings-label">Accent color</span>
+          <div className="np-swatches" role="radiogroup" aria-label="Accent color">
             {ACCENT_OPTIONS.map((option) => (
               <button
                 key={option.value}
@@ -94,17 +93,17 @@ function NowPlayingSettings({ accentColor }) {
                 aria-checked={options.accent === option.value}
                 aria-label={option.label}
                 title={option.label}
-                className={`np-swatch${options.accent === option.value ? ' activo' : ''}${option.color ? '' : ' cover'}`}
+                className={`np-swatch${options.accent === option.value ? ' active' : ''}${option.color ? '' : ' cover'}`}
                 style={option.color ? { backgroundColor: option.color } : undefined}
                 onClick={() => updateNowPlaying('accent', option.value)}
               />
             ))}
           </div>
-          <span className="np-hint">Se usa en la línea activa de la letra y en el visualizador.</span>
+          <span className="np-hint">Used for the current lyrics line and the visualizer.</span>
         </div>
-        <SettingRow title="Fondo" description="Qué hay detrás de la portada y la letra.">
+        <SettingRow title="Background" description="What sits behind the cover and lyrics.">
           <SegmentedControl
-            etiqueta="Fondo"
+            label="Background"
             options={BACKGROUND_OPTIONS}
             value={options.background}
             onChange={(value) => updateNowPlaying('background', value)}
@@ -113,10 +112,10 @@ function NowPlayingSettings({ accentColor }) {
       </section>
 
       <section className="np-card">
-        <h4 className="np-card-title">Portada</h4>
-        <SettingRow title="Tamaño de la portada">
+        <h4 className="np-card-title">Cover</h4>
+        <SettingRow title="Cover size">
           <SegmentedControl
-            etiqueta="Tamaño de la portada"
+            label="Cover size"
             options={COVER_SIZE_OPTIONS}
             value={options.coverSize}
             onChange={(value) => updateNowPlaying('coverSize', value)}
@@ -125,13 +124,13 @@ function NowPlayingSettings({ accentColor }) {
       </section>
 
       <section className="np-card">
-        <h4 className="np-card-title">Datos debajo de la portada</h4>
+        <h4 className="np-card-title">Details below the cover</h4>
         {ELEMENT_OPTIONS.map((element) => (
           <SettingRow key={element.id} title={element.label}>
-            <AtomoToggle
+            <Toggle
               checked={options.elements[element.id]}
               onChange={(visible) => updateNowPlayingElement(element.id, visible)}
-              etiqueta={`Mostrar ${element.label}`}
+              label={`Show ${element.label}`}
             />
           </SettingRow>
         ))}

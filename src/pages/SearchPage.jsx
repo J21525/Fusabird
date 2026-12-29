@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import AtomoTexto from '../Components/Atoms/generalText.jsx';
-import AtomoBoton from '../Components/Atoms/generalbutton.jsx';
-import BarraGeneros from '../Components/Molecules/GenresBar.jsx';
+import Text from '../Components/Atoms/generalText.jsx';
+import Button from '../Components/Atoms/generalbutton.jsx';
+import GenresBar from '../Components/Molecules/GenresBar.jsx';
 import TopResultCard from '../Components/Molecules/TopResultCard.jsx';
 import ArtistCard from '../Components/Molecules/ArtistCard.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
@@ -23,16 +23,16 @@ import { isFullAlbum, isSmallRelease } from '../utils/releaseKind.js';
 import { formatTime } from '../utils/formatTime.js';
 
 const FILTERS = [
-  { id: 'songs', label: 'Canciones' },
-  { id: 'albums', label: 'Álbumes' },
-  { id: 'singles', label: 'Sencillos y EP' },
-  { id: 'artists', label: 'Artistas' },
-  { id: 'playlists', label: 'Listas' },
+  { id: 'songs', label: 'Songs' },
+  { id: 'albums', label: 'Albums' },
+  { id: 'singles', label: 'Singles and EPs' },
+  { id: 'artists', label: 'Artists' },
+  { id: 'playlists', label: 'Playlists' },
 ];
 
-const PREVIEW_COUNT = 6; // cuántos elementos se ven por tipo cuando no hay filtro
+const PREVIEW_COUNT = 6; // items shown per type when no filter is active
 
-// Elige el "mejor resultado": primero lo que empieza igual que la búsqueda, luego lo primero disponible
+// Picks the top result: first anything that starts with the query, then the first match available
 const pickTopResult = ({ artists, albums, songs }, query) => {
   const lower = query.toLowerCase();
   const startsWithQuery = (name) => name?.toLowerCase().startsWith(lower);
@@ -52,20 +52,20 @@ function SearchPage() {
   const query = (searchParams.get('q') ?? '').trim();
 
   const { data, isLoading, error } = useRemoteData(searchLibrary, query);
-  const [filter, setFilter] = useState(null); // null = todo
+  const [filter, setFilter] = useState(null); // null = everything
   const { playItem } = usePlayer();
   const { listPropsFor, playAll } = useSongList();
   const searchListProps = listPropsFor(data?.songs ?? []);
 
-  if (!query) return <EmptyState message="Escribe algo en la barra de búsqueda para encontrar música." />;
-  if (isLoading) return <EmptyState message={`Buscando "${query}"...`} />;
-  if (error || !data) return <EmptyState message="No se pudo realizar la búsqueda." />;
+  if (!query) return <EmptyState message="Type something in the search bar to find music." />;
+  if (isLoading) return <EmptyState message={`Searching for "${query}"...`} />;
+  if (error || !data) return <EmptyState message="The search couldn't be completed." />;
 
   const albums = data.albums.filter(isFullAlbum);
   const singles = data.albums.filter(isSmallRelease);
   const total = data.songs.length + data.albums.length + data.artists.length + data.playlists.length;
 
-  if (total === 0) return <EmptyState message={`No encontramos resultados para "${query}".`} />;
+  if (total === 0) return <EmptyState message={`No results for "${query}".`} />;
 
   const show = (type) => filter === null || filter === type;
   const limit = (list) => (filter === null ? list.slice(0, PREVIEW_COUNT) : list);
@@ -81,9 +81,9 @@ function SearchPage() {
         <TopResultCard
           cover={getSongCoverUrl(song, 200)}
           title={song.title}
-          subtitle={`Canción • ${song.artist} • ${formatTime(song.duration)}`}
+          subtitle={`Song • ${song.artist} • ${formatTime(song.duration)}`}
         >
-          <AtomoBoton texto="Reproducir" tipo="primario" icono="play" onClick={() => playAll([song])} />
+          <Button text="Play" variant="primary" icon="play" onClick={() => playAll([song])} />
         </TopResultCard>
       );
     }
@@ -93,10 +93,10 @@ function SearchPage() {
         <TopResultCard
           cover={getAlbumCoverUrl(album, 200)}
           title={album.name}
-          subtitle={`Álbum • ${album.artist}`}
+          subtitle={`Album • ${album.artist}`}
         >
-          <AtomoBoton texto="Reproducir" tipo="primario" icono="play" onClick={() => playItem(mapAlbumToCard(album))} />
-          <AtomoBoton texto="Ver álbum" tipo="secundario" onClick={() => navigate(`/album/${album.id}`)} />
+          <Button text="Play" variant="primary" icon="play" onClick={() => playItem(mapAlbumToCard(album))} />
+          <Button text="View album" variant="secondary" onClick={() => navigate(`/album/${album.id}`)} />
         </TopResultCard>
       );
     }
@@ -106,9 +106,9 @@ function SearchPage() {
         cover={getArtistPhotoUrl(artist, 200)}
         coverShape="round"
         title={artist.name}
-        subtitle="Artista"
+        subtitle="Artist"
       >
-        <AtomoBoton texto="Ver artista" tipo="primario" onClick={() => navigate(`/artist/${artist.id}`)} />
+        <Button text="View artist" variant="primary" onClick={() => navigate(`/artist/${artist.id}`)} />
       </TopResultCard>
     );
   };
@@ -116,23 +116,23 @@ function SearchPage() {
   return (
     <section>
       <div className="page-title">
-        <AtomoTexto texto={`Resultados para "${query}"`} tipo="seccion" />
+        <Text text={`Results for "${query}"`} variant="section" />
       </div>
 
-      <BarraGeneros chips={FILTERS} activeId={filter} onSelect={setFilter} ariaLabel="Filtrar resultados" />
+      <GenresBar chips={FILTERS} activeId={filter} onSelect={setFilter} ariaLabel="Filter results" />
 
       {top && <div className="search-top">{renderTopResult()}</div>}
 
       {show('songs') && data.songs.length > 0 && (
         <section className="page-section">
-          <AtomoTexto texto="Canciones" tipo="seccion" />
+          <Text text="Songs" variant="section" />
           <TrackList
             songs={limit(data.songs)}
             lead="cover"
             showAlbum
             showToolbar={false}
             {...searchListProps}
-            // La cola se arma con todos los resultados, aunque aquí se vea solo una parte
+            // The queue is built from every result, even though only some are shown here
             onPlaySong={(index) => searchListProps.onPlaySong(index)}
           />
         </section>
@@ -140,22 +140,22 @@ function SearchPage() {
 
       {show('albums') && albums.length > 0 && (
         <section className="page-section">
-          <AtomoTexto texto="Álbumes" tipo="seccion" />
+          <Text text="Albums" variant="section" />
           <CardGrid items={limit(albums).map(mapAlbumToCard)} onPlayItem={playItem} />
         </section>
       )}
 
       {show('singles') && singles.length > 0 && (
         <section className="page-section">
-          <AtomoTexto texto="Sencillos y EP" tipo="seccion" />
+          <Text text="Singles and EPs" variant="section" />
           <CardGrid items={limit(singles).map(mapAlbumToCard)} onPlayItem={playItem} />
         </section>
       )}
 
       {show('artists') && data.artists.length > 0 && (
         <section className="page-section">
-          <AtomoTexto texto="Artistas" tipo="seccion" />
-          <div className="grid-artistas">
+          <Text text="Artists" variant="section" />
+          <div className="grid-artists">
             {limit(data.artists).map((artist) => (
               <ArtistCard key={artist.id} artist={artist} />
             ))}
@@ -165,7 +165,7 @@ function SearchPage() {
 
       {show('playlists') && data.playlists.length > 0 && (
         <section className="page-section">
-          <AtomoTexto texto="Listas de reproducción" tipo="seccion" />
+          <Text text="Playlists" variant="section" />
           <CardGrid items={limit(data.playlists).map(mapPlaylistToCard)} onPlayItem={playItem} />
         </section>
       )}

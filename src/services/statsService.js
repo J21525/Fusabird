@@ -5,13 +5,13 @@ import { readHistory, historyToPlays } from '../utils/listeningHistory.js';
 import { summarizePlays } from '../utils/statsAggregation.js';
 
 const SONG_PAGE_SIZE = 500;
-const MAX_SONG_PAGES = 20; // hasta 10 000 canciones escuchadas
+const MAX_SONG_PAGES = 20; // up to 10,000 played songs
 const ALBUM_PAGE_SIZE = 500;
-const MAX_ALBUM_PAGES = 40; // hasta 20 000 álbumes
+const MAX_ALBUM_PAGES = 40; // up to 20,000 albums
 
-/* ---------- Estadísticas de la biblioteca (iguales para todos los usuarios) ---------- */
+/* Library statistics (same for every user) */
 
-// Recorre los álbumes por páginas: de ahí salen el total de canciones, la duración y los años
+// Pages through the albums to total songs, duration and years
 const fetchAllAlbums = async () => {
   const albums = [];
   for (let page = 0; page < MAX_ALBUM_PAGES; page += 1) {
@@ -64,9 +64,9 @@ export const loadLibraryStats = async () => {
   };
 };
 
-/* ---------- Estadísticas del usuario ---------- */
+/* User statistics */
 
-// Canciones con al menos una reproducción, de la más a la menos escuchada (API nativa: contador por usuario)
+// Songs with at least one play, most played first (native API: per-user counter)
 export const fetchPlayedSongs = async () => {
   const played = [];
   for (let page = 0; page < MAX_SONG_PAGES; page += 1) {
@@ -94,7 +94,7 @@ const songToPlay = (song) => ({
   timestamp: song.playDate ? Date.parse(song.playDate) || null : null,
 });
 
-// "Siempre": lo que Navidrome ha contado para esta cuenta, más lo que esta web ha anotado
+// All-time figures: what Navidrome has counted for this account, plus what this app has logged
 export const loadUserStats = async () => {
   const [playedSongs, starred, playlists] = await Promise.all([
     fetchPlayedSongs(),
@@ -111,12 +111,12 @@ export const loadUserStats = async () => {
   };
 };
 
-/* ---------- Wrapped ---------- */
+/* Wrapped */
 
-// Reproducciones para el Wrapped, según la FUENTE que elige la persona al crearlo:
-//  - 'page'      el historial que anota esta web (fechas exactas; solo existe desde que se usa)
-//  - 'navidrome' lo que Navidrome ha contado para el usuario. "Todo el tiempo" usa los contadores completos; con un lapso
-//                concreto es APROXIMADO: cada canción cuenta una vez, según la fecha de su última escucha
+// Plays for the Wrapped, depending on the chosen source:
+//  - 'page'      history logged by this app (exact dates, but only since it has been in use)
+//  - 'navidrome' Navidrome's counters for the user. "All time" uses the full counts; a specific period is approximate,
+//                since each song counts once, by its last play date
 export const loadWrappedPlays = async ({ from, to, source, isAll }) => {
   const inRange = (timestamp) => timestamp && timestamp >= from && timestamp <= to;
 

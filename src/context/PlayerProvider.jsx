@@ -16,12 +16,12 @@ function PlayerProvider({ children }) {
   const [queue, setQueue] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isShuffled, setIsShuffled] = useState(false);
-  const [originalQueue, setOriginalQueue] = useState(null); // orden original mientras está en aleatorio
+  const [originalQueue, setOriginalQueue] = useState(null); // original order, kept while shuffled
   const [repeatMode, setRepeatMode] = useState('off'); // 'off' | 'all' | 'one'
 
   const currentTrack = queue[currentIndex] ?? null;
 
-  /* ----- Reproducir ----- */
+  /* Playback */
 
   const playQueue = (tracks, startIndex = 0) => {
     if (tracks.length === 0) return;
@@ -39,7 +39,7 @@ function PlayerProvider({ children }) {
     setCurrentIndex(0);
   };
 
-  // Se llama al hacer clic en la portada de una tarjeta
+  // Called when a card's cover is clicked
   const playItem = async (item, siblings = []) => {
     try {
       if (item.kind === 'song') {
@@ -47,7 +47,7 @@ function PlayerProvider({ children }) {
         playQueue(tracks, tracks.findIndex((t) => t.id === item.track.id));
         return;
       }
-      if (item.kind === 'playlist') recordPlaylistPlay({ id: item.id, name: item.titulo });
+      if (item.kind === 'playlist') recordPlaylistPlay({ id: item.id, name: item.title });
       const songs =
         item.kind === 'playlist'
           ? await getPlaylistTracks(item.id)
@@ -58,9 +58,9 @@ function PlayerProvider({ children }) {
     }
   };
 
-  /* ----- Cola ----- */
+  /* Queue */
 
-  // "Siguiente": inserta justo después de la canción actual
+  // "Play next": insert right after the current song
   const enqueueNext = (tracks) => {
     if (tracks.length === 0) return;
     if (queue.length === 0) {
@@ -75,7 +75,7 @@ function PlayerProvider({ children }) {
     setOriginalQueue((original) => (original ? [...original, ...tracks] : original));
   };
 
-  // "Al final": agrega al final de la cola
+  // "Add to queue": append to the end
   const enqueueLast = (tracks) => {
     if (tracks.length === 0) return;
     if (queue.length === 0) {
@@ -86,7 +86,7 @@ function PlayerProvider({ children }) {
     setOriginalQueue((original) => (original ? [...original, ...tracks] : original));
   };
 
-  // Cola automática: agrega canciones al final y avanza a la primera de ellas
+  // Autoplay: append songs and jump to the first of them
   const appendAndAdvance = (tracks) => {
     if (tracks.length === 0) return;
     setQueue((current) => [...current, ...tracks]);
@@ -111,7 +111,7 @@ function PlayerProvider({ children }) {
     }
   };
 
-  // Deja solamente la canción que está sonando
+  // Keep only the song that is playing
   const clearQueue = () => {
     setQueue(currentTrack ? [currentTrack] : []);
     setCurrentIndex(0);
@@ -123,7 +123,7 @@ function PlayerProvider({ children }) {
     if (index >= 0 && index < queue.length) setCurrentIndex(index);
   };
 
-  /* ----- Navegación ----- */
+  /* Navigation */
 
   const playNext = () =>
     setCurrentIndex((index) => {
@@ -133,7 +133,7 @@ function PlayerProvider({ children }) {
 
   const playPrevious = () => setCurrentIndex((index) => Math.max(index - 1, 0));
 
-  /* ----- Aleatorio y repetición ----- */
+  /* Shuffle and repeat */
 
   const toggleShuffle = () => {
     if (queue.length === 0) {
@@ -141,14 +141,14 @@ function PlayerProvider({ children }) {
       return;
     }
     if (!isShuffled) {
-      // La canción actual queda primero y el resto se mezcla
+      // The current song stays first and the rest are shuffled
       const rest = shuffleArray(queue.filter((_, i) => i !== currentIndex));
       setOriginalQueue(queue);
       setQueue([currentTrack, ...rest]);
       setCurrentIndex(0);
       setIsShuffled(true);
     } else {
-      // Volvemos al orden original, manteniendo la canción actual
+      // Restore the original order, keeping the current song
       const restored = originalQueue ?? queue;
       const restoredIndex = restored.findIndex((track) => track.id === currentTrack?.id);
       setQueue(restored);

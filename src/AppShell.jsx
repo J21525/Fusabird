@@ -8,7 +8,7 @@ import { DEFAULT_SETTINGS } from './config/settingsOptions.js';
 import { getAccountId } from './utils/accountStorage.js';
 import { applySettingsToDocument } from './utils/settingsStorage.js';
 
-// Puerta de entrada: sin sesión se ve el login; con sesión, la app con la configuración de ESA cuenta.
+// Auth gate: login screen when signed out, otherwise the app mounted with that account's settings.
 function AppShell() {
   const { session } = useAuth();
 
@@ -16,7 +16,7 @@ function AppShell() {
     document.title = APP_NAME;
   }, []);
 
-  // La pantalla de login siempre usa el aspecto por defecto, sin importar la cuenta anterior
+  // The login screen always uses the default look, regardless of the previous account.
   useEffect(() => {
     if (!session) applySettingsToDocument(DEFAULT_SETTINGS);
   }, [session]);

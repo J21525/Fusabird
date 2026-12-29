@@ -1,10 +1,10 @@
-// Ilustraciones originales de las imágenes de perfil (dibujadas para este proyecto, sin derechos de autor).
-// Cada una se dibuja sobre un lienzo de 100×100; el degradado de fondo lo pone ProfileAvatar.
-// Para agregar una nueva: dibújala aquí y regístrala en avatarOptions.js con el mismo id.
+// Original profile illustrations, drawn for this project.
+// Each one uses a 100×100 canvas; ProfileAvatar supplies the gradient background.
+// To add one, draw it here and register it in avatarOptions.js under the same id.
 
 const SKINS = { light: '#f3c9a5', tan: '#d9a074', brown: '#a8714a', dark: '#6e4529' };
 
-// Cabeza y hombros. "hair" decide el peinado; children se dibuja encima (accesorios).
+// Head and shoulders. "hair" picks the hairstyle; children are drawn on top (accessories).
 function Bust({ skin = 'light', hair = '#2b1d14', style = 'short', shirt = '#1f2937', children }) {
   const tone = SKINS[skin];
   return (

@@ -1,14 +1,13 @@
 import './generalSelect.css';
 
-// options: [{ value, label }]
-function AtomoSelect({ options, value, onChange, etiqueta }) {
+function Select({ options, value, onChange, label }) {
   return (
     <select
       className="select"
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      aria-label={etiqueta}
-      title={etiqueta}
+      aria-label={label}
+      title={label}
     >
       {options.map((option) => (
         <option key={option.value} value={option.value}>
@@ -19,4 +18,4 @@ function AtomoSelect({ options, value, onChange, etiqueta }) {
   );
 }
 
-export default AtomoSelect;
+export default Select;

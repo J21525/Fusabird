@@ -1,14 +1,14 @@
-// Alineación de audio: calcula en qué segundo del VIDEO suena lo mismo que en la CANCIÓN.
-// Es matemática pura (sin navegador), así que corre dentro de un Web Worker y no congela la interfaz.
+// Audio alignment: finds the second of the video that sounds like a given second of the song.
+// Pure math with no browser APIs, so it can run in a Web Worker.
 //
-// Resultado: videoTime = offset + songTime × rate
-//  1. Se reducen ambas señales a ~8 kHz y se calculan "huellas" de energía (graves y agudos, 50 por segundo).
-//  2. Se toman 8 ventanas de 12 s repartidas por la canción y cada una se busca (correlación cruzada con FFT) en TODO
-//     el audio del video, entre -120 s y +120 s. Cada ventana da un desfase propio. Si el video va a otra velocidad
-//     (por ejemplo 25 fps acelerado un 4 %), cada ventana se prueba además estirada entre 0,92× y 1,08×.
-//  3. Se ajusta una recta a esos desfases con RANSAC (ignora ventanas equivocadas): su pendiente es la diferencia de
-//     velocidad (por ejemplo, un video acelerado un 4 %) y el cruce con el eje es el desfase inicial.
-//  4. Con la forma de onda de 3 s se afina el desfase a la fracción de milisegundo (si es la misma mezcla).
+// Result: videoTime = offset + songTime × rate
+//  1. Both signals are downsampled to ~8 kHz and turned into energy features (low and high band, 50 per second).
+//  2. Eight 12 s windows spread across the song are searched (FFT cross-correlation) over the whole video audio, from
+//     -120 s to +120 s. Each window yields its own lag. In case the video runs at another speed (e.g. 25 fps footage
+//     sped up by 4%), windows are also tried stretched between 0.92× and 1.08×.
+//  3. A line is fitted to those lags with RANSAC, which discards wrong windows: its slope is the speed difference and
+//     its intercept is the initial offset.
+//  4. A 3 s stretch of waveform refines the offset to sub-millisecond precision when both use the same mix.
 
 export const TARGET_RATE = 8000;
 const FRAME_SECONDS = 0.02;
@@ -28,7 +28,7 @@ export const decimate = (data, rate) => {
   return { data: out, rate: rate / factor };
 };
 
-/* ---------- FFT ---------- */
+/* FFT */
 
 const nextPow2 = (n) => 2 ** Math.ceil(Math.log2(Math.max(2, n)));
 
@@ -74,7 +74,7 @@ const fft = (re, im, inverse) => {
   }
 };
 
-// c[k - minLag] = Σ a[i] · b[i + k]   para k entre minLag y maxLag
+// c[k - minLag] = Σ a[i] · b[i + k]   for k between minLag and maxLag
 const crossCorrelate = (a, b, minLag, maxLag) => {
   const size = nextPow2(a.length + b.length);
   const aRe = new Float64Array(size);
@@ -97,7 +97,7 @@ const crossCorrelate = (a, b, minLag, maxLag) => {
   return out;
 };
 
-/* ---------- Huellas ---------- */
+/* Features */
 
 const toFeature = (energy) => {
   const n = energy.length;
@@ -105,7 +105,7 @@ const toFeature = (energy) => {
   const floor = Math.log(1e-3);
   for (let i = 0; i < n; i += 1) logs[i] = Math.max(floor, Math.log(Math.sqrt(energy[i]) + 1e-9));
 
-  // Se resta la media local (±0,5 s): quedan los cambios (golpes, notas), no el volumen general
+  // Subtract the local mean (±0.5 s): keeps the changes (hits, notes) and drops the overall level
   const prefix = new Float64Array(n + 1);
   for (let i = 0; i < n; i += 1) prefix[i + 1] = prefix[i] + logs[i];
   const radius = 25;
@@ -124,7 +124,7 @@ const toFeature = (energy) => {
   return out;
 };
 
-// Devuelve [graves, agudos], cada una a 50 valores por segundo
+// Returns [low, high], each at 50 values per second
 export const extractFeatures = (signal, rate) => {
   const hop = Math.max(1, Math.round(rate * FRAME_SECONDS));
   const frames = Math.floor(signal.length / hop);
@@ -148,14 +148,14 @@ export const extractFeatures = (signal, rate) => {
   return { bands: [toFeature(lowEnergy), toFeature(highEnergy)], hop };
 };
 
-/* ---------- Ventanas y ajuste ---------- */
+/* Windows and fitting */
 
 const median = (values) => {
   const sorted = [...values].sort((x, y) => x - y);
   return sorted[Math.floor(sorted.length / 2)];
 };
 
-// Recta lag = a + b·t por mínimos cuadrados ponderados
+// Weighted least-squares line: lag = a + b·t
 const fitLine = (points) => {
   let sw = 0;
   let st = 0;
@@ -176,7 +176,7 @@ const fitLine = (points) => {
   return { a: (sl - b * st) / sw, b };
 };
 
-// Estira una curva a una nueva longitud (interpolación lineal)
+// Stretches a curve to a new length (linear interpolation)
 const stretchCurve = (curve, newLength) => {
   const out = new Float32Array(newLength);
   const ratio = (curve.length - 1) / Math.max(1, newLength - 1);
@@ -189,8 +189,8 @@ const stretchCurve = (curve, newLength) => {
   return out;
 };
 
-// Busca UNA ventana de la canción (estirada "speed" veces) en todo el audio del video.
-// Devuelve lag = (segundo del video) − (segundo de la canción) en el centro de la ventana, y qué tan claro es el pico (z)
+// Searches the whole video audio for a single song window, stretched by "speed".
+// Returns lag = (video second) − (song second) at the window's center, and how clear the peak is (z)
 const locateWindow = (songBands, videoBands, start, length, speed, maxLagFrames, frameSeconds) => {
   const stretchedLength = Math.max(8, Math.round(length * speed));
   const center = Math.round(start * speed);
@@ -215,7 +215,7 @@ const locateWindow = (songBands, videoBands, start, length, speed, maxLagFrames,
   for (let i = 0; i < total.length; i += 1) variance += (total[i] - mean) ** 2;
   const z = (total[peak] - mean) / (Math.sqrt(variance / total.length) + 1e-9);
 
-  // Interpolación parabólica: precisión menor que un fotograma (20 ms)
+  // Parabolic interpolation: precision finer than one frame (20 ms)
   let fraction = 0;
   if (peak > 0 && peak < total.length - 1) {
     const y0 = total[peak - 1];
@@ -229,7 +229,7 @@ const locateWindow = (songBands, videoBands, start, length, speed, maxLagFrames,
   return { t: songCenter, lag: videoCenter - songCenter, z, speed };
 };
 
-// RANSAC: prueba la recta de cada par de puntos y se queda con la que más puntos explica
+// RANSAC: tries the line through each pair of points and keeps the one that explains the most points
 const robustLine = (points) => {
   const TOLERANCE = 0.4;
   let best = null;
@@ -246,7 +246,7 @@ const robustLine = (points) => {
   return best?.inliers ?? [];
 };
 
-// Afinado con la forma de onda (solo funciona si el video usa la misma mezcla de la canción)
+// Waveform refinement (only works when the video uses the same mix as the song)
 const refineWithWaveform = (song, video, rate, offset, speed) => {
   const segment = Math.round(3 * rate);
   const songSeconds = song.length / rate;
@@ -261,7 +261,7 @@ const refineWithWaveform = (song, video, rate, offset, speed) => {
   for (let i = 0; i < segment; i += 1) normSong += song[start + i] * song[start + i];
   if (normSong < 1e-6) return null;
 
-  // Energía acumulada del video para normalizar en cada posición
+  // Cumulative video energy, to normalize at every position
   const lo = predicted - search;
   const hi = predicted + search + segment;
   if (lo < 0 || hi >= video.length) return null;
@@ -287,7 +287,7 @@ const refineWithWaveform = (song, video, rate, offset, speed) => {
 export const alignSignals = (songRaw, songRate, videoRaw, videoRate) => {
   const song = decimate(songRaw, songRate);
   const video = decimate(videoRaw, videoRate);
-  if (Math.abs(song.rate - video.rate) > 1) throw new Error('Las frecuencias de muestreo no coinciden.');
+  if (Math.abs(song.rate - video.rate) > 1) throw new Error("The sample rates don't match.");
   const rate = song.rate;
 
   const songFeatures = extractFeatures(song.data, rate);
@@ -295,9 +295,9 @@ export const alignSignals = (songRaw, songRate, videoRaw, videoRate) => {
   const frameSeconds = songFeatures.hop / rate;
   const songFrames = songFeatures.bands[0].length;
   const videoFrames = videoFeatures.bands[0].length;
-  if (songFrames < 500 || videoFrames < 500) throw new Error('El audio es demasiado corto para analizarlo.');
+  if (songFrames < 500 || videoFrames < 500) throw new Error('The audio is too short to analyze.');
 
-  // 1) Cada ventana de la canción se busca por separado en el video
+  // 1) Search each song window in the video independently
   const WINDOWS = 8;
   const windowFrames = Math.min(Math.round(12 / frameSeconds), Math.floor(songFrames / 4));
   const maxLagFrames = Math.min(Math.round(MAX_SEARCH_SECONDS / frameSeconds), Math.max(songFrames, videoFrames) - 1);
@@ -305,7 +305,7 @@ export const alignSignals = (songRaw, songRate, videoRaw, videoRate) => {
     Math.floor((songFrames - windowFrames) * (0.04 + (0.84 * w) / (WINDOWS - 1))),
   );
 
-  // Primero a la misma velocidad (lo habitual); si no alcanza, se prueban velocidades de 0,92× a 1,08×
+  // Same speed first (the usual case); if that isn't enough, try speeds from 0.92× to 1.08×
   let candidates = starts.map((start) => locateWindow(songFeatures.bands, videoFeatures.bands, start, windowFrames, 1, maxLagFrames, frameSeconds));
   let inliers = robustLine(candidates.filter((p) => p.z > 6));
   if (inliers.length < 6) {
@@ -328,7 +328,7 @@ export const alignSignals = (songRaw, songRate, videoRaw, videoRate) => {
     return { offset: 0, rate: 1, confidence: 0, details: { windows: inliers.length, zScore: Math.round(Math.max(...candidates.map((p) => p.z)) * 10) / 10, waveformScore: null } };
   }
 
-  // 2) Modelo: videoTime = offset + songTime × speed
+  // 2) Model: videoTime = offset + songTime × speed
   let offset = median(inliers.map((p) => p.lag));
   let speed = 1;
   if (inliers.length >= 3) {
@@ -339,7 +339,7 @@ export const alignSignals = (songRaw, songRate, videoRaw, videoRate) => {
     }
   }
 
-  // 3) Afinado con la forma de onda (solo si no hay cambio de velocidad)
+  // 3) Waveform refinement (only without a speed change)
   const refined = speed === 1 ? refineWithWaveform(song.data, video.data, rate, offset, speed) : null;
   const waveformGood = refined && refined.score > 0.35;
   if (waveformGood) offset += refined.shiftSeconds;

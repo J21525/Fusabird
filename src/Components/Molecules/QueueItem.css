@@ -5,7 +5,7 @@
   padding: 8px;
   border-radius: 8px;
   cursor: pointer;
-  /* No se pinta lo que está fuera de pantalla: colas largas siguen siendo fluidas */
+  /* Skip painting off-screen rows so long queues stay smooth */
   content-visibility: auto;
   contain-intrinsic-size: auto 60px;
 }
@@ -14,7 +14,7 @@
   background-color: rgb(var(--fg-rgb) / 0.08);
 }
 
-.queue-item.activo {
+.queue-item.active {
   background-color: rgb(var(--fg-rgb) / 0.15);
 }
 

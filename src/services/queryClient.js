@@ -1,8 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import { readStoredSettings } from '../utils/settingsStorage.js';
 
-// Con "datos precargados" activos, lo que ya se pidió se reutiliza hasta que el usuario pulse
-// "Recargar" o refresque la página. Desactivados, cada pantalla vuelve a pedir sus datos.
+// With cached data on, responses are reused until the user reloads. With it off, every screen refetches its data.
 export const buildQueryDefaults = (useCache) => ({
   queries: {
     staleTime: useCache ? Infinity : 0,

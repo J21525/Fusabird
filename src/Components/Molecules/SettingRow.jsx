@@ -1,13 +1,13 @@
-import AtomoTexto from '../Atoms/generalText.jsx';
+import Text from '../Atoms/generalText.jsx';
 import '../Molecules/SettingRow.css';
 
-// Una fila de la configuración: nombre + explicación a la izquierda, el control a la derecha
+// Settings row: name and description on the left, control on the right
 function SettingRow({ title, description, children }) {
   return (
     <div className="setting-row">
       <div className="setting-row-text">
-        <AtomoTexto texto={title} tipo="cancion" />
-        {description && <AtomoTexto texto={description} />}
+        <Text text={title} variant="song" />
+        {description && <Text text={description} />}
       </div>
       <div className="setting-row-control">{children}</div>
     </div>

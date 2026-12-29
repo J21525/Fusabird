@@ -10,7 +10,7 @@
   padding: 0;
 }
 
-/* Espacio arriba y abajo para que la primera y la última línea también puedan quedar al centro */
+/* Top and bottom padding so the first and last lines can also be centered */
 .lyrics-view .lyrics-list {
   padding: 30% 0;
 }
@@ -42,7 +42,7 @@ button.lyrics-line:focus-visible {
   border-radius: 4px;
 }
 
-.lyrics-line.activa {
+.lyrics-line.active {
   color: var(--text);
 }
 
@@ -50,7 +50,7 @@ button.lyrics-line:focus-visible {
   color: var(--text-soft);
 }
 
-/* Pantalla de reproducción: letra grande, centrada y con fundido en los extremos */
+/* Now-playing screen: large, centered lyrics that fade out at the edges */
 .lyrics-view.screen {
   text-align: var(--np-lyrics-align, center);
   -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
@@ -58,7 +58,7 @@ button.lyrics-line:focus-visible {
 }
 
 .lyrics-view.screen .lyrics-line {
-  /* Tipografía, tamaño y alineación elegidos en los ajustes de la pantalla de reproducción */
+  /* Font, size and alignment come from the now-playing settings */
   text-align: var(--np-lyrics-align, center);
   font-family: var(--np-lyrics-font, inherit);
   font-size: calc(26px * var(--text-scale) * var(--np-lyrics-scale, 1));
@@ -68,7 +68,7 @@ button.lyrics-line:focus-visible {
   transition: opacity 0.3s;
 }
 
-.lyrics-view.screen .lyrics-line.activa {
+.lyrics-view.screen .lyrics-line.active {
   font-size: calc(30px * var(--text-scale) * var(--np-lyrics-scale, 1));
   color: var(--np-accent, var(--text));
 }
@@ -77,7 +77,7 @@ button.lyrics-line:focus-visible {
   .lyrics-view.screen .lyrics-line {
     font-size: calc(20px * var(--text-scale) * var(--np-lyrics-scale, 1));
   }
-  .lyrics-view.screen .lyrics-line.activa {
+  .lyrics-view.screen .lyrics-line.active {
     font-size: calc(22px * var(--text-scale) * var(--np-lyrics-scale, 1));
   }
 }

@@ -1,4 +1,4 @@
-// Comunicación con el Web Worker de alineación
+// Main-thread side of the alignment Web Worker
 
 let worker = null;
 let nextId = 0;
@@ -20,12 +20,12 @@ const getWorker = () => {
       if (data.error) request.reject(new Error(data.error));
       else request.resolve(data.result);
     };
-    worker.onerror = () => rejectAll(new Error('Falló el análisis de audio.'));
+    worker.onerror = () => rejectAll(new Error('Audio analysis failed.'));
   }
   return worker;
 };
 
-// song y video: { data: Float32Array, rate }. Los arreglos se TRANSFIEREN al worker (no se copian)
+// song and video: { data: Float32Array, rate }. The arrays are transferred to the worker, not copied.
 export const alignInWorker = (song, video) =>
   new Promise((resolve, reject) => {
     nextId += 1;
@@ -38,5 +38,5 @@ export const alignInWorker = (song, video) =>
 
 export const stopAlignWorker = () => {
   worker?.terminate();
-  rejectAll(new Error('Análisis cancelado.'));
+  rejectAll(new Error('Analysis cancelled.'));
 };

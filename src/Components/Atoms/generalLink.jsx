@@ -1,16 +1,15 @@
 import { Link } from 'react-router-dom';
 import '../Atoms/generalLink.css';
 
-// tipo "cancion": se dibuja como título (reusa el estilo de AtomoTexto)
-// cualquier otro tipo: enlace dentro de una línea de texto
-function AtomoEnlace({ texto, to, tipo = 'secundario', onClick }) {
+// variant "song" renders as a title (shares the Text styles); anything else is an inline link.
+function TextLink({ text, to, variant = 'secondary', onClick }) {
   const link = (
-    <Link to={to} className="enlace" onClick={onClick}>
-      {texto}
+    <Link to={to} className="text-link" onClick={onClick}>
+      {text}
     </Link>
   );
-  if (tipo === 'cancion') return <h3 className="titulo-cancion">{link}</h3>;
+  if (variant === 'song') return <h3 className="title-song">{link}</h3>;
   return link;
 }
 
-export default AtomoEnlace;
+export default TextLink;

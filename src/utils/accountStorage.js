@@ -1,14 +1,14 @@
 import { getAuthState } from '../services/authStore.js';
 import { dbDelete, dbGet, dbSet, deleteImage } from '../services/appDb.js';
 
-// Todo lo que se guarda en este dispositivo se separa POR CUENTA: la clave lleva el usuario al final
-// (por ejemplo "settings:maria") en la base de datos interna (appDb.js). Así cada cuenta tiene sus propios temas, tamaños y ecualizador.
+// Everything stored on this device is scoped per account: keys end with the username (e.g. "settings:maria") in the
+// local database (appDb.js), so each account keeps its own themes, sizes and equalizer.
 export const SETTINGS_KEY = 'settings';
 export const AUDIO_KEY = 'audio';
 export const HISTORY_KEY = 'history';
 export const ACTIVITY_KEY = 'activity';
 
-// Navidrome no distingue mayúsculas en el usuario, así que "Maria" y "maria" son la misma cuenta
+// Navidrome usernames are case-insensitive, so "Maria" and "maria" are the same account
 export const getAccountId = (username) => String(username ?? '').trim().toLowerCase();
 
 export const getActiveAccountId = () => {
@@ -16,7 +16,7 @@ export const getActiveAccountId = () => {
   return session ? getAccountId(session.username) : null;
 };
 
-// Sin cuenta activa devuelve null: en ese caso no se lee ni se guarda nada
+// Returns null without an active account, in which case nothing is read or written
 export const getAccountKey = (baseKey, accountId = getActiveAccountId()) =>
   accountId ? `${baseKey}:${accountId}` : null;
 
@@ -30,7 +30,7 @@ export const writeAccountJson = (baseKey, value) => {
   if (key) dbSet(key, value);
 };
 
-// Borra todo lo local de una cuenta: configuración, historial, clave cifrada e imágenes propias
+// Deletes an account's local data: settings, history, encrypted password and uploaded images
 export const removeAccountData = (accountId) => {
   [SETTINGS_KEY, AUDIO_KEY, HISTORY_KEY, ACTIVITY_KEY, 'vault'].forEach((baseKey) => dbDelete(`${baseKey}:${accountId}`));
   deleteImage(`banner:${accountId}`);

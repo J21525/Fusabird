@@ -2,15 +2,15 @@ import { useMemo, useState } from 'react';
 
 const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
 
-// Al cambiar de página volvemos al inicio del contenido
+// Scroll the content back to the top when the page changes
 const scrollMainToTop = () => {
-  document.querySelector('.contenedor-derecho')?.scrollTo({ top: 0, behavior: 'smooth' });
+  document.querySelector('.content-area')?.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
-// Filtro, orden y paginación de una lista, todo del lado del cliente.
+// Client-side filter, sort and pagination for a list.
 //
-// sortOptions: { clave: { label, type: 'text' | 'number', getValue: (item) => valor } }
-// La lista se divide en páginas de `pageSize` elementos (el usuario puede cambiar ese tamaño).
+// sortOptions: { key: { label, type: 'text' | 'number', getValue: (item) => value } }
+// The list is split into pages of `pageSize` items (adjustable by the user).
 export const useCollectionView = (
   items,
   { sortOptions, getSearchText, initialSort = null, defaultPageSize = 24 },
@@ -42,12 +42,12 @@ export const useCollectionView = (
     return result;
   }, [items, searchText, sort, sortOptions, getSearchText]);
 
-  // Si la lista se acorta (por ejemplo al filtrar), la página actual no puede pasarse del final
+  // If the list shrinks (e.g. after filtering), the current page can't go past the end
   const pageCount = Math.max(1, Math.ceil(processedItems.length / pageSize));
   const currentPage = Math.min(page, pageCount);
   const pageStart = (currentPage - 1) * pageSize;
 
-  // Al cambiar el filtro o el orden volvemos a la primera página
+  // Changing the filter or sort goes back to the first page
   const setSearchText = (value) => {
     setSearchTextState(value);
     setPage(1);
@@ -68,7 +68,7 @@ export const useCollectionView = (
     if (sort) setSort({ ...sort, direction: sort.direction === 'asc' ? 'desc' : 'asc' });
   };
 
-  // Clic en el encabezado de una columna: asc → desc → sin orden
+  // Column header click: asc → desc → unsorted
   const cycleSort = (key) => {
     if (sort?.key !== key) return setSortKey(key);
     const firstDirection = sortOptions[key]?.type === 'number' ? 'desc' : 'asc';

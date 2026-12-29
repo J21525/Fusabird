@@ -13,7 +13,7 @@
   min-width: 0;
 }
 
-.detail-header-info .texto-secundario {
+.detail-header-info .text-secondary {
   white-space: normal;
   font-size: calc(14px * var(--text-scale));
   color: var(--text-soft);

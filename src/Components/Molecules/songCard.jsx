@@ -1,15 +1,15 @@
-import AtomoImagen from '../Atoms/generalImage.jsx';
-import AtomoTexto from '../Atoms/generalText.jsx';
-import AtomoEnlace from '../Atoms/generalLink.jsx';
+import CoverImage from '../Atoms/generalImage.jsx';
+import Text from '../Atoms/generalText.jsx';
+import TextLink from '../Atoms/generalLink.jsx';
 import { useVideoFor } from '../../hooks/useVideoLibrary.js';
 import { getImageUrl } from '../../services/appDb.js';
 import '../Molecules/songCard.css';
 
-function TarjetaCancion({
-  portada,
-  titulo,
-  subtitulo,
-  tipo = 'cancion',
+function SongCard({
+  cover,
+  title,
+  subtitle,
+  variant = 'song',
   onPlay,
   titleTo,
   artist,
@@ -19,41 +19,41 @@ function TarjetaCancion({
   video = null,
   previewVideo = false,
 }) {
-  // En las secciones de videos la tarjeta trae su video y muestra un fotograma; en las demás solo lleva el símbolo
+  // Video sections pass the video and show a frame of it; everywhere else the card only gets the badge.
   const matchedVideo = useVideoFor(track);
   const cardVideo = video ?? matchedVideo;
-  // Miniatura del video (un fotograma guardado localmente al sincronizar): cero datos, calidad completa
+  // Frame captured locally during video sync, so it costs no network traffic
   const thumbnail = cardVideo ? getImageUrl(`vthumb:${cardVideo.key}`) : null;
   return (
-    <div className={`tarjeta-cancion tarjeta-${tipo}`}>
-      {/* Zona 1: la portada reproduce */}
-      <AtomoImagen
-        imagen={previewVideo && thumbnail ? thumbnail : portada}
-        textoAlt={titulo}
-        tipo={tipo}
+    <div className={`song-card song-card-${variant}`}>
+      {/* Cover: plays the item */}
+      <CoverImage
+        image={previewVideo && thumbnail ? thumbnail : cover}
+        alt={title}
+        variant={variant}
         onClick={onPlay}
         hasVideo={Boolean(cardVideo) && !(previewVideo && thumbnail)}
       />
 
-      {/* Zona 2: el título lleva al álbum (si no hay destino, es texto normal) */}
+      {/* Title: links to the album, or plain text when there's no destination */}
       {titleTo ? (
-        <AtomoEnlace texto={titulo} to={titleTo} tipo="cancion" />
+        <TextLink text={title} to={titleTo} variant="song" />
       ) : (
-        <AtomoTexto texto={titulo} tipo="cancion" />
+        <Text text={title} variant="song" />
       )}
 
-      {/* Zona 3: el artista lleva a su página */}
+      {/* Artist: links to the artist page */}
       {artist ? (
-        <AtomoTexto>
+        <Text>
           {subtitlePrefix}
-          <AtomoEnlace texto={artist.name} to={`/artist/${artist.id}`} />
+          <TextLink text={artist.name} to={`/artist/${artist.id}`} />
           {subtitleSuffix}
-        </AtomoTexto>
+        </Text>
       ) : (
-        <AtomoTexto texto={subtitulo} />
+        <Text text={subtitle} />
       )}
     </div>
   );
 }
 
-export default TarjetaCancion;
+export default SongCard;

@@ -1,11 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { getFunctionId } from '../utils/functionId.js';
 
-// Pide un dato a partir de un parámetro y lo guarda en la caché de datos.
-// - Si el parámetro cambia, pide el nuevo dato (o reutiliza el guardado).
-// - Para peticiones sin parámetro usa null como segundo argumento.
-// IMPORTANTE: fetchData debe ser una función estable (definida fuera del componente),
-// porque su identidad forma parte de la clave de caché.
+// Fetches a value from a single parameter and caches it.
+// - A new parameter fetches new data (or reuses the cached result).
+// - For requests without a parameter, pass null as the second argument.
+// fetchData must be a stable function (defined outside the component): its identity is part of the cache key.
 export const useRemoteData = (fetchData, argument) => {
   const query = useQuery({
     queryKey: [getFunctionId(fetchData), argument ?? null],

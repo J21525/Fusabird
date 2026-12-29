@@ -1,4 +1,4 @@
-.btn-icono {
+.btn-icon {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -12,40 +12,40 @@
   transition: color 0.2s, background-color 0.2s;
 }
 
-.btn-icono:hover:not(:disabled) {
+.btn-icon:hover:not(:disabled) {
   color: var(--text);
   background-color: rgb(var(--fg-rgb) / 0.1);
 }
 
-.btn-icono.activo {
+.btn-icon.active {
   color: var(--text);
   background-color: rgb(var(--fg-rgb) / 0.15);
 }
 
-.btn-icono:disabled {
+.btn-icon:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
-.btn-icono:focus-visible {
+.btn-icon:focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }
 
-/* El botón principal de play/pausa: círculo blanco */
-.btn-icono.grande {
+/* Primary play/pause button: white circle */
+.btn-icon.large {
   background-color: var(--accent);
   color: var(--on-accent);
   padding: 10px;
 }
 
-.btn-icono.grande:hover:not(:disabled) {
+.btn-icon.large:hover:not(:disabled) {
   background-color: var(--text-soft);
   color: var(--on-accent);
 }
 
-/* Mientras se recargan datos, el ícono gira */
-.btn-icono.girando svg {
+/* Spins while data is reloading */
+.btn-icon.spinning svg {
   animation: icon-spin 0.9s linear infinite;
 }
 
@@ -55,8 +55,8 @@
   }
 }
 
-/* Nombre del botón (y su atajo entre paréntesis) al pasar el mouse o enfocarlo con el teclado */
-.btn-icono[data-tip]::after {
+/* Tooltip: button name plus its shortcut, on hover or keyboard focus */
+.btn-icon[data-tip]::after {
   content: attr(data-tip);
   position: absolute;
   bottom: calc(100% + 6px);
@@ -78,22 +78,22 @@
   transition: opacity 0.12s ease 0.35s;
 }
 
-.btn-icono[data-tip]:hover::after,
-.btn-icono[data-tip]:focus-visible::after {
+.btn-icon[data-tip]:hover::after,
+.btn-icon[data-tip]:focus-visible::after {
   opacity: 1;
 }
 
-/* Botones de la parte alta de la pantalla: el nombre aparece debajo para no salirse */
-.now-playing-top .btn-icono[data-tip]::after,
-.now-playing-mode .btn-icono[data-tip]::after,
-.navbar-superior .btn-icono[data-tip]::after {
+/* Top-of-screen buttons show the tooltip below so it stays inside the viewport */
+.now-playing-top .btn-icon[data-tip]::after,
+.now-playing-mode .btn-icon[data-tip]::after,
+.top-navbar .btn-icon[data-tip]::after {
   top: calc(100% + 6px);
   bottom: auto;
 }
 
-/* En pantallas táctiles no existe "pasar el mouse" */
+/* No hover on touch screens */
 @media (hover: none) {
-  .btn-icono[data-tip]::after {
+  .btn-icon[data-tip]::after {
     display: none;
   }
 }

@@ -1,10 +1,10 @@
 import { shortcutOf } from '../../config/shortcuts.js';
-import AtomoIconButton from '../Atoms/generalIconButton.jsx';
-import AtomoSlider from '../Atoms/generalSlider.jsx';
+import IconButton from '../Atoms/generalIconButton.jsx';
+import Slider from '../Atoms/generalSlider.jsx';
 import '../Molecules/VolumeControl.css';
 
-// El panel de volumen se despliega hacia arriba al pasar el mouse (o al enfocar con teclado).
-// Un clic en el ícono silencia / activa el sonido. La rueda del mouse sube o baja el volumen.
+// The volume panel opens upward on hover or keyboard focus.
+// Clicking the icon toggles mute; the mouse wheel adjusts the volume.
 function VolumeControl({ volume, isMuted, onVolumeChange, onToggleMute }) {
   const displayVolume = isMuted ? 0 : volume;
   const icon =
@@ -21,22 +21,22 @@ function VolumeControl({ volume, isMuted, onVolumeChange, onToggleMute }) {
       <div className="volume-popover">
         <span className="volume-percentage">{percentage}%</span>
         <div className="volume-slider-box">
-          <AtomoSlider
+          <Slider
             orientation="vertical"
             value={displayVolume}
             min={0}
             max={1}
             step={0.01}
-            etiqueta="Volumen"
+            label="Volume"
             valueText={`${percentage}%`}
             onChange={onVolumeChange}
           />
         </div>
       </div>
-      <AtomoIconButton
-        icono={icon}
-        etiqueta={isMuted ? 'Activar sonido' : 'Silenciar'}
-        atajo={shortcutOf('mute')}
+      <IconButton
+        icon={icon}
+        label={isMuted ? 'Unmute' : 'Mute'}
+        shortcut={shortcutOf('mute')}
         onClick={onToggleMute}
       />
     </div>

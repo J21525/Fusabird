@@ -3,21 +3,21 @@ import './generalSlider.css';
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-// Deslizador propio (barra de progreso y volumen). Funciona con mouse, táctil y teclado.
-// - onChange: se llama mientras el usuario arrastra
-// - onCommit: se llama al soltar (útil para no hacer "seek" en cada pixel)
-function AtomoSlider({
+// Custom slider (seek bar and volume) with mouse, touch and keyboard support.
+// - onChange: fires while dragging
+// - onCommit: fires on release, so we don't seek on every pixel
+function Slider({
   value,
   min = 0,
   max = 1,
   step = 0.01,
   onChange,
   onCommit,
-  etiqueta,
+  label,
   valueText,
   orientation = 'horizontal',
   disabled = false,
-  buffered = [], // tramos ya cargados: [{ start, end }] en las mismas unidades que min/max
+  buffered = [], // Loaded ranges: [{ start, end }], in the same units as min/max
   isBuffering = false,
 }) {
   const trackRef = useRef(null);
@@ -84,7 +84,7 @@ function AtomoSlider({
       className={`slider ${orientation}${disabled ? ' disabled' : ''}`}
       role="slider"
       tabIndex={disabled ? -1 : 0}
-      aria-label={etiqueta}
+      aria-label={label}
       aria-orientation={orientation}
       aria-valuemin={min}
       aria-valuemax={max}
@@ -122,4 +122,4 @@ function AtomoSlider({
   );
 }
 
-export default AtomoSlider;
+export default Slider;

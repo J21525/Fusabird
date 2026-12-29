@@ -1,7 +1,7 @@
 import { getImageUrl } from '../services/appDb.js';
 import { WALLPAPERS, wallpaperToCss } from '../config/wallpapers.js';
 
-// Valor CSS de un banner de perfil: un dibujo incluido ("builtin:aurora") o una foto propia guardada en la base interna
+// CSS value for a profile banner: a built-in drawing ("builtin:aurora") or an uploaded photo from the local database
 export const bannerCss = (bannerId) => {
   if (!bannerId) return null;
   if (bannerId.startsWith('builtin:')) {

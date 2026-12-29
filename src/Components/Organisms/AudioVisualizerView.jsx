@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import AtomoTexto from '../Atoms/generalText.jsx';
+import Text from '../Atoms/generalText.jsx';
 import QuickPicker from '../Molecules/QuickPicker.jsx';
 import { usePlayback } from '../../hooks/usePlayback.js';
 import { useSettings } from '../../hooks/useSettings.js';
@@ -8,7 +8,7 @@ import { VISUALIZER_DRAWERS } from '../../utils/visualizerDrawers.js';
 import '../Organisms/NowPlayingPanels.css';
 import '../Organisms/AudioVisualizerView.css';
 
-// Visualizador del audio en vivo (Web Audio API). El tipo se elige con el selector rápido y se recuerda.
+// Live audio visualizer (Web Audio API). The selected style is remembered.
 function AudioVisualizerView({ color }) {
   const { getAnalyser, isPlaying } = usePlayback();
   const { settings, updateNowPlaying } = useSettings();
@@ -17,8 +17,7 @@ function AudioVisualizerView({ color }) {
   const canvasRef = useRef(null);
   const [noSignal, setNoSignal] = useState(false);
 
-  // El bucle de dibujo no debe reiniciarse cada vez que cambia el tiempo de reproducción,
-  // así que leemos estos valores desde referencias.
+  // Kept in refs so the draw loop doesn't restart on every playback tick.
   const getAnalyserRef = useRef(getAnalyser);
   const isPlayingRef = useRef(isPlaying);
   useEffect(() => {
@@ -30,7 +29,7 @@ function AudioVisualizerView({ color }) {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
 
-    // Se pide dentro del efecto: crea la cadena de audio la primera vez
+    // Resolved inside the effect: the first call builds the audio graph
     const analyser = getAnalyserRef.current();
     if (!analyser) {
       const frame = requestAnimationFrame(() => setNoSignal(true));
@@ -62,8 +61,8 @@ function AudioVisualizerView({ color }) {
       context.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
       draw(context, canvas.clientWidth, canvas.clientHeight, { freq, wave, time }, color);
 
-      // Si suena música pero el analizador no recibe nada, avisamos (por ejemplo, si el servidor
-      // de audio está en otro origen sin CORS, el navegador entrega silencio a Web Audio).
+      // Music is playing but the analyser reads silence, e.g. a cross-origin audio server without CORS,
+      // where the browser feeds Web Audio zeros. Let the user know.
       if (isPlayingRef.current) {
         let peak = 0;
         for (let i = 0; i < freq.length; i += 8) peak = Math.max(peak, freq[i]);
@@ -94,20 +93,20 @@ function AudioVisualizerView({ color }) {
   return (
     <div className="np-panel visualizer-panel">
       <div className="np-panel-header">
-        <h3 className="np-panel-title">Visualizador</h3>
+        <h3 className="np-panel-title">Visualizer</h3>
       </div>
 
       <QuickPicker
-        etiqueta="Tipo de visualizador"
+        label="Visualizer style"
         options={VISUALIZER_OPTIONS}
         value={type}
         onChange={(value) => updateNowPlaying('visualizer', value)}
       />
 
       <div className="visualizer-stage">
-        <canvas ref={canvasRef} className="visualizer-canvas" aria-label="Visualizador de audio" />
+        <canvas ref={canvasRef} className="visualizer-canvas" aria-label="Audio visualizer" />
         {noSignal && (
-          <AtomoTexto texto="No se detecta señal de audio. Si el sonido sí se escucha, el servidor de música podría no permitir su análisis." />
+          <Text text="No audio signal detected. If you can hear the music, the server may not allow it to be analyzed." />
         )}
       </div>
     </div>

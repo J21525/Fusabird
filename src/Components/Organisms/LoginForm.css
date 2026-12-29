@@ -11,7 +11,7 @@
   animation: login-fade-in 0.25s ease;
 }
 
-.login-form .btn-primario {
+.login-form .btn-primary {
   width: 100%;
   padding: 12px 16px;
 }
@@ -28,7 +28,7 @@
   margin-left: -8px;
 }
 
-.login-form-header .titulo-seccion {
+.login-form-header .title-section {
   margin: 0;
 }
 
@@ -38,11 +38,11 @@
   gap: 14px;
 }
 
-.login-form-profile .texto-secundario {
+.login-form-profile .text-secondary {
   white-space: normal;
 }
 
-.login-form > .texto-secundario {
+.login-form > .text-secondary {
   white-space: normal;
 }
 

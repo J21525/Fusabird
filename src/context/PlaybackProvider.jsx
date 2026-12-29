@@ -16,13 +16,13 @@ import {
   setEqualizerGains,
 } from '../utils/audioGraph.js';
 
-// Motor de audio. Vive aquí (y no dentro de la barra del reproductor) para que la barra,
-// la pantalla de reproducción y los paneles compartan el mismo <audio>, tiempo y volumen.
-// Con transcodificación el navegador puede reportar Infinity (o NaN) como duración.
-// Solo aceptamos valores finitos; si no, se usa la duración conocida de la pista.
+// Audio engine. It lives here rather than in the player bar so the bar, the now-playing screen and the panels
+// share the same <audio> element, clock and volume.
+// While transcoding, the browser may report Infinity or NaN as the duration. Only finite values are accepted;
+// otherwise the track's known duration is used.
 const toFiniteDuration = (value) => (Number.isFinite(value) && value > 0 ? value : 0);
 
-// Tramos de la canción que el navegador ya descargó, en segundos: [{ start, end }, ...]
+// Ranges already downloaded by the browser, in seconds: [{ start, end }, ...]
 const readBufferedRanges = (audio) => {
   const ranges = [];
   for (let index = 0; index < audio.buffered.length; index += 1) {
@@ -54,18 +54,17 @@ function PlaybackProvider({ children }) {
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(1);
   const [isMuted, setIsMuted] = useState(false);
-  // Carga por partes: qué tramos ya están descargados y si se está esperando datos
+  // Buffering state: downloaded ranges and whether playback is waiting for data
   const [bufferedRanges, setBufferedRanges] = useState([]);
   const [isBuffering, setIsBuffering] = useState(false);
 
-  // Velocidad y ecualizador (se recuerdan entre sesiones)
+  // Speed and equalizer (persisted between sessions)
   const [audioPrefs, setAudioPrefs] = useState(readAudioPrefs);
-  // Temporizador de apagado: a una hora concreta, o al terminar la canción actual
+  // Sleep timer: at a given time, or when the current song ends
   const [sleepEndsAt, setSleepEndsAt] = useState(null);
   const [sleepRemainingMs, setSleepRemainingMs] = useState(0);
   const [sleepAtTrackEnd, setSleepAtTrackEnd] = useState(false);
 
-  // El volumen se aplica directamente al elemento <audio>
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -77,8 +76,7 @@ function PlaybackProvider({ children }) {
     saveAudioPrefs(audioPrefs);
   }, [audioPrefs]);
 
-  // Velocidad: se fija también como velocidad por defecto, porque el navegador la reinicia
-  // al cambiar de canción (nuevo src).
+  // Also set as the default rate, because the browser resets playbackRate whenever src changes.
   const trackKey = track?.id;
   useEffect(() => {
     const audio = audioRef.current;
@@ -88,13 +86,13 @@ function PlaybackProvider({ children }) {
     audio.preservesPitch = true;
   }, [audioPrefs.playbackRate, trackKey]);
 
-  // Ecualizador: si la cadena de audio ya existe, aplica las ganancias (o las anula si está apagado)
+  // If the audio graph already exists, apply the gains (or zero them when the EQ is off)
   useEffect(() => {
     const graph = peekAudioGraph(audioRef.current);
     if (graph) setEqualizerGains(graph, audioPrefs.eqEnabled ? audioPrefs.eqGains : DEFAULT_AUDIO_PREFS.eqGains);
   }, [audioPrefs.eqEnabled, audioPrefs.eqGains, trackKey]);
 
-  // Temporizador de apagado por tiempo: pausa al llegar la hora y va actualizando el tiempo restante
+  // Timed sleep: pause when the time comes and keep the remaining time updated
   useEffect(() => {
     if (!sleepEndsAt) return undefined;
     const stopTimeout = setTimeout(() => {
@@ -127,7 +125,7 @@ function PlaybackProvider({ children }) {
     seekTo(0);
   };
 
-  // Si ya pasaron más de 3 segundos, "anterior" reinicia la canción (como en otros reproductores)
+  // Past the first 3 seconds, "previous" restarts the song
   const previous = () => {
     if (audioRef.current && audioRef.current.currentTime > 3) seekTo(0);
     else playPrevious();
@@ -140,8 +138,8 @@ function PlaybackProvider({ children }) {
 
   const toggleMute = () => setIsMuted((muted) => !muted);
 
-  // Crea (si hace falta) la cadena de audio del ecualizador y el visualizador.
-  // Se llama desde un clic del usuario, que es lo que permite activar el contexto de audio.
+  // Creates the audio graph for the equalizer and visualizer if needed.
+  // Must run from a user gesture, which is what allows the audio context to start.
   const ensureAudioGraph = () => {
     const graph = getAudioGraph(audioRef.current);
     if (!graph) return null;
@@ -159,7 +157,7 @@ function PlaybackProvider({ children }) {
     setAudioPrefs((current) => ({ ...current, eqEnabled: enabled }));
   };
 
-  // Mover una banda a mano enciende el ecualizador y marca el preajuste como "personalizado"
+  // Moving a band by hand turns the equalizer on and marks the preset as "custom"
   const setEqGain = (bandIndex, gain) => {
     ensureAudioGraph();
     setAudioPrefs((current) => ({
@@ -201,7 +199,7 @@ function PlaybackProvider({ children }) {
   };
 
   const handleEnded = () => {
-    // "Al terminar la canción": no seguimos con la siguiente
+    // Sleep at end of track: don't advance
     if (sleepAtTrackEnd) {
       setSleepAtTrackEnd(false);
       return;
@@ -216,7 +214,7 @@ function PlaybackProvider({ children }) {
 
     const isLastTrack = currentIndex >= queue.length - 1;
     if (isLastTrack && repeatMode === 'off' && settings.autoQueue) {
-      // Cola automática: al terminar, sigue con canciones al azar de la biblioteca
+      // Autoplay: when the queue ends, continue with random songs from the library
       getRandomSongs(20)
         .then((songs) => appendAndAdvance(songs.map(mapSongToTrack)))
         .catch((error) => console.error('Could not extend queue', error));
@@ -225,18 +223,18 @@ function PlaybackProvider({ children }) {
     playNext();
   };
 
-  // Datos de la pista leídos de forma segura: antes de reproducir nada, `track` es null.
-  // (Leer `track.id` directamente dentro de un manejador rompe la app con el React Compiler,
-  // porque evalúa esas propiedades al renderizar, incluso cuando aún no hay canción.)
+  // `track` is null until something is played, so its fields are read safely here.
+  // Reading `track.id` straight from a handler crashes the app under React Compiler, which evaluates those
+  // properties during render even when there is no song.
   const trackId = track?.id;
   const trackDuration = track?.duration ?? 0;
   const trackSuffix = track?.suffix;
 
-  // Función estable para que otros componentes (video sincronizado) lean el reloj del audio sin reiniciarse
+  // Stable reference, so consumers such as the synced video can read the audio clock without restarting
   const getAudioElement = useCallback(() => audioRef.current, []);
 
-  // La URL se calcula UNA vez por pista: cambiar la transcodificación en la configuración afecta a la
-  // siguiente canción, sin cortar la que está sonando.
+  // The URL is resolved once per track: changing the transcoding settings affects the next song
+  // without interrupting the current one.
   const transcodingRef = useRef(settings.transcoding);
   useEffect(() => {
     transcodingRef.current = settings.transcoding;
@@ -246,7 +244,7 @@ function PlaybackProvider({ children }) {
     [trackId, trackSuffix],
   );
 
-  // Solo se actualiza el estado si el rango cambió de verdad: evita repintar la app sin necesidad
+  // Only update state when the ranges actually changed, to avoid needless re-renders
   const syncBuffered = (audio) => {
     const next = readBufferedRanges(audio);
     setBufferedRanges((current) => (areRangesEqual(current, next) ? current : next));
@@ -257,17 +255,17 @@ function PlaybackProvider({ children }) {
     setCurrentTime(audio.currentTime);
     if (!trackId) return;
 
-    // Cuenta como reproducción al llegar a la mitad (máximo 4 minutos)
+    // Counts as a play at the halfway point (4 minutes at most)
     const threshold = Math.min((toFiniteDuration(audio.duration) || trackDuration) / 2, 240);
     const alreadyCounted = scrobbledTrackIdRef.current === trackId;
     if (!alreadyCounted && threshold > 0 && audio.currentTime >= threshold) {
       scrobbledTrackIdRef.current = trackId;
       scrobbleSong(trackId);
-      recordPlay(track); // el historial local alimenta el Wrapped por fechas
+      recordPlay(track); // the local history feeds the date-based Wrapped
     }
   };
 
-  // Controles del sistema (teclas multimedia, pantalla de bloqueo)
+  // System media controls (media keys, lock screen)
   const trackTitle = track?.title;
   const trackArtist = track?.artist;
   const trackAlbum = track?.album;
@@ -336,12 +334,11 @@ function PlaybackProvider({ children }) {
           ref={audioRef}
           src={streamUrl}
           autoPlay
-          // "auto": el navegador pide el archivo por rangos (Range) y sigue descargando por delante
-          // de la reproducción, sin esperar a tenerlo completo.
+          // "auto": the browser requests the file in ranges and keeps downloading ahead of playback.
           preload="auto"
           onPlay={() => {
             setIsPlaying(true);
-            // Si el ecualizador está activo desde una sesión anterior, se reconstruye la cadena
+            // Rebuild the graph if the equalizer was left on in a previous session
             if (audioPrefs.eqEnabled) ensureAudioGraph();
             else resumeAudioGraph(peekAudioGraph(audioRef.current));
           }}

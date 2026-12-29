@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import AtomoTexto from '../Atoms/generalText.jsx';
-import AtomoBoton from '../Atoms/generalbutton.jsx';
+import Text from '../Atoms/generalText.jsx';
+import Button from '../Atoms/generalbutton.jsx';
 import StatCard from '../Molecules/StatCard.jsx';
 import { useVideoLibrary } from '../../hooks/useVideoLibrary.js';
 import { cancelVideoSyncWork, runVideoSync } from '../../plugins/videoSync/index.js';
@@ -11,24 +11,24 @@ import { relativeTime } from '../../utils/timeLabels.js';
 import '../Organisms/VideoSyncPanel.css';
 
 const STATUS_LABELS = {
-  ok: 'Sincronizado',
-  low: 'Poco seguro',
-  'no-song': 'Sin canción',
-  failed: 'Con error',
-  manual: 'Manual (etiquetas)',
+  ok: 'Synced',
+  low: 'Low confidence',
+  'no-song': 'No song found',
+  failed: 'Failed',
+  manual: 'Manual (tags)',
 };
 
-const PHASE_LABELS = { scan: 'Buscando videos', probe: 'Leyendo duración y miniaturas', analyze: 'Analizando audio', done: 'Terminado' };
+const PHASE_LABELS = { scan: 'Looking for videos', probe: 'Reading durations and thumbnails', analyze: 'Analyzing audio', done: 'Finished' };
 
-const number = (value) => value.toLocaleString('es');
+const number = (value) => value.toLocaleString('en');
 
-// Panel "Videos musicales" de Estadísticas → Biblioteca: cuántos videos hay, cuánto duran y el botón de sincronizar
+// "Music videos" panel in Statistics → Library: video count, total duration and the sync action
 function VideoSyncPanel() {
   const { index, refreshIndex } = useVideoLibrary();
   const [progress, setProgress] = useState(null);
   const [isRunning, setIsRunning] = useState(false);
   const [message, setMessage] = useState('');
-  const [, setRevision] = useState(0); // se sube cada vez que el plugin guarda algo, para releer los datos
+  const [, setRevision] = useState(0); // bumped whenever the plugin saves something, to re-read the data
   const abortRef = useRef(null);
 
   const entries = index?.entries ?? [];
@@ -51,9 +51,9 @@ function VideoSyncPanel() {
         },
         onCatalogChanged: refreshIndex,
       });
-      setMessage(`Listo: ${result.analyzed} analizados, ${result.ok} sincronizados, ${result.low} poco seguros, ${result.noSong} sin canción, ${result.failed} con error.`);
+      setMessage(`Done: ${result.analyzed} analyzed, ${result.ok} synced, ${result.low} low confidence, ${result.noSong} without a song, ${result.failed} failed.`);
     } catch (error) {
-      setMessage(error.name === 'AbortError' ? 'Sincronización cancelada. Lo ya analizado se conserva.' : `Se detuvo: ${error.message}`);
+      setMessage(error.name === 'AbortError' ? 'Sync cancelled. Results so far have been kept.' : `Stopped: ${error.message}`);
     } finally {
       cancelVideoSyncWork();
       setIsRunning(false);
@@ -67,38 +67,38 @@ function VideoSyncPanel() {
 
   return (
     <section className="video-sync-panel">
-      <AtomoTexto texto="Videos musicales" tipo="seccion" />
+      <Text text="Music videos" variant="section" />
 
       <div className="stats-grid">
-        <StatCard label="Videos en la biblioteca" value={number(summary.count)} />
+        <StatCard label="Videos in the library" value={number(summary.count)} />
         <StatCard
-          label="Duración total"
+          label="Total duration"
           value={summary.knownCount > 0 ? formatDuration(Math.round(summary.knownDuration / 60)) : '—'}
-          hint={summary.knownCount < summary.count ? `Medida en ${summary.knownCount} de ${summary.count}` : undefined}
+          hint={summary.knownCount < summary.count ? `Measured on ${summary.knownCount} of ${summary.count}` : undefined}
         />
-        <StatCard label="Sincronizados" value={number(summary.ok + summary.manual)} hint={summary.manual > 0 ? `${summary.manual} con etiquetas` : undefined} />
-        <StatCard label="Pendientes" value={number(summary.pending)} />
-        <StatCard label="Requieren atención" value={number(summary.low + summary.noSong + summary.failed)} />
+        <StatCard label="Synced" value={number(summary.ok + summary.manual)} hint={summary.manual > 0 ? `${summary.manual} with tags` : undefined} />
+        <StatCard label="Pending" value={number(summary.pending)} />
+        <StatCard label="Need attention" value={number(summary.low + summary.noSong + summary.failed)} />
       </div>
 
-      <AtomoTexto
-        texto={
+      <Text
+        text={
           catalog.fetchedAt
-            ? `Última sincronización: ${relativeTime(catalog.fetchedAt)}. La app no busca videos nuevos por su cuenta: pulsa «Sincronizar» después de agregar archivos.`
-            : 'Todavía no se han buscado videos. Pulsa «Sincronizar» para recorrer la carpeta MusicVideos.'
+            ? `Last sync: ${relativeTime(catalog.fetchedAt)}. The app doesn't look for new videos on its own: press “Sync videos” after adding files.`
+            : 'No videos have been indexed yet. Press “Sync videos” to scan the MusicVideos folder.'
         }
       />
 
       <div className="video-sync-actions">
-        <AtomoBoton texto="Sincronizar videos" tipo="primario" icono="refresh" onClick={() => start('new')} disabled={isRunning} />
-        <AtomoBoton texto="Volver a analizar todos" onClick={() => start('all')} disabled={isRunning} />
-        {isRunning && <AtomoBoton texto="Cancelar" onClick={() => abortRef.current?.abort()} />}
+        <Button text="Sync videos" variant="primary" icon="refresh" onClick={() => start('new')} disabled={isRunning} />
+        <Button text="Reanalyze all" onClick={() => start('all')} disabled={isRunning} />
+        {isRunning && <Button text="Cancel" onClick={() => abortRef.current?.abort()} />}
       </div>
 
       {isRunning && progress && (
         <div className="video-sync-progress" role="status" aria-live="polite">
           <div className="video-sync-progress-head">
-            <strong>{PHASE_LABELS[progress.phase] ?? 'Trabajando'}</strong>
+            <strong>{PHASE_LABELS[progress.phase] ?? 'Working'}</strong>
             {progress.total > 0 && <span>{progress.index} / {progress.total}</span>}
           </div>
           <div className="video-sync-bar">
@@ -112,7 +112,7 @@ function VideoSyncPanel() {
 
       {problems.length > 0 && (
         <div className="video-sync-problems">
-          <AtomoTexto texto="Videos que requieren atención" tipo="cancion" />
+          <Text text="Videos that need attention" variant="song" />
           <ul>
             {problems.map((entry) => {
               const record = syncMap[entry.key];
@@ -128,7 +128,7 @@ function VideoSyncPanel() {
         </div>
       )}
 
-      <AtomoTexto texto="El análisis compara el audio de cada video con el de su canción en Navidrome (se calcula en tu navegador) y guarda el desfase y la velocidad. Los videos no se reproducen durante el proceso." />
+      <Text text="The analysis compares each video's audio with its song in Navidrome (it runs in your browser) and stores the offset and speed. Videos aren't played during the process." />
     </section>
   );
 }

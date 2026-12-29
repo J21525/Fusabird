@@ -2,8 +2,8 @@ import { searchSongs } from './musicService.js';
 import { findVideo } from '../utils/musicVideoMatching.js';
 import { readStoredSettings } from '../utils/settingsStorage.js';
 
-// Encuentra en Navidrome la canción que corresponde a un video (por su título), y confirma que el emparejado
-// devuelve ese mismo archivo. El resultado se guarda en memoria durante la sesión.
+// Finds the Navidrome song for a video by title, and checks that matching it back returns that same file.
+// Results are kept in memory for the session.
 const cache = new Map();
 
 export const resolveVideoSong = (index, entry) => {

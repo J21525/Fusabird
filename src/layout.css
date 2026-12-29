@@ -1,17 +1,14 @@
-/* ---------- Estructura general ----------
-   La app es una cuadrícula de pantalla completa:
-
-       ┌──────────┬───────────────────┬──────────┐
-       │ sidebar  │      main         │  panel   │   ← fila 1: ocupa todo el alto disponible
-       ├──────────┴───────────────────┴──────────┤
-       │              player (footer)            │   ← fila 2: altura propia, nunca tapa nada
-       └─────────────────────────────────────────┘
-
-   Cada zona hace su propio scroll, así el reproductor funciona como un footer permanente
-   y el resto de elementos "choca" con él en vez de quedar debajo. */
+/* App structure
+   Full-screen grid:
+   ┌──────────┬───────────────────┬──────────┐
+   │ sidebar  │      main         │  panel   │   ← row 1: takes all the available height
+   ├──────────┴───────────────────┴──────────┤
+   │              player (footer)            │   ← row 2: own height, never covers anything
+   └─────────────────────────────────────────┘
+   Each area scrolls on its own, so the player behaves as a permanent footer. */
 
 .layout-app {
-  position: relative; /* referencia para el panel móvil y la pantalla de reproducción */
+  position: relative; /* positioning context for the mobile drawer and the now-playing screen */
   display: grid;
   grid-template-columns: clamp(220px, 16.67vw, 280px) minmax(0, 1fr) auto;
   grid-template-rows: minmax(0, 1fr) auto;
@@ -30,15 +27,15 @@
     'player player';
 }
 
-.layout-app.sidebar-closed .sidebar-lateral {
+.layout-app.sidebar-closed .sidebar {
   display: none;
 }
 
-.sidebar-lateral {
+.sidebar {
   grid-area: sidebar;
 }
 
-.contenedor-derecho {
+.content-area {
   grid-area: main;
   display: flex;
   flex-direction: column;
@@ -48,7 +45,7 @@
   overflow-x: hidden;
 }
 
-.contenido-principal {
+.main-content {
   flex: 1 0 auto;
   padding: 32px 40px;
   min-width: 0;
@@ -76,8 +73,8 @@
       'player';
   }
 
-  .sidebar-lateral,
-  .layout-app.sidebar-closed .sidebar-lateral {
+  .sidebar,
+  .layout-app.sidebar-closed .sidebar {
     display: flex;
     position: fixed;
     top: 0;
@@ -89,7 +86,7 @@
     transition: transform 0.25s ease;
   }
 
-  .layout-app.sidebar-open .sidebar-lateral {
+  .layout-app.sidebar-open .sidebar {
     transform: none;
   }
 
@@ -103,13 +100,13 @@
 }
 
 @media (max-width: 900px) {
-  .contenido-principal {
+  .main-content {
     padding: 20px 16px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sidebar-lateral {
+  .sidebar {
     transition: none;
   }
 }

@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import AtomoIconButton from '../Atoms/generalIconButton.jsx';
+import IconButton from '../Atoms/generalIconButton.jsx';
 import PlaylistPicker from './PlaylistPicker.jsx';
 import '../Molecules/AddToPlaylistMenu.css';
 
-// placement: 'down' abre hacia abajo (filas), 'up' hacia arriba (barra del reproductor)
+// placement: 'down' for list rows, 'up' for the player bar
 function AddToPlaylistMenu({ songId, placement = 'down' }) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
 
-  // Se cierra al hacer clic fuera o al pulsar Escape
+  // Close on outside click or Escape
   useEffect(() => {
     if (!isOpen) return undefined;
 
@@ -29,10 +29,10 @@ function AddToPlaylistMenu({ songId, placement = 'down' }) {
 
   return (
     <div className="playlist-menu" ref={containerRef}>
-      <AtomoIconButton
-        icono="playlist-add"
-        etiqueta="Agregar a una lista"
-        activo={isOpen}
+      <IconButton
+        icon="playlist-add"
+        label="Add to playlist"
+        active={isOpen}
         onClick={() => setIsOpen((open) => !open)}
       />
       {isOpen && (

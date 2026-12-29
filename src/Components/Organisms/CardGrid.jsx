@@ -1,19 +1,19 @@
-import TarjetaCancion from '../Molecules/songCard.jsx';
+import SongCard from '../Molecules/songCard.jsx';
 import EmptyState from '../Molecules/EmptyState.jsx';
 
-// Cuadrícula adaptable de tarjetas (álbumes, canciones o listas)
-function CardGrid({ items, onPlayItem, emptyMessage = 'No hay elementos para mostrar.' }) {
+// Responsive card grid (albums, songs or playlists)
+function CardGrid({ items, onPlayItem, emptyMessage = 'Nothing to show.' }) {
   if (items.length === 0) return <EmptyState message={emptyMessage} />;
 
   return (
-    <div className="grid-canciones">
+    <div className="grid-songs">
       {items.map((item) => (
-        <TarjetaCancion
+        <SongCard
           key={item.id}
-          portada={item.portada}
-          titulo={item.titulo}
-          subtitulo={item.subtitulo}
-          tipo={item.tipo}
+          cover={item.cover}
+          title={item.title}
+          subtitle={item.subtitle}
+          variant={item.variant}
           onPlay={() => onPlayItem?.(item, items)}
           titleTo={item.titleTo}
           artist={item.artist}

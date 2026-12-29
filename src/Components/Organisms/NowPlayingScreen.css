@@ -1,19 +1,19 @@
-/* Cubre la fila de contenido de la cuadrícula (sidebar + main + panel) y deja libre la barra de abajo */
+/* Covers the grid's content row (sidebar + main + panel) and leaves the bottom bar uncovered */
 .now-playing {
-  /* Siempre sobre un fondo oscuro, sea cual sea el tema elegido: se redefinen las variables de color */
+  /* Always on a dark background, whatever the theme: the color variables are redefined here */
   --text: #ffffff;
   --text-soft: rgba(255, 255, 255, 0.9);
   --text-muted: rgba(255, 255, 255, 0.7);
   --text-faint: rgba(255, 255, 255, 0.4);
   --fg-rgb: 255 255 255;
-  /* El acento (línea activa de la letra, visualizador, botones activos) lo elige el usuario */
+  /* User-selected accent (current lyrics line, visualizer, active buttons) */
   --accent: var(--np-accent, #ffffff);
   --on-accent: #000000;
   --surface: rgba(255, 255, 255, 0.1);
   --surface-2: rgba(255, 255, 255, 0.06);
   --border: rgba(255, 255, 255, 0.2);
 
-  grid-row: 1 / 2; /* explícito: con "auto" al final, un elemento absoluto llegaría hasta el borde inferior y quedaría detrás de la barra */
+  grid-row: 1 / 2; /* Explicit end line: with "auto", an absolute element would reach the bottom edge and slip behind the player bar */
   grid-column: 1 / -1;
   position: absolute;
   inset: 0;
@@ -61,9 +61,9 @@
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.55));
 }
 
-/* ---------- Distribución ----------
-   El contenedor es una columna: barra superior · cuerpo (la única zona con scroll en pantallas
-   pequeñas) · barra de vistas. Así nada queda tapado ni fuera de alcance en ningún dispositivo. */
+/* Layout
+   A column: top bar, body (the only scrolling area on small screens) and view bar.
+   Nothing ends up covered or out of reach on any device. */
 .now-playing-top {
   position: relative;
   z-index: 2;
@@ -83,7 +83,7 @@
   padding: 6px 20px calc(8px + env(safe-area-inset-bottom, 0px));
 }
 
-/* ---------- Pantallas grandes: dos columnas, cada una con su propio scroll ---------- */
+/* Large screens: two columns that scroll independently */
 .now-playing-body {
   position: relative;
   z-index: 1;
@@ -133,7 +133,7 @@
   overflow-wrap: anywhere;
 }
 
-.now-playing-info .texto-secundario {
+.now-playing-info .text-secondary {
   margin: 0;
   font-size: calc(18px * var(--text-scale));
   color: var(--text-soft);
@@ -174,7 +174,7 @@
   padding-top: 8px;
 }
 
-/* Ajustes: ocupan el lugar del cuerpo y se desplazan por su cuenta */
+/* Settings replace the body and scroll on their own */
 .now-playing-settings {
   position: relative;
   z-index: 1;
@@ -192,7 +192,7 @@
   overflow: visible;
 }
 
-/* ---------- Tablet y móvil en vertical: UNA columna y todo el cuerpo se desplaza ---------- */
+/* Tablets and phones in portrait: single column, the whole body scrolls */
 @media (max-width: 1023px) {
   .now-playing-body {
     display: flex;
@@ -231,20 +231,20 @@
     display: none;
   }
 
-  /* El lado derecho pasa debajo con una altura propia, para que SIEMPRE se vea completo al bajar */
+  /* The right side moves below with its own height so it is always fully visible */
   .now-playing-side {
     flex-shrink: 0;
     overflow: visible;
   }
 
-  /* Letra y cola se desplazan dentro de su caja (la letra sigue la canción por su cuenta) */
+  /* Lyrics and queue scroll inside their box (lyrics follow the song on their own) */
   .now-playing-side.view-lyrics,
   .now-playing-side.view-queue,
   .now-playing-side.view-suggested {
     height: clamp(300px, 62dvh, 640px);
   }
 
-  /* El resto muestra todo su contenido y es el cuerpo el que se desplaza */
+  /* Everything else expands and lets the body scroll */
   .now-playing-side.view-playback > .np-panel,
   .now-playing-side.view-details > .np-panel,
   .now-playing-side.view-visualizer > .np-panel {
@@ -268,7 +268,7 @@
   }
 }
 
-/* ---------- Móvil en horizontal (poco alto): dos columnas compactas, cada una con scroll ---------- */
+/* Phones in landscape (short viewport): two compact columns, each with its own scroll */
 @media (max-width: 1023px) and (orientation: landscape) and (min-width: 560px) {
   .now-playing-body {
     display: grid;
@@ -315,7 +315,7 @@
   }
 }
 
-/* Pantallas muy angostas: portada centrada y arriba, datos debajo */
+/* Very narrow screens: centered cover on top, details below */
 @media (max-width: 420px) {
   .now-playing-main {
     flex-direction: column;
@@ -328,7 +328,7 @@
   }
 }
 
-/* Dos iconos arriba de la columna izquierda: solo audio / ver video */
+/* Mode switch above the left column: audio only / watch video */
 .now-playing-mode {
   display: flex;
   align-items: center;
@@ -339,7 +339,7 @@
   background-color: rgba(0, 0, 0, 0.35);
 }
 
-/* Vista "Video": ocupa las dos columnas, con el video completo y solo */
+/* Video view: the video alone, spanning both columns */
 .now-playing-body.now-playing-body-video {
   display: flex;
   flex-direction: column;
@@ -374,7 +374,7 @@
   color: var(--text-soft);
 }
 
-/* Móvil en vertical: el video a todo el ancho (16:9) y el resto se desplaza */
+/* Phones in portrait: full-width 16:9 video, everything else scrolls */
 @media (max-width: 1023px) and (orientation: portrait) {
   .now-playing-body.now-playing-body-video {
     justify-content: flex-start;

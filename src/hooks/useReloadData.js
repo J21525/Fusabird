@@ -1,7 +1,7 @@
 import { useIsFetching, useQueryClient } from '@tanstack/react-query';
 
-// Botón "Recargar": marca todos los datos guardados como vencidos y vuelve a pedir
-// los que se están viendo. Los demás se piden la próxima vez que se necesiten.
+// Reload action: marks all cached data as stale and refetches what is on screen.
+// Everything else is requested the next time it is needed.
 export const useReloadData = () => {
   const queryClient = useQueryClient();
   const fetchingCount = useIsFetching();
@@ -10,7 +10,7 @@ export const useReloadData = () => {
     queryClient.invalidateQueries();
   };
 
-  // Libera lo que no se está usando y recarga lo visible
+  // Drop what isn't in use and reload what's visible
   const clearStoredData = () => {
     queryClient.removeQueries({ type: 'inactive' });
     queryClient.invalidateQueries();

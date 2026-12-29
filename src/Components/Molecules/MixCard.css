@@ -12,7 +12,7 @@
   border: none;
   border-radius: 12px;
   text-align: left;
-  color: #ffffff; /* sobre un degradado de color: siempre texto claro */
+  color: #ffffff; /* Sits on a colored gradient, so the text is always light */
   background: linear-gradient(
     145deg,
     hsl(var(--mix-hue) 55% 38%),

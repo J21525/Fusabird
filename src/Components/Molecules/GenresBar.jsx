@@ -1,18 +1,18 @@
-import AtomoBoton from '../Atoms/generalbutton.jsx';
+import Button from '../Atoms/generalbutton.jsx';
 import '../Molecules/GenresBar.css';
 
-// chips: [{ id, label }]. Al pulsar el chip activo se "deselecciona" (onSelect recibe null).
-function BarraGeneros({ chips = [], activeId = null, onSelect, ariaLabel = 'Filtros' }) {
+// chips: [{ id, label }]. Pressing the active chip clears the selection (onSelect receives null).
+function GenresBar({ chips = [], activeId = null, onSelect, ariaLabel = 'Filters' }) {
   if (chips.length === 0) return null;
 
   return (
-    <nav className="barra" aria-label={ariaLabel}>
+    <nav className="bar" aria-label={ariaLabel}>
       {chips.map((chip) => (
-        <AtomoBoton
+        <Button
           key={chip.id}
-          texto={chip.label}
-          tipo="barra"
-          activo={activeId === chip.id}
+          text={chip.label}
+          variant="bar"
+          active={activeId === chip.id}
           onClick={() => onSelect?.(activeId === chip.id ? null : chip.id)}
         />
       ))}
@@ -20,4 +20,4 @@ function BarraGeneros({ chips = [], activeId = null, onSelect, ariaLabel = 'Filt
   );
 }
 
-export default BarraGeneros;
+export default GenresBar;

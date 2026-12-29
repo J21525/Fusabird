@@ -1,15 +1,14 @@
-// Base de datos interna de la aplicación (IndexedDB) para guardar, en el navegador de cada dispositivo:
-// perfiles, configuración por cuenta, historial de escucha, claves cifradas e imágenes propias.
+// Local database (IndexedDB), kept in each device's browser: profiles, per-account settings, listening history,
+// encrypted passwords and uploaded images.
 //
-// Cómo funciona: al arrancar, initAppDb() carga TODO en memoria. Las lecturas son instantáneas
-// (síncronas) y cada escritura actualiza la memoria y se guarda en segundo plano en IndexedDB.
-// Si el navegador no permite IndexedDB, los datos de texto pasan a localStorage (las imágenes
-// propias entonces solo duran la sesión).
+// initAppDb() loads everything into memory at startup. Reads are synchronous; writes update memory and are
+// persisted to IndexedDB in the background. If IndexedDB isn't available, text data falls back to localStorage
+// and uploaded images only last for the session.
 //
-// Almacenes:
-//   kv      clave → valor JSON   (ej. "settings:maria", "profiles", "history:maria", "vault:maria")
-//   images  id → Blob            (ej. "banner:maria", "wallpaper:maria", "vthumb:Artista/Álbum/Video.mp4")
-//   covers  id → Blob            (portadas de Navidrome en caché local; se piden bajo demanda)
+// Stores:
+//   kv      key → JSON value  (e.g. "settings:maria", "profiles", "history:maria", "vault:maria")
+//   images  id → Blob         (e.g. "banner:maria", "wallpaper:maria", "vthumb:Artist/Album/Video.mp4")
+//   covers  id → Blob         (Navidrome cover cache, read on demand)
 
 const DB_NAME = 'music-app-db';
 const DB_VERSION = 2;
@@ -37,7 +36,7 @@ const openDb = () =>
       const database = request.result;
       if (!database.objectStoreNames.contains('kv')) database.createObjectStore('kv', { keyPath: 'key' });
       if (!database.objectStoreNames.contains('images')) database.createObjectStore('images', { keyPath: 'id' });
-      // Versión 2: copia local de las portadas descargadas de Navidrome (se leen una a una, no se cargan todas al inicio)
+      // v2 adds the local cover cache (read one by one, never loaded in bulk at startup)
       if (!database.objectStoreNames.contains('covers')) {
         database.createObjectStore('covers', { keyPath: 'id' }).createIndex('savedAt', 'savedAt');
       }
@@ -49,7 +48,7 @@ const openDb = () =>
 
 const store = (name, mode) => db.transaction(name, mode).objectStore(name);
 
-/* ---------- Migración desde la versión anterior (localStorage) ---------- */
+/* Migration from the previous version (localStorage) */
 
 const LEGACY_PREFIXES = ['ytm-settings:', 'ytm-audio:', 'ytm-history:'];
 
@@ -70,11 +69,11 @@ const migrateLegacy = () => {
         localStorage.removeItem(key);
       });
   } catch {
-    // Si algo está dañado simplemente no se migra
+    // Corrupt data is simply not migrated
   }
 };
 
-/* ---------- Inicio ---------- */
+/* Startup */
 
 export const initAppDb = async () => {
   try {
@@ -91,7 +90,7 @@ export const initAppDb = async () => {
         try {
           memory.set(key.slice(FALLBACK_PREFIX.length), JSON.parse(localStorage.getItem(key)));
         } catch {
-          // Entrada dañada: se ignora
+          // Corrupt entry: ignore it
         }
       });
   }
@@ -100,7 +99,7 @@ export const initAppDb = async () => {
 
 export const isAppDbPersistent = () => db !== null;
 
-/* ---------- Texto / JSON ---------- */
+/* Text / JSON */
 
 export const dbGet = (key) => memory.get(key) ?? null;
 
@@ -114,7 +113,7 @@ export const dbSet = (key, value) => {
     try {
       localStorage.setItem(FALLBACK_PREFIX + key, JSON.stringify(value));
     } catch {
-      // Sin espacio: los datos viven solo en memoria
+      // Out of space: the data stays in memory only
     }
   }
 };
@@ -127,12 +126,12 @@ export const dbDelete = (key) => {
     try {
       localStorage.removeItem(FALLBACK_PREFIX + key);
     } catch {
-      // Nada que borrar
+      // Nothing to delete
     }
   }
 };
 
-/* ---------- Imágenes propias ---------- */
+/* Uploaded images */
 
 export const getImageUrl = (id) => imageUrls.get(id) ?? null;
 
@@ -153,7 +152,7 @@ export const deleteImage = async (id) => {
   if (db) await requestToPromise(store('images', 'readwrite').delete(id)).catch(() => {});
 };
 
-/* ---------- Caché de portadas ---------- */
+/* Cover cache */
 
 const MAX_COVERS = 2500;
 const EVICT_COUNT = 300;
@@ -168,7 +167,7 @@ export const getCoverBlob = async (id) => {
   }
 };
 
-// Al pasar el máximo se borran las portadas guardadas hace más tiempo
+// Past the limit, evict the oldest covers
 const evictOldCovers = async () => {
   const total = await requestToPromise(store('covers', 'readonly').count());
   if (total <= MAX_COVERS) return;
@@ -196,6 +195,6 @@ export const putCoverBlob = async (id, blob) => {
     await requestToPromise(store('covers', 'readwrite').put({ id, blob, savedAt: Date.now() }));
     await evictOldCovers();
   } catch {
-    // Sin espacio o sin permiso: simplemente no se guarda
+    // No space or no permission: skip caching
   }
 };

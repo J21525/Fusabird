@@ -8,8 +8,8 @@ const uniqueById = (songs) => {
   return songs.filter((song) => !seen.has(song.id) && seen.add(song.id));
 };
 
-// Cola sugerida a partir de la canción que suena: primero las "parecidas" que reporta el servidor,
-// luego canciones del mismo género y, para completar, algunas al azar.
+// Queue suggested from the current song: similar songs reported by the server first, then songs in the same
+// genre and, to fill up, some random ones.
 // track: { id, genre }
 export const loadSuggestedQueue = async ({ id, genre }) => {
   const [similar, sameGenre, random] = await Promise.all([

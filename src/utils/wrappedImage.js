@@ -1,7 +1,7 @@
 import { formatDuration } from './statsAggregation.js';
 
-// Genera una imagen vertical (1080×1920) con el resumen del Wrapped y la descarga.
-// Solo usa texto y degradados: no necesita cargar portadas, así que nunca falla por permisos de imagen.
+// Renders the Wrapped summary as a portrait image (1080×1920) and downloads it.
+// Text and gradients only: without covers, the canvas is never tainted by cross-origin images.
 export const downloadWrappedImage = ({ name, periodLabel, summary, persona }) => {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
@@ -22,7 +22,7 @@ export const downloadWrappedImage = ({ name, periodLabel, summary, persona }) =>
   ctx.fillStyle = '#ffffff';
   ctx.textBaseline = 'alphabetic';
   ctx.font = `800 64px ${font}`;
-  ctx.fillText('Mi Wrapped', 80, 160);
+  ctx.fillText('My Wrapped', 80, 160);
   ctx.font = `500 38px ${font}`;
   ctx.fillText(`${name} · ${periodLabel}`, 80, 220);
 
@@ -42,15 +42,15 @@ export const downloadWrappedImage = ({ name, periodLabel, summary, persona }) =>
     y += 34;
   };
 
-  section('Artistas', summary.topArtists.map((artist) => artist.name));
-  section('Canciones', summary.topSongs.map((song) => song.title));
-  section('Géneros', summary.topGenres.map((genre) => genre.name));
+  section('Artists', summary.topArtists.map((artist) => artist.name));
+  section('Songs', summary.topSongs.map((song) => song.title));
+  section('Genres', summary.topGenres.map((genre) => genre.name));
 
   ctx.fillStyle = '#ffffff';
   ctx.font = `800 110px ${font}`;
-  ctx.fillText(summary.minutes.toLocaleString('es'), 110, 1560);
+  ctx.fillText(summary.minutes.toLocaleString('en'), 110, 1560);
   ctx.font = `500 40px ${font}`;
-  ctx.fillText(`minutos · ${formatDuration(summary.minutes)}`, 110, 1620);
+  ctx.fillText(`minutes · ${formatDuration(summary.minutes)}`, 110, 1620);
   ctx.font = `600 44px ${font}`;
   ctx.fillText(`${persona.emoji} ${persona.name}`, 110, 1700);
 

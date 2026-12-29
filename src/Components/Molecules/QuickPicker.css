@@ -34,7 +34,7 @@
   background-color: rgb(255 255 255 / 0.16);
 }
 
-.quick-picker-option.activo {
+.quick-picker-option.active {
   background-color: rgb(255 255 255 / 0.18);
   border-color: var(--np-accent, #fff);
 }

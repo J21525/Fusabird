@@ -12,7 +12,7 @@
   inset: 0;
 }
 
-/* El <video> compartido llena su contenedor; "contain" en la vista grande para no recortar nada */
+/* The shared <video> fills its container; "contain" in the large view so nothing is cropped */
 .shared-video {
   display: block;
   width: 100%;
@@ -77,7 +77,7 @@
   font-size: calc(12px * var(--text-scale));
 }
 
-/* En el mini reproductor, el mensaje queda por encima de la capa que abre la pantalla grande */
+/* In the mini player the message sits above the layer that opens the large screen */
 .mini-video .video-slot-overlay {
   z-index: 2;
 }

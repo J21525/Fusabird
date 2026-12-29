@@ -1,6 +1,5 @@
-// Convierte el registro completo de una pista (tal como lo entrega Navidrome) en secciones
-// legibles para mostrar TODOS sus datos. Lo que no esté en un grupo conocido va a "Otros datos",
-// así nunca se pierde un campo aunque el servidor agregue más en el futuro.
+// Turns a full track record, as returned by Navidrome, into readable sections covering all of its data.
+// Anything outside a known group goes to "Other data", so no field is lost if the server adds more later.
 import { formatTime } from './formatTime.js';
 
 const GROUPS = [
@@ -21,20 +20,20 @@ const GROUPS = [
     ],
   },
   {
-    title: 'Archivo',
+    title: 'File',
     keys: [
       'path', 'libraryPath', 'libraryId', 'folderId', 'size', 'hasCoverArt', 'missing', 'birthTime',
       'createdAt', 'created', 'updatedAt', 'changed', 'fullText',
     ],
   },
   {
-    title: 'Estadísticas',
+    title: 'Statistics',
     keys: [
       'playCount', 'playDate', 'played', 'rating', 'userRating', 'averageRating', 'starred', 'starredAt',
     ],
   },
   {
-    title: 'Identificadores',
+    title: 'Identifiers',
     keys: [
       'id', 'albumId', 'artistId', 'albumArtistId', 'coverArt', 'parent', 'mediaType', 'type', 'isDir',
       'isVideo', 'musicBrainzId',
@@ -43,29 +42,29 @@ const GROUPS = [
 ];
 
 const LABELS = {
-  title: 'Título', artist: 'Artista', albumArtist: 'Artista del álbum', album: 'Álbum',
-  trackNumber: 'Número de pista', track: 'Número de pista', discNumber: 'Disco', discSubtitle: 'Subtítulo del disco',
-  year: 'Año', date: 'Fecha', originalYear: 'Año original', originalDate: 'Fecha original',
-  releaseYear: 'Año de lanzamiento', releaseDate: 'Fecha de lanzamiento', genre: 'Género', genres: 'Géneros',
-  compilation: 'Recopilatorio', comment: 'Comentario', explicitStatus: 'Contenido explícito',
-  sortTitle: 'Título (orden)', sortArtistName: 'Artista (orden)', sortAlbumName: 'Álbum (orden)',
-  orderTitle: 'Título (índice)', orderArtistName: 'Artista (índice)', orderAlbumName: 'Álbum (índice)',
-  catalogNum: 'Número de catálogo', isrc: 'ISRC',
-  suffix: 'Formato', codec: 'Códec', contentType: 'Tipo de contenido', bitRate: 'Tasa de bits',
-  bitDepth: 'Profundidad de bits', sampleRate: 'Frecuencia de muestreo', channels: 'Canales',
-  duration: 'Duración', bpm: 'BPM', rgAlbumGain: 'ReplayGain del álbum', rgAlbumPeak: 'Pico del álbum',
-  rgTrackGain: 'ReplayGain de la pista', rgTrackPeak: 'Pico de la pista',
-  transcodedContentType: 'Tipo transcodificado',
-  path: 'Ruta', libraryPath: 'Ruta de la biblioteca', libraryId: 'Biblioteca', folderId: 'Carpeta', size: 'Tamaño',
-  hasCoverArt: 'Tiene portada', missing: 'Archivo ausente', birthTime: 'Fecha de creación del archivo',
-  createdAt: 'Añadida a la biblioteca', created: 'Añadida a la biblioteca', updatedAt: 'Última actualización',
-  changed: 'Última modificación', fullText: 'Texto de búsqueda',
-  playCount: 'Reproducciones', playDate: 'Última reproducción', played: 'Última reproducción',
-  rating: 'Valoración', userRating: 'Tu valoración', averageRating: 'Valoración media',
-  starred: 'Favorita', starredAt: 'Marcada como favorita',
-  id: 'ID de la pista', albumId: 'ID del álbum', artistId: 'ID del artista', albumArtistId: 'ID del artista del álbum',
-  coverArt: 'ID de la portada', parent: 'Carpeta padre', mediaType: 'Tipo de medio', type: 'Tipo',
-  isDir: 'Es carpeta', isVideo: 'Es vídeo', musicBrainzId: 'MusicBrainz',
+  title: 'Title', artist: 'Artist', albumArtist: 'Album artist', album: 'Album',
+  trackNumber: 'Track number', track: 'Track number', discNumber: 'Disc', discSubtitle: 'Disc subtitle',
+  year: 'Year', date: 'Date', originalYear: 'Original year', originalDate: 'Original date',
+  releaseYear: 'Release year', releaseDate: 'Release date', genre: 'Genre', genres: 'Genres',
+  compilation: 'Compilation', comment: 'Comment', explicitStatus: 'Explicit content',
+  sortTitle: 'Title (sort)', sortArtistName: 'Artist (sort)', sortAlbumName: 'Album (sort)',
+  orderTitle: 'Title (index)', orderArtistName: 'Artist (index)', orderAlbumName: 'Album (index)',
+  catalogNum: 'Catalog number', isrc: 'ISRC',
+  suffix: 'Format', codec: 'Codec', contentType: 'Content type', bitRate: 'Bitrate',
+  bitDepth: 'Bit depth', sampleRate: 'Sample rate', channels: 'Channels',
+  duration: 'Duration', bpm: 'BPM', rgAlbumGain: 'Album ReplayGain', rgAlbumPeak: 'Album peak',
+  rgTrackGain: 'Track ReplayGain', rgTrackPeak: 'Track peak',
+  transcodedContentType: 'Transcoded type',
+  path: 'Path', libraryPath: 'Library path', libraryId: 'Library', folderId: 'Folder', size: 'Size',
+  hasCoverArt: 'Has cover', missing: 'File missing', birthTime: 'File creation date',
+  createdAt: 'Added to library', created: 'Added to library', updatedAt: 'Last updated',
+  changed: 'Last modified', fullText: 'Search text',
+  playCount: 'Plays', playDate: 'Last played', played: 'Last played',
+  rating: 'Rating', userRating: 'Your rating', averageRating: 'Average rating',
+  starred: 'Favorite', starredAt: 'Favorited on',
+  id: 'Track ID', albumId: 'Album ID', artistId: 'Artist ID', albumArtistId: 'Album artist ID',
+  coverArt: 'Cover ID', parent: 'Parent folder', mediaType: 'Media type', type: 'Type',
+  isDir: 'Is folder', isVideo: 'Is video', musicBrainzId: 'MusicBrainz',
 };
 
 const DATE_KEY_PATTERN = /(At|Date|Time|created|changed|played|starred)$/i;
@@ -80,10 +79,10 @@ const formatBytes = (bytes) => {
     value /= 1024;
     unit += 1;
   }
-  return `${value.toLocaleString('es', { maximumFractionDigits: 2 })} ${units[unit]}`;
+  return `${value.toLocaleString('en', { maximumFractionDigits: 2 })} ${units[unit]}`;
 };
 
-// camelCase → "Camel case" para los campos que no tienen etiqueta propia
+// camelCase → "Camel Case" for fields without a label of their own
 const humanize = (key) => {
   const spaced = key.replace(/\./g, ' › ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ');
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
@@ -91,31 +90,31 @@ const humanize = (key) => {
 
 const formatScalar = (key, value) => {
   const name = key.split('.').pop();
-  if (typeof value === 'boolean') return value ? 'Sí' : 'No';
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
   if (typeof value === 'string' && ISO_DATE_PATTERN.test(value)) {
     const date = new Date(value);
-    // Navidrome usa 0001-01-01 para "nunca": no tiene sentido mostrarlo como fecha
-    return date.getFullYear() <= 1 ? null : date.toLocaleString('es');
+    // Navidrome uses 0001-01-01 for "never", which makes no sense as a date
+    return date.getFullYear() <= 1 ? null : date.toLocaleString('en');
   }
   if (typeof value === 'string' && DATE_KEY_PATTERN.test(name) && !Number.isNaN(Date.parse(value))) {
-    return new Date(value).toLocaleString('es');
+    return new Date(value).toLocaleString('en');
   }
   if (typeof value !== 'number') return String(value);
 
   switch (name) {
     case 'size': return formatBytes(value);
-    case 'duration': return `${formatTime(value)} (${value.toLocaleString('es', { maximumFractionDigits: 2 })} s)`;
+    case 'duration': return `${formatTime(value)} (${value.toLocaleString('en', { maximumFractionDigits: 2 })} s)`;
     case 'bitRate': return `${value} kbps`;
     case 'bitDepth': return `${value} bits`;
-    case 'sampleRate': return `${(value / 1000).toLocaleString('es', { maximumFractionDigits: 1 })} kHz`;
+    case 'sampleRate': return `${(value / 1000).toLocaleString('en', { maximumFractionDigits: 1 })} kHz`;
     case 'rgAlbumGain':
-    case 'rgTrackGain': return `${value.toLocaleString('es', { maximumFractionDigits: 2 })} dB`;
+    case 'rgTrackGain': return `${value.toLocaleString('en', { maximumFractionDigits: 2 })} dB`;
     case 'bpm': return `${value} BPM`;
-    default: return value.toLocaleString('es', { maximumFractionDigits: 4, useGrouping: false });
+    default: return value.toLocaleString('en', { maximumFractionDigits: 4, useGrouping: false });
   }
 };
 
-// Aplana objetos anidados (por ejemplo `tags` o `participants`) en filas "ruta → valor"
+// Flattens nested objects (e.g. `tags` or `participants`) into "path → value" rows
 const flatten = (value, prefix = '', depth = 0, rows = []) => {
   if (value === null || value === undefined || value === '') return rows;
 
@@ -143,7 +142,7 @@ const flatten = (value, prefix = '', depth = 0, rows = []) => {
   return rows;
 };
 
-// Devuelve [{ title, rows: [{ key, label, value, long }] }]
+// Returns [{ title, rows: [{ key, label, value, long }] }]
 export const buildDetailSections = (song) => {
   if (!song) return [];
   const rows = flatten(song);
@@ -160,7 +159,7 @@ export const buildDetailSections = (song) => {
   });
 
   const others = rows.filter((row) => !assigned.has(row.key));
-  sections.push({ title: 'Otros datos', rows: others });
+  sections.push({ title: 'Other data', rows: others });
 
   return sections
     .map((section) => ({
@@ -169,7 +168,7 @@ export const buildDetailSections = (song) => {
         key: row.key,
         label: LABELS[row.key] ?? humanize(row.key),
         value: row.value,
-        // Textos largos (letras, rutas, comentarios) se muestran en bloque
+        // Long text (lyrics, paths, comments) is shown as a block
         long: row.value.length > 60 || row.value.includes('\n'),
       })),
     }))

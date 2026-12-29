@@ -1,25 +1,26 @@
-// Emparejado entre canciones y videos de /MusicVideos.
+// Matching between songs and videos in /MusicVideos.
 //
-// ORGANIZACIÓN DE LA CARPETA (recomendada):
-//   MusicVideos/Artista/Álbum/Título.mp4
-//   MusicVideos/Artista/Sencillos/Título.mp4      (también vale "Sencillo" o "Singles": sin álbum)
-// El artista y el álbum salen de las carpetas; el archivo se llama como la canción. También se acepta el estilo
-// plano antiguo "Artista - Título.mp4" (en cualquier nivel).
+// Recommended folder layout:
+//   MusicVideos/Artist/Album/Title.mp4
+//   MusicVideos/Artist/Singles/Title.mp4      ("Single" and the Spanish "Sencillo(s)" also work: no album)
+// Artist and album come from the folders, and the file is named after the song. The flat "Artist - Title.mp4" style
+// is also accepted at any level.
 //
-// Etiquetas opcionales en el nombre del archivo (una por corchete, o varias separadas por ";"):
-//   year=N   la pista debe tener ese año        album=...  la pista debe ser de ese álbum
-//   offset=N segundos del video que corresponden al instante 0 del audio
-//   rate=N   velocidad del video respecto al audio (1 = igual)       loop  repetir en bucle
-// Un corchete que NO sea una etiqueta conocida (por ejemplo "[Take 18]") se toma como parte del título.
+// Optional tags in the file name (one per bracket, or several separated by ";"):
+//   year=N    the track must be from that year     album=...  the track must belong to that album
+//   offset=N  second of the video that matches audio time 0
+//   rate=N    video speed relative to the audio (1 = same)      loop  repeat the video
+// A bracket that isn't a known tag (e.g. "[Take 18]") is treated as part of the title.
 //
-// MODO EXACTO (predeterminado): artista y título deben ser IGUALES a los de Navidrome (incluidos paréntesis y textos como
-// "Remastered 2014" o "Take 18"; solo se ignoran mayúsculas, tildes y signos). Si el video está en una carpeta de ÁLBUM,
-// la pista debe ser de ese álbum; en "Sencillos" sirve para cualquier álbum.
-// MODO FLEXIBLE: además ignora "remaster", prueba el título sin paréntesis, acepta otros álbumes y archivos sin artista.
+// Exact mode (default): artist and title must equal Navidrome's, including parentheses and text such as
+// "Remastered 2014" or "Take 18"; only case, accents and punctuation are ignored. A video in an album folder requires
+// the track to be from that album; in "Singles" it applies to any album.
+// Flexible mode: also ignores "remaster", tries the title without parentheses, and accepts other albums and files
+// without an artist.
 
 const REMASTER_NOISE = /[([]?\s*(\d{4}\s+)?remaster(ed)?(\s+\d{4})?\s*[)\]]?/gi;
 const KNOWN_TAGS = ['year', 'album', 'offset', 'rate', 'loop'];
-const SINGLES_FOLDER = /^(sencillos?|singles?|sin album|sin álbum)$/i;
+const SINGLES_FOLDER = /^(singles?|no album|sencillos?|sin [aá]lbum)$/i;
 
 export const normalize = (text) =>
   String(text ?? '')
@@ -41,9 +42,9 @@ const parseNumber = (text) => {
   return Number.isFinite(value) ? value : null;
 };
 
-// Separa el nombre en { cleanName, tags }, dejando en el nombre los corchetes que no son etiquetas
+// Splits the name into { cleanName, tags }; brackets that aren't tags stay in the name
 const extractTags = (baseName) => {
-  // offset y rate son null si el nombre no los trae: así se sabe si mandan las etiquetas o la sincronía automática
+  // offset and rate stay null when the name doesn't set them, which tells tags apart from automatic sync
   const tags = { offset: null, rate: null, loop: false, year: null, album: null };
   const cleanName = baseName.replace(/\s*\[([^\]]*)\]/g, (whole, content) => {
     const parsed = content
@@ -70,7 +71,7 @@ const extractTags = (baseName) => {
   return { cleanName: cleanName.trim(), tags };
 };
 
-// A partir de la ruta [Artista, Álbum, archivo] devuelve los datos del video
+// Builds the video entry from its path [Artist, Album, file]
 export const parseVideoPath = (segments, { mtime = 0, size = 0 } = {}) => {
   const fileName = segments[segments.length - 1];
   const folders = segments.slice(0, -1);
@@ -81,7 +82,7 @@ export const parseVideoPath = (segments, { mtime = 0, size = 0 } = {}) => {
   if (folders.length >= 2 && !SINGLES_FOLDER.test(folders[1])) [, album] = folders;
   let title = cleanName;
 
-  // Estilo plano "Artista - Título": el prefijo del archivo manda si no hay carpeta de artista
+  // Flat "Artist - Title" style: the file's prefix is used when there is no artist folder
   const parts = cleanName.split(/\s[-–—]\s/);
   if (parts.length > 1) {
     if (!artist) {
@@ -107,7 +108,7 @@ export const parseVideoPath = (segments, { mtime = 0, size = 0 } = {}) => {
 
 const addTo = (map, key, entry) => map.set(key, [...(map.get(key) ?? []), entry]);
 
-// entries: resultado de parseVideoPath + url. Devuelve el índice de búsqueda
+// entries: parseVideoPath results + url. Returns the search index
 export const buildVideoIndex = (entries) => {
   const exact = new Map();
   const loose = new Map();
@@ -128,7 +129,7 @@ export const buildVideoIndex = (entries) => {
   return { exact, loose, entries: prepared, size: prepared.length };
 };
 
-// Elige, entre archivos con el mismo nombre, el que cumple álbum / year / album (el más específico primero)
+// Among files with the same name, picks the one that satisfies album / year (most specific first)
 const pickCandidate = (candidates, track, strictAlbum) => {
   const trackAlbum = normalize(track.album);
   const matches = (entry, withAlbumFolder) =>
@@ -144,7 +145,7 @@ const pickCandidate = (candidates, track, strictAlbum) => {
   return list.filter((entry) => matches(entry, false))[0] ?? null;
 };
 
-// mode: 'exact' (predeterminado) o 'flexible'
+// mode: 'exact' (default) or 'flexible'
 export const findVideo = (index, track, mode = 'exact') => {
   if (!index || index.size === 0 || !track) return null;
   const artist = normalize(track.artist);

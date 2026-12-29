@@ -1,12 +1,11 @@
-import AtomoTexto from '../Atoms/generalText.jsx';
+import Text from '../Atoms/generalText.jsx';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { getSongDetails } from '../../services/musicService.js';
 import { buildDetailSections } from '../../utils/songDetails.js';
 import '../Organisms/NowPlayingPanels.css';
 import '../Organisms/TrackDetailsView.css';
 
-// Todos los datos de la pista tal como los guarda Navidrome: etiquetas, audio, archivo,
-// estadísticas e identificadores.
+// Every field Navidrome stores for the track: tags, audio, file, statistics and identifiers.
 function TrackDetailsView({ track }) {
   const { data: song, isLoading, error } = useRemoteData(getSongDetails, track.id);
   const sections = buildDetailSections(song);
@@ -16,13 +15,13 @@ function TrackDetailsView({ track }) {
     <div className="np-panel">
       <div className="np-panel-header">
         <div>
-          <h3 className="np-panel-title">Datos de la pista</h3>
-          {song && <AtomoTexto texto={`${totalFields} datos guardados en el servidor`} />}
+          <h3 className="np-panel-title">Track details</h3>
+          {song && <Text text={`${totalFields} fields stored on the server`} />}
         </div>
       </div>
 
-      {isLoading && <AtomoTexto texto="Cargando datos..." />}
-      {error && !song && <AtomoTexto texto="No se pudieron cargar los datos de la pista." />}
+      {isLoading && <Text text="Loading details..." />}
+      {error && !song && <Text text="The track details couldn't be loaded." />}
 
       {sections.map((section) => (
         <section key={section.title} className="np-card">

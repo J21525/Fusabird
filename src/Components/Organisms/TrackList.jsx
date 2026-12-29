@@ -3,34 +3,34 @@ import TrackRow from '../Molecules/TrackRow.jsx';
 import EmptyState from '../Molecules/EmptyState.jsx';
 import CollectionToolbar from '../Molecules/CollectionToolbar.jsx';
 import Pagination from '../Molecules/Pagination.jsx';
-import AtomoIcono from '../Atoms/generalIcon.jsx';
+import Icon from '../Atoms/generalIcon.jsx';
 import { useCollectionView } from '../../hooks/useCollectionView.js';
 import { toTimestamp } from '../../utils/sortValues.js';
 import '../Organisms/TrackList.css';
 
-// Cada elemento es { song, originalIndex }: así el orden original sigue disponible al ordenar
+// Items are { song, originalIndex }, which keeps the original order available after sorting
 const SORT_OPTIONS = {
-  title: { label: 'Título', type: 'text', getValue: (entry) => entry.song.title },
-  artist: { label: 'Artista', type: 'text', getValue: (entry) => entry.song.artist },
-  album: { label: 'Álbum', type: 'text', getValue: (entry) => entry.song.album },
-  duration: { label: 'Duración', type: 'number', getValue: (entry) => entry.song.duration },
-  plays: { label: 'Reproducciones', type: 'number', getValue: (entry) => entry.song.playCount ?? 0 },
-  year: { label: 'Año', type: 'number', getValue: (entry) => entry.song.year ?? 0 },
-  genre: { label: 'Género', type: 'text', getValue: (entry) => entry.song.genre },
-  bitRate: { label: 'Calidad (kbps)', type: 'number', getValue: (entry) => entry.song.bitRate ?? 0 },
-  format: { label: 'Formato', type: 'text', getValue: (entry) => entry.song.suffix },
+  title: { label: 'Title', type: 'text', getValue: (entry) => entry.song.title },
+  artist: { label: 'Artist', type: 'text', getValue: (entry) => entry.song.artist },
+  album: { label: 'Album', type: 'text', getValue: (entry) => entry.song.album },
+  duration: { label: 'Duration', type: 'number', getValue: (entry) => entry.song.duration },
+  plays: { label: 'Plays', type: 'number', getValue: (entry) => entry.song.playCount ?? 0 },
+  year: { label: 'Year', type: 'number', getValue: (entry) => entry.song.year ?? 0 },
+  genre: { label: 'Genre', type: 'text', getValue: (entry) => entry.song.genre },
+  bitRate: { label: 'Quality (kbps)', type: 'number', getValue: (entry) => entry.song.bitRate ?? 0 },
+  format: { label: 'Format', type: 'text', getValue: (entry) => entry.song.suffix },
   added: {
-    label: 'Fecha de adición',
+    label: 'Date added',
     type: 'number',
     getValue: (entry) => toTimestamp(entry.song.created ?? entry.song.createdAt),
   },
   lastPlayed: {
-    label: 'Última reproducción',
+    label: 'Last played',
     type: 'number',
     getValue: (entry) => toTimestamp(entry.song.playDate ?? entry.song.played),
   },
   starred: {
-    label: 'Fecha en favoritos',
+    label: 'Date favorited',
     type: 'number',
     getValue: (entry) => toTimestamp(entry.song.starredAt ?? entry.song.starred),
   },
@@ -41,25 +41,25 @@ const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 const getSearchText = (entry) =>
   `${entry.song.title} ${entry.song.artist} ${entry.song.album} ${entry.song.genre ?? ''}`;
 
-// Encabezado de columna: al pulsarlo ordena (ascendente → descendente → orden original)
+// Column header: cycles ascending → descending → original order
 function SortHeader({ label, sortKey, sort, onSort, className }) {
   const isActive = sort?.key === sortKey;
   return (
     <button
       type="button"
-      className={`track-list-sort${isActive ? ' activo' : ''}${className ? ` ${className}` : ''}`}
+      className={`track-list-sort${isActive ? ' active' : ''}${className ? ` ${className}` : ''}`}
       onClick={() => onSort(sortKey)}
-      aria-label={`Ordenar por ${label}`}
+      aria-label={`Sort by ${label}`}
     >
       {label}
-      {isActive && <AtomoIcono nombre={sort.direction === 'asc' ? 'sort-up' : 'sort-down'} tamano={16} />}
+      {isActive && <Icon name={sort.direction === 'asc' ? 'sort-up' : 'sort-down'} size={16} />}
     </button>
   );
 }
 
-// Lista de canciones con filtro, orden por columnas y paginación.
-// onPlaySong(index, orderedSongs): la cola se arma con las canciones tal como se ven (filtradas y ordenadas).
-// onRemove(song, originalIndex): índice dentro de la lista original (para listas de reproducción).
+// Song list with filtering, column sorting and pagination.
+// onPlaySong(index, orderedSongs): the queue is built from the songs as displayed (filtered and sorted).
+// onRemove(song, originalIndex): index in the original list (for playlists).
 function TrackList({
   songs,
   lead = 'number',
@@ -72,7 +72,7 @@ function TrackList({
   onToggleFavorite,
   onPlaySong,
   onRemove,
-  emptyMessage = 'No hay canciones para mostrar.',
+  emptyMessage = 'No songs to show.',
 }) {
   const entries = useMemo(() => songs.map((song, originalIndex) => ({ song, originalIndex })), [songs]);
   const view = useCollectionView(entries, {
@@ -92,10 +92,10 @@ function TrackList({
     leadWidth,
     'minmax(0, 2fr)',
     showAlbum && 'minmax(0, 1.2fr)',
-    '64px', // duración
-    '40px', // corazón
+    '64px', // duration
+    '40px', // heart
     showPlays && '72px',
-    '40px', // acciones
+    '40px', // actions
   ]
     .filter(Boolean)
     .join(' ');
@@ -107,7 +107,7 @@ function TrackList({
         <CollectionToolbar
           searchText={view.searchText}
           onSearchChange={view.setSearchText}
-          searchPlaceholder="Filtrar por título, artista, álbum o género"
+          searchPlaceholder="Filter by title, artist, album or genre"
           sortOptions={SORT_OPTIONS}
           sort={view.sort}
           onSortKeyChange={view.setSortKey}
@@ -119,11 +119,11 @@ function TrackList({
 
       <div className="track-list-header">
         <span className="track-list-head-lead">{lead === 'number' ? '#' : ''}</span>
-        <SortHeader label="Título" sortKey="title" sort={view.sort} onSort={view.cycleSort} />
+        <SortHeader label="Title" sortKey="title" sort={view.sort} onSort={view.cycleSort} />
         {showAlbum && (
-          <SortHeader label="Álbum" sortKey="album" sort={view.sort} onSort={view.cycleSort} className="col-album" />
+          <SortHeader label="Album" sortKey="album" sort={view.sort} onSort={view.cycleSort} className="col-album" />
         )}
-        <SortHeader label="Dur." sortKey="duration" sort={view.sort} onSort={view.cycleSort} className="col-time" />
+        <SortHeader label="Time" sortKey="duration" sort={view.sort} onSort={view.cycleSort} className="col-time" />
         <span />
         {showPlays && (
           <SortHeader label="Plays" sortKey="plays" sort={view.sort} onSort={view.cycleSort} className="col-plays" />
@@ -132,7 +132,7 @@ function TrackList({
       </div>
 
       {view.filteredCount === 0 ? (
-        <EmptyState message="Ninguna canción coincide con el filtro." />
+        <EmptyState message="No songs match the filter." />
       ) : (
         <ul className="track-list-body">
           {view.pageItems.map((entry, index) => (

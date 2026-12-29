@@ -1,16 +1,16 @@
-import AtomoInput from '../Atoms/generalInput.jsx';
-import AtomoIcono from '../Atoms/generalIcon.jsx';
-import AtomoSelect from '../Atoms/generalSelect.jsx';
-import AtomoIconButton from '../Atoms/generalIconButton.jsx';
-import '../Molecules/BarraBusqueda.css';
+import Input from '../Atoms/generalInput.jsx';
+import Icon from '../Atoms/generalIcon.jsx';
+import Select from '../Atoms/generalSelect.jsx';
+import IconButton from '../Atoms/generalIconButton.jsx';
+import '../Molecules/SearchBar.css';
 import '../Molecules/CollectionToolbar.css';
 
-// Filtro de texto + selector de orden + dirección, y un resumen ("1.234 elementos").
-// sortOptions: { clave: { label } }
+// Text filter, sort key and direction, plus a count summary ("1,234 items").
+// sortOptions: { key: { label } }
 function CollectionToolbar({
   searchText,
   onSearchChange,
-  searchPlaceholder = 'Filtrar esta lista',
+  searchPlaceholder = 'Filter this list',
   sortOptions,
   sort,
   onSortKeyChange,
@@ -18,7 +18,7 @@ function CollectionToolbar({
   filteredCount,
   totalCount,
   isLoadingMore = false,
-  defaultSortLabel = 'Orden original',
+  defaultSortLabel = 'Original order',
 }) {
   const selectOptions = [
     { value: '', label: defaultSortLabel },
@@ -30,35 +30,35 @@ function CollectionToolbar({
   return (
     <div className="collection-toolbar">
       <div className="collection-toolbar-controls">
-        <div className="contenedor-busqueda collection-search">
-          <span className="icono-lupa">
-            <AtomoIcono nombre="search" tamano={18} />
+        <div className="search-container collection-search">
+          <span className="search-icon">
+            <Icon name="search" size={18} />
           </span>
-          <AtomoInput
+          <Input
             placeholder={searchPlaceholder}
             value={searchText}
             onChange={(event) => onSearchChange(event.target.value)}
           />
           {searchText && (
-            <AtomoIconButton
-              icono="close"
-              etiqueta="Borrar filtro"
-              tamano={18}
+            <IconButton
+              icon="close"
+              label="Clear filter"
+              size={18}
               onClick={() => onSearchChange('')}
             />
           )}
         </div>
 
         <div className="collection-sort">
-          <AtomoSelect
+          <Select
             options={selectOptions}
             value={sort?.key ?? ''}
             onChange={onSortKeyChange}
-            etiqueta="Ordenar por"
+            label="Sort by"
           />
-          <AtomoIconButton
-            icono={sort?.direction === 'desc' ? 'sort-down' : 'sort-up'}
-            etiqueta={sort?.direction === 'desc' ? 'Orden descendente' : 'Orden ascendente'}
+          <IconButton
+            icon={sort?.direction === 'desc' ? 'sort-down' : 'sort-up'}
+            label={sort?.direction === 'desc' ? 'Descending' : 'Ascending'}
             disabled={!sort}
             onClick={onToggleDirection}
           />
@@ -66,9 +66,9 @@ function CollectionToolbar({
       </div>
 
       <p className="collection-summary" aria-live="polite">
-        {filteredCount.toLocaleString('es')} {filteredCount === 1 ? 'elemento' : 'elementos'}
-        {isFiltered && ` (filtrado de ${totalCount.toLocaleString('es')})`}
-        {isLoadingMore && ' · cargando más…'}
+        {filteredCount.toLocaleString('en')} {filteredCount === 1 ? 'item' : 'items'}
+        {isFiltered && ` (filtered from ${totalCount.toLocaleString('en')})`}
+        {isLoadingMore && ' · loading more…'}
       </p>
     </div>
   );

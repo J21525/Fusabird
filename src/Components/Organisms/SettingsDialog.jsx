@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import AtomoTexto from '../Atoms/generalText.jsx';
-import AtomoBoton from '../Atoms/generalbutton.jsx';
-import AtomoToggle from '../Atoms/generalToggle.jsx';
-import AtomoIconButton from '../Atoms/generalIconButton.jsx';
+import Text from '../Atoms/generalText.jsx';
+import Button from '../Atoms/generalbutton.jsx';
+import Toggle from '../Atoms/generalToggle.jsx';
+import IconButton from '../Atoms/generalIconButton.jsx';
 import SettingRow from '../Molecules/SettingRow.jsx';
 import SegmentedControl from '../Molecules/SegmentedControl.jsx';
 import ThemeOption from '../Molecules/ThemeOption.jsx';
@@ -36,17 +36,16 @@ import { useReloadData } from '../../hooks/useReloadData.js';
 import '../Organisms/SettingsDialog.css';
 
 const TABS = [
-  { value: 'account', label: 'Cuenta' },
-  { value: 'appearance', label: 'Apariencia' },
-  { value: 'text', label: 'Textos' },
-  { value: 'styles', label: 'Estilos' },
-  { value: 'playback', label: 'Reproducción' },
+  { value: 'account', label: 'Account' },
+  { value: 'appearance', label: 'Appearance' },
+  { value: 'text', label: 'Text' },
+  { value: 'styles', label: 'Styles' },
+  { value: 'playback', label: 'Playback' },
   { value: 'video', label: 'Video' },
-  { value: 'data', label: 'Datos' },
+  { value: 'data', label: 'Data' },
 ];
 
-// Ventana de configuración con pestañas. Todo se aplica al instante y se guarda en la base de datos
-// interna, POR CUENTA, en este dispositivo.
+// Tabbed settings dialog. Changes apply immediately and are stored per account in this device's local database.
 function SettingsDialog() {
   const { isSettingsOpen, closeSettings } = useUi();
   const { settings, updateSetting, resetSettings, updateTranscoding, updateTranscodingType } = useSettings();
@@ -75,49 +74,49 @@ function SettingsDialog() {
         onClick={(event) => event.stopPropagation()}
       >
         <div className="dialog-header">
-          <h2 id="settings-title" className="titulo-seccion">
-            Configuración
+          <h2 id="settings-title" className="title-section">
+            Settings
           </h2>
-          <AtomoIconButton icono="close" etiqueta="Cerrar configuración" onClick={closeSettings} />
+          <IconButton icon="close" label="Close settings" onClick={closeSettings} />
         </div>
 
         <div className="dialog-tabs">
-          <SegmentedControl etiqueta="Secciones de la configuración" options={TABS} value={tab} onChange={setTab} />
+          <SegmentedControl label="Settings sections" options={TABS} value={tab} onChange={setTab} />
         </div>
 
         <div className="dialog-body">
           {tab === 'account' && (
             <section className="dialog-section">
-              <AtomoTexto texto="Cuenta" tipo="cancion" />
+              <Text text="Account" variant="song" />
               <SettingRow
-                title={activeProfile?.displayName ?? 'Cuenta'}
+                title={activeProfile?.displayName ?? 'Account'}
                 description={
                   isGuest
-                    ? 'Sesión de invitado. Sus credenciales son fijas y la configuración se guarda para la cuenta de invitado en este dispositivo.'
-                    : `Sesión de @${activeProfile?.username}. Esta configuración pertenece solo a tu cuenta en este dispositivo.`
+                    ? 'Guest session. Its credentials are fixed, and settings are saved for the guest account on this device.'
+                    : `Signed in as @${activeProfile?.username}. These settings belong only to your account on this device.`
                 }
               >
-                <AtomoBoton texto="Cerrar sesión" tipo="secundario" icono="logout" onClick={signOut} />
+                <Button text="Sign out" variant="secondary" icon="logout" onClick={signOut} />
               </SettingRow>
 
               {!isGuest && hasVault(activeProfile.accountId) && (
-                <SettingRow title="Clave de acceso rápido" description="Tu contraseña está guardada cifrada en este dispositivo.">
-                  <AtomoBoton texto="Quitar" tipo="secundario" icono="lock" onClick={() => removeVault(activeProfile.accountId)} />
+                <SettingRow title="Quick-access passcode" description="Your password is stored encrypted on this device.">
+                  <Button text="Remove" variant="secondary" icon="lock" onClick={() => removeVault(activeProfile.accountId)} />
                 </SettingRow>
               )}
 
               {!isGuest && (
                 <>
-                  <AtomoTexto texto="Información del perfil" tipo="cancion" />
+                  <Text text="Profile information" variant="song" />
                   <ProfileInfoEditor key={activeProfile.accountId} />
                 </>
               )}
 
-              <AtomoTexto
-                texto={
+              <Text
+                text={
                   isAppDbPersistent()
-                    ? 'Tus datos (perfil, configuración, historial e imágenes) se guardan en la base de datos interna del navegador.'
-                    : 'Este navegador no permite la base de datos interna: la configuración se guarda en modo básico y las imágenes propias duran solo esta sesión.'
+                    ? "Your data (profile, settings, history and images) is stored in this browser's local database."
+                    : "This browser doesn't allow local databases: settings are saved in basic mode and your own images only last for this session."
                 }
               />
             </section>
@@ -125,9 +124,9 @@ function SettingsDialog() {
 
           {tab === 'appearance' && (
             <section className="dialog-section">
-              <AtomoTexto texto="Colores" tipo="cancion" />
+              <Text text="Colors" variant="song" />
 
-              <div className="dialog-themes" role="radiogroup" aria-label="Paleta de colores">
+              <div className="dialog-themes" role="radiogroup" aria-label="Color palette">
                 {THEME_OPTIONS.map((theme) => (
                   <ThemeOption
                     key={theme.value}
@@ -139,15 +138,15 @@ function SettingsDialog() {
                 ))}
               </div>
 
-              <SettingRow title="Color de acento" description="Botones, barras de progreso y detalles.">
+              <SettingRow title="Accent color" description="Buttons, progress bars and highlights.">
                 <ColorPicker value={settings.accent} presets={ACCENT_PRESETS} onChange={(value) => updateSetting('accent', value)} />
               </SettingRow>
 
-              <SettingRow title="Color de fondo" description="Los fondos claros cambian el texto a oscuro automáticamente.">
+              <SettingRow title="Background color" description="Light backgrounds switch the text to dark automatically.">
                 <ColorPicker value={settings.bgColor} presets={BACKGROUND_PRESETS} onChange={(value) => updateSetting('bgColor', value)} />
               </SettingRow>
 
-              <AtomoTexto texto="Fondo de pantalla" tipo="cancion" />
+              <Text text="Wallpaper" variant="song" />
               <WallpaperPicker
                 accountId={activeProfile.accountId}
                 value={settings.wallpaper}
@@ -157,54 +156,54 @@ function SettingsDialog() {
                 }}
               />
 
-              <AtomoTexto texto="Tamaños" tipo="cancion" />
-              <SettingRow title="Tamaño del texto" description="Afecta a toda la página.">
-                <SegmentedControl etiqueta="Tamaño del texto" options={TEXT_SIZE_OPTIONS} value={settings.textSize} onChange={(value) => updateSetting('textSize', value)} />
+              <Text text="Sizes" variant="song" />
+              <SettingRow title="Text size" description="Applies to the whole app.">
+                <SegmentedControl label="Text size" options={TEXT_SIZE_OPTIONS} value={settings.textSize} onChange={(value) => updateSetting('textSize', value)} />
               </SettingRow>
-              <SettingRow title="Tamaño de las listas" description="Alto de las filas y de sus portadas.">
-                <SegmentedControl etiqueta="Tamaño de las listas" options={DENSITY_OPTIONS} value={settings.density} onChange={(value) => updateSetting('density', value)} />
+              <SettingRow title="List size" description="Height of rows and their covers.">
+                <SegmentedControl label="List size" options={DENSITY_OPTIONS} value={settings.density} onChange={(value) => updateSetting('density', value)} />
               </SettingRow>
-              <SettingRow title="Tamaño de las tarjetas" description="Álbumes, artistas y carruseles.">
-                <SegmentedControl etiqueta="Tamaño de las tarjetas" options={CARD_SIZE_OPTIONS} value={settings.cardSize} onChange={(value) => updateSetting('cardSize', value)} />
+              <SettingRow title="Card size" description="Albums, artists and carousels.">
+                <SegmentedControl label="Card size" options={CARD_SIZE_OPTIONS} value={settings.cardSize} onChange={(value) => updateSetting('cardSize', value)} />
               </SettingRow>
             </section>
           )}
 
           {tab === 'text' && (
             <section className="dialog-section">
-              <AtomoTexto texto="Tipografías por zona" tipo="cancion" />
-              <SettingRow title="Texto general" description="Menús, listas y la mayor parte de la página.">
-                <ChoiceSelect etiqueta="Tipografía general" options={FONT_OPTIONS} value={settings.fontBody} onChange={(value) => updateSetting('fontBody', value)} />
+              <Text text="Fonts by area" variant="song" />
+              <SettingRow title="General text" description="Menus, lists and most of the interface.">
+                <ChoiceSelect label="General font" options={FONT_OPTIONS} value={settings.fontBody} onChange={(value) => updateSetting('fontBody', value)} />
               </SettingRow>
-              <SettingRow title="Títulos" description="Encabezados de sección y título de la reproducción grande.">
-                <ChoiceSelect etiqueta="Tipografía de títulos" options={FONT_OPTIONS} value={settings.fontHeading} onChange={(value) => updateSetting('fontHeading', value)} />
+              <SettingRow title="Headings" description="Section headings and the now-playing title.">
+                <ChoiceSelect label="Heading font" options={FONT_OPTIONS} value={settings.fontHeading} onChange={(value) => updateSetting('fontHeading', value)} />
               </SettingRow>
-              <SettingRow title="Barra de reproducción" description="Nombre de la canción y controles.">
-                <ChoiceSelect etiqueta="Tipografía de la barra" options={FONT_OPTIONS} value={settings.fontPlayer} onChange={(value) => updateSetting('fontPlayer', value)} />
+              <SettingRow title="Player bar" description="Song name and controls.">
+                <ChoiceSelect label="Player bar font" options={FONT_OPTIONS} value={settings.fontPlayer} onChange={(value) => updateSetting('fontPlayer', value)} />
               </SettingRow>
-              <SettingRow title="Letras" description="Las letras sincronizadas de las canciones.">
-                <ChoiceSelect etiqueta="Tipografía de las letras" options={FONT_OPTIONS} value={settings.fontLyrics} onChange={(value) => updateSetting('fontLyrics', value)} />
+              <SettingRow title="Lyrics" description="Synced song lyrics.">
+                <ChoiceSelect label="Lyrics font" options={FONT_OPTIONS} value={settings.fontLyrics} onChange={(value) => updateSetting('fontLyrics', value)} />
               </SettingRow>
             </section>
           )}
 
           {tab === 'styles' && (
             <section className="dialog-section">
-              <AtomoTexto texto="Estilos" tipo="cancion" />
-              <SettingRow title="Barra de reproducción" description="Forma y aspecto de la barra inferior.">
-                <ChoiceSelect etiqueta="Estilo de la barra" options={PLAYER_STYLE_OPTIONS} value={settings.playerStyle} onChange={(value) => updateSetting('playerStyle', value)} />
+              <Text text="Styles" variant="song" />
+              <SettingRow title="Player bar" description="Shape and look of the bottom bar.">
+                <ChoiceSelect label="Player bar style" options={PLAYER_STYLE_OPTIONS} value={settings.playerStyle} onChange={(value) => updateSetting('playerStyle', value)} />
               </SettingRow>
-              <SettingRow title="Listas de canciones" description="Cómo se dibujan las filas.">
-                <ChoiceSelect etiqueta="Estilo de las listas" options={LIST_STYLE_OPTIONS} value={settings.listStyle} onChange={(value) => updateSetting('listStyle', value)} />
+              <SettingRow title="Song lists" description="How rows are drawn.">
+                <ChoiceSelect label="List style" options={LIST_STYLE_OPTIONS} value={settings.listStyle} onChange={(value) => updateSetting('listStyle', value)} />
               </SettingRow>
-              <SettingRow title="Forma de las portadas" description="Canciones, cola y tarjetas de álbum.">
-                <SegmentedControl etiqueta="Forma de las portadas" options={COVER_SHAPE_OPTIONS} value={settings.coverShape} onChange={(value) => updateSetting('coverShape', value)} />
+              <SettingRow title="Cover shape" description="Songs, queue and album cards.">
+                <SegmentedControl label="Cover shape" options={COVER_SHAPE_OPTIONS} value={settings.coverShape} onChange={(value) => updateSetting('coverShape', value)} />
               </SettingRow>
-              <SettingRow title="Esquinas de paneles" description="Ventanas, tarjetas y paneles.">
-                <SegmentedControl etiqueta="Esquinas" options={RADIUS_OPTIONS} value={settings.radius} onChange={(value) => updateSetting('radius', value)} />
+              <SettingRow title="Panel corners" description="Dialogs, cards and panels.">
+                <SegmentedControl label="Corners" options={RADIUS_OPTIONS} value={settings.radius} onChange={(value) => updateSetting('radius', value)} />
               </SettingRow>
-              <SettingRow title="Animaciones" description="Reducirlas ayuda en equipos lentos o si te marean.">
-                <SegmentedControl etiqueta="Animaciones" options={MOTION_OPTIONS} value={settings.motion} onChange={(value) => updateSetting('motion', value)} />
+              <SettingRow title="Animations" description="Reducing them helps on slower devices or if motion makes you dizzy.">
+                <SegmentedControl label="Animations" options={MOTION_OPTIONS} value={settings.motion} onChange={(value) => updateSetting('motion', value)} />
               </SettingRow>
             </section>
           )}
@@ -212,15 +211,15 @@ function SettingsDialog() {
           {tab === 'playback' && (
             <>
               <section className="dialog-section">
-                <AtomoTexto texto="Reproducción" tipo="cancion" />
-                <SettingRow title="Cola automática" description="Cuando termina la cola, sigue con canciones al azar de tu biblioteca.">
-                  <AtomoToggle etiqueta="Cola automática" checked={settings.autoQueue} onChange={(value) => updateSetting('autoQueue', value)} />
+                <Text text="Playback" variant="song" />
+                <SettingRow title="Autoplay" description="When the queue ends, continue with random songs from your library.">
+                  <Toggle label="Autoplay" checked={settings.autoQueue} onChange={(value) => updateSetting('autoQueue', value)} />
                 </SettingRow>
               </section>
 
               <section className="dialog-section">
-                <AtomoTexto texto="Atajos de teclado" tipo="cancion" />
-                <AtomoTexto texto="Funcionan en toda la app (menos mientras escribes en un campo). Pasa el mouse sobre un botón para ver su atajo." />
+                <Text text="Keyboard shortcuts" variant="song" />
+                <Text text="Available everywhere except while typing in a field. Hover over a button to see its shortcut." />
                 <ul className="shortcut-list">
                   {Object.values(SHORTCUTS).map((shortcut) => (
                     <li key={shortcut.name}>
@@ -232,41 +231,41 @@ function SettingsDialog() {
               </section>
 
               <section className="dialog-section">
-                <AtomoTexto texto="Transcodificación" tipo="cancion" />
+                <Text text="Transcoding" variant="song" />
                 <SettingRow
-                  title="Transcodificar el audio"
-                  description="El servidor convierte la música a un formato más ligero antes de enviarla: menos datos, a cambio de algo de calidad. Se aplica a la siguiente canción."
+                  title="Transcode audio"
+                  description="The server converts music to a lighter format before sending it: less data in exchange for some quality. Applies from the next song."
                 >
-                  <AtomoToggle etiqueta="Transcodificar el audio" checked={settings.transcoding.enabled} onChange={(value) => updateTranscoding('enabled', value)} />
+                  <Toggle label="Transcode audio" checked={settings.transcoding.enabled} onChange={(value) => updateTranscoding('enabled', value)} />
                 </SettingRow>
 
                 {settings.transcoding.enabled && (
                   <>
-                    <SettingRow title="Formato de salida" description="Opus ofrece mejor calidad con menos datos, pero no todos los navegadores lo reproducen.">
-                      <SegmentedControl etiqueta="Formato de salida" options={TRANSCODE_FORMATS} value={settings.transcoding.format} onChange={(value) => updateTranscoding('format', value)} />
+                    <SettingRow title="Output format" description="Opus sounds better at lower bitrates, but not every browser can play it.">
+                      <SegmentedControl label="Output format" options={TRANSCODE_FORMATS} value={settings.transcoding.format} onChange={(value) => updateTranscoding('format', value)} />
                     </SettingRow>
-                    <SettingRow title="Calidad máxima" description="Mayor velocidad de bits = más calidad y más datos.">
+                    <SettingRow title="Maximum quality" description="Higher bitrate = better quality and more data.">
                       <ChoiceSelect
-                        etiqueta="Calidad máxima"
+                        label="Maximum quality"
                         options={TRANSCODE_BITRATES}
                         value={settings.transcoding.maxBitRate}
                         onChange={(value) => updateTranscoding('maxBitRate', Number(value))}
                       />
                     </SettingRow>
 
-                    <AtomoTexto texto="Aplicar solo a estos tipos de archivo (los demás se envían originales)" />
+                    <Text text="Only apply to these file types (others are sent as is)" />
                     {TRANSCODE_FILE_TYPES.map((type) => (
                       <SettingRow key={type.id} title={type.label} description={type.note}>
-                        <AtomoToggle
-                          etiqueta={`Transcodificar ${type.label}`}
+                        <Toggle
+                          label={`Transcode ${type.label}`}
                           checked={Boolean(settings.transcoding.types[type.id])}
                           onChange={(value) => updateTranscodingType(type.id, value)}
                         />
                       </SettingRow>
                     ))}
 
-                    <SettingRow title="Respetar el ahorro de datos" description="Si el navegador pide ahorrar datos, se transcodifica todo sin importar el tipo.">
-                      <AtomoToggle etiqueta="Respetar el ahorro de datos" checked={settings.transcoding.respectDataSaver} onChange={(value) => updateTranscoding('respectDataSaver', value)} />
+                    <SettingRow title="Respect data saver" description="If the browser asks to save data, everything is transcoded regardless of file type.">
+                      <Toggle label="Respect data saver" checked={settings.transcoding.respectDataSaver} onChange={(value) => updateTranscoding('respectDataSaver', value)} />
                     </SettingRow>
                   </>
                 )}
@@ -276,78 +275,78 @@ function SettingsDialog() {
 
           {tab === 'video' && (
             <section className="dialog-section">
-              <AtomoTexto texto="Videos musicales" tipo="cancion" />
+              <Text text="Music videos" variant="song" />
               <SettingRow
-                title="Mostrar videos musicales"
-                description="Si hay un video para la canción en la carpeta MusicVideos, se muestra en lugar de la carátula (sin sonido: el audio sigue siendo el de la canción). Desactívalo para solo escuchar."
+                title="Show music videos"
+                description="If the MusicVideos folder has a video for the song, it replaces the cover (muted: the audio is still the song's). Turn it off to just listen."
               >
-                <AtomoToggle etiqueta="Mostrar videos musicales" checked={settings.musicVideos} onChange={(value) => updateSetting('musicVideos', value)} />
+                <Toggle label="Show music videos" checked={settings.musicVideos} onChange={(value) => updateSetting('musicVideos', value)} />
               </SettingRow>
               <SettingRow
-                title="Emparejado de videos"
-                description="Exacto: artista y título deben ser iguales al de Navidrome (con paréntesis, «Remastered», «Take»...) y el álbum debe coincidir con la carpeta. Flexible: los ignora para encontrar más videos."
+                title="Video matching"
+                description="Exact: artist and title must match Navidrome (including parentheses, “Remastered”, “Take”...) and the album must match the folder. Flexible: ignores those details to find more videos."
               >
                 <SegmentedControl
-                  etiqueta="Emparejado de videos"
-                  options={[{ value: 'exact', label: 'Exacto' }, { value: 'flexible', label: 'Flexible' }]}
+                  label="Video matching"
+                  options={[{ value: 'exact', label: 'Exact' }, { value: 'flexible', label: 'Flexible' }]}
                   value={settings.videoMatching}
                   onChange={(value) => updateSetting('videoMatching', value)}
                 />
               </SettingRow>
               <SettingRow
-                title="Tamaño del video"
-                description="Tamaño en la columna izquierda de la pantalla de reproducción. Para verlo grande usa el icono de video de la fila de vistas."
+                title="Video size"
+                description="Size in the left column of the now-playing screen. For a larger picture, use the video icon in the view bar."
               >
-                <SegmentedControl etiqueta="Tamaño del video" options={VIDEO_SIZE_OPTIONS} value={settings.videoSize} onChange={(value) => updateSetting('videoSize', value)} />
+                <SegmentedControl label="Video size" options={VIDEO_SIZE_OPTIONS} value={settings.videoSize} onChange={(value) => updateSetting('videoSize', value)} />
               </SettingRow>
-              <SettingRow title="Mostrar datos con el video" description="Mantiene el título, artista y datos de la canción debajo del video.">
-                <AtomoToggle etiqueta="Mostrar datos con el video" checked={settings.videoShowInfo} onChange={(value) => updateSetting('videoShowInfo', value)} />
+              <SettingRow title="Show details with video" description="Keeps the title, artist and song details below the video.">
+                <Toggle label="Show details with video" checked={settings.videoShowInfo} onChange={(value) => updateSetting('videoShowInfo', value)} />
               </SettingRow>
 
-              <AtomoTexto texto="Calidad y datos" tipo="cancion" />
+              <Text text="Quality and data" variant="song" />
               <SettingRow
-                title="Calidad del video"
-                description="Si junto a un video existe su versión ligera («Título.lite.mp4», hecha con tools/make-lite-videos.sh), Automática la usa en el mini reproductor y en la columna izquierda, y el original solo en la vista de video grande. Ahorro usa siempre la ligera; Original, nunca."
+                title="Video quality"
+                description="When a video has a lite version next to it (“Title.lite.mp4”, created with tools/make-lite-videos.sh), Automatic uses it in the mini player and left column, and keeps the original for the large video view. Data saver always uses the lite version; Original never does."
               >
-                <SegmentedControl etiqueta="Calidad del video" options={VIDEO_QUALITY_OPTIONS} value={settings.videoQuality} onChange={(value) => updateSetting('videoQuality', value)} />
+                <SegmentedControl label="Video quality" options={VIDEO_QUALITY_OPTIONS} value={settings.videoQuality} onChange={(value) => updateSetting('videoQuality', value)} />
               </SettingRow>
 
-              <AtomoTexto texto="Conexiones lentas" tipo="cancion" />
+              <Text text="Slow connections" variant="song" />
               <SettingRow
-                title="Carga del video"
-                description="Automática: con conexión lenta o ahorro de datos, el video no se descarga hasta que pulses «Cargar video». Manual: nunca se carga solo."
+                title="Video loading"
+                description="Automatic: on a slow connection or with data saver on, the video isn't downloaded until you press “Load video”. Manual: never loads on its own."
               >
-                <SegmentedControl etiqueta="Carga del video" options={VIDEO_LOAD_OPTIONS} value={settings.videoLoadMode} onChange={(value) => updateSetting('videoLoadMode', value)} />
+                <SegmentedControl label="Video loading" options={VIDEO_LOAD_OPTIONS} value={settings.videoLoadMode} onChange={(value) => updateSetting('videoLoadMode', value)} />
               </SettingRow>
-              <SettingRow title="El audio espera al video" description="Si el video se está cargando, la música se pausa (máximo 12 s) hasta que pueda reproducirse sin cortes.">
-                <AtomoToggle etiqueta="El audio espera al video" checked={settings.audioWaitsVideo} onChange={(value) => updateSetting('audioWaitsVideo', value)} />
+              <SettingRow title="Audio waits for video" description="If the video is still loading, the music pauses (12 s at most) until it can play smoothly.">
+                <Toggle label="Audio waits for video" checked={settings.audioWaitsVideo} onChange={(value) => updateSetting('audioWaitsVideo', value)} />
               </SettingRow>
-              <SettingRow title="El video espera al audio" description="Si la música se está cargando, el video se detiene y continúa junto con ella.">
-                <AtomoToggle etiqueta="El video espera al audio" checked={settings.videoWaitsAudio} onChange={(value) => updateSetting('videoWaitsAudio', value)} />
+              <SettingRow title="Video waits for audio" description="If the music is loading, the video stops and resumes along with it.">
+                <Toggle label="Video waits for audio" checked={settings.videoWaitsAudio} onChange={(value) => updateSetting('videoWaitsAudio', value)} />
               </SettingRow>
-              <AtomoTexto texto="Si el video se traba 3 veces en 30 segundos, se pausa solo para no afectar el audio y puedes reintentarlo." />
+              <Text text="If the video stalls 3 times within 30 seconds, it pauses so it doesn't affect the audio. You can retry it at any time." />
             </section>
           )}
 
           {tab === 'data' && (
             <section className="dialog-section">
-              <AtomoTexto texto="Datos" tipo="cancion" />
+              <Text text="Data" variant="song" />
               <SettingRow
-                title="Usar datos precargados"
-                description="Reutiliza lo ya descargado y solo se actualiza con el botón «Recargar» o al refrescar la página. Si lo desactivas, cada pantalla vuelve a pedir sus datos."
+                title="Use cached data"
+                description="Reuses what has already been downloaded and only updates with “Reload data” or a page refresh. When off, every screen requests its data again."
               >
-                <AtomoToggle etiqueta="Usar datos precargados" checked={settings.useCache} onChange={(value) => updateSetting('useCache', value)} />
+                <Toggle label="Use cached data" checked={settings.useCache} onChange={(value) => updateSetting('useCache', value)} />
               </SettingRow>
-              <SettingRow title="Datos guardados" description="Descarta lo almacenado y vuelve a pedir lo que estás viendo.">
-                <AtomoBoton texto="Borrar y recargar" tipo="secundario" icono="refresh" onClick={clearStoredData} />
+              <SettingRow title="Stored data" description="Discards cached data and requests what you're currently viewing again.">
+                <Button text="Clear and reload" variant="secondary" icon="refresh" onClick={clearStoredData} />
               </SettingRow>
             </section>
           )}
         </div>
 
         <div className="dialog-footer">
-          <AtomoBoton texto="Restablecer" tipo="secundario" onClick={resetSettings} />
-          <AtomoBoton texto="Listo" tipo="primario" onClick={closeSettings} />
+          <Button text="Reset" variant="secondary" onClick={resetSettings} />
+          <Button text="Done" variant="primary" onClick={closeSettings} />
         </div>
       </div>
     </div>

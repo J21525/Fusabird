@@ -1,15 +1,15 @@
 import { getCoverArtUrl } from '../services/navidromeClient';
 
-// Las canciones usan la portada de su álbum ("al-" es el prefijo que usa Navidrome)
+// Songs use their album's cover ("al-" is Navidrome's album prefix)
 export const getSongCoverUrl = (song, size) => getCoverArtUrl(`al-${song.albumId}`, size);
 
-// Foto del artista ("ar-" es el prefijo de Navidrome para artistas)
+// Artist photo ("ar-" is Navidrome's artist prefix)
 export const getArtistPhotoUrl = (artist, size = 300) =>
   getCoverArtUrl(artist.coverArt ?? `ar-${artist.id}`, size);
 
 export const getAlbumCoverUrl = (album, size = 400) => getCoverArtUrl(album.coverArt, size);
 
-// Funciona con canciones de ambas APIs (Subsonic y nativa)
+// Works with songs from both APIs (Subsonic and native)
 export const mapSongToTrack = (song) => ({
   id: song.id,
   albumId: song.albumId,
@@ -19,7 +19,7 @@ export const mapSongToTrack = (song) => ({
   album: song.album,
   duration: song.duration,
   coverUrl: getSongCoverUrl(song, 300),
-  // Datos extra para la pantalla de reproducción
+  // Extra data for the now-playing screen
   year: song.year || null,
   genre: song.genre ?? song.genres?.[0]?.name ?? null,
   suffix: song.suffix ?? null,
@@ -32,14 +32,14 @@ export const mapSongToTrack = (song) => ({
 export const mapSongToCard = (song) => ({
   id: song.id,
   kind: 'song',
-  tipo: 'cancion',
-  titulo: song.title,
-  portada: getSongCoverUrl(song, 400),
+  variant: 'song',
+  title: song.title,
+  cover: getSongCoverUrl(song, 400),
   titleTo: song.albumId ? `/album/${song.albumId}` : undefined,
   artist: song.artistId ? { id: song.artistId, name: song.artist } : null,
-  subtitulo: song.artist,
+  subtitle: song.artist,
   subtitleSuffix: song.playCount
-    ? ` - ${song.playCount} reproducciones`
+    ? ` - ${song.playCount} plays`
     : ` - ${song.album}`,
   track: mapSongToTrack(song),
 });
@@ -47,21 +47,21 @@ export const mapSongToCard = (song) => ({
 export const mapAlbumToCard = (album) => ({
   id: album.id,
   kind: 'album',
-  tipo: 'album',
-  titulo: album.name,
-  portada: getAlbumCoverUrl(album),
+  variant: 'album',
+  title: album.name,
+  cover: getAlbumCoverUrl(album),
   titleTo: `/album/${album.id}`,
   artist: album.artistId ? { id: album.artistId, name: album.artist } : null,
-  subtitulo: album.artist,
-  subtitlePrefix: 'Álbum - ',
+  subtitle: album.artist,
+  subtitlePrefix: 'Album - ',
 });
 
 export const mapPlaylistToCard = (playlist) => ({
   id: playlist.id,
   kind: 'playlist',
-  tipo: 'album',
-  titulo: playlist.name,
-  portada: getCoverArtUrl(playlist.coverArt ?? `pl-${playlist.id}`, 400),
+  variant: 'album',
+  title: playlist.name,
+  cover: getCoverArtUrl(playlist.coverArt ?? `pl-${playlist.id}`, 400),
   titleTo: `/playlist/${playlist.id}`,
-  subtitulo: `Lista - ${playlist.songCount ?? 0} canciones`,
+  subtitle: `Playlist - ${playlist.songCount ?? 0} songs`,
 });

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { UiContext } from './UiContext.js';
 
-// Estado de la interfaz que comparten varias zonas: panel lateral, pantalla de reproducción y configuración
+// UI state shared across areas: side panel, now-playing screen and settings
 function UiProvider({ children }) {
   const [sidePanel, setSidePanel] = useState(null); // null | 'lyrics' | 'queue'
   const [isNowPlayingOpen, setIsNowPlayingOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  // ¿Se estaba viendo el video al minimizar la pantalla de reproducción? (decide si aparece el mini video)
+  // Whether a video was on when the now-playing screen was minimized (decides if the mini player appears)
   const [isWatchingVideo, setWatchingVideo] = useState(false);
 
   const value = {

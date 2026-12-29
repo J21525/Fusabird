@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import AtomoSlider from '../Atoms/generalSlider.jsx';
+import Slider from '../Atoms/generalSlider.jsx';
 import { formatTime } from '../../utils/formatTime.js';
 import '../Molecules/ProgressBar.css';
 
-// Tiempo actual, barra y duración. Mientras se arrastra solo se mueve la barra;
-// la canción salta al soltar.
+// Elapsed time, seek bar and duration. Dragging only moves the thumb; the seek happens on release.
 function ProgressBar({ currentTime, duration, onSeek, buffered = [], isBuffering = false }) {
   const [dragValue, setDragValue] = useState(null);
   const shownTime = dragValue ?? currentTime;
@@ -12,13 +11,13 @@ function ProgressBar({ currentTime, duration, onSeek, buffered = [], isBuffering
   return (
     <div className="progress-bar">
       <span className="progress-time">{formatTime(shownTime)}</span>
-      <AtomoSlider
+      <Slider
         value={Math.min(shownTime, duration || 0)}
         min={0}
         max={duration || 0}
         step={1}
-        etiqueta="Progreso de la canción"
-        valueText={`${formatTime(shownTime)} de ${formatTime(duration)}`}
+        label="Song progress"
+        valueText={`${formatTime(shownTime)} of ${formatTime(duration)}`}
         onChange={setDragValue}
         onCommit={(value) => {
           onSeek(value);

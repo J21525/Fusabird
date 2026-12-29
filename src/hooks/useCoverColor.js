@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-// Color dominante y "vivo" de una portada, para usarlo como color de acento.
-// Solo calcula cuando `enabled` es true. Si la imagen no se puede leer, devuelve null.
+// Dominant vivid color of a cover, used as the accent color.
+// Only computed when `enabled` is true. Returns null if the image can't be read.
 const rgbToHsl = (r, g, b) => {
   const rn = r / 255;
   const gn = g / 255;
@@ -38,7 +38,7 @@ export const useCoverColor = (url, enabled) => {
         context.drawImage(image, 0, 0, SAMPLE_SIZE, SAMPLE_SIZE);
         const { data } = context.getImageData(0, 0, SAMPLE_SIZE, SAMPLE_SIZE);
 
-        // Los píxeles más saturados y de brillo medio pesan más: evita grises y negros
+        // Saturated, mid-brightness pixels weigh more, which filters out grays and blacks
         let red = 0;
         let green = 0;
         let blue = 0;
@@ -52,11 +52,11 @@ export const useCoverColor = (url, enabled) => {
           total += weight;
         }
         const [hue, saturation] = rgbToHsl(red / total, green / total, blue / total);
-        // Se aclara para que se lea bien sobre el fondo oscuro de la pantalla
+        // Lightened so it stays legible on the dark screen
         const color = `hsl(${Math.round(hue)} ${Math.round(Math.max(saturation, 0.5) * 100)}% 72%)`;
         if (!cancelled) setResult({ url, color });
       } catch {
-        // Imagen de otro origen sin permisos (CORS): se usa el color por defecto
+        // Cross-origin image without CORS: fall back to the default color
       }
     };
     image.src = url;
@@ -65,6 +65,6 @@ export const useCoverColor = (url, enabled) => {
     };
   }, [url, enabled]);
 
-  // Solo vale el color calculado para ESTA portada (evita mostrar el de la canción anterior)
+  // Only valid for this cover, so the previous song's color never leaks through
   return enabled && result.url === url ? result.color : null;
 };

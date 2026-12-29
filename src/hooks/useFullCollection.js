@@ -2,10 +2,10 @@ import { useEffect, useMemo } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { getFunctionId } from '../utils/functionId.js';
 
-// Descarga una colección completa por bloques (por ejemplo 500 pistas por petición).
-// El primer bloque aparece enseguida y el resto se va sumando en segundo plano,
-// de modo que filtrar y ordenar en el cliente funciona sobre todo lo ya descargado.
-// fetchPage(offset, size) debe ser una función estable (definida fuera del componente).
+// Downloads a full collection in batches (e.g. 500 tracks per request).
+// The first batch renders right away and the rest arrive in the background, so client-side filtering and
+// sorting cover everything loaded so far.
+// fetchPage(offset, size) must be a stable function (defined outside the component).
 export const useFullCollection = (fetchPage, pageSize = 500) => {
   const query = useInfiniteQuery({
     queryKey: [getFunctionId(fetchPage), 'collection'],

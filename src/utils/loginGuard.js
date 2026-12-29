@@ -1,6 +1,6 @@
-// Freno de intentos fallidos en este dispositivo. Es una barrera de cortesía (no sustituye
-// la protección del servidor): tras 5 fallos seguidos bloquea con tiempos crecientes.
-// Se usa para la contraseña de Navidrome y, por separado, para la clave de acceso rápido.
+// Failed attempt throttling on this device. A courtesy barrier that doesn't replace the server's own protection:
+// after 5 consecutive failures it locks for increasing periods.
+// Used for the Navidrome password and, separately, for the quick-access passcode.
 
 const FREE_ATTEMPTS = 5;
 const BASE_LOCK_MS = 30_000;
@@ -22,7 +22,7 @@ export const createGuard = (storageKey) => {
     try {
       localStorage.setItem(storageKey, JSON.stringify(value));
     } catch {
-      // Sin almacenamiento: el freno funciona solo hasta recargar la página
+      // No storage: the throttle only lasts until the page reloads
     }
   };
 

@@ -1,8 +1,8 @@
-// Dibujos del visualizador de audio. Cada función recibe el contexto 2D, el tamaño del lienzo,
-// los datos del analizador ({ freq, wave, time }) y el color de acento.
+// Visualizer drawing functions. Each one receives the 2D context, the canvas size, the analyser data
+// ({ freq, wave, time }) and the accent color.
 
-// Agrupa el espectro en `count` bandas con escala logarítmica (los graves ocupan más espacio,
-// como en un ecualizador real). Devuelve valores entre 0 y 1.
+// Groups the spectrum into `count` bands on a log scale (low frequencies take up more room, as in a real
+// equalizer). Returns values between 0 and 1.
 export const getBands = (freq, count) => {
   const usable = Math.floor(freq.length * 0.75);
   const bands = new Array(count);

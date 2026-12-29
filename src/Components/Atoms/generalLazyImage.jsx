@@ -3,9 +3,9 @@ import { useInView } from '../../hooks/useInView.js';
 import { getCachedCoverUrl, isCoverUrl } from '../../services/coverCache.js';
 import '../Atoms/generalLazyImage.css';
 
-// Imagen que NO se descarga hasta que está a punto de verse. Mientras tanto reserva su espacio con un esqueleto.
-// Las portadas de Navidrome pasan por un caché local (services/coverCache.js): se descargan una sola vez.
-function AtomoLazyImage({ src, alt = '', className = '' }) {
+// Image that isn't downloaded until it's about to scroll into view; a skeleton holds its place meanwhile.
+// Navidrome covers go through the local cache (services/coverCache.js), so each one is downloaded once.
+function LazyImage({ src, alt = '', className = '' }) {
   const [setNode, isSeen] = useInView();
   const [resolved, setResolved] = useState({ source: null, url: null });
   const [loadedSrc, setLoadedSrc] = useState(null);
@@ -41,4 +41,4 @@ function AtomoLazyImage({ src, alt = '', className = '' }) {
   );
 }
 
-export default AtomoLazyImage;
+export default LazyImage;

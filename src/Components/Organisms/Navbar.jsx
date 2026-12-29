@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import BarraBusqueda from '../Molecules/BarraBusqueda.jsx';
-import AtomoIconButton from '../Atoms/generalIconButton.jsx';
+import SearchBar from '../Molecules/SearchBar.jsx';
+import IconButton from '../Atoms/generalIconButton.jsx';
 import ProfileMenu from '../Molecules/ProfileMenu.jsx';
 import { useSettings } from '../../hooks/useSettings.js';
 import { useUi } from '../../hooks/useUi.js';
@@ -20,12 +20,12 @@ function Navbar({ isSidebarOpen, onToggleSidebar }) {
   const goToSearch = (value) => {
     const text = value.trim();
     if (!text) return;
-    // Si ya estamos en la búsqueda reemplazamos la entrada, para no llenar el historial de letras sueltas
+    // Replace the entry when already searching, so the history doesn't fill up with single keystrokes
     const replace = window.location.pathname === '/search';
     navigate(`/search?q=${encodeURIComponent(text)}`, { replace });
   };
 
-  // Buscamos automáticamente 400 ms después de que se deja de escribir
+  // Search 400 ms after typing stops
   const handleChange = (value) => {
     setQuery(value);
     clearTimeout(timerRef.current);
@@ -38,23 +38,23 @@ function Navbar({ isSidebarOpen, onToggleSidebar }) {
   };
 
   return (
-    <header className="navbar-superior">
+    <header className="top-navbar">
       {!isSidebarOpen && (
-        <AtomoIconButton icono="menu" etiqueta="Mostrar menú" onClick={onToggleSidebar} />
+        <IconButton icon="menu" label="Show menu" onClick={onToggleSidebar} />
       )}
-      <BarraBusqueda value={query} onChange={handleChange} onSubmit={handleSubmit} />
+      <SearchBar value={query} onChange={handleChange} onSubmit={handleSubmit} />
 
       <div className="navbar-actions">
-        {/* Solo tiene sentido cuando hay datos precargados que actualizar */}
+        {/* Only useful when there is cached data to refresh */}
         {settings.useCache && (
-          <AtomoIconButton
-            icono="refresh"
-            etiqueta="Recargar datos"
+          <IconButton
+            icon="refresh"
+            label="Reload data"
             spinning={isReloading}
             onClick={reload}
           />
         )}
-        <AtomoIconButton icono="settings" etiqueta="Configuración" onClick={openSettings} />
+        <IconButton icon="settings" label="Settings" onClick={openSettings} />
         <ProfileMenu />
       </div>
     </header>

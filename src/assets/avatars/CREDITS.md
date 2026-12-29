@@ -1,3 +1,3 @@
-# Créditos de las fotos de perfil
+# Profile photo credits
 
-Anota aquí cada foto que agregues: archivo · autor · fuente · licencia.
+List every photo you add: file · author · source · license.

@@ -25,7 +25,7 @@
   min-width: 0;
 }
 
-.top-result-info .titulo-seccion {
+.top-result-info .title-section {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

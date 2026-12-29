@@ -1,6 +1,6 @@
-// Cálculo de estadísticas a partir de una lista de "reproducciones". Cada elemento es una canción con su
-// contador: { id, title, artist, artistId, album, albumId, genre, year, duration, count, timestamp? }.
-// Sirve igual para los datos de Navidrome (count = veces escuchada) y para el historial de la web (count = 1).
+// Statistics from a list of plays. Each item is a song with its counter:
+// { id, title, artist, artistId, album, albumId, genre, year, duration, count, timestamp? }.
+// Works for both Navidrome data (count = times played) and this app's history (count = 1).
 
 const topEntries = (map, limit) =>
   [...map.values()].sort((a, b) => b.plays - a.plays || b.seconds - a.seconds).slice(0, limit);
@@ -51,9 +51,9 @@ export const summarizePlays = (plays, limit = 10) => {
   };
 };
 
-const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-// Patrones de horario (solo con anotaciones que tienen fecha): día de la semana y hora más activos
+// Time patterns (dated entries only): most active weekday and hour
 export const summarizeHabits = (plays) => {
   const timed = plays.filter((play) => play.timestamp);
   if (timed.length === 0) return null;
@@ -73,40 +73,40 @@ export const summarizeHabits = (plays) => {
   return { byWeekday, byHour, topWeekdayName: WEEKDAYS[topWeekday], topHour, activeDays: days.size };
 };
 
-// Un "perfil de oyente" divertido según la hora en que más escucha
+// Listener profile based on the hour with the most plays
 export const listenerPersonality = (topHour) => {
-  if (topHour >= 5 && topHour < 9) return { name: 'Madrugador', text: 'Tu música empieza antes que el sol.' };
-  if (topHour >= 9 && topHour < 13) return { name: 'Oyente de mañana', text: 'Tus mañanas tienen banda sonora.' };
-  if (topHour >= 13 && topHour < 18) return { name: 'Oyente de tarde', text: 'La tarde es tu momento musical.' };
-  if (topHour >= 18 && topHour < 23) return { name: 'Oyente nocturno', text: 'Cuando cae la noche, subes el volumen.' };
-  return { name: 'Noctámbulo', text: 'La madrugada es tuya y de tus canciones.' };
+  if (topHour >= 5 && topHour < 9) return { name: 'Early Bird', text: 'Your music starts before the sun does.' };
+  if (topHour >= 9 && topHour < 13) return { name: 'Morning Listener', text: 'Your mornings have a soundtrack.' };
+  if (topHour >= 13 && topHour < 18) return { name: 'Afternoon Listener', text: 'Afternoons are your musical moment.' };
+  if (topHour >= 18 && topHour < 23) return { name: 'Evening Listener', text: 'When night falls, you turn up the volume.' };
+  return { name: 'Night Owl', text: 'The small hours belong to you and your songs.' };
 };
 
 export const formatDuration = (minutes) => {
   if (minutes < 60) return `${minutes} min`;
   const hours = Math.floor(minutes / 60);
-  return hours >= 48 ? `${(minutes / 1440).toFixed(1)} días` : `${hours} h ${minutes % 60} min`;
+  return hours >= 48 ? `${(minutes / 1440).toFixed(1)} days` : `${hours} h ${minutes % 60} min`;
 };
 
-// "Personalidad de oyente" al estilo de los resúmenes anuales: se deduce de cómo se reparten las reproducciones
-// (repites mucho o exploras), de la época de tu música y, si hay fechas, de la hora en que escuchas.
+// Listening personality, inferred from how plays are distributed (repeating or exploring), the era of the music
+// and, when dates are available, the time of day.
 export const listenerPersona = (summary, habits) => {
   const variety = summary.totalPlays > 0 ? summary.uniqueSongs / summary.totalPlays : 0;
   const [topDecade] = summary.topDecades;
   const currentYear = new Date().getFullYear();
 
   if (summary.totalPlays >= 20 && variety >= 0.8) {
-    return { emoji: '🧭', name: 'El Explorador', text: 'Casi nunca repites: cada reproducción es un descubrimiento.' };
+    return { emoji: '🧭', name: 'The Explorer', text: 'You rarely repeat: every play is a discovery.' };
   }
   if (summary.totalPlays >= 20 && variety <= 0.35) {
-    return { emoji: '🔁', name: 'El Fiel', text: 'Cuando algo te gusta, lo escuchas una y otra vez.' };
+    return { emoji: '🔁', name: 'The Loyalist', text: 'When you like something, you play it again and again.' };
   }
   if (topDecade && topDecade.decade <= currentYear - 25) {
-    return { emoji: '📼', name: 'El Nostálgico', text: 'Tu corazón musical vive en otra época.' };
+    return { emoji: '📼', name: 'The Nostalgic', text: 'Your musical heart lives in another era.' };
   }
   if (habits) {
     const persona = listenerPersonality(habits.topHour);
     return { emoji: habits.topHour >= 5 && habits.topHour < 18 ? '☀️' : '🌙', ...persona };
   }
-  return { emoji: '🎧', name: 'El Oyente Equilibrado', text: 'Un poco de todo, siempre con buena música.' };
+  return { emoji: '🎧', name: 'The Balanced Listener', text: 'A bit of everything, always with good music.' };
 };

@@ -7,7 +7,7 @@ import { useAuth } from '../hooks/useAuth.js';
 import { isConnectionInsecure } from '../utils/credentialRules.js';
 import '../pages/LoginPage.css';
 
-// Pantalla de acceso estilo Netflix. Vistas: select | existing | new | guest | edit
+// Sign-in screen. Views: select | existing | new | guest | edit
 function LoginPage() {
   const { profiles, endReason, signIn, signInWithVault, removeVault, signInAsGuest, updateProfile, forgetProfile } = useAuth();
   const [view, setView] = useState({ name: 'select' });
@@ -23,16 +23,16 @@ function LoginPage() {
   const selectedProfile =
     'accountId' in view ? profiles.find((profile) => profile.accountId === view.accountId) : null;
 
-  // Si el perfil seleccionado ya no existe (por ejemplo, se olvidó), volvemos a la lista
+  // If the selected profile no longer exists (e.g. it was forgotten), go back to the list
   const currentName = ['existing', 'edit'].includes(view.name) && !selectedProfile ? 'select' : view.name;
 
   const runSignIn = async (action) => {
     setError('');
     setIsSubmitting(true);
     try {
-      await action(); // al tener éxito, AppShell reemplaza esta pantalla por la app
+      await action(); // on success, AppShell replaces this screen with the app
     } catch (caught) {
-      setError(caught?.message ?? 'No se pudo iniciar sesión.');
+      setError(caught?.message ?? 'Sign-in failed.');
       setIsSubmitting(false);
     }
   };
@@ -43,18 +43,18 @@ function LoginPage() {
   return (
     <div className="login-page">
       <header className="login-header">
-        <span className="texto-logo">{APP_NAME}</span>
+        <span className="text-logo">{APP_NAME}</span>
       </header>
 
       <main className="login-main">
         {isConnectionInsecure() && (
           <p className="login-banner login-banner-warning" role="alert">
-            Esta conexión no está cifrada (HTTP): tu contraseña podría verse en la red. Usa HTTPS siempre que puedas.
+            This connection isn't encrypted (HTTP): your password could be visible on the network. Use HTTPS whenever possible.
           </p>
         )}
         {endReason === 'expired' && currentName === 'select' && (
           <p className="login-banner" role="status">
-            Tu sesión expiró o fue rechazada por el servidor. Vuelve a iniciar sesión.
+            Your session expired or was rejected by the server. Please sign in again.
           </p>
         )}
 

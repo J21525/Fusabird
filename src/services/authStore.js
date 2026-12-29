@@ -1,11 +1,11 @@
-// Almacén de la sesión de Navidrome. Es un módulo simple (no un componente) para que los clientes
-// HTTP puedan leer la sesión actual sin depender de React.
+// Navidrome session store. A plain module rather than a component, so the HTTP clients can read the current
+// session without depending on React.
 //
-// SEGURIDAD:
-// - La contraseña NUNCA se guarda aquí ni en ningún almacenamiento. Solo se guardan los
-//   tokens que entrega Navidrome al iniciar sesión (JWT + token/sal de Subsonic).
-// - Por defecto la sesión vive en sessionStorage (se borra al cerrar la pestaña).
-//   Solo si la persona marca "Mantener sesión" se usa localStorage.
+// Security:
+// - The password is never kept here or in any storage. Only the tokens Navidrome issues at sign-in are
+//   (JWT + Subsonic token/salt).
+// - Sessions live in sessionStorage by default and are cleared with the tab. localStorage is only used
+//   when the user chooses to stay signed in.
 
 const SESSION_KEY = 'ytm-session-v1';
 
@@ -13,7 +13,7 @@ const getStorage = (name) => {
   try {
     return window[name];
   } catch {
-    return null; // acceso bloqueado (modo privado estricto, etc.)
+    return null; // access blocked (strict private mode, etc.)
   }
 };
 
@@ -41,7 +41,7 @@ const writeTo = (storage, session) => {
   try {
     storage?.setItem(SESSION_KEY, JSON.stringify(session));
   } catch {
-    // Sin almacenamiento: la sesión dura solo mientras la página siga abierta
+    // No storage: the session lasts until the page is closed
   }
 };
 
@@ -49,11 +49,11 @@ const removeFrom = (storage) => {
   try {
     storage?.removeItem(SESSION_KEY);
   } catch {
-    // Nada que borrar
+    // Nothing to delete
   }
 };
 
-// "state" cambia de referencia en cada cambio: así React (useSyncExternalStore) detecta las novedades
+// "state" gets a new reference on every change so useSyncExternalStore can detect it
 let state = {
   session: readFrom(getStorage('sessionStorage')) ?? readFrom(getStorage('localStorage')),
   endReason: null, // 'signed_out' | 'expired' | null
@@ -87,7 +87,7 @@ export const startSession = (session) => {
   setState({ session, endReason: null });
 };
 
-// Navidrome renueva el token JWT de forma periódica: guardamos el nuevo sin molestar a nadie
+// Navidrome renews the JWT periodically; store the new one silently
 export const refreshToken = (token) => {
   if (!state.session || state.session.token === token) return;
   const session = { ...state.session, token };
@@ -101,7 +101,7 @@ export const endSession = (reason = 'signed_out') => {
   setState({ session: null, endReason: reason });
 };
 
-// Se llama cuando el servidor rechaza las credenciales o el token expiró
+// Called when the server rejects the credentials or the token has expired
 export const invalidateSession = () => {
   if (state.session) endSession('expired');
 };

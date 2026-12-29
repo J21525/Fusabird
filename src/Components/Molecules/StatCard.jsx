@@ -1,6 +1,6 @@
 import '../Molecules/StatCard.css';
 
-// Un número grande con su etiqueta (canciones, minutos, artistas...)
+// Large figure with its label (songs, minutes, artists...)
 function StatCard({ label, value, hint }) {
   return (
     <div className="stat-card">

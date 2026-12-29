@@ -1,6 +1,6 @@
 import DetailHeader from '../Components/Molecules/DetailHeader.jsx';
 import PlaybackActions from '../Components/Molecules/PlaybackActions.jsx';
-import AtomoTexto from '../Components/Atoms/generalText.jsx';
+import Text from '../Components/Atoms/generalText.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
 import TrackList from '../Components/Organisms/TrackList.jsx';
 import { useFullCollection } from '../hooks/useFullCollection.js';
@@ -16,19 +16,19 @@ function TracksPage() {
   return (
     <section>
       <DetailHeader
-        label="Biblioteca"
-        title="Pistas"
+        label="Library"
+        title="Tracks"
         meta={
-          <AtomoTexto
-            texto={`${songs.length.toLocaleString('es')} pistas${isLoadingMore ? ' (cargando más…)' : ''}`}
+          <Text
+            text={`${songs.length.toLocaleString('en')} tracks${isLoadingMore ? ' (loading more…)' : ''}`}
           />
         }
       >
         <PlaybackActions tracks={toTracks(songs)} />
       </DetailHeader>
 
-      {isLoading && <EmptyState message="Cargando pistas..." />}
-      {error && songs.length === 0 && <EmptyState message="No se pudieron cargar las pistas." />}
+      {isLoading && <EmptyState message="Loading tracks..." />}
+      {error && songs.length === 0 && <EmptyState message="The tracks couldn't be loaded." />}
       {!isLoading && (songs.length > 0 || !error) && (
         <TrackList
           songs={songs}
@@ -36,7 +36,7 @@ function TracksPage() {
           showAlbum
           showPlays
           showToolbar
-          emptyMessage="Tu biblioteca no tiene pistas todavía."
+          emptyMessage="Your library has no tracks yet."
           {...listPropsFor(songs)}
         />
       )}

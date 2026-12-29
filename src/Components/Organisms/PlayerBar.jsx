@@ -1,6 +1,6 @@
-import AtomoTexto from '../Atoms/generalText.jsx';
-import AtomoEnlace from '../Atoms/generalLink.jsx';
-import AtomoIconButton from '../Atoms/generalIconButton.jsx';
+import Text from '../Atoms/generalText.jsx';
+import TextLink from '../Atoms/generalLink.jsx';
+import IconButton from '../Atoms/generalIconButton.jsx';
 import VolumeControl from '../Molecules/VolumeControl.jsx';
 import ProgressBar from '../Molecules/ProgressBar.jsx';
 import AddToPlaylistMenu from '../Molecules/AddToPlaylistMenu.jsx';
@@ -12,13 +12,13 @@ import { shortcutOf } from '../../config/shortcuts.js';
 import '../Organisms/PlayerBar.css';
 
 const REPEAT_LABELS = {
-  off: 'Repetir: desactivado',
-  all: 'Repetir: toda la cola',
-  one: 'Repetir: esta canción',
+  off: 'Repeat: off',
+  all: 'Repeat: all',
+  one: 'Repeat: one',
 };
 
-// Barra de reproducción: es el pie permanente de la cuadrícula de la app, no flota sobre el contenido.
-// Izquierda: portada y datos de la pista · Centro: controles y progreso · Derecha: acciones.
+// Player bar: the grid's permanent footer rather than an overlay.
+// Left: cover and track info. Center: controls and progress. Right: actions.
 function PlayerBar() {
   const {
     currentTrack: track,
@@ -57,51 +57,51 @@ function PlayerBar() {
           type="button"
           className="player-cover-button"
           onClick={isNowPlayingOpen ? closeNowPlaying : openNowPlaying}
-          aria-label="Abrir pantalla de reproducción"
+          aria-label="Open now playing"
         >
           <img className="player-cover" src={track.coverUrl} alt="" />
         </button>
         <div className="player-info-text">
           {track.albumId ? (
-            <AtomoEnlace texto={track.title} to={`/album/${track.albumId}`} tipo="cancion" />
+            <TextLink text={track.title} to={`/album/${track.albumId}`} variant="song" />
           ) : (
-            <AtomoTexto texto={track.title} tipo="cancion" />
+            <Text text={track.title} variant="song" />
           )}
           {track.artistId ? (
-            <AtomoTexto>
-              <AtomoEnlace texto={track.artist} to={`/artist/${track.artistId}`} />
-            </AtomoTexto>
+            <Text>
+              <TextLink text={track.artist} to={`/artist/${track.artistId}`} />
+            </Text>
           ) : (
-            <AtomoTexto texto={track.artist} />
+            <Text text={track.artist} />
           )}
-          {track.album && <AtomoTexto texto={track.album} />}
+          {track.album && <Text text={track.album} />}
         </div>
       </div>
 
       <div className="player-center">
         <div className="player-controls">
-          <AtomoIconButton icono="stop" etiqueta="Detener" atajo={shortcutOf('stop')} onClick={stop} />
-          <AtomoIconButton
-            icono="shuffle"
-            etiqueta={isShuffled ? 'Desactivar aleatorio' : 'Activar aleatorio'}
-            atajo={shortcutOf('shuffle')}
-            activo={isShuffled}
+          <IconButton icon="stop" label="Stop" shortcut={shortcutOf('stop')} onClick={stop} />
+          <IconButton
+            icon="shuffle"
+            label={isShuffled ? 'Turn shuffle off' : 'Turn shuffle on'}
+            shortcut={shortcutOf('shuffle')}
+            active={isShuffled}
             onClick={toggleShuffle}
           />
-          <AtomoIconButton icono="previous" etiqueta="Pista anterior" atajo={shortcutOf('previous')} onClick={previous} />
-          <AtomoIconButton
-            icono={isPlaying ? 'pause' : 'play'}
-            etiqueta={isPlaying ? 'Pausar' : 'Reproducir'}
-            atajo={shortcutOf('playPause')}
+          <IconButton icon="previous" label="Previous track" shortcut={shortcutOf('previous')} onClick={previous} />
+          <IconButton
+            icon={isPlaying ? 'pause' : 'play'}
+            label={isPlaying ? 'Pause' : 'Play'}
+            shortcut={shortcutOf('playPause')}
             onClick={togglePlay}
-            grande
+            large
           />
-          <AtomoIconButton icono="next" etiqueta="Pista siguiente" atajo={shortcutOf('next')} onClick={playNext} />
-          <AtomoIconButton
-            icono={repeatMode === 'one' ? 'repeat-one' : 'repeat'}
-            etiqueta={REPEAT_LABELS[repeatMode]}
-            atajo={shortcutOf('repeat')}
-            activo={repeatMode !== 'off'}
+          <IconButton icon="next" label="Next track" shortcut={shortcutOf('next')} onClick={playNext} />
+          <IconButton
+            icon={repeatMode === 'one' ? 'repeat-one' : 'repeat'}
+            label={REPEAT_LABELS[repeatMode]}
+            shortcut={shortcutOf('repeat')}
+            active={repeatMode !== 'off'}
             onClick={cycleRepeatMode}
           />
         </div>
@@ -121,33 +121,33 @@ function PlayerBar() {
           onVolumeChange={changeVolume}
           onToggleMute={toggleMute}
         />
-        <AtomoIconButton
-          icono={favorite ? 'heart' : 'heart-outline'}
-          etiqueta={favorite ? 'Quitar de favoritos' : 'Marcar como favorita'}
-          atajo={shortcutOf('favorite')}
-          activo={favorite}
+        <IconButton
+          icon={favorite ? 'heart' : 'heart-outline'}
+          label={favorite ? 'Remove from favorites' : 'Add to favorites'}
+          shortcut={shortcutOf('favorite')}
+          active={favorite}
           onClick={() => toggleFavorite(track)}
         />
         <AddToPlaylistMenu songId={track.id} placement="up" />
-        <AtomoIconButton
-          icono="lyrics"
-          etiqueta="Letra"
-          atajo={shortcutOf('lyrics')}
-          activo={sidePanel === 'lyrics'}
+        <IconButton
+          icon="lyrics"
+          label="Lyrics"
+          shortcut={shortcutOf('lyrics')}
+          active={sidePanel === 'lyrics'}
           onClick={() => toggleSidePanel('lyrics')}
         />
-        <AtomoIconButton
-          icono="queue"
-          etiqueta="Cola de reproducción"
-          atajo={shortcutOf('queue')}
-          activo={sidePanel === 'queue'}
+        <IconButton
+          icon="queue"
+          label="Queue"
+          shortcut={shortcutOf('queue')}
+          active={sidePanel === 'queue'}
           onClick={() => toggleSidePanel('queue')}
         />
-        <AtomoIconButton
-          icono="expand"
-          etiqueta={isNowPlayingOpen ? 'Cerrar pantalla de reproducción' : 'Pantalla de reproducción'}
-          atajo={shortcutOf('nowPlaying')}
-          activo={isNowPlayingOpen}
+        <IconButton
+          icon="expand"
+          label={isNowPlayingOpen ? 'Close now playing' : 'Now playing screen'}
+          shortcut={shortcutOf('nowPlaying')}
+          active={isNowPlayingOpen}
           onClick={isNowPlayingOpen ? closeNowPlaying : openNowPlaying}
         />
       </div>

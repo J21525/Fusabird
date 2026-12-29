@@ -8,8 +8,8 @@ import ErrorBoundary from './Components/Organisms/ErrorBoundary.jsx'
 import { initAppDb } from './services/appDb.js'
 import { applySettingsToDocument, readStoredSettings } from './utils/settingsStorage.js'
 
-// Primero se abre la base de datos interna (perfiles, configuración, historial...) y luego se dibuja la app.
-// Así tema y tamaños de la cuenta con sesión se aplican antes del primer dibujo, sin "parpadeo".
+// Open the local database first (profiles, settings, history...), then render.
+// This way the account's theme and sizes are in place before the first paint and nothing flashes.
 initAppDb().finally(() => {
   applySettingsToDocument(readStoredSettings())
 

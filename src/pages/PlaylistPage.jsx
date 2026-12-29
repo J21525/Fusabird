@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import AtomoImagen from '../Components/Atoms/generalImage.jsx';
-import AtomoTexto from '../Components/Atoms/generalText.jsx';
-import AtomoBoton from '../Components/Atoms/generalbutton.jsx';
+import CoverImage from '../Components/Atoms/generalImage.jsx';
+import Text from '../Components/Atoms/generalText.jsx';
+import Button from '../Components/Atoms/generalbutton.jsx';
 import DetailHeader from '../Components/Molecules/DetailHeader.jsx';
 import PlaybackActions from '../Components/Molecules/PlaybackActions.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
@@ -15,7 +15,7 @@ import { deletePlaylist, getPlaylistDetails, removeSongFromPlaylist } from '../s
 import { getCoverArtUrl } from '../services/navidromeClient.js';
 import { formatDuration } from '../utils/formatTime.js';
 
-// La clave combina el id y la "versión" de las listas, así se vuelve a pedir tras cada cambio
+// The key combines the id and the playlists version, so it refetches after every change
 const fetchPlaylist = (key) => getPlaylistDetails(key.split('|')[0]);
 
 function PlaylistPage() {
@@ -28,8 +28,8 @@ function PlaylistPage() {
 
   const songs = playlist?.entry ?? [];
 
-  if (isLoading) return <EmptyState message="Cargando lista..." />;
-  if (error || !playlist) return <EmptyState message="No se pudo cargar la lista." />;
+  if (isLoading) return <EmptyState message="Loading playlist..." />;
+  if (error || !playlist) return <EmptyState message="The playlist couldn't be loaded." />;
 
   const handleRemoveSong = async (_song, index) => {
     try {
@@ -37,19 +37,19 @@ function PlaylistPage() {
       notifyPlaylistsChanged();
     } catch (err) {
       console.error(err);
-      setActionError('No se pudo quitar la canción.');
+      setActionError("The song couldn't be removed.");
     }
   };
 
   const handleDelete = async () => {
-    if (!window.confirm(`¿Eliminar la lista "${playlist.name}"? Esta acción no se puede deshacer.`)) return;
+    if (!window.confirm(`Delete the playlist "${playlist.name}"? This can't be undone.`)) return;
     try {
       await deletePlaylist(playlistId);
       notifyPlaylistsChanged();
       navigate('/playlists');
     } catch (err) {
       console.error(err);
-      setActionError('No se pudo eliminar la lista.');
+      setActionError("The playlist couldn't be deleted.");
     }
   };
 
@@ -57,26 +57,26 @@ function PlaylistPage() {
     <section>
       <DetailHeader
         image={
-          <AtomoImagen
-            imagen={getCoverArtUrl(playlist.coverArt ?? `pl-${playlist.id}`, 500)}
-            textoAlt={playlist.name}
-            tipo="grande"
+          <CoverImage
+            image={getCoverArtUrl(playlist.coverArt ?? `pl-${playlist.id}`, 500)}
+            alt={playlist.name}
+            variant="large"
             onClick={() => {
               recordPlaylistPlay(playlist);
               playAll(songs);
             }}
           />
         }
-        label="Lista de reproducción"
+        label="Playlist"
         title={playlist.name}
         meta={
-          <AtomoTexto
-            texto={`${songs.length} canciones${playlist.duration ? ` • ${formatDuration(playlist.duration)}` : ''}`}
+          <Text
+            text={`${songs.length} songs${playlist.duration ? ` • ${formatDuration(playlist.duration)}` : ''}`}
           />
         }
       >
         <PlaybackActions tracks={toTracks(songs)} />
-        <AtomoBoton texto="Eliminar lista" tipo="secundario" icono="trash" onClick={handleDelete} />
+        <Button text="Delete playlist" variant="secondary" icon="trash" onClick={handleDelete} />
       </DetailHeader>
 
       {actionError && <EmptyState message={actionError} />}
@@ -86,7 +86,7 @@ function PlaylistPage() {
         lead="cover"
         showAlbum
         onRemove={handleRemoveSong}
-        emptyMessage="Esta lista está vacía. Usa el botón «Agregar a una lista» en cualquier canción."
+        emptyMessage="This playlist is empty. Use the “Add to playlist” button on any song."
         {...listPropsFor(songs)}
       />
     </section>

@@ -1,264 +1,266 @@
 # Navidrome Refurbished
 
-Una interfaz web moderna para tu servidor [Navidrome](https://www.navidrome.org/): home con secciones que se generan solas, estadísticas y *Wrapped*, videos musicales sincronizados con tu audio, perfiles estilo Netflix y personalización total. Está pensada para funcionar como una aplicación (al estilo de Feishin o YouTube Music) sin tocar tu servidor de música.
+A modern web client for your [Navidrome](https://www.navidrome.org/) server: a self-generating home feed, statistics and *Wrapped*, music videos synced to your audio, Netflix-style profiles and deep customization. It feels like a standalone app (in the spirit of Feishin or YouTube Music) and leaves your music server untouched.
 
-> Proyecto independiente y de código abierto. No está afiliado a Navidrome. Tu música y tus videos siguen siendo tuyos: la aplicación solo los muestra.
+> Independent open source project, not affiliated with Navidrome. Your music and videos stay yours: the app only displays them.
 
-## Contenido
+## Contents
 
-- [Características](#características)
-- [Instalación con Docker](#instalación-con-docker)
-- [Desarrollo local](#desarrollo-local)
-- [Modo de uso](#modo-de-uso)
-- [Videos musicales](#videos-musicales)
-- [Estructura del proyecto](#estructura-del-proyecto)
-- [Cómo está planteado](#cómo-está-planteado)
-- [Seguridad y privacidad](#seguridad-y-privacidad)
-- [Licencia](#licencia)
+- [Features](#features)
+- [Docker installation](#docker-installation)
+- [Local development](#local-development)
+- [Usage](#usage)
+- [Music videos](#music-videos)
+- [Project structure](#project-structure)
+- [Architecture](#architecture)
+- [Security and privacy](#security-and-privacy)
+- [License](#license)
 
-## Características
+## Features
 
-**Inicio (feed infinito, como YouTube Music)**
-- Selección rápida, recaps de la semana, canciones del momento, "para esta hora del día", mixes por año, década, estado de ánimo y región, "Similares a…", covers y remixes, presentaciones en vivo, redescubre y más. Al bajar se generan nuevas secciones.
-- Secciones de **videos**: nuevos videos, videos populares, tus favoritas con video, videos al azar y videos por artista, con un fotograma del video en cada tarjeta.
+**Home (infinite feed, YouTube Music style)**
+- Quick picks, weekly recaps, songs of the moment, "For this time of day", mixes by year, decade, mood and region, "Similar to…", covers and remixes, live performances, rediscoveries and more. New sections are generated as you scroll.
+- **Video** sections: new, popular, favorite, random and per-artist videos, with a frame of the video on each card.
 
-**Reproducción**
-- Barra de reproducción con cola, letras sincronizadas, cola sugerida, visualizador de audio, ecualizador y velocidad.
-- Carga por partes (el audio empieza sin descargar el archivo completo) con la parte ya cargada resaltada en la barra de progreso, como YouTube.
-- **Transcodificación configurable**: activarla o no por tipo de archivo (FLAC, WAV, ALAC, OGG/Opus, MP3, AAC…), con formato y calidad a elección y respeto del modo de ahorro de datos.
-- Imágenes de listas y tarjetas con carga diferida y **caché local de portadas**: cada portada se descarga de Navidrome una sola vez, aunque cierres sesión o recargues.
-- Pantallas pesadas con carga diferida (arranque más rápido) y compresión/caché de archivos en nginx.
+**Playback**
+- Player bar with queue, synced lyrics, suggested queue, audio visualizer, equalizer and speed control.
+- Chunked loading (audio starts before the whole file is downloaded), with the buffered portion highlighted on the seek bar.
+- **Configurable transcoding**: enable it per file type (FLAC, WAV, ALAC, OGG/Opus, MP3, AAC…), choose format and quality, and respect the browser's data saver mode.
+- List and card images are lazy-loaded and backed by a **local cover cache**: each cover is downloaded from Navidrome once, even across sign-outs and reloads.
+- Heavy screens are loaded on demand for a faster startup, and nginx handles compression and caching.
 
-**Pantalla de reproducción grande**
-- Adaptable a escritorio, tablet, móvil vertical y horizontal. Columna izquierda (carátula o video, datos) y derecha (cola, cola sugerida, letra, controles, datos de la pista, visualizador y **video**).
-- Mini video flotante abajo a la derecha al minimizar, como YouTube.
+**Now-playing screen**
+- Adapts to desktop, tablet, and phones in portrait or landscape. Cover or video and details on the left; queue, suggested queue, lyrics, controls, track details, visualizer and **video** on the right.
+- Floating mini video in the bottom right corner when minimized.
 
-**Videos musicales**
-- Video sin audio, sincronizado con la canción de Navidrome. Soporta desfases, velocidades y bucles, y un ajuste manual de sincronía que se recuerda por archivo.
-- **Sincronización automática de audio** (plugin en `src/plugins/videoSync`): compara el audio de cada video con el de su canción y calcula el desfase y la velocidad. Se ejecuta a mano desde *Estadísticas → Biblioteca*, que además muestra cuántos videos hay y cuánto duran.
-- **Un solo reproductor de video** para la pantalla grande, la vista de video y el mini reproductor flotante (que se puede arrastrar): el video no se vuelve a cargar al cambiar de vista.
-- Optimizado para conexiones lentas: carga bajo demanda, pausa automática si se traba, versiones ligeras (`.lite.mp4`) para las vistas pequeñas y opciones para que el audio espere al video (y viceversa).
-- Miniaturas de los videos guardadas localmente: las tarjetas muestran un fotograma sin descargar nada.
+**Music videos**
+- Muted video synced to the Navidrome song. Supports offsets, speeds and loops, plus a manual sync adjustment remembered per file.
+- **Automatic audio sync** (plugin in `src/plugins/videoSync`): compares each video's audio with its song and works out the offset and speed. Run it by hand from *Statistics → Library*, which also shows how many videos there are and their total duration.
+- **A single video player** shared by the large screen, the video view and the draggable mini player, so the video never reloads when you switch views.
+- Tuned for slow connections: on-demand loading, automatic pause when it stalls, lite versions (`.lite.mp4`) for the small views, and options to make the audio wait for the video and vice versa.
+- Video thumbnails are stored locally, so cards show a frame without downloading anything.
 
-**Atajos de teclado**
-- Reproducir/pausar, detener, anterior/siguiente, aleatorio, repetir, ±10 s, volumen, silenciar, favorita, pantalla de reproducción, letra, cola y video. Al pasar el mouse por un botón se muestra su nombre y su atajo.
+**Keyboard shortcuts**
+- Play/pause, stop, previous/next, shuffle, repeat, ±10 s, volume, mute, favorite, now playing, lyrics, queue and video. Hovering over a button shows its name and shortcut.
 
-**Estadísticas**
-- *Mis estadísticas*: reproducciones, tiempo escuchado, canciones y artistas distintos, rankings, géneros y épocas.
-- *Biblioteca*: totales de toda la biblioteca de Navidrome.
-- **Wrapped** estilo Spotify/YouTube (historias con barras de progreso, conteos animados, personalidad de oyente, resumen descargable como imagen), para cualquier lapso y con dos fuentes de datos: el historial de esta página (fechas exactas) o los contadores de tu usuario de Navidrome.
+**Statistics**
+- *My statistics*: plays, listening time, unique songs and artists, rankings, genres and eras.
+- *Library*: totals for the entire Navidrome library.
+- **Wrapped**: a story-style recap with progress bars, animated counters, a listening personality and a downloadable summary image. Works for any period and with two data sources: this app's history (exact dates) or your Navidrome play counts.
 
-**Biblioteca (actividad reciente)**
-- Tu actividad por canciones, artistas y listas de reproducción, agrupada por día.
+**Library (recent activity)**
+- Your activity by songs, artists and playlists, grouped by day.
 
-**Cuentas y perfiles**
-- Inicio de sesión con tu usuario de Navidrome y perfiles estilo Netflix (imagen, nombre, banner, color), modo invitado y configuración independiente **por cuenta**.
-- Base de datos interna en el navegador (IndexedDB) para perfiles, ajustes, historial e imágenes propias.
+**Accounts and profiles**
+- Sign in with your Navidrome user, with Netflix-style profiles (picture, name, banner, color), guest mode and separate settings **per account**.
+- Local browser database (IndexedDB) for profiles, settings, history and uploaded images.
 
-**Personalización**
-- Paletas, color de acento y de fondo, fondos de pantalla (SVG incluidos o tu foto), tipografías por zona (general, títulos, barra, letras), estilo de la barra de reproducción, estilo de las listas, forma de las portadas, esquinas, tamaños de texto/listas/tarjetas, animaciones y más.
+**Customization**
+- Palettes, accent and background colors, wallpapers (built-in SVGs or your own photo), fonts per area (general, headings, player bar, lyrics), player bar and list styles, cover shape, corners, text/list/card sizes, animations and more.
 
-## Instalación con Docker
+## Docker installation
 
-Requisitos: Docker con Compose y un servidor Navidrome accesible desde el contenedor.
+Requirements: Docker with Compose, and a Navidrome server reachable from the container.
 
 ```bash
-# 1. Clona el repositorio
-git clone https://github.com/<tu-usuario>/navidrome-refurbished.git
+# 1. Clone the repository
+git clone https://github.com/<your-user>/navidrome-refurbished.git
 cd navidrome-refurbished
 
-# 2. (Opcional) crea la carpeta de videos musicales
+# 2. (Optional) create the music video folder
 mkdir -p MusicVideos
 
-# 3. Indica la dirección de tu Navidrome en docker-compose.yml
+# 3. Set your Navidrome address in docker-compose.yml
 #    environment:
 #      NAVIDROME_URL: http://192.168.1.215:4533
 
-# 4. Construye y levanta
+# 4. Build and start
 docker compose up -d --build
 ```
 
-Abre `http://localhost:8080` e inicia sesión con tu usuario de Navidrome.
+Open `http://localhost:8080` and sign in with your Navidrome user.
 
-| Elemento | Para qué sirve |
+| Setting | Purpose |
 |---|---|
-| `NAVIDROME_URL` | Dirección de Navidrome. nginx hace de proxy en `/navidrome/`, así el navegador no tiene problemas de CORS. |
-| Volumen `./MusicVideos` | Carpeta de videos musicales, en solo lectura. Es opcional: sin ella todo funciona con carátulas. |
-| Puerto `8080:80` | Cambia el primer número si 8080 está ocupado. |
+| `NAVIDROME_URL` | Navidrome address. nginx proxies it at `/navidrome/`, which avoids CORS issues in the browser. |
+| `./MusicVideos` volume | Music video folder, mounted read-only. Optional: without it, covers are used everywhere. |
+| `8080:80` port | Change the first number if 8080 is taken. |
 
-Para actualizar: `git pull && docker compose up -d --build`.
+To update: `git pull && docker compose up -d --build`.
 
-> **Producción:** usa HTTPS (por ejemplo con un proxy inverso como Caddy, Traefik o nginx Proxy Manager). Con HTTP la contraseña viaja sin cifrar y la clave de acceso rápido no está disponible.
+> **Production:** use HTTPS (for example behind a reverse proxy such as Caddy, Traefik or nginx Proxy Manager). Over plain HTTP the password travels unencrypted and the quick-access passcode is unavailable.
 
-## Desarrollo local
+## Local development
 
 ```bash
 npm install
 npm run dev
 ```
 
-El proxy de Navidrome y la publicación de `MusicVideos` están en `vite.config.js` (cambia la dirección `target` por la de tu servidor).
+The Navidrome proxy and the `MusicVideos` endpoint are defined in `vite.config.js` (change `target` to your server's address).
 
-## Modo de uso
+## Usage
 
-1. **Inicia sesión** con tu usuario de Navidrome (o entra como invitado). Puedes guardar varios perfiles en el mismo dispositivo y, opcionalmente, una *clave de acceso rápido* para no escribir la contraseña completa.
-2. **Explora el inicio**: toca una tarjeta para reproducir, el título para ir al álbum y el artista para ir a su página.
-3. **Abre la pantalla de reproducción** tocando la carátula de la barra inferior. Abajo a la derecha eliges la vista del lado derecho (cola, letra, video…).
-4. **Personaliza** desde el icono de engranaje: cuenta y perfil, apariencia, textos, estilos, reproducción, video y datos.
-5. **Mira tus estadísticas** y crea tu **Wrapped** desde *Estadísticas → Wrapped*.
-6. **Recarga datos** con el botón *Recargar*.
-7. **Atajos de teclado**: `Espacio` reproducir/pausar · `N`/`P` siguiente/anterior · `S` aleatorio · `R` repetir · `X` detener · `←`/`→` ±10 s · `↑`/`↓` volumen · `M` silenciar · `F` favorita · `E` pantalla de reproducción · `L` letra · `Q` cola · `V` video/solo audio · `Esc` cerrar. La lista completa está en *Configuración → Reproducción*.
+1. **Sign in** with your Navidrome user, or continue as guest. You can keep several profiles on the same device and optionally set a *quick-access passcode* instead of typing the full password.
+2. **Browse the home feed**: click a cover to play, a title to open the album, or an artist to open their page.
+3. **Open the now-playing screen** by clicking the cover in the player bar. The icons at the bottom right switch the right-hand view (queue, lyrics, video…).
+4. **Customize** from the gear icon: account and profile, appearance, text, styles, playback, video and data.
+5. **Check your statistics** and create your **Wrapped** from *Statistics → Wrapped*.
+6. **Refresh data** with the *Reload data* button.
+7. **Keyboard shortcuts**: `Space` play/pause · `N`/`P` next/previous · `S` shuffle · `R` repeat · `X` stop · `←`/`→` ±10 s · `↑`/`↓` volume · `M` mute · `F` favorite · `E` now playing · `L` lyrics · `Q` queue · `V` video/audio only · `Esc` close. The full list is in *Settings → Playback*.
 
-## Videos musicales
+## Music videos
 
-Los videos van **sin audio importante**: la aplicación los reproduce en silencio y usa siempre el audio de Navidrome.
+Any audio in the video files is ignored: the app plays them muted and always uses the audio from Navidrome.
 
-### Organización de la carpeta
+### Folder layout
 
 ```
 MusicVideos/
-└── Artista/
-    ├── Álbum/
-    │   └── Título de la canción.mp4
-    └── Sencillos/                 ← sin álbum ("Sencillo" o "Singles" también valen)
-        └── Título de la canción.mp4
+└── Artist/
+    ├── Album/
+    │   └── Song title.mp4
+    └── Singles/                   ← no album ("Single", "Sencillo" and "Sencillos" also work)
+        └── Song title.mp4
 ```
 
-Ejemplo:
+Example:
 
 ```
 MusicVideos/
 └── George Harrison/
     ├── Living in the Material World/
     │   └── Give Me Love (Give Me Peace on Earth).mp4
-    └── Sencillos/
+    └── Singles/
         └── My Sweet Lord.mp4
 ```
 
-- La app recorre solo las **carpetas** (nunca descarga los videos para buscarlos) y guarda el resultado, así que la búsqueda es instantánea.
-- Formatos: `.mp4`, `.m4v`, `.webm`, `.mov`. Los `.mkv` y `.avi` no se reproducen en navegadores: conviértelos a `.mp4`.
-- También se acepta el estilo plano `Artista - Título.mp4` (en cualquier carpeta).
+- The app only walks the **folders** (it never downloads videos to find them) and stores the result, so lookups are instant.
+- Formats: `.mp4`, `.m4v`, `.webm`, `.mov`. Browsers can't play `.mkv` or `.avi`: convert them to `.mp4`.
+- The flat `Artist - Title.mp4` style is also accepted, in any folder.
 
-### Cómo se emparejan con las canciones
+### Matching videos to songs
 
-- **Modo exacto (predeterminado):** el artista y el título deben ser iguales a los de Navidrome, incluyendo paréntesis y textos como `Remastered 2014`, `Take 18` o `2024 Mix`. Si el video está en una carpeta de álbum, la canción debe ser de ese álbum; en `Sencillos` sirve para cualquier álbum. Se ignoran mayúsculas, tildes y signos de puntuación.
-- **Modo flexible:** ignora `remaster`, prueba el título sin paréntesis y acepta otros álbumes.
+- **Exact mode (default):** artist and title must equal Navidrome's, including parentheses and text such as `Remastered 2014`, `Take 18` or `2024 Mix`. A video in an album folder only matches songs from that album; in `Singles` it matches any album. Case, accents and punctuation are ignored.
+- **Flexible mode:** ignores `remaster`, tries the title without parentheses and accepts other albums.
 
-Cambia el modo en *Configuración → Video*.
+Switch modes in *Settings → Video*.
 
-### Etiquetas opcionales en el nombre del archivo
+### Optional file name tags
 
-Van entre corchetes (una por corchete, o varias separadas por `;`):
+Tags go in brackets (one per bracket, or several separated by `;`):
 
-| Etiqueta | Efecto |
+| Tag | Effect |
 |---|---|
-| `[year=1973]` | Solo se usa si la canción tiene ese año. Sirve para versiones con el mismo título. |
-| `[album=Nombre]` | Solo se usa si la canción es de ese álbum. |
-| `[offset=9]` | Segundo del video que corresponde al instante 0 del audio (puede ser negativo). |
-| `[rate=1.05]` | Velocidad del video respecto al audio. |
-| `[loop]` | Repite el video en bucle (ideal para clips cortos). |
+| `[year=1973]` | Only used if the song is from that year. Handy for versions sharing a title. |
+| `[album=Name]` | Only used if the song belongs to that album. |
+| `[offset=9]` | Second of the video that matches audio time 0 (can be negative). |
+| `[rate=1.05]` | Video speed relative to the audio. |
+| `[loop]` | Loops the video (ideal for short clips). |
 
-Ejemplo: `Something [year=2019][offset=9][loop].mp4`. Un corchete desconocido, como `[Take 18]`, se toma como parte del título.
+Example: `Something [year=2019][offset=9][loop].mp4`. An unknown bracket such as `[Take 18]` is treated as part of the title.
 
-### Duración y sincronía
+### Duration and sync
 
-- **No hace falta** que el video y la canción duren lo mismo. El audio manda: el video se coloca en `offset + segundo del audio × rate`.
-- Si el video dura menos que la canción, se queda en el último fotograma o se repite con `[loop]`. Si dura más, se corta al terminar el audio.
-- Si el video tiene una introducción que la canción no tiene, calcula el `offset`: *segundo del video − segundo del audio* en un momento reconocible (la primera frase cantada, por ejemplo).
-- En la pantalla de reproducción puedes afinar con el botón **Sincronía** (±0,1 s y ±1 s); se recuerda por archivo.
+- The video and the song **don't need** to have the same length. The audio is the master clock: the video is placed at `offset + audio second × rate`.
+- A video shorter than the song holds its last frame, or repeats with `[loop]`. A longer one is cut when the audio ends.
+- If the video has an intro the song lacks, work out the `offset` as *video second − audio second* at a recognizable moment, such as the first sung line.
+- Fine-tune from the now-playing screen with the **Sync** button (±0.1 s and ±1 s); the adjustment is remembered per file.
 
-### Recomendaciones de codificación
+### Encoding recommendations
 
-Sin audio, 720p y listo para empezar a verse enseguida:
-
-```bash
-ffmpeg -i original.mp4 -an -c:v libx264 -crf 23 -vf scale=-2:720 -movflags +faststart -g 48 "Título.mp4"
-```
-
-Para recortar una introducción de 9 s y limitar a 3:35: añade `-ss 9 -t 215` **después** de `-i`.
-
-### Sincronizar videos (manual)
-
-La app **no busca videos por su cuenta**: ni al abrirla ni al agregar archivos. Cuando agregues, cambies o borres videos:
-
-1. Ve a **Estadísticas → Biblioteca → Videos musicales** y pulsa **Sincronizar videos**.
-2. El plugin hace tres cosas, en este orden:
-   - recorre `MusicVideos` y actualiza el catálogo (videos nuevos, cambiados y borrados);
-   - lee la duración de cada video nuevo y guarda su miniatura;
-   - para cada video busca su canción en Navidrome, compara el audio de ambos (en tu navegador, en segundo plano) y guarda el desfase y la velocidad.
-3. El reproductor aplica esos valores solos. Si un video queda como *Poco seguro* o *Con error*, aparece en la lista de atención: ajústalo con el botón **Sincronía** o con etiquetas en el nombre del archivo (que siempre mandan sobre el cálculo automático).
-
-Notas: el análisis descarga el video completo una vez (los archivos de más de 400 MB se omiten), el navegador debe poder decodificar su audio (AAC en MP4) y la canción debe existir en Navidrome. *Volver a analizar todos* repite el proceso con todo.
-
-### Versiones ligeras y ahorro de datos
-
-Con un solo reproductor de video para todas las vistas, el ahorro viene de **no descargar el video más de una vez** y de poder usar una versión pequeña donde no hace falta la calidad completa:
+No audio, 720p and ready for progressive playback:
 
 ```bash
-./tools/make-lite-videos.sh          # crea "Título.lite.mp4" (480p, sin audio) junto a cada video
+ffmpeg -i original.mp4 -an -c:v libx264 -crf 23 -vf scale=-2:720 -movflags +faststart -g 48 "Title.mp4"
 ```
 
-Con *Configuración → Video → Calidad del video* en **Automática**, el mini reproductor y la columna izquierda usan la versión ligera y la vista de video grande, el original. **Ahorro** usa siempre la ligera; **Original**, nunca. Los archivos `.lite` no cuentan como videos aparte.
+Automatic sync needs the video's audio track, so drop `-an` if you plan to use it.
 
-### Conexiones lentas
+To trim a 9 s intro and limit the length to 3:35, add `-ss 9 -t 215` **after** `-i`.
 
-- *Configuración → Video → Carga del video*: **Automática** (con conexión lenta o ahorro de datos, el video espera a que pulses "Cargar video"), **Siempre** o **Manual**.
-- *El audio espera al video* y *El video espera al audio* evitan desfases cuando algo está cargando.
-- Si el video se traba 3 veces en 30 s, se pausa solo para no afectar la música y puedes reintentarlo.
-- nginx guarda los videos en caché 7 días en el navegador, y las miniaturas se guardan en la base de datos interna.
+### Syncing videos (manual)
 
-## Estructura del proyecto
+The app **never looks for videos on its own**, neither at startup nor when files are added. After adding, changing or deleting videos:
+
+1. Go to **Statistics → Library → Music videos** and press **Sync videos**.
+2. The plugin then, in this order:
+   - scans `MusicVideos` and updates the catalog (new, changed and deleted videos);
+   - reads the duration of each new video and stores its thumbnail;
+   - finds each video's song in Navidrome, compares both audio tracks (in your browser, in the background) and stores the offset and speed.
+3. The player applies those values automatically. Videos marked *Low confidence* or *Failed* appear in the attention list: adjust them with the **Sync** button or with file name tags, which always override the automatic result.
+
+Notes: the analysis downloads each video in full once (files over 400 MB are skipped), the browser must be able to decode its audio (AAC in MP4), and the song must exist in Navidrome. *Reanalyze all* repeats the process for everything.
+
+### Lite versions and data savings
+
+A single video player serves every view, so a video is never downloaded twice. Smaller versions can also be used where full quality isn't needed:
+
+```bash
+./tools/make-lite-videos.sh          # creates "Title.lite.mp4" (480p, no audio) next to each video
+```
+
+With *Settings → Video → Video quality* set to **Automatic**, the mini player and left column use the lite version and the large video view uses the original. **Data saver** always uses the lite version; **Original** never does. `.lite` files aren't counted as separate videos.
+
+### Slow connections
+
+- *Settings → Video → Video loading*: **Automatic** (on a slow connection or with data saver on, the video waits until you press "Load video"), **Always** or **Manual**.
+- *Audio waits for video* and *Video waits for audio* prevent drift while something is loading.
+- If the video stalls 3 times within 30 s it pauses itself to protect the music, and you can retry it.
+- nginx lets the browser cache videos for 7 days, and thumbnails are kept in the local database.
+
+## Project structure
 
 ```
 navidrome-refurbished/
-├── MusicVideos/            Videos musicales (Artista/Álbum/Video.mp4, y opcional Video.lite.mp4)
+├── MusicVideos/            Music videos (Artist/Album/Video.mp4, optionally Video.lite.mp4)
 ├── tools/
-│   └── make-lite-videos.sh Crea las versiones ligeras de los videos (ffmpeg)
+│   └── make-lite-videos.sh Creates the lite versions of the videos (ffmpeg)
 ├── src/
 │   ├── Components/         Atomic Design
-│   │   ├── Atoms/          Botones, iconos, imágenes, campos, esqueletos…
-│   │   ├── Molecules/      Tarjetas, filas de canción, barras, selectores…
-│   │   └── Organisms/      Barra lateral, reproductor, pantalla de reproducción, ajustes, Wrapped…
-│   ├── pages/              Inicio, búsqueda, álbum, artista, lista, estadísticas, biblioteca, login
-│   ├── context/            Estado compartido (cuenta, ajustes, reproductor, datos, interfaz, videos)
-│   ├── hooks/              Hooks reutilizables (datos remotos, sincronía de video, visibilidad…)
-│   ├── plugins/videoSync/  Plugin que alinea el audio de cada video con el de su canción (Web Worker)
-│   ├── services/           Comunicación con Navidrome, base de datos interna (appDb) y cachés
-│   ├── utils/              Lógica pura (emparejado de videos, estadísticas, historial, seguridad)
-│   ├── config/             Catálogos y opciones (secciones del inicio, ajustes, avatares, fondos…)
-│   └── assets/avatars/     Tus propias fotos de perfil (aparecen solas en el selector)
-├── nginx.conf              Proxy a Navidrome + publicación de MusicVideos
-├── Dockerfile              Compilación y servidor
+│   │   ├── Atoms/          Buttons, icons, images, fields, skeletons…
+│   │   ├── Molecules/      Cards, track rows, bars, pickers…
+│   │   └── Organisms/      Sidebar, player, now-playing screen, settings, Wrapped…
+│   ├── pages/              Home, search, album, artist, playlist, statistics, library, login
+│   ├── context/            Shared state (account, settings, player, data, UI, videos)
+│   ├── hooks/              Reusable hooks (remote data, video sync, visibility…)
+│   ├── plugins/videoSync/  Aligns each video's audio with its song (Web Worker)
+│   ├── services/           Navidrome clients, local database (appDb) and caches
+│   ├── utils/              Pure logic (video matching, statistics, history, security)
+│   ├── config/             Catalogs and options (home sections, settings, avatars, wallpapers…)
+│   └── assets/avatars/     Your own profile photos (picked up automatically)
+├── nginx.conf              Navidrome proxy + MusicVideos endpoint
+├── Dockerfile              Build and server
 ├── docker-compose.yml
-├── vite.config.js          Desarrollo: proxy y publicación de MusicVideos
+├── vite.config.js          Development: proxy and MusicVideos endpoint
 └── LICENSE
 ```
 
-Convenciones: React, componentes por niveles (átomos → moléculas → organismos → páginas), variables y funciones en inglés, un archivo CSS por componente y variables CSS para todo lo personalizable.
+Conventions: React, layered components (atoms → molecules → organisms → pages), one CSS file per component, and CSS variables for everything customizable.
 
-## Cómo está planteado
+## Architecture
 
 ```
-Navegador ──► nginx ──► /navidrome/*      → tu servidor Navidrome (Subsonic API + API nativa)
-                   └──► /music-videos/*   → carpeta MusicVideos (listados JSON + videos con Range)
+Browser ──► nginx ──► /navidrome/*      → your Navidrome server (Subsonic API + native API)
+                 └──► /music-videos/*   → MusicVideos folder (JSON listings + videos with Range support)
 ```
 
-- **Sin backend propio**: la interfaz habla directamente con la API de Navidrome a través de nginx.
-- **Datos remotos** con TanStack Query (caché, recarga). Las secciones del inicio se definen en `src/config/feedSections.js`.
-- **Base de datos interna** (`src/services/appDb.js`, IndexedDB): se carga en memoria al arrancar y se escribe en segundo plano; guarda perfiles, ajustes por cuenta, historial de escucha, clave cifrada, imágenes propias y el catálogo de videos.
-- **Historial de escucha**: Navidrome solo guarda el número de reproducciones y la última fecha de cada canción; por eso la aplicación anota cada reproducción (con fecha) en este dispositivo para el Wrapped por fechas, "Para esta hora del día" y la actividad reciente.
-- **Videos**: hay un único elemento `<video>` (`SharedVideoProvider`) que se mueve entre la pantalla grande, la vista de video y el mini reproductor. El audio manda; un bucle ligero corrige la diferencia ocho veces por segundo.
-- **Sincronización de audio** (`src/plugins/videoSync`): decodifica ambos audios con Web Audio, extrae huellas de energía (graves/agudos), busca ocho ventanas de la canción en el video con correlación cruzada (FFT), ajusta una recta robusta (RANSAC) para obtener desfase y velocidad y afina con la forma de onda. El cálculo corre en un Web Worker.
-- **Cachés locales**: portadas (por id y tamaño, no por URL con token), miniaturas de videos y catálogo de videos, todo en la base de datos interna.
+- **No backend of its own**: the UI talks directly to the Navidrome API through nginx.
+- **Remote data** goes through TanStack Query (caching, reloading). Home sections are defined in `src/config/feedSections.js`.
+- **Local database** (`src/services/appDb.js`, IndexedDB): loaded into memory at startup and written in the background. Holds profiles, per-account settings, listening history, the encrypted password, uploaded images and the video catalog.
+- **Listening history**: Navidrome only keeps each song's play count and last play date, so the app logs every play with its date on this device. That feeds date-based Wrapped, "For this time of day" and recent activity.
+- **Videos**: a single `<video>` element (`SharedVideoProvider`) moves between the large screen, the video view and the mini player. The audio is the master clock, and a light loop corrects drift eight times per second.
+- **Audio sync** (`src/plugins/videoSync`): decodes both audio tracks with Web Audio, extracts energy features (low/high bands), locates eight windows of the song in the video by cross-correlation (FFT), fits a robust line (RANSAC) to get offset and speed, and refines the result with the waveform. Runs in a Web Worker.
+- **Local caches**: covers (keyed by id and size rather than by tokenized URL), video thumbnails and the video catalog, all in the local database.
 
-## Seguridad y privacidad
+## Security and privacy
 
-- La contraseña **nunca** se guarda en claro. Al iniciar sesión se envía una sola vez; después solo se conservan los tokens de Navidrome (en `sessionStorage`, o en `localStorage` si marcas "Mantener la sesión").
-- La *clave de acceso rápido* es opcional: guarda la contraseña cifrada con AES-256-GCM (clave derivada con PBKDF2) y requiere HTTPS o localhost.
-- Freno de intentos fallidos, mensajes de error que no revelan si el usuario existe y cierre de sesión automático si el servidor rechaza el token.
-- Los videos de `MusicVideos` (y sus listados) se publican sin autenticación: cualquiera con la dirección de tu servidor puede pedirlos. Si tu instancia es pública, protégela (autenticación en el proxy, red privada o VPN).
-- Respeta los derechos de autor de tus videos y tu música.
+- The password is **never** stored in plain text. It is sent once at sign-in; afterwards only Navidrome's tokens are kept (in `sessionStorage`, or `localStorage` if you choose to stay signed in).
+- The *quick-access passcode* is optional: it stores the password encrypted with AES-256-GCM (key derived with PBKDF2) and requires HTTPS or localhost.
+- Failed attempts are throttled, error messages don't reveal whether a user exists, and the session closes if the server rejects the token.
+- `MusicVideos` files and listings are served without authentication: anyone who can reach your server can request them. If your instance is public, protect it (proxy authentication, private network or VPN).
+- Respect the copyright of your videos and music.
 
-## Licencia
+## License
 
-Distribuido bajo la licencia [MIT](LICENSE): uso libre, incluso comercial, con la única condición de conservar el aviso de copyright. Cambia el nombre del titular en `LICENSE` por el tuyo.
+Released under the [MIT](LICENSE) license: free to use, including commercially, as long as the copyright notice is kept. Replace the holder's name in `LICENSE` with your own.

@@ -1,9 +1,9 @@
-import AtomoSelect from '../Atoms/generalSelect.jsx';
-import AtomoIcono from '../Atoms/generalIcon.jsx';
+import Select from '../Atoms/generalSelect.jsx';
+import Icon from '../Atoms/generalIcon.jsx';
 import { getPageNumbers } from '../../utils/pagination.js';
 import '../Molecules/Pagination.css';
 
-// Barra de paginación: elementos por página, rango visible, números de página y anterior/siguiente.
+// Pagination bar: page size, visible range, page numbers and previous/next.
 function Pagination({
   page,
   pageCount,
@@ -13,26 +13,26 @@ function Pagination({
   onPageChange,
   onPageSizeChange,
 }) {
-  // Con pocos elementos no hace falta paginar
+  // Nothing to paginate
   if (totalItems <= Math.min(...pageSizeOptions)) return null;
 
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, totalItems);
 
   return (
-    <nav className="pagination" aria-label="Paginación">
+    <nav className="pagination" aria-label="Pagination">
       <div className="pagination-size">
-        <span>Elementos por página:</span>
-        <AtomoSelect
+        <span>Items per page:</span>
+        <Select
           options={pageSizeOptions.map((size) => ({ value: String(size), label: String(size) }))}
           value={String(pageSize)}
           onChange={(value) => onPageSizeChange(Number(value))}
-          etiqueta="Elementos por página"
+          label="Items per page"
         />
       </div>
 
       <span className="pagination-range" aria-live="polite">
-        {from.toLocaleString('es')}-{to.toLocaleString('es')} de {totalItems.toLocaleString('es')}
+        {from.toLocaleString('en')}-{to.toLocaleString('en')} of {totalItems.toLocaleString('en')}
       </span>
 
       <div className="pagination-pages">
@@ -42,8 +42,8 @@ function Pagination({
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
-          <AtomoIcono nombre="chevron-left" tamano={18} />
-          Anterior
+          <Icon name="chevron-left" size={18} />
+          Previous
         </button>
 
         {getPageNumbers(page, pageCount).map((number) =>
@@ -55,9 +55,9 @@ function Pagination({
             <button
               key={number}
               type="button"
-              className={`pagination-page${number === page ? ' activo' : ''}`}
+              className={`pagination-page${number === page ? ' active' : ''}`}
               aria-current={number === page ? 'page' : undefined}
-              aria-label={`Página ${number}`}
+              aria-label={`Page ${number}`}
               onClick={() => onPageChange(number)}
             >
               {number}
@@ -71,8 +71,8 @@ function Pagination({
           disabled={page >= pageCount}
           onClick={() => onPageChange(page + 1)}
         >
-          Siguiente
-          <AtomoIcono nombre="chevron-right" tamano={18} />
+          Next
+          <Icon name="chevron-right" size={18} />
         </button>
       </div>
     </nav>

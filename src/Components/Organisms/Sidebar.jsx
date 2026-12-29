@@ -1,16 +1,16 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { APP_NAME } from '../../config/appInfo.js';
-import AtomoBoton from '../Atoms/generalbutton.jsx';
-import AtomoIconButton from '../Atoms/generalIconButton.jsx';
-import ItemMenu from '../Molecules/menuItem.jsx';
+import Button from '../Atoms/generalbutton.jsx';
+import IconButton from '../Atoms/generalIconButton.jsx';
+import MenuItem from '../Molecules/menuItem.jsx';
 import PlaylistItem from '../Molecules/PlaylistItem.jsx';
 import { MENU_ITEMS } from '../../config/menuItems.js';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { useLibrary } from '../../hooks/useLibrary.js';
 import { getPlaylists } from '../../services/musicService.js';
-import '../Organisms/barraLateral.css';
+import '../Organisms/Sidebar.css';
 
-// isOpen: si está visible. onToggleSidebar: oculta/muestra. onNavigate: se llama al elegir un destino
+// onNavigate: called when a destination is picked
 function Sidebar({ isOpen = true, onToggleSidebar, onNavigate }) {
   const navigate = useNavigate();
   const { playlistsVersion } = useLibrary();
@@ -22,21 +22,21 @@ function Sidebar({ isOpen = true, onToggleSidebar, onNavigate }) {
   };
 
   return (
-    <aside className="sidebar-lateral" aria-label="Menú principal" inert={!isOpen}>
-      <div className="sidebar-logo-contenedor">
-        <AtomoIconButton icono="menu" etiqueta="Ocultar menú" onClick={onToggleSidebar} />
+    <aside className="sidebar" aria-label="Main menu" inert={!isOpen}>
+      <div className="sidebar-logo">
+        <IconButton icon="menu" label="Hide menu" onClick={onToggleSidebar} />
         <Link to="/" className="logo-yt-music" onClick={onNavigate}>
-          <span className="texto-logo">{APP_NAME}</span>
+          <span className="text-logo">{APP_NAME}</span>
         </Link>
       </div>
 
-      <nav aria-label="Secciones">
-        <ul className="lista-menu">
+      <nav aria-label="Sections">
+        <ul className="menu-list">
           {MENU_ITEMS.map((item) => (
-            <ItemMenu
+            <MenuItem
               key={item.id}
-              icono={item.icon}
-              etiqueta={item.label}
+              icon={item.icon}
+              label={item.label}
               to={item.to}
               onNavigate={onNavigate}
             />
@@ -44,16 +44,16 @@ function Sidebar({ isOpen = true, onToggleSidebar, onNavigate }) {
         </ul>
       </nav>
 
-      <hr className="sidebar-divisor" />
+      <hr className="sidebar-divider" />
 
-      <div className="sidebar-playlists-seccion">
-        <AtomoBoton texto="Nueva lista" tipo="secundario" icono="plus" onClick={handleNewPlaylist} />
-        <ul className="lista-playlists">
+      <div className="sidebar-playlists">
+        <Button text="New playlist" variant="secondary" icon="plus" onClick={handleNewPlaylist} />
+        <ul className="playlist-list">
           {(playlists ?? []).map((playlist) => (
             <PlaylistItem
               key={playlist.id}
-              titulo={playlist.name}
-              subtitulo={`${playlist.songCount ?? 0} canciones`}
+              title={playlist.name}
+              subtitle={`${playlist.songCount ?? 0} songs`}
               to={`/playlist/${playlist.id}`}
               onNavigate={onNavigate}
             />

@@ -1,7 +1,7 @@
 import '../Atoms/generalTextField.css';
 
-// Campo de formulario con etiqueta, mensaje de error y un espacio opcional a la derecha (children)
-function AtomoTextField({
+// Form field with label, error message and an optional right-hand slot (children)
+function TextField({
   id,
   label,
   value,
@@ -51,4 +51,4 @@ function AtomoTextField({
   );
 }
 
-export default AtomoTextField;
+export default TextField;

@@ -5,9 +5,8 @@ import { useCollectionView } from '../../hooks/useCollectionView.js';
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [12, 24, 48, 96];
 
-// Explorador de una colección grande (álbumes, artistas, géneros, listas):
-// filtro, orden y paginación en el cliente. La forma de mostrar los elementos la decide la
-// página con `renderItems` (por ejemplo una cuadrícula de tarjetas), así no se convierte en una tabla.
+// Client-side filter, sort and pagination for large collections (albums, artists, genres, playlists).
+// The page decides how items look through `renderItems`, e.g. a card grid.
 function CollectionBrowser({
   items,
   sortOptions,
@@ -17,7 +16,7 @@ function CollectionBrowser({
   isLoading,
   isLoadingMore,
   error,
-  emptyMessage = 'No hay elementos para mostrar.',
+  emptyMessage = 'Nothing to show.',
   pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
   renderItems,
 }) {
@@ -28,8 +27,8 @@ function CollectionBrowser({
     defaultPageSize: pageSizeOptions[1] ?? pageSizeOptions[0],
   });
 
-  if (isLoading) return <EmptyState message="Cargando..." />;
-  if (error && items.length === 0) return <EmptyState message="No se pudo cargar la lista." />;
+  if (isLoading) return <EmptyState message="Loading..." />;
+  if (error && items.length === 0) return <EmptyState message="The list couldn't be loaded." />;
   if (items.length === 0 && !isLoadingMore) return <EmptyState message={emptyMessage} />;
 
   return (
@@ -48,7 +47,7 @@ function CollectionBrowser({
       />
 
       {view.filteredCount === 0 ? (
-        <EmptyState message="Ningún elemento coincide con el filtro." />
+        <EmptyState message="No items match the filter." />
       ) : (
         renderItems(view.pageItems)
       )}

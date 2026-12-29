@@ -1,4 +1,4 @@
-// Validación de lo que se escribe en el formulario (antes de enviarlo al servidor)
+// Form input validation, before anything is sent to the server
 
 const MAX_USERNAME_LENGTH = 64;
 const MAX_PASSWORD_LENGTH = 256;
@@ -7,27 +7,27 @@ const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
 
 export const validateUsername = (value) => {
   const username = value.trim();
-  if (!username) return 'Escribe tu usuario.';
-  if (username.length > MAX_USERNAME_LENGTH) return `El usuario no puede pasar de ${MAX_USERNAME_LENGTH} caracteres.`;
-  if (CONTROL_CHARACTERS.test(username)) return 'El usuario contiene caracteres no válidos.';
+  if (!username) return 'Enter your username.';
+  if (username.length > MAX_USERNAME_LENGTH) return `The username can't be longer than ${MAX_USERNAME_LENGTH} characters.`;
+  if (CONTROL_CHARACTERS.test(username)) return 'The username contains invalid characters.';
   return '';
 };
 
-// La contraseña no se recorta: los espacios pueden ser parte de ella
+// The password isn't trimmed: spaces may be part of it
 export const validatePassword = (value) => {
-  if (!value) return 'Escribe tu contraseña.';
-  if (value.length > MAX_PASSWORD_LENGTH) return `La contraseña no puede pasar de ${MAX_PASSWORD_LENGTH} caracteres.`;
+  if (!value) return 'Enter your password.';
+  if (value.length > MAX_PASSWORD_LENGTH) return `The password can't be longer than ${MAX_PASSWORD_LENGTH} characters.`;
   return '';
 };
 
 export const validateDisplayName = (value) => {
   const name = value.trim();
-  if (name.length > 24) return 'El nombre no puede pasar de 24 caracteres.';
-  if (CONTROL_CHARACTERS.test(name)) return 'El nombre contiene caracteres no válidos.';
+  if (name.length > 24) return "The name can't be longer than 24 characters.";
+  if (CONTROL_CHARACTERS.test(name)) return 'The name contains invalid characters.';
   return '';
 };
 
-// Una conexión sin cifrar expone la contraseña en la red: avisamos (localhost se considera seguro)
+// An unencrypted connection exposes the password on the network (localhost is considered safe)
 export const isConnectionInsecure = () =>
   typeof window !== 'undefined' &&
   !window.isSecureContext &&

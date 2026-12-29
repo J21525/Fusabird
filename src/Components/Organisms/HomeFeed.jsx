@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import FeedSection from './FeedSection.jsx';
 import InfiniteSentinel from '../Molecules/InfiniteSentinel.jsx';
-import AtomoBoton from '../Atoms/generalbutton.jsx';
-import AtomoTexto from '../Atoms/generalText.jsx';
+import Button from '../Atoms/generalbutton.jsx';
+import Text from '../Atoms/generalText.jsx';
 import {
   FEED_SECTION_BY_ID,
   FIXED_FEED_SECTIONS,
@@ -14,19 +14,19 @@ import { useSettings } from '../../hooks/useSettings.js';
 import { useReloadData } from '../../hooks/useReloadData.js';
 import '../Organisms/HomeFeed.css';
 
-// Las 4 secciones fijas se ven de entrada; el resto se genera al ir bajando
+// The four fixed sections render upfront; the rest are added while scrolling
 const INITIAL_SECTIONS = FIXED_FEED_SECTIONS.length;
 const SECTIONS_PER_BATCH = 2;
 
-// Feed infinito: empieza con unas pocas secciones y, al acercarse al final de la página,
-// genera las siguientes. Cada una pide sus datos solo cuando se monta.
+// Infinite feed: starts with a few sections and adds more as the end of the page approaches.
+// Each one requests its data on mount.
 function HomeFeed() {
   const [visibleCount, setVisibleCount] = useState(INITIAL_SECTIONS);
   const { playItem, playQueue } = usePlayer();
   const { settings } = useSettings();
   const { reload, isReloading } = useReloadData();
 
-  // Primero las fijas; después las demás en un orden que cambia en cada recarga
+  // Fixed sections first, then the rest in an order that changes on every reload
   const { data: dynamicOrder } = useRemoteData(loadFeedOrder, null);
   const sections = [
     ...FIXED_FEED_SECTIONS,
@@ -54,12 +54,12 @@ function HomeFeed() {
 
       {!hasMore && (
         <div className="home-feed-end">
-          <AtomoTexto texto="Has llegado al final de tus recomendaciones." />
+          <Text text="You've reached the end of your recommendations." />
           {settings.useCache && (
-            <AtomoBoton
-              texto={isReloading ? 'Recargando...' : 'Recargar recomendaciones'}
-              tipo="secundario"
-              icono="refresh"
+            <Button
+              text={isReloading ? 'Reloading...' : 'Reload recommendations'}
+              variant="secondary"
+              icon="refresh"
               disabled={isReloading}
               onClick={reload}
             />

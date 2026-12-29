@@ -21,7 +21,7 @@
   color: var(--text);
 }
 
-.segmented-option.activo {
+.segmented-option.active {
   background-color: var(--accent);
   color: var(--on-accent);
   font-weight: 600;

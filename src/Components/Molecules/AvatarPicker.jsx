@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
 import ProfileAvatar from '../Atoms/ProfileAvatar.jsx';
-import AtomoBoton from '../Atoms/generalbutton.jsx';
+import Button from '../Atoms/generalbutton.jsx';
 import { AVATAR_GROUPS } from '../../config/avatarOptions.js';
 import { imageFileToAvatar } from '../../utils/profileStorage.js';
 import '../Molecules/AvatarPicker.css';
 
-// Selector de imagen de perfil: dibujos por grupos o una foto propia (se guarda solo en este dispositivo)
+// Avatar picker: grouped illustrations or an uploaded photo (kept on this device only)
 function AvatarPicker({ avatarId, customImage, onChange }) {
   const fileInputRef = useRef(null);
   const [uploadError, setUploadError] = useState('');
@@ -50,8 +50,8 @@ function AvatarPicker({ avatarId, customImage, onChange }) {
       ))}
 
       <div className="avatar-picker-upload">
-        {customImage && <ProfileAvatar customImage={customImage} name="Tu foto" size={56} />}
-        <AtomoBoton texto={customImage ? 'Cambiar foto' : 'Usar mi propia foto'} onClick={() => fileInputRef.current?.click()} />
+        {customImage && <ProfileAvatar customImage={customImage} name="Your photo" size={56} />}
+        <Button text={customImage ? 'Change photo' : 'Use my own photo'} onClick={() => fileInputRef.current?.click()} />
         <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={handleFile} />
         {uploadError && (
           <p className="avatar-picker-error" role="alert">

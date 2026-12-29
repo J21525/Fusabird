@@ -1,11 +1,11 @@
-# Fotos de perfil propias
+# Custom profile photos
 
-Cualquier imagen (`.jpg`, `.jpeg`, `.png`, `.webp`) que pongas en esta carpeta aparece sola en el
-selector de imágenes de perfil, en el grupo «Fotos». No hay que tocar código.
+Any image (`.jpg`, `.jpeg`, `.png`, `.webp`) placed in this folder shows up in the profile picture picker, under
+"Photos", after the next build. No code changes needed.
 
-- El nombre del archivo es el nombre que se muestra: `cantante-de-jazz.jpg` → «Cantante de jazz».
-- Usa imágenes cuadradas (o casi) de 256×256 px o más.
-- Usa solo imágenes con licencia que permita su uso público (CC0 / dominio público) o respeta la
-  atribución de la licencia (CC BY, CC BY-SA). Apunta el autor y la fuente en `CREDITS.md`.
-- Fuentes de fotos libres: Wikimedia Commons (filtra por licencia), Unsplash, Pexels, Pixabay.
-  Para fotos de personas reales comprueba además que no haya restricciones de imagen/privacidad.
+- The file name becomes the label: `jazz-singer.jpg` → "Jazz singer".
+- Use square (or nearly square) images of at least 256×256 px.
+- Only use images licensed for public use (CC0 / public domain), or follow the attribution terms of the license
+  (CC BY, CC BY-SA). Record the author and source in `CREDITS.md`.
+- Sources of free photos: Wikimedia Commons (filter by license), Unsplash, Pexels, Pixabay. For photos of real
+  people, also check for publicity or privacy restrictions.

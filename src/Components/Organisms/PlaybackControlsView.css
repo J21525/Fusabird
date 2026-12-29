@@ -16,7 +16,7 @@
   transition: opacity 0.2s;
 }
 
-.eq-bands.apagado {
+.eq-bands.off {
   opacity: 0.45;
 }
 
@@ -34,7 +34,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Control deslizante vertical */
+/* Vertical slider */
 .eq-slider {
   writing-mode: vertical-lr;
   direction: rtl;

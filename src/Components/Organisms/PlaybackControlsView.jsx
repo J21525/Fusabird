@@ -1,6 +1,6 @@
-import AtomoTexto from '../Atoms/generalText.jsx';
-import AtomoBoton from '../Atoms/generalbutton.jsx';
-import AtomoToggle from '../Atoms/generalToggle.jsx';
+import Text from '../Atoms/generalText.jsx';
+import Button from '../Atoms/generalbutton.jsx';
+import Toggle from '../Atoms/generalToggle.jsx';
 import SegmentedControl from '../Molecules/SegmentedControl.jsx';
 import QuickPicker from '../Molecules/QuickPicker.jsx';
 import { usePlayback } from '../../hooks/usePlayback.js';
@@ -21,7 +21,7 @@ import '../Organisms/PlaybackControlsView.css';
 const speedOptions = SPEED_OPTIONS.map((speed) => ({ value: speed, label: `${speed}×` }));
 const presetOptions = EQ_PRESETS.map(({ value, label }) => ({ value, label }));
 
-// Controles de reproducción: velocidad, ecualizador de 10 bandas y temporizador de apagado.
+// Playback controls: speed, 10-band equalizer and sleep timer.
 function PlaybackControlsView() {
   const {
     playbackRate,
@@ -43,16 +43,16 @@ function PlaybackControlsView() {
   return (
     <div className="np-panel">
       <div className="np-panel-header">
-        <h3 className="np-panel-title">Controles de reproducción</h3>
+        <h3 className="np-panel-title">Playback controls</h3>
       </div>
 
       <section className="np-card">
         <h4 className="np-card-title">
-          Velocidad
+          Speed
           <span className="playback-value">{playbackRate.toFixed(2)}×</span>
         </h4>
         <SegmentedControl
-          etiqueta="Velocidad de reproducción"
+          label="Playback speed"
           options={speedOptions}
           value={playbackRate}
           onChange={setPlaybackRate}
@@ -64,25 +64,25 @@ function PlaybackControlsView() {
           max={MAX_SPEED}
           step={0.05}
           value={playbackRate}
-          aria-label="Velocidad (ajuste fino)"
+          aria-label="Speed (fine adjustment)"
           onChange={(event) => setPlaybackRate(Number(event.target.value))}
         />
-        <AtomoTexto texto="Cambia la velocidad sin alterar el tono de la voz." />
+        <Text text="Changes the speed without altering the pitch." />
       </section>
 
       <section className="np-card">
         <h4 className="np-card-title">
-          Ecualizador
-          <AtomoToggle checked={eqEnabled} onChange={setEqEnabled} etiqueta="Activar ecualizador" />
+          Equalizer
+          <Toggle checked={eqEnabled} onChange={setEqEnabled} label="Enable equalizer" />
         </h4>
         <QuickPicker
           compact
-          etiqueta="Preajuste del ecualizador"
-          options={eqPreset === 'custom' ? [...presetOptions, { value: 'custom', label: 'Personalizado' }] : presetOptions}
+          label="Equalizer preset"
+          options={eqPreset === 'custom' ? [...presetOptions, { value: 'custom', label: 'Custom' }] : presetOptions}
           value={eqPreset}
           onChange={applyEqPreset}
         />
-        <div className={`eq-bands${eqEnabled ? '' : ' apagado'}`}>
+        <div className={`eq-bands${eqEnabled ? '' : ' off'}`}>
           {eqGains.map((gain, index) => (
             <label key={EQ_BAND_LABELS[index]} className="eq-band">
               <span className="eq-band-gain">{gain > 0 ? `+${gain}` : gain}</span>
@@ -93,40 +93,40 @@ function PlaybackControlsView() {
                 max={EQ_MAX_GAIN}
                 step={1}
                 value={gain}
-                aria-label={`Banda de ${EQ_BAND_LABELS[index]} Hz`}
+                aria-label={`Band ${EQ_BAND_LABELS[index]} Hz`}
                 onChange={(event) => setEqGain(index, Number(event.target.value))}
               />
               <span className="eq-band-label">{EQ_BAND_LABELS[index]}</span>
             </label>
           ))}
         </div>
-        <AtomoTexto texto="Valores en dB. Al mover una banda el ecualizador se activa solo." />
+        <Text text="Values in dB. Moving a band turns the equalizer on." />
       </section>
 
       <section className="np-card">
         <h4 className="np-card-title">
-          Temporizador de apagado
+          Sleep timer
           {isSleepTimerActive && (
             <span className="playback-value">
-              {sleepAtTrackEnd ? 'Al terminar la canción' : formatTime(sleepRemainingMs / 1000)}
+              {sleepAtTrackEnd ? 'When the song ends' : formatTime(sleepRemainingMs / 1000)}
             </span>
           )}
         </h4>
         <div className="sleep-options">
           {SLEEP_TIMER_MINUTES.map((minutes) => (
-            <AtomoBoton
+            <Button
               key={minutes}
-              texto={`${minutes} min`}
-              tipo="secundario"
+              text={`${minutes} min`}
+              variant="secondary"
               onClick={() => startSleepTimer(minutes)}
             />
           ))}
-          <AtomoBoton texto="Fin de la canción" tipo="secundario" onClick={sleepAtEndOfTrack} />
+          <Button text="End of song" variant="secondary" onClick={sleepAtEndOfTrack} />
         </div>
         {isSleepTimerActive && (
-          <AtomoBoton texto="Cancelar temporizador" icono="close" onClick={cancelSleepTimer} />
+          <Button text="Cancel timer" icon="close" onClick={cancelSleepTimer} />
         )}
-        <AtomoTexto texto="La música se pausará sola cuando se cumpla el tiempo." />
+        <Text text="Playback pauses when the timer runs out." />
       </section>
     </div>
   );

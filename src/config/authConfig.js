@@ -1,11 +1,11 @@
-// Cuenta de invitado: sus credenciales están fijas y no se pueden editar desde la interfaz.
-// (Son públicas por diseño: cualquiera que abra la web puede entrar como invitado.)
+// Guest account: the credentials are fixed and can't be edited from the UI.
+// They are public by design, since anyone who can open the app can sign in as guest.
 export const GUEST_CREDENTIALS = Object.freeze({ username: 'guess', password: 'defaultpass' });
 
 export const GUEST_PROFILE = Object.freeze({
   accountId: 'guess',
   username: GUEST_CREDENTIALS.username,
-  displayName: 'Invitado',
+  displayName: 'Guest',
   avatarId: 'guest',
   customImage: null,
   bio: '',
@@ -14,6 +14,6 @@ export const GUEST_PROFILE = Object.freeze({
   isGuest: true,
 });
 
-// Máximo de perfiles guardados en un mismo dispositivo (sin contar al invitado)
+// Maximum number of profiles saved on one device (guest excluded)
 export const MAX_PROFILES = 5;
 export const DEFAULT_AVATAR_ID = 'headphones';

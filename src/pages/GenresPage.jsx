@@ -1,19 +1,19 @@
-import AtomoTexto from '../Components/Atoms/generalText.jsx';
+import Text from '../Components/Atoms/generalText.jsx';
 import GenreCard from '../Components/Molecules/GenreCard.jsx';
 import CollectionBrowser from '../Components/Organisms/CollectionBrowser.jsx';
 import { useRemoteData } from '../hooks/useRemoteData.js';
 import { getGenres } from '../services/musicService.js';
 
 const SORT_OPTIONS = {
-  value: { label: 'Nombre', type: 'text', getValue: (genre) => genre.value },
-  songCount: { label: 'Canciones', type: 'number', getValue: (genre) => genre.songCount },
-  albumCount: { label: 'Álbumes', type: 'number', getValue: (genre) => genre.albumCount },
+  value: { label: 'Name', type: 'text', getValue: (genre) => genre.value },
+  songCount: { label: 'Songs', type: 'number', getValue: (genre) => genre.songCount },
+  albumCount: { label: 'Albums', type: 'number', getValue: (genre) => genre.albumCount },
   songsPerAlbum: {
-    label: 'Canciones por álbum',
+    label: 'Songs per album',
     type: 'number',
     getValue: (genre) => (genre.albumCount ? genre.songCount / genre.albumCount : 0),
   },
-  length: { label: 'Longitud del nombre', type: 'number', getValue: (genre) => genre.value?.length ?? 0 },
+  length: { label: 'Name length', type: 'number', getValue: (genre) => genre.value?.length ?? 0 },
 };
 const INITIAL_SORT = { key: 'songCount', direction: 'desc' };
 const getSearchText = (genre) => genre.value;
@@ -24,19 +24,19 @@ function GenresPage() {
   return (
     <section>
       <div className="page-title">
-        <AtomoTexto texto="Géneros" tipo="seccion" />
+        <Text text="Genres" variant="section" />
       </div>
       <CollectionBrowser
         items={genres ?? []}
         sortOptions={SORT_OPTIONS}
         initialSort={INITIAL_SORT}
         getSearchText={getSearchText}
-        searchPlaceholder="Filtrar por nombre"
+        searchPlaceholder="Filter by name"
         isLoading={isLoading}
         error={error}
-        emptyMessage="Tu biblioteca no tiene géneros todavía."
+        emptyMessage="Your library has no genres yet."
         renderItems={(visibleGenres) => (
-          <div className="grid-generos">
+          <div className="grid-genres">
             {visibleGenres.map((genre) => (
               <GenreCard key={genre.value} genre={genre} />
             ))}

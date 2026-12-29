@@ -41,7 +41,7 @@
   outline: none;
   background: transparent;
   color: var(--text);
-  font-size: max(16px, calc(15px * var(--text-scale))); /* 16px mínimo: evita el zoom automático en iPhone */
+  font-size: max(16px, calc(15px * var(--text-scale))); /* 16px minimum: prevents iOS Safari from zooming in on focus */
 }
 
 .text-field-input:disabled,

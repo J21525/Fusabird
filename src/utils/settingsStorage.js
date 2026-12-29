@@ -13,13 +13,13 @@ import {
   TEXT_SIZE_OPTIONS,
 } from '../config/settingsOptions.js';
 
-// La configuración se guarda POR CUENTA (ver accountStorage.js): cada usuario de Navidrome
-// tiene la suya en este dispositivo. Sin cuenta activa se usan los valores por defecto.
+// Settings are stored per account (see accountStorage.js), on this device.
+// Defaults are used without an active account.
 export const readStoredSettings = () => {
   const stored = readAccountJson(SETTINGS_KEY);
   if (!stored || typeof stored !== 'object') return { ...DEFAULT_SETTINGS };
-  // La configuración de la pantalla de reproducción es un objeto anidado: se mezcla por niveles
-  // para que una opción nueva aparezca con su valor por defecto en ajustes ya guardados.
+  // Now-playing settings are a nested object, merged level by level so new options
+  // get their default value in previously saved settings.
   return {
     ...DEFAULT_SETTINGS,
     ...stored,
@@ -40,11 +40,11 @@ export const saveSettings = (settings) => writeAccountJson(SETTINGS_KEY, setting
 
 const findOption = (options, value) => options.find((option) => option.value === value) ?? options[1] ?? options[0];
 
-/* ---------- Color ---------- */
+/* Color */
 
 const isHexColor = (value) => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
 
-// Luminosidad relativa (0 negro … 1 blanco) para elegir texto legible sobre un color
+// Relative luminance (0 black … 1 white), to pick legible text over a color
 const luminance = (hex) => {
   const [r, g, b] = [1, 3, 5].map((index) => {
     const channel = parseInt(hex.slice(index, index + 2), 16) / 255;
@@ -55,12 +55,12 @@ const luminance = (hex) => {
 
 const CUSTOM_PROPERTIES = ['--accent', '--accent-soft', '--on-accent', '--bg-app', '--bg-chrome', '--wallpaper-image'];
 
-// Traduce la configuración a atributos y variables CSS del <html>
+// Maps the settings to attributes and CSS variables on <html>
 export const applySettingsToDocument = (settings) => {
   const root = document.documentElement;
   CUSTOM_PROPERTIES.forEach((property) => root.style.removeProperty(property));
 
-  // Fondo propio: si es claro se usa la paleta clara, para que el texto siga legible
+  // Custom background: light ones use the light palette so text stays legible
   const customBg = isHexColor(settings.bgColor) ? settings.bgColor : null;
   if (customBg) {
     root.dataset.theme = luminance(customBg) > 0.45 ? 'light' : settings.theme === 'light' ? 'dark' : settings.theme;
@@ -86,21 +86,21 @@ export const applySettingsToDocument = (settings) => {
   root.style.setProperty('--card-min', `${cardSize.min}px`);
   root.style.setProperty('--card-width', `${cardSize.width}px`);
 
-  // Tipografías por zona
+  // Fonts by area
   const fontStack = (value) => (FONT_OPTIONS.find((font) => font.value === value) ?? FONT_OPTIONS[0]).stack;
   root.style.setProperty('--font-body', fontStack(settings.fontBody));
   root.style.setProperty('--font-heading', fontStack(settings.fontHeading));
   root.style.setProperty('--font-player', fontStack(settings.fontPlayer));
   root.style.setProperty('--font-lyrics', fontStack(settings.fontLyrics));
 
-  // Estilos (los reglas están en customization.css)
+  // Styles (the rules live in customization.css)
   root.dataset.playerStyle = settings.playerStyle;
   root.dataset.listStyle = settings.listStyle;
   root.dataset.motion = settings.motion;
   root.style.setProperty('--cover-radius', (COVER_SHAPE_OPTIONS.find((shape) => shape.value === settings.coverShape) ?? COVER_SHAPE_OPTIONS[1]).radius);
   root.style.setProperty('--radius-ui', (RADIUS_OPTIONS.find((option) => option.value === settings.radius) ?? RADIUS_OPTIONS[1]).radius);
 
-  // Fondo de pantalla: uno incluido (SVG) o una foto propia guardada en la base de datos interna
+  // Wallpaper: a built-in SVG or an uploaded photo from the local database
   let wallpaperCss = null;
   if (settings.wallpaper === 'custom') {
     const accountId = getActiveAccountId();

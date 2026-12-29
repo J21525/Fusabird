@@ -1,15 +1,15 @@
-import AtomoTexto from '../Atoms/generalText.jsx';
-import AtomoLazyImage from '../Atoms/generalLazyImage.jsx';
+import Text from '../Atoms/generalText.jsx';
+import LazyImage from '../Atoms/generalLazyImage.jsx';
 import '../Molecules/TopResultCard.css';
 
-// Tarjeta destacada de la búsqueda: portada, título, subtítulo y acciones (children)
+// Featured search result: cover, title, subtitle and actions (children)
 function TopResultCard({ cover, coverShape = 'square', title, subtitle, children }) {
   return (
     <section className="top-result">
-      <AtomoLazyImage className={`top-result-cover ${coverShape}`} src={cover} />
+      <LazyImage className={`top-result-cover ${coverShape}`} src={cover} />
       <div className="top-result-info">
-        <AtomoTexto texto={title} tipo="seccion" />
-        <AtomoTexto texto={subtitle} />
+        <Text text={title} variant="section" />
+        <Text text={subtitle} />
       </div>
       <div className="top-result-actions">{children}</div>
     </section>

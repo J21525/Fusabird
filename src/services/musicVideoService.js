@@ -2,14 +2,13 @@ import { MUSIC_VIDEOS_URL, VIDEO_EXTENSIONS } from '../config/musicVideos.js';
 import { dbDelete, dbGet, dbSet } from './appDb.js';
 import { buildVideoIndex, parseVideoPath } from '../utils/musicVideoMatching.js';
 
-// Catálogo de videos. La carpeta /MusicVideos se recorre (Artista → Álbum → archivos) leyendo el JSON de
-// "autoindex" de nginx (o del plugin de Vite): [{ name, type: 'file'|'directory', mtime, size }].
-// Solo se piden las carpetas, nunca los videos. El recorrido es MANUAL (botón "Sincronizar videos"): el resultado se
-// guarda en la base de datos interna y la app lo usa siempre, sin volver a recorrer nada por su cuenta.
+// Video catalog. /MusicVideos is walked (Artist → Album → files) by reading nginx's JSON "autoindex" (or the Vite
+// plugin's): [{ name, type: 'file'|'directory', mtime, size }]. Only folders are requested, never the videos.
+// The scan is manual ("Sync videos"); its result is kept in the local database and used from then on.
 
 const CATALOG_KEY = 'video-catalog';
 const WALK_CONCURRENCY = 6;
-const MAX_DEPTH = 3; // Artista / Álbum / (disco) / archivo
+const MAX_DEPTH = 3; // Artist / Album / (disc) / file
 
 const dirUrl = (segments) =>
   `${MUSIC_VIDEOS_URL}/${segments.map((segment) => encodeURIComponent(segment)).join('/')}${segments.length ? '/' : ''}`;
@@ -30,7 +29,7 @@ const isVideoFile = (name) => VIDEO_EXTENSIONS.includes(name.split('.').pop().to
 const LITE_PATTERN = /\.lite(\.[^./]+)$/i;
 const withoutExtension = (path) => path.join('/').replace(/\.[^./]+$/, '');
 
-// Recorre las carpetas con un máximo de 6 peticiones a la vez
+// Walks the folders with at most 6 concurrent requests
 const walkLibrary = async () => {
   const found = [];
   const queue = [[]];
@@ -38,7 +37,6 @@ const walkLibrary = async () => {
   const worker = async () => {
     while (queue.length > 0) {
       const segments = queue.shift();
-      // eslint-disable-next-line no-await-in-loop
       const items = await fetchDirectory(segments);
       items.forEach((item) => {
         if (item.type === 'directory') {
@@ -56,7 +54,7 @@ const walkLibrary = async () => {
 
   await Promise.all(Array.from({ length: WALK_CONCURRENCY }, worker));
 
-  // "Título.lite.mp4" es la versión ligera de "Título.mp4": no es un video aparte, se vincula al original
+  // "Title.lite.mp4" is the lite version of "Title.mp4": it is linked to the original, not listed separately
   const originals = new Map();
   const lites = [];
   found.forEach((entry) => {
@@ -75,12 +73,11 @@ const walkLibrary = async () => {
 
 let indexPromise = null;
 
-// Recorre la carpeta de videos y guarda el catálogo. SOLO se llama desde "Sincronizar videos" (Biblioteca → Estadísticas):
-// ya no hay búsqueda automática al abrir la app ni al agregar archivos.
+// Scans the video folder and stores the catalog. Only called from "Sync videos" (Statistics → Library).
 export const refreshVideoCatalog = async () => {
   const entries = await walkLibrary();
   dbSet(CATALOG_KEY, { fetchedAt: Date.now(), entries });
-  indexPromise = null; // el próximo índice se arma con el catálogo nuevo
+  indexPromise = null; // rebuild the index from the new catalog next time
   return entries;
 };
 
@@ -89,13 +86,13 @@ export const getCatalogInfo = () => {
   return { fetchedAt: cached?.fetchedAt ?? null, count: cached?.entries?.length ?? 0 };
 };
 
-// Índice de búsqueda (una sola vez por sesión), armado con el catálogo guardado. Sin catálogo el índice está vacío.
+// Search index, built once per session from the stored catalog. Empty when there is no catalog.
 export const getVideoIndex = () => {
   if (!indexPromise) indexPromise = Promise.resolve(buildVideoIndex(dbGet(CATALOG_KEY)?.entries ?? []));
   return indexPromise;
 };
 
-/* ---------- Ajuste manual de sincronía (por archivo, en este dispositivo) ---------- */
+/* Manual sync adjustment (per file, on this device) */
 
 const OFFSETS_KEY = 'video-offsets';
 

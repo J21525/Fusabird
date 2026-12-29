@@ -1,8 +1,8 @@
-import AtomoIcono from '../Atoms/generalIcon.jsx';
+import Icon from '../Atoms/generalIcon.jsx';
 import '../Molecules/ColorPicker.css';
 
-// Selector de color: "el de la paleta" + colores sugeridos + uno libre (selector del navegador)
-function ColorPicker({ value, presets, onChange, themeLabel = 'Paleta' }) {
+// Color picker: palette default, presets, or any color through the browser's picker
+function ColorPicker({ value, presets, onChange, themeLabel = 'Palette' }) {
   const isCustom = value !== 'theme' && !presets.includes(value);
 
   return (
@@ -16,7 +16,7 @@ function ColorPicker({ value, presets, onChange, themeLabel = 'Paleta' }) {
         className={`color-swatch color-swatch-theme${value === 'theme' ? ' is-selected' : ''}`}
         onClick={() => onChange('theme')}
       >
-        <AtomoIcono nombre="refresh" tamano={16} />
+        <Icon name="refresh" size={16} />
       </button>
 
       {presets.map((color) => (
@@ -33,12 +33,12 @@ function ColorPicker({ value, presets, onChange, themeLabel = 'Paleta' }) {
         />
       ))}
 
-      <label className={`color-swatch color-swatch-custom${isCustom ? ' is-selected' : ''}`} title="Elegir otro color">
+      <label className={`color-swatch color-swatch-custom${isCustom ? ' is-selected' : ''}`} title="Pick another color">
         <input
           type="color"
           value={isCustom ? value : '#3b82f6'}
           onChange={(event) => onChange(event.target.value)}
-          aria-label="Elegir otro color"
+          aria-label="Pick another color"
         />
       </label>
     </div>

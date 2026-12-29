@@ -4,16 +4,16 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const GIVE_UP_AFTER_MS = 12_000;
 const TICK_MS = 120;
 
-// Mantiene un <video> sin sonido sincronizado con el <audio> de la canción. El AUDIO manda:
-//   segundoDelVideo = offset + segundoDelAudio × rate
-// - diferencia grande (> 0,3 s, por ejemplo al saltar en la canción): se salta directamente
-// - diferencia pequeña: se acelera o frena el video un poco, sin saltos visibles
-// - video más corto que el audio: se repite (loop) o se queda en el último fotograma
-// - offset negativo: el video espera en su primer fotograma hasta que le toca empezar
-// Esperas opcionales para conexiones lentas:
-// - audioWaitsVideo: el audio se pausa mientras el video carga (máximo 12 s; si no llega, sigue sin esperar)
-// - videoWaitsAudio: el video se detiene mientras el audio carga
-// Se revisa unas 8 veces por segundo (no en cada fotograma): el navegador dibuja el video por su cuenta.
+// Keeps a muted <video> in sync with the song's <audio>. The audio is the master clock:
+//   videoTime = offset + audioTime × rate
+// - large drift (> 0.3 s, e.g. after seeking): seek straight to the target
+// - small drift: nudge the playback rate, with no visible jumps
+// - video shorter than the audio: loop it, or hold the last frame
+// - negative offset: hold the first frame until the video is due to start
+// Optional waits for slow connections:
+// - audioWaitsVideo: pause the audio while the video loads (12 s at most, then carry on without it)
+// - videoWaitsAudio: hold the video while the audio loads
+// Checked about 8 times per second rather than on every frame; the browser renders the video on its own.
 export const useVideoSync = (
   videoRef,
   { enabled, getAudio, offset, rate, loop, audioWaitsVideo, videoWaitsAudio, onHoldChange },
@@ -43,7 +43,7 @@ export const useVideoSync = (
       const audio = getAudio();
       if (!audio) return;
 
-      // 1) Espera del audio por el video
+      // 1) Audio waiting for the video
       const videoReady = video.readyState >= 3;
       if (audioWaitsVideo && !gaveUp) {
         if (!videoReady && !audio.paused && !heldAudio) {
@@ -58,7 +58,7 @@ export const useVideoSync = (
         }
       }
 
-      // 2) Sincronía
+      // 2) Sync
       if (video.readyState < 1) return;
       const raw = offset + audio.currentTime * rate;
       const length = video.duration;
@@ -79,8 +79,8 @@ export const useVideoSync = (
       const shouldPlay = !audio.paused && !finished && !notStarted && !audioStalled;
       const drift = video.currentTime - target;
 
-      // Saltar es costoso (el navegador pide otro trozo del archivo). Si el video aún está cargando o ya está saltando,
-      // se espera más antes de volver a saltar: así no se reinicia la carga una y otra vez y el video puede arrancar.
+      // Seeking is expensive (the browser requests another chunk of the file). If the video is still loading or already
+      // seeking, wait longer before seeking again; otherwise loading keeps restarting and the video never gets going.
       const videoBusy = video.seeking || video.readyState < 3;
       const now = Date.now();
       const needsSeek = Math.abs(drift) > 0.3 || ((finished || notStarted) && Math.abs(drift) > 0.1);
@@ -102,7 +102,7 @@ export const useVideoSync = (
     tick();
     return () => {
       clearInterval(timer);
-      releaseAudio(); // si el video desaparece, el audio no se queda esperando
+      releaseAudio(); // if the video goes away, don't leave the audio waiting
     };
   }, [videoRef, enabled, getAudio, offset, rate, loop, audioWaitsVideo, videoWaitsAudio, onHoldChange]);
 };

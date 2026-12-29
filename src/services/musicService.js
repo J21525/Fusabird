@@ -1,7 +1,7 @@
 import { navidromeClient } from './navidromeClient';
 import { nativeClient } from './navidromeNativeClient';
 
-// Navidrome siempre responde con un envoltorio "subsonic-response"
+// Every Navidrome response is wrapped in "subsonic-response"
 const unwrap = (data) => {
   const response = data['subsonic-response'];
   if (response.status !== 'ok') {
@@ -10,7 +10,7 @@ const unwrap = (data) => {
   return response;
 };
 
-/* ---------- Álbumes ---------- */
+/* Albums */
 
 export const getAlbumList = async (type = 'recent', size = 12, offset = 0, extraParams = {}) => {
   const { data } = await navidromeClient.get('/getAlbumList2', {
@@ -21,7 +21,7 @@ export const getAlbumList = async (type = 'recent', size = 12, offset = 0, extra
 
 export const getAlbumDetails = async (albumId) => {
   const { data } = await navidromeClient.get('/getAlbum', { params: { id: albumId } });
-  return unwrap(data).album; // incluye album.song[]
+  return unwrap(data).album; // includes album.song[]
 };
 
 export const getAlbumTracks = async (albumId) => {
@@ -29,7 +29,7 @@ export const getAlbumTracks = async (albumId) => {
   return album?.song ?? [];
 };
 
-/* ---------- Artistas ---------- */
+/* Artists */
 
 export const getArtists = async () => {
   const { data } = await navidromeClient.get('/getArtists');
@@ -39,7 +39,7 @@ export const getArtists = async () => {
 
 export const getArtistDetails = async (artistId) => {
   const { data } = await navidromeClient.get('/getArtist', { params: { id: artistId } });
-  return unwrap(data).artist; // incluye artist.album[]
+  return unwrap(data).artist; // includes artist.album[]
 };
 
 export const getArtistInfo = async (artistId) => {
@@ -47,13 +47,13 @@ export const getArtistInfo = async (artistId) => {
   return unwrap(data).artistInfo2 ?? {};
 };
 
-// Todo lo que necesita la página de un artista, en paralelo
+// Everything the artist page needs, in parallel
 export const getArtistPage = async (artistId) => {
   const artist = await getArtistDetails(artistId);
   const albums = artist?.album ?? [];
 
   const [info, albumsWithSongs] = await Promise.all([
-    getArtistInfo(artistId).catch(() => ({})), // la info extra es opcional
+    getArtistInfo(artistId).catch(() => ({})), // extra info is optional
     Promise.all(albums.map((album) => getAlbumDetails(album.id).catch(() => null))),
   ]);
 
@@ -61,15 +61,15 @@ export const getArtistPage = async (artistId) => {
   return { artist, info, songs };
 };
 
-/* ---------- Canciones ---------- */
+/* Songs */
 
-// extraParams admite { genre, fromYear, toYear }: Navidrome filtra las canciones al azar por ellos
+// extraParams accepts { genre, fromYear, toYear }, which Navidrome uses to filter the random songs
 export const getRandomSongs = async (size = 12, extraParams = {}) => {
   const { data } = await navidromeClient.get('/getRandomSongs', { params: { size, ...extraParams } });
   return unwrap(data).randomSongs?.song ?? [];
 };
 
-// Top: canciones ordenadas por reproducciones (API nativa)
+// Songs by play count (native API)
 export const getTopSongs = async (size = 20) => {
   const { data } = await nativeClient.get('/api/song', {
     params: { _start: 0, _end: size, _sort: 'playCount', _order: 'DESC' },
@@ -77,7 +77,7 @@ export const getTopSongs = async (size = 20) => {
   return data.filter((song) => song.playCount > 0);
 };
 
-// Todas las pistas, paginadas y ordenadas por título (API nativa)
+// All tracks, paginated and sorted by title (native API)
 export const getAllSongs = async (offset = 0, size = 60) => {
   const { data } = await nativeClient.get('/api/song', {
     params: { _start: offset, _end: offset + size, _sort: 'title', _order: 'ASC' },
@@ -85,7 +85,7 @@ export const getAllSongs = async (offset = 0, size = 60) => {
   return data;
 };
 
-// Solo canciones (para buscar covers, remixes, versiones en vivo...)
+// Songs only (used to look up covers, remixes, live versions...)
 export const searchSongs = async (query, count = 60) => {
   const { data } = await navidromeClient.get('/search3', {
     params: { query, songCount: count, albumCount: 0, artistCount: 0 },
@@ -93,7 +93,7 @@ export const searchSongs = async (query, count = 60) => {
   return unwrap(data).searchResult3?.song ?? [];
 };
 
-// Canciones escuchadas más recientemente por ESTE usuario (API nativa, ordenadas por la fecha de última escucha)
+// This user's most recently played songs (native API, sorted by last play date)
 export const getRecentlyPlayedSongs = async (size = 60) => {
   const { data } = await nativeClient.get('/api/song', {
     params: { _start: 0, _end: size, _sort: 'playDate', _order: 'DESC' },
@@ -101,15 +101,15 @@ export const getRecentlyPlayedSongs = async (size = 60) => {
   return data.filter((song) => song.playCount > 0 && song.playDate && !song.playDate.startsWith('0001'));
 };
 
-// Canciones parecidas a una dada (Navidrome las busca con sus agentes, por ejemplo Last.fm).
-// Puede devolver una lista vacía si el servidor no tiene esa información.
+// Songs similar to a given one (Navidrome resolves them through its agents, such as Last.fm).
+// May be empty if the server doesn't have that information.
 export const getSimilarSongs = async (songId, count = 30) => {
   const { data } = await navidromeClient.get('/getSimilarSongs2', { params: { id: songId, count } });
   return unwrap(data).similarSongs2?.song ?? [];
 };
 
-// Todos los datos de una pista. La API nativa devuelve el registro completo (ruta, formato,
-// ReplayGain, etiquetas...); si falla, usamos la API Subsonic, que trae menos campos.
+// Full track record. The native API returns everything (path, format, ReplayGain, tags...);
+// if it fails, fall back to the Subsonic API, which has fewer fields.
 export const getSongDetails = async (songId) => {
   try {
     const { data } = await nativeClient.get(`/api/song/${songId}`);
@@ -133,7 +133,7 @@ export const unstarSong = async (songId) => {
   await navidromeClient.get('/unstar', { params: { id: songId } });
 };
 
-// Avisa a Navidrome que una canción se escuchó (sube su contador)
+// Tells Navidrome a song was played (bumps its play count)
 export const scrobbleSong = async (songId) => {
   try {
     await navidromeClient.get('/scrobble', { params: { id: songId, submission: true } });
@@ -142,7 +142,7 @@ export const scrobbleSong = async (songId) => {
   }
 };
 
-/* ---------- Géneros ---------- */
+/* Genres */
 
 export const getGenres = async () => {
   const { data } = await navidromeClient.get('/getGenres');
@@ -157,7 +157,7 @@ export const getSongsByGenre = async (genre, count = 500) => {
   return unwrap(data).songsByGenre?.song ?? [];
 };
 
-/* ---------- Listas de reproducción ---------- */
+/* Playlists */
 
 export const getPlaylists = async () => {
   const { data } = await navidromeClient.get('/getPlaylists');
@@ -166,7 +166,7 @@ export const getPlaylists = async () => {
 
 export const getPlaylistDetails = async (playlistId) => {
   const { data } = await navidromeClient.get('/getPlaylist', { params: { id: playlistId } });
-  return unwrap(data).playlist; // incluye playlist.entry[]
+  return unwrap(data).playlist; // includes playlist.entry[]
 };
 
 export const getPlaylistTracks = async (playlistId) => {
@@ -174,7 +174,7 @@ export const getPlaylistTracks = async (playlistId) => {
   return playlist?.entry ?? [];
 };
 
-// Crea una lista (con una canción inicial opcional) y devuelve la lista creada
+// Creates a playlist, optionally with a first song, and returns it
 export const createPlaylist = async (name, songId) => {
   const params = { name };
   if (songId) params.songId = songId;
@@ -198,7 +198,7 @@ export const removeSongFromPlaylist = async (playlistId, songIndex) => {
   });
 };
 
-/* ---------- Búsqueda ---------- */
+/* Search */
 
 export const searchLibrary = async (query) => {
   const text = (query ?? '').trim();
@@ -218,14 +218,14 @@ export const searchLibrary = async (query) => {
     songs: result.song ?? [],
     albums: result.album ?? [],
     artists: result.artist ?? [],
-    // search3 no incluye listas de reproducción: las filtramos por nombre
+    // search3 doesn't cover playlists, so filter them by name
     playlists: playlists.filter((playlist) => playlist.name?.toLowerCase().includes(lowerText)),
   };
 };
 
-/* ---------- Letras ---------- */
+/* Lyrics */
 
-// Prefiere la letra sincronizada si existe
+// Prefer synced lyrics when available
 export const getLyrics = async (songId) => {
   const { data } = await navidromeClient.get('/getLyricsBySongId', { params: { id: songId } });
   const options = unwrap(data).lyricsList?.structuredLyrics ?? [];

@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
-import AtomoBoton from '../Atoms/generalbutton.jsx';
+import Button from '../Atoms/generalbutton.jsx';
 import { WALLPAPERS, wallpaperToCss } from '../../config/wallpapers.js';
 import { deleteImage, getImageUrl, saveImage } from '../../services/appDb.js';
 import { imageFileToBlob } from '../../utils/profileStorage.js';
 import '../Molecules/WallpaperPicker.css';
 
-// Elige el fondo de pantalla: ninguno, uno de los dibujos incluidos o una foto propia (guardada solo en este dispositivo)
+// Wallpaper picker: none, a built-in drawing, or an uploaded photo (kept on this device only)
 function WallpaperPicker({ accountId, value, onChange }) {
   const fileInputRef = useRef(null);
   const [error, setError] = useState('');
@@ -18,7 +18,7 @@ function WallpaperPicker({ accountId, value, onChange }) {
     try {
       await saveImage(`wallpaper:${accountId}`, await imageFileToBlob(file, 1920));
       setError('');
-      onChange('custom'); // el contador de revisión lo sube quien llama
+      onChange('custom'); // the caller bumps the revision counter
     } catch (caught) {
       setError(caught.message);
     }
@@ -31,7 +31,7 @@ function WallpaperPicker({ accountId, value, onChange }) {
 
   return (
     <div className="wallpaper-picker">
-      <div className="wallpaper-grid" role="radiogroup" aria-label="Fondo de pantalla">
+      <div className="wallpaper-grid" role="radiogroup" aria-label="Wallpaper">
         <button
           type="button"
           role="radio"
@@ -39,7 +39,7 @@ function WallpaperPicker({ accountId, value, onChange }) {
           className={`wallpaper-option wallpaper-none${value === 'none' ? ' is-selected' : ''}`}
           onClick={() => onChange('none')}
         >
-          Ninguno
+          None
         </button>
         {WALLPAPERS.map((wallpaper) => (
           <button
@@ -59,8 +59,8 @@ function WallpaperPicker({ accountId, value, onChange }) {
             type="button"
             role="radio"
             aria-checked={value === 'custom'}
-            aria-label="Mi foto"
-            title="Mi foto"
+            aria-label="My photo"
+            title="My photo"
             className={`wallpaper-option${value === 'custom' ? ' is-selected' : ''}`}
             style={{ backgroundImage: `url("${customUrl}")` }}
             onClick={() => onChange('custom')}
@@ -68,8 +68,8 @@ function WallpaperPicker({ accountId, value, onChange }) {
         )}
       </div>
       <div className="wallpaper-actions">
-        <AtomoBoton texto={customUrl ? 'Cambiar mi foto' : 'Usar mi propia foto'} onClick={() => fileInputRef.current?.click()} />
-        {customUrl && <AtomoBoton texto="Quitar mi foto" onClick={removeCustom} />}
+        <Button text={customUrl ? 'Change my photo' : 'Use my own photo'} onClick={() => fileInputRef.current?.click()} />
+        {customUrl && <Button text="Remove my photo" onClick={removeCustom} />}
         <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={handleFile} />
       </div>
       {error && (

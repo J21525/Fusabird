@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import AtomoTexto from '../Atoms/generalText.jsx';
-import AtomoBoton from '../Atoms/generalbutton.jsx';
-import AtomoIconButton from '../Atoms/generalIconButton.jsx';
+import Text from '../Atoms/generalText.jsx';
+import Button from '../Atoms/generalbutton.jsx';
+import IconButton from '../Atoms/generalIconButton.jsx';
 import ProfileFields from '../Molecules/ProfileFields.jsx';
 import { validateDisplayName } from '../../utils/credentialRules.js';
 import { hasVault } from '../../utils/vault.js';
 import '../Organisms/LoginForm.css';
 
-// Edita el nombre y la imagen de un perfil guardado, o lo olvida (borra sus datos locales).
-// Los cambios solo existen en este dispositivo: nunca se envían a Navidrome.
+// Renames a saved profile, changes its picture, or forgets it (removing its local data).
+// Everything stays on this device; nothing is sent to Navidrome.
 function ProfileEditor({ profile, onSave, onForget, onRemoveVault, onBack }) {
   const [look, setLook] = useState({
     displayName: profile.displayName,
@@ -28,11 +28,11 @@ function ProfileEditor({ profile, onSave, onForget, onRemoveVault, onBack }) {
   return (
     <div className="login-form">
       <div className="login-form-header">
-        <AtomoIconButton icono="chevron-left" etiqueta="Volver a los perfiles" onClick={onBack} />
-        <AtomoTexto texto="Editar perfil" tipo="seccion" />
+        <IconButton icon="chevron-left" label="Back to profiles" onClick={onBack} />
+        <Text text="Edit profile" variant="section" />
       </div>
 
-      <AtomoTexto texto={`Cuenta de Navidrome: ${profile.username}`} />
+      <Text text={`Navidrome account: ${profile.username}`} />
 
       <ProfileFields
         displayName={look.displayName}
@@ -42,20 +42,20 @@ function ProfileEditor({ profile, onSave, onForget, onRemoveVault, onBack }) {
         onChange={(changes) => setLook((current) => ({ ...current, ...changes }))}
       />
 
-      <AtomoBoton tipo="primario" texto="Guardar cambios" icono="check" onClick={handleSave} />
+      <Button variant="primary" text="Save changes" icon="check" onClick={handleSave} />
 
       {hasVault(profile.accountId) && (
-        <AtomoBoton tipo="secundario" texto="Quitar clave de acceso rápido" icono="lock" onClick={onRemoveVault} />
+        <Button variant="secondary" text="Remove quick-access passcode" icon="lock" onClick={onRemoveVault} />
       )}
 
       {isConfirmingForget ? (
         <>
-          <AtomoTexto texto="Se borrará este perfil y su configuración de este dispositivo. Tu cuenta de Navidrome no se toca." />
-          <AtomoBoton tipo="secundario" texto="Sí, olvidar perfil" icono="trash" onClick={onForget} />
-          <AtomoBoton tipo="secundario" texto="Cancelar" onClick={() => setIsConfirmingForget(false)} />
+          <Text text="This profile and its settings will be removed from this device. Your Navidrome account is not affected." />
+          <Button variant="secondary" text="Yes, forget profile" icon="trash" onClick={onForget} />
+          <Button variant="secondary" text="Cancel" onClick={() => setIsConfirmingForget(false)} />
         </>
       ) : (
-        <AtomoBoton tipo="secundario" texto="Olvidar este perfil" icono="trash" onClick={() => setIsConfirmingForget(true)} />
+        <Button variant="secondary" text="Forget this profile" icon="trash" onClick={() => setIsConfirmingForget(true)} />
       )}
     </div>
   );

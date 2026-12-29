@@ -1,15 +1,15 @@
-// Transcodificación: el servidor convierte el audio a un formato/calidad más ligeros antes de enviarlo.
-// Se puede activar solo para ciertos tipos de archivo (por ejemplo, FLAC y WAV pesan mucho; MP3 no hace falta).
+// Transcoding: the server converts audio to a lighter format before sending it.
+// It can be limited to certain file types (FLAC and WAV are heavy, for instance; MP3 rarely needs it).
 
-// "suffixes" son las extensiones que Navidrome reporta para cada pista
+// "suffixes" are the extensions Navidrome reports for each track
 export const TRANSCODE_FILE_TYPES = [
-  { id: 'flac', label: 'FLAC', note: 'Sin pérdida', suffixes: ['flac'] },
-  { id: 'wav', label: 'WAV / AIFF', note: 'Sin comprimir', suffixes: ['wav', 'aiff', 'aif'] },
-  { id: 'alac', label: 'ALAC / M4A', note: 'Apple sin pérdida o AAC', suffixes: ['m4a', 'alac'] },
+  { id: 'flac', label: 'FLAC', note: 'Lossless', suffixes: ['flac'] },
+  { id: 'wav', label: 'WAV / AIFF', note: 'Uncompressed', suffixes: ['wav', 'aiff', 'aif'] },
+  { id: 'alac', label: 'ALAC / M4A', note: 'Apple Lossless or AAC', suffixes: ['m4a', 'alac'] },
   { id: 'ogg', label: 'OGG / Opus', note: '', suffixes: ['ogg', 'opus', 'oga'] },
-  { id: 'mp3', label: 'MP3', note: 'Ya es ligero', suffixes: ['mp3'] },
+  { id: 'mp3', label: 'MP3', note: 'Already lightweight', suffixes: ['mp3'] },
   { id: 'aac', label: 'AAC / WMA', note: '', suffixes: ['aac', 'wma'] },
-  { id: 'other', label: 'Otros formatos', note: 'APE, WV, DSD...', suffixes: [] },
+  { id: 'other', label: 'Other formats', note: 'APE, WV, DSD...', suffixes: [] },
 ];
 
 export const TRANSCODE_FORMATS = [
@@ -30,9 +30,9 @@ export const DEFAULT_TRANSCODING = {
   enabled: false,
   format: 'mp3',
   maxBitRate: 192,
-  // Por defecto, solo los formatos pesados quedan marcados (cuando se activa la transcodificación)
+  // Only the heavy formats are selected by default
   types: { flac: true, wav: true, alac: true, ogg: false, mp3: false, aac: false, other: true },
-  respectDataSaver: true, // si el navegador pide ahorrar datos, se transcodifica todo
+  respectDataSaver: true, // transcode everything when the browser asks to save data
 };
 
 export const getFileTypeId = (suffix) => {
@@ -40,7 +40,7 @@ export const getFileTypeId = (suffix) => {
   return TRANSCODE_FILE_TYPES.find((type) => type.suffixes.includes(lower))?.id ?? 'other';
 };
 
-// ¿Hay que transcodificar esta pista? Devuelve null (se envía el archivo original) o { format, maxBitRate }
+// Returns null (send the original file) or { format, maxBitRate }
 export const getTranscodeRule = (transcoding, suffix) => {
   if (!transcoding?.enabled) return null;
   const saveData = transcoding.respectDataSaver && typeof navigator !== 'undefined' && navigator.connection?.saveData;

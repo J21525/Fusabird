@@ -1,4 +1,4 @@
-import AtomoTexto from '../Components/Atoms/generalText.jsx';
+import Text from '../Components/Atoms/generalText.jsx';
 import DetailHeader from '../Components/Molecules/DetailHeader.jsx';
 import PlaybackActions from '../Components/Molecules/PlaybackActions.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
@@ -15,22 +15,22 @@ function FavoritesPage() {
   return (
     <section>
       <DetailHeader
-        label="Biblioteca"
-        title="Canciones favoritas"
-        meta={<AtomoTexto texto={`${songs.length} canciones`} />}
+        label="Library"
+        title="Favorite songs"
+        meta={<Text text={`${songs.length} songs`} />}
       >
         <PlaybackActions tracks={toTracks(songs)} />
       </DetailHeader>
 
-      {isLoading && <EmptyState message="Cargando favoritos..." />}
-      {error && <EmptyState message="No se pudieron cargar tus favoritos." />}
+      {isLoading && <EmptyState message="Loading favorites..." />}
+      {error && <EmptyState message="Your favorites couldn't be loaded." />}
       {!isLoading && !error && (
         <TrackList
           songs={songs}
           lead="cover"
           showAlbum
           showPlays
-          emptyMessage="Todavía no tienes favoritas. Pulsa el corazón en cualquier canción para guardarla aquí."
+          emptyMessage="You have no favorites yet. Press the heart on any song to save it here."
           {...listPropsFor(songs)}
         />
       )}

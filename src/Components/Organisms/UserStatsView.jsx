@@ -1,4 +1,4 @@
-import AtomoTexto from '../Atoms/generalText.jsx';
+import Text from '../Atoms/generalText.jsx';
 import StatCard from '../Molecules/StatCard.jsx';
 import BarList from '../Molecules/BarList.jsx';
 import RankedList from '../Molecules/RankedList.jsx';
@@ -10,45 +10,45 @@ import { decadeLabel } from '../../config/mixCatalog.js';
 import { formatDuration } from '../../utils/statsAggregation.js';
 import '../Organisms/StatsView.css';
 
-const number = (value) => value.toLocaleString('es');
+const number = (value) => value.toLocaleString('en');
 
-// Estadísticas de la cuenta actual: lo que Navidrome ha contado para este usuario
+// Statistics for the current account, as counted by Navidrome
 function UserStatsView() {
   const { data: stats, isLoading, error } = useRemoteData(loadUserStats, null);
 
   if (isLoading) return <StatsSkeleton />;
-  if (error || !stats) return <AtomoTexto texto="No se pudieron cargar tus estadísticas." />;
+  if (error || !stats) return <Text text="Your statistics couldn't be loaded." />;
   if (stats.totalPlays === 0) {
-    return <AtomoTexto texto="Todavía no hay reproducciones en tu cuenta. Escucha algo y vuelve a mirar." />;
+    return <Text text="There are no plays on your account yet. Listen to something and check back." />;
   }
 
   return (
     <div className="stats-view">
       <div className="stats-grid">
-        <StatCard label="Reproducciones" value={number(stats.totalPlays)} />
-        <StatCard label="Tiempo escuchado" value={formatDuration(stats.minutes)} hint="Estimado: reproducciones × duración" />
-        <StatCard label="Canciones distintas" value={number(stats.uniqueSongs)} />
-        <StatCard label="Artistas distintos" value={number(stats.uniqueArtists)} />
-        <StatCard label="Favoritas" value={number(stats.starredCount)} />
-        <StatCard label="Listas de reproducción" value={number(stats.playlistCount)} />
+        <StatCard label="Plays" value={number(stats.totalPlays)} />
+        <StatCard label="Listening time" value={formatDuration(stats.minutes)} hint="Estimated: plays × duration" />
+        <StatCard label="Unique songs" value={number(stats.uniqueSongs)} />
+        <StatCard label="Unique artists" value={number(stats.uniqueArtists)} />
+        <StatCard label="Favorites" value={number(stats.starredCount)} />
+        <StatCard label="Playlists" value={number(stats.playlistCount)} />
       </div>
 
       <div className="stats-columns">
         <section className="stats-panel">
-          <AtomoTexto texto="Canciones más escuchadas" tipo="cancion" />
+          <Text text="Most played songs" variant="song" />
           <RankedList
             items={stats.topSongs.map((song) => ({
               key: song.id,
               title: song.title,
               subtitle: song.artist,
               cover: getCoverArtUrl(`al-${song.albumId}`, 100),
-              valueLabel: `${number(song.plays)} veces`,
+              valueLabel: `${number(song.plays)} plays`,
             }))}
           />
         </section>
 
         <section className="stats-panel">
-          <AtomoTexto texto="Artistas más escuchados" tipo="cancion" />
+          <Text text="Most played artists" variant="song" />
           <RankedList
             items={stats.topArtists.map((artist) => ({
               key: artist.id ?? artist.name,
@@ -56,13 +56,13 @@ function UserStatsView() {
               cover: artist.id ? getCoverArtUrl(`ar-${artist.id}`, 100) : '',
               to: artist.id ? `/artist/${artist.id}` : undefined,
               round: true,
-              valueLabel: `${number(artist.plays)} veces`,
+              valueLabel: `${number(artist.plays)} plays`,
             }))}
           />
         </section>
 
         <section className="stats-panel">
-          <AtomoTexto texto="Álbumes más escuchados" tipo="cancion" />
+          <Text text="Most played albums" variant="song" />
           <RankedList
             items={stats.topAlbums.map((album) => ({
               key: album.id,
@@ -70,13 +70,13 @@ function UserStatsView() {
               subtitle: album.artist,
               cover: getCoverArtUrl(`al-${album.id}`, 100),
               to: `/album/${album.id}`,
-              valueLabel: `${number(album.plays)} veces`,
+              valueLabel: `${number(album.plays)} plays`,
             }))}
           />
         </section>
 
         <section className="stats-panel">
-          <AtomoTexto texto="Géneros que más escuchas" tipo="cancion" />
+          <Text text="Your top genres" variant="song" />
           <BarList
             items={stats.topGenres.map((genre) => ({
               key: genre.name,
@@ -89,7 +89,7 @@ function UserStatsView() {
         </section>
 
         <section className="stats-panel">
-          <AtomoTexto texto="Épocas que más escuchas" tipo="cancion" />
+          <Text text="Your top eras" variant="song" />
           <BarList
             items={stats.topDecades.map((entry) => ({
               key: entry.decade,
@@ -101,9 +101,9 @@ function UserStatsView() {
       </div>
 
       <p className="stats-note">
-        Los datos salen del contador de Navidrome para tu cuenta. Esta web además anota cada reproducción
-        desde que la usas con estas estadísticas ({number(stats.trackedPlays)} anotadas en este dispositivo),
-        y eso permite crear el Wrapped por fechas.
+        These figures come from Navidrome's play counts for your account. This app also logs every play
+        since you started using it ({number(stats.trackedPlays)} logged on this device),
+        which is what makes a Wrapped by date possible.
       </p>
     </div>
   );

@@ -14,14 +14,14 @@
   border-radius: 0;
 }
 
-/* Capa invisible: tocar el video abre la pantalla completa (los botones quedan por encima) */
+/* Transparent hit area: tapping the video opens the full screen (buttons sit above it) */
 .mini-video-hit {
   position: absolute;
   inset: 0;
   border: none;
   background: transparent;
   cursor: grab;
-  touch-action: none; /* en pantallas táctiles, arrastrar mueve el mini video en lugar de desplazar la página */
+  touch-action: none; /* On touch screens, dragging moves the mini player instead of scrolling the page */
 }
 
 .mini-video-hit:active {

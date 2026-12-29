@@ -1,4 +1,4 @@
-// Devuelve una copia mezclada (algoritmo Fisher-Yates)
+// Returns a shuffled copy (Fisher-Yates)
 export const shuffleArray = (items) => {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i -= 1) {

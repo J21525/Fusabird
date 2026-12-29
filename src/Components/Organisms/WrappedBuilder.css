@@ -6,8 +6,8 @@
   max-width: 720px;
 }
 
-.wrapped-builder .titulo-seccion,
-.wrapped-builder .texto-secundario {
+.wrapped-builder .title-section,
+.wrapped-builder .text-secondary {
   margin: 0;
   white-space: normal;
 }

@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import '../Molecules/BarList.css';
 
-// Barras horizontales comparables: la más larga es la de mayor valor.
+// Horizontal bars scaled against the highest value.
 // items: [{ key, label, value, valueLabel?, to? }]
-function BarList({ items, emptyText = 'Sin datos todavía.' }) {
+function BarList({ items, emptyText = 'No data yet.' }) {
   if (items.length === 0) return <p className="bar-list-empty">{emptyText}</p>;
   const max = Math.max(...items.map((item) => item.value), 1);
 
@@ -19,7 +19,7 @@ function BarList({ items, emptyText = 'Sin datos todavía.' }) {
             ) : (
               <span className="bar-list-label">{item.label}</span>
             )}
-            <span className="bar-list-value">{item.valueLabel ?? item.value.toLocaleString('es')}</span>
+            <span className="bar-list-value">{item.valueLabel ?? item.value.toLocaleString('en')}</span>
           </div>
           <div className="bar-list-track">
             <div className="bar-list-fill" style={{ width: `${Math.max(2, (item.value / max) * 100)}%` }} />

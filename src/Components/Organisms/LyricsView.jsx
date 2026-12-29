@@ -1,13 +1,12 @@
 import { useEffect, useRef } from 'react';
-import AtomoTexto from '../Atoms/generalText.jsx';
+import Text from '../Atoms/generalText.jsx';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { getLyrics } from '../../services/musicService';
 import { scrollElementInContainer } from '../../utils/scrollToElement.js';
 import '../Organisms/LyricsView.css';
 
-// Letra de la canción. Si es sincronizada: resalta la línea actual, la mantiene centrada
-// y al hacer clic en una línea la pista salta a ese momento (onSeek recibe segundos).
-// variant: 'panel' (panel lateral) | 'screen' (pantalla de reproducción: letra grande y centrada)
+// Lyrics. Synced lyrics highlight and center the current line; clicking a line seeks to it (onSeek takes seconds).
+// variant: 'panel' (side panel) | 'screen' (now-playing screen, large and centered)
 function LyricsView({ trackId, currentTime, onSeek, variant = 'panel' }) {
   const { data: lyrics, isLoading } = useRemoteData(getLyrics, trackId);
   const scrollRef = useRef(null);
@@ -22,10 +21,10 @@ function LyricsView({ trackId, currentTime, onSeek, variant = 'panel' }) {
     scrollElementInContainer(scrollRef.current, activeLineRef.current);
   }, [activeIndex]);
 
-  if (isLoading) return <AtomoTexto texto="Buscando letra..." />;
-  if (!lyrics) return <AtomoTexto texto="No hay letra disponible para esta canción." />;
+  if (isLoading) return <Text text="Looking for lyrics..." />;
+  if (!lyrics) return <Text text="No lyrics available for this song." />;
 
-  // Las líneas lejanas de la actual se ven más tenues
+  // Lines fade with their distance from the current one
   const lineOpacity = (index) => {
     if (!lyrics.isSynced || variant !== 'screen') return undefined;
     const distance = Math.abs(index - Math.max(activeIndex, 0));
@@ -40,7 +39,7 @@ function LyricsView({ trackId, currentTime, onSeek, variant = 'panel' }) {
             {lyrics.isSynced ? (
               <button
                 type="button"
-                className={`lyrics-line${index === activeIndex ? ' activa' : ''}`}
+                className={`lyrics-line${index === activeIndex ? ' active' : ''}`}
                 style={{ '--line-opacity': lineOpacity(index) }}
                 onClick={() => onSeek(line.startMs / 1000)}
               >

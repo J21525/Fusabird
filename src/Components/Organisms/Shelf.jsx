@@ -1,11 +1,11 @@
 import { useRef } from 'react';
-import AtomoTexto from '../Atoms/generalText.jsx';
-import AtomoIcono from '../Atoms/generalIcon.jsx';
-import '../Organisms/MusicCarrusel.css';
+import Text from '../Atoms/generalText.jsx';
+import Icon from '../Atoms/generalIcon.jsx';
+import '../Organisms/MusicCarousel.css';
 
-// Estante horizontal con título, botones de desplazamiento y un espacio para acciones extra.
-// Lo usan los carruseles de tarjetas, la selección rápida, los artistas y los mixes.
-function Shelf({ title, subtitle, actions, trackClassName = 'carrusel-pista', children }) {
+// Horizontal shelf with a title, scroll buttons and a slot for extra actions.
+// Shared by card carousels, quick picks, artists and mixes.
+function Shelf({ title, subtitle, actions, trackClassName = 'carousel-track', children }) {
   const trackRef = useRef(null);
 
   const scroll = (direction) => {
@@ -13,19 +13,19 @@ function Shelf({ title, subtitle, actions, trackClassName = 'carrusel-pista', ch
   };
 
   return (
-    <section className="seccion-carrusel">
-      <div className="carrusel-header">
-        <div className="carrusel-titulos">
-          <AtomoTexto texto={title} tipo="seccion" />
-          {subtitle && <AtomoTexto texto={subtitle} />}
+    <section className="carousel-section">
+      <div className="carousel-header">
+        <div className="carousel-titles">
+          <Text text={title} variant="section" />
+          {subtitle && <Text text={subtitle} />}
         </div>
-        <div className="carrusel-controles">
+        <div className="carousel-controls">
           {actions}
-          <button type="button" className="btn-carrusel" onClick={() => scroll(-1)} aria-label="Anterior">
-            <AtomoIcono nombre="chevron-left" tamano={20} />
+          <button type="button" className="btn-carousel" onClick={() => scroll(-1)} aria-label="Previous">
+            <Icon name="chevron-left" size={20} />
           </button>
-          <button type="button" className="btn-carrusel" onClick={() => scroll(1)} aria-label="Siguiente">
-            <AtomoIcono nombre="chevron-right" tamano={20} />
+          <button type="button" className="btn-carousel" onClick={() => scroll(1)} aria-label="Next">
+            <Icon name="chevron-right" size={20} />
           </button>
         </div>
       </div>

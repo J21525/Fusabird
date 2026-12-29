@@ -6,8 +6,8 @@ services:
     ports:
       - "8080:80"
     environment:
-      # Dirección de tu servidor Navidrome visible desde este contenedor
+      # Navidrome address as seen from this container
       NAVIDROME_URL: http://192.168.1.215:4533
     volumes:
-      # Videos musicales (solo lectura): MusicVideos/Artista/Álbum/Video.mp4
+      # Music videos (read-only): MusicVideos/Artist/Album/Video.mp4
       - ./MusicVideos:/usr/share/nginx/music-videos:ro

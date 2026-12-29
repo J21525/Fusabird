@@ -41,12 +41,12 @@
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
 }
 
-/* "Color de la portada": muestra un arcoíris porque el color depende de cada canción */
+/* "Match cover" gets a rainbow swatch because the color depends on each song */
 .np-swatch.cover {
   background: conic-gradient(#ff8fa3, #ffc857, #6fdc97, #8fb0ff, #c3a6ff, #ff8fa3);
 }
 
-.np-swatch.activo {
+.np-swatch.active {
   border-color: #fff;
   outline: 2px solid rgb(255 255 255 / 0.35);
   outline-offset: 2px;

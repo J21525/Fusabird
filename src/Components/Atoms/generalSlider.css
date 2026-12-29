@@ -88,7 +88,7 @@
   cursor: default;
 }
 
-/* Parte ya descargada (como la barra gris clara de YouTube): queda detrás del progreso */
+/* Downloaded portion, drawn behind the progress fill */
 .slider-buffered {
   position: absolute;
   top: 0;
@@ -98,7 +98,7 @@
   transition: width 0.3s ease;
 }
 
-/* Esperando datos: la pista pulsa suavemente */
+/* Buffering: the track pulses gently */
 .slider-track.is-buffering {
   animation: slider-buffering 1s ease-in-out infinite;
 }

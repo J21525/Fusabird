@@ -1,23 +1,23 @@
 import { NavLink } from 'react-router-dom';
-import AtomoIcono from '../Atoms/generalIcon.jsx';
-import AtomoTexto from '../Atoms/generalText.jsx';
+import Icon from '../Atoms/generalIcon.jsx';
+import Text from '../Atoms/generalText.jsx';
 import '../Molecules/menuItem.css';
 
-// icono: nombre de un ícono de generalIcon.jsx
-function ItemMenu({ icono, etiqueta, to, onNavigate }) {
+// icon: icon name from generalIcon.jsx
+function MenuItem({ icon, label, to, onNavigate }) {
   return (
     <li>
       <NavLink
         to={to}
         end={to === '/'}
         onClick={onNavigate}
-        className={({ isActive }) => `item-menu${isActive ? ' activo' : ''}`}
+        className={({ isActive }) => `menu-item${isActive ? ' active' : ''}`}
       >
-        <AtomoIcono nombre={icono} />
-        <AtomoTexto texto={etiqueta} tipo="menu" />
+        <Icon name={icon} />
+        <Text text={label} variant="menu" />
       </NavLink>
     </li>
   );
 }
 
-export default ItemMenu;
+export default MenuItem;

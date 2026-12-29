@@ -1,13 +1,13 @@
-import AtomoIcono from './generalIcon.jsx';
-import AtomoLazyImage from './generalLazyImage.jsx';
+import Icon from './generalIcon.jsx';
+import LazyImage from './generalLazyImage.jsx';
 import '../Atoms/generalImage.css'
 
-// tipos: album | cancion | video | mini | icono | grande | artista | artista-grande
-// hasVideo: marca la portada con un símbolo de video.
-function AtomoImagen({ imagen, textoAlt, tipo = 'album', onClick, hasVideo = false }) {
+// variant: album | song | video | mini | icon | large | artist | artist-large
+// hasVideo: adds a video badge to the cover.
+function CoverImage({ image, alt, variant = 'album', onClick, hasVideo = false }) {
   const isClickable = typeof onClick === 'function';
   const showPlay =
-    tipo === 'video' || tipo === 'cancion' || tipo === 'mini' || (isClickable && tipo !== 'icono');
+    variant === 'video' || variant === 'song' || variant === 'mini' || (isClickable && variant !== 'icon');
 
   const handleKeyDown = (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -18,26 +18,26 @@ function AtomoImagen({ imagen, textoAlt, tipo = 'album', onClick, hasVideo = fal
 
   return (
     <div
-      className={`espacio-imagen ${tipo}${isClickable ? ' clickable' : ''}`}
+      className={`image-frame ${variant}${isClickable ? ' clickable' : ''}`}
       onClick={onClick}
       onKeyDown={isClickable ? handleKeyDown : undefined}
       role={isClickable ? 'button' : undefined}
       tabIndex={isClickable ? 0 : undefined}
-      aria-label={isClickable ? `Reproducir ${textoAlt}` : undefined}
+      aria-label={isClickable ? `Play ${alt}` : undefined}
     >
-      <AtomoLazyImage src={imagen} alt={textoAlt} className="imagen" />
+      <LazyImage src={image} alt={alt} className="image" />
       {hasVideo && (
-        <span className="video-badge" title="Tiene video musical" aria-label="Tiene video musical">
-          <AtomoIcono nombre="video" tamano={16} />
+        <span className="video-badge" title="Has a music video" aria-label="Has a music video">
+          <Icon name="video" size={16} />
         </span>
       )}
       {showPlay && (
         <span className="play">
-          <AtomoIcono nombre="play" tamano={24} />
+          <Icon name="play" size={24} />
         </span>
       )}
     </div>
   );
 }
 
-export default AtomoImagen;
+export default CoverImage;

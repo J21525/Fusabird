@@ -2,7 +2,7 @@ import { findAvatar } from '../../config/avatarOptions.js';
 import { AVATAR_ART } from '../../config/avatarArt.jsx';
 import '../Atoms/ProfileAvatar.css';
 
-// Imagen de perfil: una foto (propia o de src/assets/avatars) o una ilustración predeterminada.
+// Profile picture: a photo (uploaded or from src/assets/avatars) or one of the built-in illustrations.
 function ProfileAvatar({ avatarId, customImage, name = '', size = 96 }) {
   const style = { width: size, height: size };
   const avatar = findAvatar(avatarId);

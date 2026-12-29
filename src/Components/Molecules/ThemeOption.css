@@ -16,7 +16,7 @@
   background-color: rgb(var(--fg-rgb) / 0.08);
 }
 
-.theme-option.activo {
+.theme-option.active {
   border-color: var(--accent);
 }
 

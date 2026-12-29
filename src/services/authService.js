@@ -14,15 +14,15 @@ export class AuthError extends Error {
 const createSalt = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, '0')).join('');
 
-// Inicia sesión en Navidrome. La contraseña se envía UNA vez (POST con cuerpo JSON, nunca en la URL)
-// y se descarta: lo que se guarda son los tokens que devuelve el servidor.
+// Signs in to Navidrome. The password is sent once (POST with a JSON body, never in the URL) and then discarded;
+// only the tokens returned by the server are kept.
 export const requestLogin = async (username, password) => {
   try {
     const { data } = await axios.post(LOGIN_URL, { username, password }, { timeout: 15000 });
-    if (!data?.token) throw new AuthError('invalid_response', 'Respuesta inesperada del servidor.');
+    if (!data?.token) throw new AuthError('invalid_response', 'Unexpected response from the server.');
 
-    // Navidrome entrega sal y token de Subsonic ya calculados. Si una versión antigua no lo hace,
-    // se derivan aquí con una sal nueva (la contraseña sigue sin guardarse).
+    // Navidrome returns the Subsonic salt and token ready to use. Older versions may not, in which case they are
+    // derived here with a new salt (the password still isn't stored).
     let subsonicSalt = data.subsonicSalt;
     let subsonicToken = data.subsonicToken;
     if (!subsonicSalt || !subsonicToken) {
@@ -41,14 +41,14 @@ export const requestLogin = async (username, password) => {
   } catch (error) {
     if (error instanceof AuthError) throw error;
     const status = error.response?.status;
-    // Mensaje único para usuario o contraseña incorrectos: no revela cuál de los dos falló
+    // Same message for a wrong username or password, so it doesn't reveal which one failed
     if (status === 401 || status === 403) {
-      throw new AuthError('bad_credentials', 'Usuario o contraseña incorrectos.');
+      throw new AuthError('bad_credentials', 'Incorrect username or password.');
     }
-    if (status === 429) throw new AuthError('rate_limited', 'Demasiados intentos. Espera unos minutos.');
+    if (status === 429) throw new AuthError('rate_limited', 'Too many attempts. Wait a few minutes.');
     if (!error.response) {
-      throw new AuthError('network', 'No se pudo conectar con el servidor de Navidrome.');
+      throw new AuthError('network', "Couldn't connect to the Navidrome server.");
     }
-    throw new AuthError('server', `El servidor respondió con un error (${status}).`);
+    throw new AuthError('server', `The server responded with an error (${status}).`);
   }
 };

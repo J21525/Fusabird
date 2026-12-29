@@ -1,12 +1,12 @@
 import { getCoverBlob, putCoverBlob } from './appDb.js';
 
-// Caché local de portadas. La URL de una portada lleva el token de la sesión (cambia en cada inicio de sesión), así que
-// el caché del navegador no la reutiliza. Aquí se guarda por una clave ESTABLE (id + tamaño) en la base de datos interna:
-// la misma portada se descarga de Navidrome una sola vez, aunque cierres sesión, recargues o vuelvas otro día.
+// Local cover cache. Cover URLs carry the session token, which changes on every sign-in, so the browser cache can't
+// reuse them. Covers are stored in the local database under a stable key (id + size) instead, and each one is
+// downloaded from Navidrome only once, even across sign-outs and reloads.
 
 const MAX_PARALLEL = 6;
-const objectUrls = new Map(); // clave → URL local ya creada
-const inFlight = new Map(); // clave → promesa en curso
+const objectUrls = new Map(); // key → object URL already created
+const inFlight = new Map(); // key → pending promise
 const waiting = [];
 let running = 0;
 
@@ -20,7 +20,7 @@ const stableKey = (url) => {
   }
 };
 
-// Limita las descargas simultáneas para no saturar al servidor ni a la conexión
+// Caps concurrent downloads so neither the server nor the connection is saturated
 const schedule = (task) =>
   new Promise((resolve, reject) => {
     const run = () => {
@@ -41,14 +41,14 @@ const load = async (url, key) => {
   if (stored) return URL.createObjectURL(stored);
   const blob = await schedule(async () => {
     const response = await fetch(url);
-    if (!response.ok) throw new Error(`Portada no disponible (${response.status})`);
+    if (!response.ok) throw new Error(`Cover unavailable (${response.status})`);
     return response.blob();
   });
   putCoverBlob(key, blob);
   return URL.createObjectURL(blob);
 };
 
-// Devuelve una URL lista para un <img>. Si algo falla, devuelve la URL original (la imagen se pide de forma normal).
+// Returns a URL ready for an <img>. On failure it returns the original URL and the image loads the regular way.
 export const getCachedCoverUrl = (url) => {
   const key = stableKey(url);
   if (!key) return Promise.resolve(url);

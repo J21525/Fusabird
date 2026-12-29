@@ -1,15 +1,14 @@
-// Cadena de audio con la Web Audio API:
-//   <audio> → 10 filtros (ecualizador) → analizador (visualizador) → salida
+// Web Audio graph:
+//   <audio> → 10 filters (equalizer) → analyser (visualizer) → output
 //
-// Importante: en cuanto un <audio> se conecta a esta cadena, TODO su sonido pasa por ella.
-// Por eso solo se crea cuando el usuario usa el ecualizador o el visualizador (nunca al reproducir
-// normalmente), y siempre se reanuda el contexto: un contexto suspendido deja el audio mudo.
+// Once an <audio> element is connected, all of its sound goes through this graph. That's why it is only created
+// when the equalizer or visualizer is used, and why the context is always resumed: a suspended one mutes the audio.
 import { EQ_BANDS } from '../config/audioOptions.js';
 
 let sharedContext = null;
-const graphs = new WeakMap(); // un <audio> solo puede conectarse una vez
+const graphs = new WeakMap(); // an <audio> element can only be connected once
 
-// Devuelve la cadena ya creada para ese <audio>, sin crearla
+// Returns the existing graph for that <audio>, without creating it
 export const peekAudioGraph = (element) => (element ? (graphs.get(element) ?? null) : null);
 
 export const getAudioGraph = (element) => {

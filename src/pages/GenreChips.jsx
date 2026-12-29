@@ -1,26 +1,26 @@
 import { useNavigate } from 'react-router-dom';
-import BarraGeneros from '../Components/Molecules/GenresBar.jsx';
+import GenresBar from '../Components/Molecules/GenresBar.jsx';
 import { useRemoteData } from '../hooks/useRemoteData.js';
 import { getGenres } from '../services/musicService.js';
 
-const MAX_CHIPS = 24; // los géneros con más canciones
+const MAX_CHIPS = 24; // the genres with the most songs
 
-// Barra superior de géneros. Al pulsar uno lleva a su lista; al pulsar el activo vuelve al inicio.
+// Genre bar. A chip opens its genre; pressing the active one goes back home.
 function GenreChips({ activeGenre = null }) {
   const navigate = useNavigate();
   const { data: genres } = useRemoteData(getGenres, null);
 
   const chips = (genres ?? []).slice(0, MAX_CHIPS).map((genre) => ({ id: genre.value, label: genre.value }));
-  // Si el género abierto no está entre los más populares, lo agregamos igualmente
+  // Include the open genre even when it isn't among the most popular
   if (activeGenre && !chips.some((chip) => chip.id === activeGenre)) {
     chips.unshift({ id: activeGenre, label: activeGenre });
   }
 
   return (
-    <BarraGeneros
+    <GenresBar
       chips={chips}
       activeId={activeGenre}
-      ariaLabel="Géneros"
+      ariaLabel="Genres"
       onSelect={(genre) => navigate(genre ? `/genre/${encodeURIComponent(genre)}` : '/')}
     />
   );

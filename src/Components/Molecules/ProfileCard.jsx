@@ -1,9 +1,9 @@
 import ProfileAvatar from '../Atoms/ProfileAvatar.jsx';
-import AtomoIcono from '../Atoms/generalIcon.jsx';
+import Icon from '../Atoms/generalIcon.jsx';
 import '../Molecules/ProfileCard.css';
 
-// Tarjeta de perfil estilo Netflix: imagen grande y nombre debajo.
-// "add" dibuja el cuadro con "+" para agregar una cuenta nueva.
+// Profile card: large picture with the name underneath.
+// isAdd draws the "+" tile used to add an account.
 function ProfileCard({ profile, label, isAdd = false, isEditing = false, isSelected = false, onSelect }) {
   const name = isAdd ? label : profile.displayName;
 
@@ -13,24 +13,24 @@ function ProfileCard({ profile, label, isAdd = false, isEditing = false, isSelec
         type="button"
         className={`profile-card${isSelected ? ' is-selected' : ''}`}
         onClick={onSelect}
-        aria-label={isEditing && !isAdd ? `Editar perfil ${name}` : name}
+        aria-label={isEditing && !isAdd ? `Edit profile ${name}` : name}
       >
         <span className="profile-card-image">
           {isAdd ? (
             <span className="profile-card-add">
-              <AtomoIcono nombre="plus" tamano={44} />
+              <Icon name="plus" size={44} />
             </span>
           ) : (
             <ProfileAvatar avatarId={profile.avatarId} customImage={profile.customImage} name="" size={120} />
           )}
           {isEditing && !isAdd && (
             <span className="profile-card-edit" aria-hidden="true">
-              <AtomoIcono nombre="edit" tamano={32} />
+              <Icon name="edit" size={32} />
             </span>
           )}
         </span>
         <span className="profile-card-name">{name}</span>
-        {!isAdd && profile.isGuest && <span className="profile-card-note">Sin registro</span>}
+        {!isAdd && profile.isGuest && <span className="profile-card-note">No account needed</span>}
       </button>
     </li>
   );

@@ -1,7 +1,7 @@
 import { useParams } from 'react-router-dom';
-import AtomoImagen from '../Components/Atoms/generalImage.jsx';
-import AtomoTexto from '../Components/Atoms/generalText.jsx';
-import AtomoEnlace from '../Components/Atoms/generalLink.jsx';
+import CoverImage from '../Components/Atoms/generalImage.jsx';
+import Text from '../Components/Atoms/generalText.jsx';
+import TextLink from '../Components/Atoms/generalLink.jsx';
 import DetailHeader from '../Components/Molecules/DetailHeader.jsx';
 import PlaybackActions from '../Components/Molecules/PlaybackActions.jsx';
 import ExternalLinks from '../Components/Molecules/ExternalLinks.jsx';
@@ -15,7 +15,7 @@ import { getAlbumCoverUrl } from '../utils/mappers.js';
 import { formatBytes, formatDuration } from '../utils/formatTime.js';
 import { buildAlbumLinks } from '../utils/externalLinks.js';
 
-// Navidrome entrega los géneros de varias formas según la versión; unificamos
+// Navidrome returns genres in different shapes depending on the version; normalize them
 const readGenres = (album) => {
   if (album.genres?.length) return album.genres.map((genre) => genre.name);
   if (album.genre) return album.genre.split(/[;/]/).map((genre) => genre.trim()).filter(Boolean);
@@ -27,8 +27,8 @@ function AlbumPage() {
   const { data: album, isLoading, error } = useRemoteData(getAlbumDetails, albumId);
   const { toTracks, listPropsFor, playAll } = useSongList();
 
-  if (isLoading) return <EmptyState message="Cargando álbum..." />;
-  if (error || !album) return <EmptyState message="No se pudo cargar el álbum." />;
+  if (isLoading) return <EmptyState message="Loading album..." />;
+  if (error || !album) return <EmptyState message="The album couldn't be loaded." />;
 
   const songs = album.song ?? [];
   const totalSize = songs.reduce((sum, song) => sum + (song.size ?? 0), 0);
@@ -36,10 +36,10 @@ function AlbumPage() {
 
   const details = [
     album.year,
-    `${songs.length} pistas`,
+    `${songs.length} tracks`,
     formatDuration(album.duration),
     totalSize > 0 && formatBytes(totalSize),
-    `${totalPlays} reproducciones`,
+    `${totalPlays} plays`,
   ]
     .filter(Boolean)
     .join(' • ');
@@ -60,25 +60,25 @@ function AlbumPage() {
     <section>
       <DetailHeader
         image={
-          <AtomoImagen
-            imagen={getAlbumCoverUrl(album, 500)}
-            textoAlt={album.name}
-            tipo="grande"
+          <CoverImage
+            image={getAlbumCoverUrl(album, 500)}
+            alt={album.name}
+            variant="large"
             onClick={() => playAll(songs)}
           />
         }
-        label="Álbum"
+        label="Album"
         title={album.name}
         meta={
           <>
-            <AtomoTexto texto={details} />
-            <AtomoTexto>
+            <Text text={details} />
+            <Text>
               {album.artistId ? (
-                <AtomoEnlace texto={album.artist} to={`/artist/${album.artistId}`} />
+                <TextLink text={album.artist} to={`/artist/${album.artistId}`} />
               ) : (
                 album.artist
               )}
-            </AtomoTexto>
+            </Text>
           </>
         }
       >
@@ -90,8 +90,8 @@ function AlbumPage() {
           <TrackList songs={songs} lead="number" showPlays {...listPropsFor(songs)} />
         </div>
         <aside className="detail-aside">
-          <TagList title="Géneros" items={genres} />
-          <TagList title="Sello discográfico" items={labels} />
+          <TagList title="Genres" items={genres} />
+          <TagList title="Record label" items={labels} />
           <ExternalLinks links={links} />
         </aside>
       </div>

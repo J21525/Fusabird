@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import AtomoTexto from '../Components/Atoms/generalText.jsx';
-import AtomoBoton from '../Components/Atoms/generalbutton.jsx';
+import Text from '../Components/Atoms/generalText.jsx';
+import Button from '../Components/Atoms/generalbutton.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
 import CardGrid from '../Components/Organisms/CardGrid.jsx';
 import CollectionBrowser from '../Components/Organisms/CollectionBrowser.jsx';
@@ -13,12 +13,12 @@ import { mapPlaylistToCard } from '../utils/mappers.js';
 import { toTimestamp } from '../utils/sortValues.js';
 
 const SORT_OPTIONS = {
-  name: { label: 'Nombre', type: 'text', getValue: (playlist) => playlist.name },
-  songCount: { label: 'Canciones', type: 'number', getValue: (playlist) => playlist.songCount },
-  duration: { label: 'Duración', type: 'number', getValue: (playlist) => playlist.duration },
-  created: { label: 'Fecha de creación', type: 'number', getValue: (playlist) => toTimestamp(playlist.created) },
-  changed: { label: 'Última modificación', type: 'number', getValue: (playlist) => toTimestamp(playlist.changed) },
-  owner: { label: 'Propietario', type: 'text', getValue: (playlist) => playlist.owner },
+  name: { label: 'Name', type: 'text', getValue: (playlist) => playlist.name },
+  songCount: { label: 'Songs', type: 'number', getValue: (playlist) => playlist.songCount },
+  duration: { label: 'Duration', type: 'number', getValue: (playlist) => playlist.duration },
+  created: { label: 'Date created', type: 'number', getValue: (playlist) => toTimestamp(playlist.created) },
+  changed: { label: 'Last modified', type: 'number', getValue: (playlist) => toTimestamp(playlist.changed) },
+  owner: { label: 'Owner', type: 'text', getValue: (playlist) => playlist.owner },
 };
 const getSearchText = (playlist) => playlist.name;
 
@@ -28,7 +28,7 @@ function PlaylistsPage() {
   const { playlistsVersion, notifyPlaylistsChanged } = useLibrary();
   const { data: playlists, isLoading, error } = useRemoteData(getPlaylists, playlistsVersion);
 
-  // El formulario se abre con ?new=1 (también lo usa el botón "Nueva lista" de la barra lateral)
+  // The form opens with ?new=1 (also used by the sidebar's "New playlist" button)
   const [searchParams, setSearchParams] = useSearchParams();
   const isCreating = searchParams.get('new') === '1';
   const [name, setName] = useState('');
@@ -51,16 +51,16 @@ function PlaylistsPage() {
       else closeForm();
     } catch (err) {
       console.error(err);
-      setFormError('No se pudo crear la lista. Inténtalo de nuevo.');
+      setFormError("The playlist couldn't be created. Please try again.");
     }
   };
 
   return (
     <section>
       <div className="page-header-row">
-        <AtomoTexto texto="Listas de reproducción" tipo="seccion" />
+        <Text text="Playlists" variant="section" />
         {!isCreating && (
-          <AtomoBoton texto="Nueva lista" tipo="primario" icono="plus" onClick={() => setSearchParams({ new: '1' })} />
+          <Button text="New playlist" variant="primary" icon="plus" onClick={() => setSearchParams({ new: '1' })} />
         )}
       </div>
 
@@ -70,12 +70,12 @@ function PlaylistsPage() {
             type="text"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Nombre de la lista"
-            aria-label="Nombre de la lista"
+            placeholder="Playlist name"
+            aria-label="Playlist name"
             autoFocus
           />
-          <AtomoBoton texto="Crear" tipo="primario" disabled={!name.trim()} onClick={handleCreate} />
-          <AtomoBoton texto="Cancelar" tipo="secundario" onClick={closeForm} />
+          <Button text="Create" variant="primary" disabled={!name.trim()} onClick={handleCreate} />
+          <Button text="Cancel" variant="secondary" onClick={closeForm} />
           {formError && <EmptyState message={formError} />}
         </form>
       )}
@@ -84,10 +84,10 @@ function PlaylistsPage() {
         items={playlists ?? []}
         sortOptions={SORT_OPTIONS}
         getSearchText={getSearchText}
-        searchPlaceholder="Filtrar por nombre"
+        searchPlaceholder="Filter by name"
         isLoading={isLoading}
         error={error}
-        emptyMessage="Aún no tienes listas. Crea la primera con el botón «Nueva lista»."
+        emptyMessage="You have no playlists yet. Create the first one with the “New playlist” button."
         renderItems={(visiblePlaylists) => (
           <CardGrid items={visiblePlaylists.map(mapPlaylistToCard)} onPlayItem={playItem} />
         )}

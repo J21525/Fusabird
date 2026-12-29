@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import AtomoTextField from '../Atoms/generalTextField.jsx';
-import AtomoIconButton from '../Atoms/generalIconButton.jsx';
+import TextField from '../Atoms/generalTextField.jsx';
+import IconButton from '../Atoms/generalIconButton.jsx';
 
-// Campo de contraseña con botón para mostrarla u ocultarla
-function PasswordField({ id, label = 'Contraseña', value, onChange, error, disabled, readOnly, autoFocus }) {
+// Password field with a show/hide toggle
+function PasswordField({ id, label = 'Password', value, onChange, error, disabled, readOnly, autoFocus }) {
   const [isVisible, setIsVisible] = useState(false);
   const shown = isVisible && !readOnly;
 
   return (
-    <AtomoTextField
+    <TextField
       id={id}
       label={label}
       type={shown ? 'text' : 'password'}
@@ -23,15 +23,15 @@ function PasswordField({ id, label = 'Contraseña', value, onChange, error, disa
       maxLength={256}
     >
       {!readOnly && (
-        <AtomoIconButton
-          icono={shown ? 'eye-off' : 'eye'}
-          etiqueta={shown ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-          tamano={20}
+        <IconButton
+          icon={shown ? 'eye-off' : 'eye'}
+          label={shown ? 'Hide password' : 'Show password'}
+          size={20}
           disabled={disabled}
           onClick={() => setIsVisible((visible) => !visible)}
         />
       )}
-    </AtomoTextField>
+    </TextField>
   );
 }
 

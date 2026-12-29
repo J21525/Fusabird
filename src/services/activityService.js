@@ -1,9 +1,9 @@
 import { getRecentlyPlayedSongs } from './musicService.js';
 import { readHistory, readPlaylistActivity } from '../utils/listeningHistory.js';
 
-// Actividad reciente del usuario, juntando dos fuentes:
-//  - Navidrome: la fecha de la última escucha de cada canción (incluye lo escuchado en otras apps)
-//  - Esta web: cada reproducción anotada (con fecha) y cada lista reproducida
+// Recent user activity, from two sources:
+//  - Navidrome: last play date of each song (includes other apps)
+//  - This app: every logged play, with its date, and every playlist played
 export const loadActivity = async () => {
   const navidromeSongs = await getRecentlyPlayedSongs(100).catch(() => []);
   const history = readHistory();
@@ -36,7 +36,7 @@ export const loadActivity = async () => {
 
   const songList = [...songs.values()].sort((a, b) => b.ts - a.ts).slice(0, 100);
 
-  // Artistas: a partir de esas mismas canciones recientes
+  // Artists: derived from those same recent songs
   const artists = new Map();
   songList.forEach((item) => {
     const key = item.song.artistId ?? item.song.artist;
@@ -48,7 +48,7 @@ export const loadActivity = async () => {
     artists.set(key, entry);
   });
 
-  // Listas: solo las que se reprodujeron desde esta web
+  // Playlists: only those played from this app
   const playlists = new Map();
   readPlaylistActivity().forEach((event) => {
     const entry = playlists.get(event.id) ?? { id: event.id, name: event.name, ts: 0, plays: 0 };

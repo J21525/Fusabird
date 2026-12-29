@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-// Marcador invisible al final de una lista: cuando el usuario se acerca a él se piden más elementos.
-// Mientras no se mueva en la lista, los siguientes elementos quedan en espera.
+// Invisible marker at the end of a list: more items are requested as it approaches the viewport.
 function InfiniteSentinel({ hasMore, onVisible }) {
   const ref = useRef(null);
 
@@ -13,7 +12,7 @@ function InfiniteSentinel({ hasMore, onVisible }) {
       (entries) => {
         if (entries[0].isIntersecting) onVisible();
       },
-      { rootMargin: '500px 0px' }, // empieza a cargar un poco antes de llegar al final
+      { rootMargin: '500px 0px' }, // start loading slightly before the end is reached
     );
     observer.observe(node);
     return () => observer.disconnect();

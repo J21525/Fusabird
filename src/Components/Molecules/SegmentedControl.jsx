@@ -1,16 +1,16 @@
 import '../Molecules/SegmentedControl.css';
 
-// Grupo de botones donde solo uno está activo (tamaño de texto, densidad...)
-function SegmentedControl({ options, value, onChange, etiqueta }) {
+// Button group with a single active option (text size, density...)
+function SegmentedControl({ options, value, onChange, label }) {
   return (
-    <div className="segmented" role="radiogroup" aria-label={etiqueta}>
+    <div className="segmented" role="radiogroup" aria-label={label}>
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
           role="radio"
           aria-checked={option.value === value}
-          className={`segmented-option${option.value === value ? ' activo' : ''}`}
+          className={`segmented-option${option.value === value ? ' active' : ''}`}
           onClick={() => onChange(option.value)}
         >
           {option.label}

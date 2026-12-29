@@ -1,20 +1,19 @@
-import AtomoTexto from '../Atoms/generalText.jsx';
-import AtomoIcono from '../Atoms/generalIcon.jsx';
+import Text from '../Atoms/generalText.jsx';
+import Icon from '../Atoms/generalIcon.jsx';
 import '../Molecules/ExternalLinks.css';
 
-// links: [{ id, label, url }]
-function ExternalLinks({ links, title = 'Enlaces externos' }) {
+function ExternalLinks({ links, title = 'External links' }) {
   if (!links || links.length === 0) return null;
 
   return (
     <section className="external-links">
-      <AtomoTexto texto={title} tipo="etiqueta" />
+      <Text text={title} variant="label" />
       <ul className="external-links-list">
         {links.map((link) => (
           <li key={link.id}>
             <a href={link.url} target="_blank" rel="noreferrer noopener" className="pill-link">
               {link.label}
-              <AtomoIcono nombre="external-link" tamano={14} />
+              <Icon name="external-link" size={14} />
             </a>
           </li>
         ))}

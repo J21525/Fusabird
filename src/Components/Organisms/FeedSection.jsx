@@ -1,11 +1,11 @@
-import CarruselMusica from './MusicCarrusel.jsx';
-import SelecionRapidaOrganismo from './selecionRapidaOrganismo.jsx';
+import MusicCarousel from './MusicCarousel.jsx';
+import QuickPicks from './QuickPicks.jsx';
 import ArtistShelf from './ArtistShelf.jsx';
 import MixShelf from './MixShelf.jsx';
 import FeedSkeleton from '../Molecules/FeedSkeleton.jsx';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 
-// Una sección del feed. Pide sus datos solo cuando aparece en pantalla y se oculta si no hay nada que mostrar.
+// Feed section. Loads its data only when mounted and hides itself when there is nothing to show.
 function FeedSection({ section, onPlayItem, onPlayAll }) {
   const { data, error, isLoading } = useRemoteData(section.load, null);
 
@@ -19,10 +19,10 @@ function FeedSection({ section, onPlayItem, onPlayAll }) {
   switch (section.kind) {
     case 'quickPicks':
       return (
-        <SelecionRapidaOrganismo
-          tituloSeccion={data.title}
-          subtitulo={data.subtitle}
-          canciones={data.items}
+        <QuickPicks
+          title={data.title}
+          subtitle={data.subtitle}
+          songs={data.items}
           onPlayItem={onPlayItem}
           onPlayAll={onPlayAll}
         />
@@ -33,10 +33,10 @@ function FeedSection({ section, onPlayItem, onPlayAll }) {
       return <MixShelf title={data.title} subtitle={data.subtitle} items={data.items} />;
     default:
       return (
-        <CarruselMusica
-          tituloSeccion={data.title}
-          subtitulo={data.subtitle}
-          canciones={data.items}
+        <MusicCarousel
+          title={data.title}
+          subtitle={data.subtitle}
+          songs={data.items}
           onPlayItem={onPlayItem}
         />
       );

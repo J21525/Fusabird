@@ -1,4 +1,4 @@
-.estado-mensaje {
+.status-message {
   color: var(--text-muted);
   font-size: calc(14px * var(--text-scale));
   margin: 24px 0;

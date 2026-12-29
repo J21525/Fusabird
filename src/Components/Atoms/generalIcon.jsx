@@ -1,4 +1,4 @@
-// Todos los íconos de la app en un solo lugar. Usan "currentColor": toman el color del texto que los rodea.
+// Single source for the app's icons. They use currentColor, so they inherit the surrounding text color.
 const ICON_PATHS = {
   play: 'M8 5v14l11-7z',
   pause: 'M6 19h4V5H6v14zm8-14v14h4V5h-4z',
@@ -68,19 +68,19 @@ const ICON_PATHS = {
   'open-full': 'M21 11V3h-8l3.29 3.29-10 10L3 13v8h8l-3.29-3.29 10-10z',
 };
 
-function AtomoIcono({ nombre, tamano = 24 }) {
+function Icon({ name, size = 24 }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      width={tamano}
-      height={tamano}
+      width={size}
+      height={size}
       fill="currentColor"
       aria-hidden="true"
       focusable="false"
     >
-      <path d={ICON_PATHS[nombre] ?? ''} />
+      <path d={ICON_PATHS[name] ?? ''} />
     </svg>
   );
 }
 
-export default AtomoIcono;
+export default Icon;

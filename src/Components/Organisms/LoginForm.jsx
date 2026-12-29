@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import AtomoTexto from '../Atoms/generalText.jsx';
-import AtomoBoton from '../Atoms/generalbutton.jsx';
-import AtomoTextField from '../Atoms/generalTextField.jsx';
+import Text from '../Atoms/generalText.jsx';
+import Button from '../Atoms/generalbutton.jsx';
+import TextField from '../Atoms/generalTextField.jsx';
 import ProfileAvatar from '../Atoms/ProfileAvatar.jsx';
-import AtomoIconButton from '../Atoms/generalIconButton.jsx';
+import IconButton from '../Atoms/generalIconButton.jsx';
 import PasswordField from '../Molecules/PasswordField.jsx';
 import ProfileFields from '../Molecules/ProfileFields.jsx';
 import LoginSkeleton from '../Molecules/LoginSkeleton.jsx';
@@ -12,10 +12,10 @@ import { validateDisplayName, validatePassword, validateUsername } from '../../u
 import { MIN_VAULT_SECRET_LENGTH, hasVault, isVaultAvailable } from '../../utils/vault.js';
 import '../Organisms/LoginForm.css';
 
-// Formulario de acceso en tres modos:
-// - "existing": un perfil ya guardado; solo se pide la contraseña (nunca se guarda)
-// - "new": cuenta nueva; usuario, contraseña y datos del perfil
-// - "guest": credenciales de invitado fijas, cargadas y bloqueadas
+// Sign-in form with three modes:
+// - "existing": saved profile, only asks for the password (never stored)
+// - "new": username, password and profile details
+// - "guest": fixed guest credentials, prefilled and read-only
 function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -27,7 +27,7 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
 
   const isGuest = mode === 'guest';
   const isExisting = mode === 'existing';
-  // Perfil con clave rápida guardada: se entra con ella, o con la contraseña si la persona lo prefiere
+  // Profiles with a quick-access passcode use it by default, but can fall back to the password
   const [usePassword, setUsePassword] = useState(false);
   const isQuickLogin = isExisting && hasVault(profile.accountId) && isVaultAvailable() && !usePassword;
 
@@ -41,7 +41,7 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
     }
 
     if (isQuickLogin) {
-      const secretError = vaultSecret ? '' : 'Escribe tu clave de acceso rápido.';
+      const secretError = vaultSecret ? '' : 'Enter your quick-access passcode.';
       setErrors({ vaultSecret: secretError });
       if (secretError) return;
       const secret = vaultSecret;
@@ -53,7 +53,7 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
     const nextErrors = {
       vaultSecret:
         saveVault && vaultSecret.length < MIN_VAULT_SECRET_LENGTH
-          ? `La clave de acceso rápido necesita al menos ${MIN_VAULT_SECRET_LENGTH} caracteres.`
+          ? `The quick-access passcode needs at least ${MIN_VAULT_SECRET_LENGTH} characters.`
           : '',
       username: isExisting ? '' : validateUsername(username),
       password: validatePassword(password),
@@ -69,7 +69,7 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
       vaultSecret: saveVault ? vaultSecret : undefined,
       ...(isExisting ? {} : look),
     };
-    // La contraseña y la clave rápida se borran del formulario en cuanto se envían, haya salido bien o mal
+    // Secrets are cleared from the form as soon as they are submitted, whatever the outcome
     setPassword('');
     setVaultSecret('');
     await onSubmit(values);
@@ -78,7 +78,7 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
   if (isSubmitting) {
     return (
       <div className="login-form login-form-loading">
-        <LoginSkeleton message={isGuest ? 'Entrando como invitado…' : 'Verificando credenciales…'} />
+        <LoginSkeleton message={isGuest ? 'Signing in as guest…' : 'Checking credentials…'} />
       </div>
     );
   }
@@ -86,22 +86,22 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
   return (
     <form className="login-form" onSubmit={handleSubmit} noValidate>
       <div className="login-form-header">
-        <AtomoIconButton icono="chevron-left" etiqueta="Volver a los perfiles" onClick={onBack} />
-        <AtomoTexto
-          texto={isGuest ? 'Entrar como invitado' : isExisting ? `Hola, ${profile.displayName}` : 'Agregar cuenta'}
-          tipo="seccion"
+        <IconButton icon="chevron-left" label="Back to profiles" onClick={onBack} />
+        <Text
+          text={isGuest ? 'Continue as guest' : isExisting ? `Hi, ${profile.displayName}` : 'Add account'}
+          variant="section"
         />
       </div>
 
       {isExisting && (
         <div className="login-form-profile">
           <ProfileAvatar avatarId={profile.avatarId} customImage={profile.customImage} name="" size={72} />
-          <AtomoTexto texto="Escribe tu contraseña de Navidrome para continuar." />
+          <Text text="Enter your Navidrome password to continue." />
         </div>
       )}
 
       {isGuest && (
-        <AtomoTexto texto="Las credenciales del invitado ya están cargadas y no se pueden cambiar." />
+        <Text text="The guest credentials are prefilled and can't be changed." />
       )}
 
       {mode === 'new' && (
@@ -114,9 +114,9 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
         />
       )}
 
-      <AtomoTextField
+      <TextField
         id="login-username"
-        label="Usuario de Navidrome"
+        label="Navidrome username"
         name="username"
         autoComplete="username"
         value={isGuest ? GUEST_CREDENTIALS.username : isExisting ? profile.username : username}
@@ -131,14 +131,14 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
         <>
           <PasswordField
             id="login-quick-secret"
-            label="Clave de acceso rápido"
+            label="Quick-access passcode"
             value={vaultSecret}
             onChange={setVaultSecret}
             error={errors.vaultSecret}
             autoFocus
           />
           <button type="button" className="login-form-link" onClick={() => setUsePassword(true)}>
-            Usar mi contraseña de Navidrome
+            Use my Navidrome password
           </button>
         </>
       ) : (
@@ -156,12 +156,12 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
         <>
           <label className="login-form-remember">
             <input type="checkbox" checked={saveVault} onChange={(event) => setSaveVault(event.target.checked)} />
-            <span>Guardar mi contraseña cifrada con una clave de acceso rápido</span>
+            <span>Save my password encrypted with a quick-access passcode</span>
           </label>
           {saveVault && (
             <PasswordField
               id="login-vault-secret"
-              label={`Clave de acceso rápido (mínimo ${MIN_VAULT_SECRET_LENGTH} caracteres)`}
+              label={`Quick-access passcode (at least ${MIN_VAULT_SECRET_LENGTH} characters)`}
               value={vaultSecret}
               onChange={setVaultSecret}
               error={errors.vaultSecret}
@@ -173,7 +173,7 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
       {!isGuest && (
         <label className="login-form-remember">
           <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
-          <span>Mantener la sesión en este dispositivo</span>
+          <span>Keep me signed in on this device</span>
         </label>
       )}
 
@@ -183,7 +183,7 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
         </p>
       )}
 
-      <AtomoBoton submit tipo="primario" texto={isGuest ? 'Entrar como invitado' : 'Iniciar sesión'} icono="lock" />
+      <Button submit variant="primary" text={isGuest ? 'Continue as guest' : 'Sign in'} icon="lock" />
     </form>
   );
 }

@@ -1,19 +1,18 @@
-// Catálogo del feed de la página principal. Funciona como el de YouTube: al bajar se van
-// generando más secciones, cada una basada en un aspecto distinto (lo que escuchaste,
-// tus artistas, tus géneros, colas automáticas...).
+// Home feed catalog. Sections are added as the user scrolls, each one based on a different signal
+// (listening history, artists, genres, automatic queues...).
 //
-// Cada sección tiene:
-//   id    identificador único
-//   kind  cómo se dibuja: 'quickPicks' | 'carousel' | 'artists' | 'mixes'
-//   load  función ASYNC (definida aquí, a nivel de módulo, para que su resultado se guarde en caché)
-//         que devuelve { title, subtitle?, items }. Si items viene vacío, la sección no se muestra.
+// Each section has:
+//   id    unique identifier
+//   kind  how it is rendered: 'quickPicks' | 'carousel' | 'artists' | 'mixes'
+//   load  async function returning { title, subtitle?, items }. It is defined at module level so its result
+//         can be cached. Sections with no items are not rendered.
 //
-// Orden del feed:
-//   - FIXED_FEED_SECTIONS siempre va primero y en este orden.
-//   - DYNAMIC_FEED_SECTIONS se baraja en cada carga, y además sus datos se eligen al azar
-//     (qué álbum se toma como base, qué géneros, qué década...), así "Recargar" siempre cambia algo.
+// Order:
+//   - FIXED_FEED_SECTIONS always come first, in this order.
+//   - DYNAMIC_FEED_SECTIONS are shuffled on every load. Their data is randomized too (base album, genres,
+//     decade...), so reloading always changes something.
 //
-// Para agregar una sección nueva basta con añadirla a una de las dos listas.
+// To add a section, append it to either list.
 
 import {
   getAlbumList,
@@ -57,9 +56,9 @@ const uniqueById = (songs) => {
   return songs.filter((song) => !seen.has(song.id) && seen.add(song.id));
 };
 
-/* ---------- Datos derivados de lo que más se escucha ---------- */
+/* Data derived from listening habits */
 
-// Géneros ordenados por reproducciones; si aún no hay historial, usa los más grandes de la biblioteca
+// Genres by play count; falls back to the largest genres in the library when there is no history
 const loadTopGenreNames = async () => {
   const topSongs = await loadTopSongs();
   const totals = new Map();
@@ -85,7 +84,7 @@ const rankArtists = (songs) => {
   return [...totals.values()].sort((a, b) => b.plays - a.plays);
 };
 
-/* ---------- Fábricas de secciones ---------- */
+/* Section factories */
 
 const albumsSection = (id, title, fetchAlbums) => ({
   id,
@@ -93,8 +92,8 @@ const albumsSection = (id, title, fetchAlbums) => ({
   load: async () => ({ title, items: (await fetchAlbums()).map(mapAlbumToCard) }),
 });
 
-// "Dado que escuchaste X": álbumes del mismo género que uno de los escuchados recientemente.
-// El álbum base se elige al azar (cada sección toma uno distinto del orden barajado).
+// Albums in the same genre as a recently played one.
+// Each section takes a different base album from the shuffled order.
 const becauseYouListened = (index) => ({
   id: `because-${index}`,
   kind: 'carousel',
@@ -108,8 +107,8 @@ const becauseYouListened = (index) => ({
       : await getAlbumList('random', SECTION_SIZE);
 
     return {
-      title: `Dado que escuchaste «${base.name}»`,
-      subtitle: base.genre ? `Más de ${base.genre}` : undefined,
+      title: `Because you listened to “${base.name}”`,
+      subtitle: base.genre ? `More ${base.genre}` : undefined,
       items: shuffleArray(related.filter((album) => album.id !== base.id))
         .slice(0, SECTION_SIZE)
         .map(mapAlbumToCard),
@@ -117,7 +116,7 @@ const becauseYouListened = (index) => ({
   },
 });
 
-// "Lo mejor de {género}": cada sección toma un género distinto del orden barajado
+// Genre spotlight: each section takes a different genre from the shuffled order
 const genreSpotlight = (index) => ({
   id: `genre-${index}`,
   kind: 'carousel',
@@ -126,24 +125,24 @@ const genreSpotlight = (index) => ({
     if (!genre) return EMPTY;
     const albums = await getAlbumList('byGenre', SECTION_SIZE * 3, 0, { genre });
     return {
-      title: `Lo mejor de ${genre}`,
+      title: `Best of ${genre}`,
       items: shuffleArray(albums).slice(0, SECTION_SIZE).map(mapAlbumToCard),
     };
   },
 });
 
-const DISCOVERY_TITLES = ['Para descubrir', 'Algo diferente', 'Joyas de tu biblioteca', 'Sorpréndeme'];
+const DISCOVERY_TITLES = ['Discover something new', 'Something different', 'Hidden gems in your library', 'Surprise me'];
 const discovery = (index) =>
   albumsSection(`discovery-${index}`, DISCOVERY_TITLES[index % DISCOVERY_TITLES.length], () =>
     getAlbumList('random', SECTION_SIZE),
   );
 
 
-/* ---------- Mixes por año, década, ánimo y región ---------- */
+/* Mixes by year, decade, mood and region */
 
 const MIX_SONGS = 80;
 
-// Mixes de canciones al azar entre dos años (Navidrome filtra con fromYear / toYear)
+// Random songs between two years (Navidrome filters by fromYear / toYear)
 const yearMixItem = (fromYear, toYear, title, description) => ({
   id: `years-${fromYear}-${toYear}`,
   title,
@@ -151,12 +150,12 @@ const yearMixItem = (fromYear, toYear, title, description) => ({
   loadSongs: () => getRandomSongs(MIX_SONGS, { fromYear, toYear }),
 });
 
-// Mezcla los géneros que coinciden con un ánimo o región: hasta 4, al azar, 50 canciones de cada uno
+// Blends up to 4 random genres matching a mood or region, 50 songs from each
 const genresMixItem = (entry, genreNames, kindLabel) => {
   const picked = shuffleArray(genreNames).slice(0, 4);
   return {
     id: `${kindLabel}-${entry.id}`,
-    title: `Mix ${entry.label}`,
+    title: `${entry.label} mix`,
     description: `${entry.description} · ${picked.slice(0, 3).join(', ')}`,
     loadSongs: async () => {
       const lists = await Promise.all(picked.map((genre) => getSongsByGenre(genre, 50).catch(() => [])));
@@ -165,7 +164,7 @@ const genresMixItem = (entry, genreNames, kindLabel) => {
   };
 };
 
-// Sección de mixes a partir de un catálogo (MOODS o REGIONS): solo las entradas que la biblioteca puede llenar
+// Builds a mix section from a catalog (MOODS or REGIONS), keeping only entries the library can fill
 const catalogMixes = (id, title, subtitle, catalog, kindLabel) => ({
   id,
   kind: 'mixes',
@@ -181,11 +180,11 @@ const catalogMixes = (id, title, subtitle, catalog, kindLabel) => ({
 });
 
 
-/* ---------- Recaps, momento, similares, covers, presentaciones y ánimo ---------- */
+/* Recaps, current picks, similar songs, covers, live performances and mood */
 
 const songCards = (songs, size = SECTION_SIZE) => songs.slice(0, size).map(mapSongToCard);
 
-// Canciones que cuadran con una expresión regular en su título (los resultados de búsqueda traen mucho ruido)
+// Songs whose title matches a regular expression (raw search results are noisy)
 const titleMatchSection = (id, title, subtitle, queries, pattern) => ({
   id,
   kind: 'carousel',
@@ -196,7 +195,7 @@ const titleMatchSection = (id, title, subtitle, queries, pattern) => ({
   },
 });
 
-// "Similares a «X»": usa lo que Navidrome sabe de canciones parecidas; si no sabe nada, cae al mismo género
+// Uses Navidrome's similar songs; falls back to the same genre when it has none
 const similarTo = (index) => ({
   id: `similar-${index}`,
   kind: 'carousel',
@@ -210,14 +209,14 @@ const similarTo = (index) => ({
       songs = await getSongsByGenre(songGenre(base), 60).catch(() => []);
     }
     return {
-      title: `Similares a «${base.title}»`,
+      title: `Similar to “${base.title}”`,
       subtitle: base.artist,
       items: songCards(shuffleArray(songs.filter((song) => song.id !== base.id))),
     };
   },
 });
 
-// "Para tu ánimo": canciones de los géneros que encajan con un estado de ánimo de la biblioteca
+// Songs from the genres that fit one of the library's moods
 const moodSongs = (index) => ({
   id: `mood-songs-${index}`,
   kind: 'carousel',
@@ -234,28 +233,28 @@ const moodSongs = (index) => ({
       shuffleArray(pick.matches).slice(0, 3).map((genre) => getSongsByGenre(genre, 50).catch(() => [])),
     );
     return {
-      title: `Para tu ánimo: ${pick.mood.label}`,
+      title: `For your mood: ${pick.mood.label}`,
       subtitle: pick.mood.description,
       items: songCards(shuffleArray(uniqueById(lists.flat()))),
     };
   },
 });
 
-// Distancia entre dos horas del día (23 y 0 están a 1 hora)
+// Distance between two hours of the day (23 and 0 are 1 hour apart)
 const hourDistance = (first, second) => Math.min(Math.abs(first - second), 24 - Math.abs(first - second));
 
 
-/* ---------- Videos musicales ---------- */
-// Estas secciones recorren el catálogo de /MusicVideos (carpetas Artista / Álbum) y buscan en Navidrome solo las
-// canciones de los videos elegidos. Sus tarjetas son anchas y muestran un fotograma del video.
+/* Music videos */
+// These sections read the /MusicVideos catalog (Artist / Album folders) and only look up in Navidrome the songs
+// of the selected videos. Their cards are wide and show a frame of the video.
 
 const VIDEO_SECTION_SIZE = 12;
 const videoMode = () => readStoredSettings().videoMatching;
 
 const videoCard = (song, entry) => ({
   ...mapSongToCard(song),
-  tipo: 'video',
-  portada: getSongCoverUrl(song, 640),
+  variant: 'video',
+  cover: getSongCoverUrl(song, 640),
   video: entry,
   previewVideo: true,
 });
@@ -265,7 +264,7 @@ const cardsFromEntries = async (index, entries) => {
   return songs.map((song, position) => (song ? videoCard(song, entries[position]) : null)).filter(Boolean);
 };
 
-// Sección de videos: pickEntries(index) elige qué archivos del catálogo mostrar
+// pickEntries(index) decides which catalog files are shown
 const videoSection = (id, title, subtitle, pickEntries) => ({
   id,
   kind: 'carousel',
@@ -277,7 +276,7 @@ const videoSection = (id, title, subtitle, pickEntries) => ({
   },
 });
 
-// Canciones de una lista que tienen video (sin peticiones extra: el emparejado es en memoria)
+// Songs in a list that have a video (matched in memory, no extra requests)
 const withVideoSection = (id, title, subtitle, loadSongs, minimum = 3) => ({
   id,
   kind: 'carousel',
@@ -293,9 +292,9 @@ const withVideoSection = (id, title, subtitle, loadSongs, minimum = 3) => ({
   },
 });
 
-/* ---------- Catálogo ---------- */
+/* Catalog */
 
-// Siempre primeras, en este orden
+// Always first, in this order
 export const FIXED_FEED_SECTIONS = [
   {
     id: 'most-listened',
@@ -305,10 +304,10 @@ export const FIXED_FEED_SECTIONS = [
       const hasHistory = top.length >= 8;
       const songs = hasHistory ? top.slice(0, 16) : await getRandomSongs(16);
       return {
-        title: 'Más escuchado',
+        title: 'On repeat',
         subtitle: hasHistory
-          ? 'Tus canciones más reproducidas'
-          : 'Aún no hay historial: canciones al azar de tu biblioteca',
+          ? 'Your most played songs'
+          : 'No history yet: random songs from your library',
         items: songs.map(mapSongToCard),
       };
     },
@@ -320,19 +319,19 @@ export const FIXED_FEED_SECTIONS = [
       const ranked = rankArtists(await loadTopSongs());
       if (ranked.length >= 4) {
         return {
-          title: 'Artistas más escuchados',
+          title: 'Most played artists',
           items: ranked.slice(0, 12).map((entry) => ({
             id: entry.id,
             artist: { id: entry.id, name: entry.name },
-            subtitle: `${entry.plays} reproducciones`,
+            subtitle: `${entry.plays} plays`,
           })),
         };
       }
-      // Sin historial suficiente: los artistas con más álbumes
+      // Not enough history: use the artists with the most albums
       const artists = await getArtists();
       const byAlbums = [...artists].sort((a, b) => (b.albumCount ?? 0) - (a.albumCount ?? 0));
       return {
-        title: 'Artistas destacados',
+        title: 'Featured artists',
         items: byAlbums.slice(0, 12).map((artist) => ({ id: artist.id, artist })),
       };
     },
@@ -341,28 +340,28 @@ export const FIXED_FEED_SECTIONS = [
     id: 'recommended',
     kind: 'carousel',
     load: async () => {
-      // Tres géneros al azar entre los 6 más escuchados: cada recarga recomienda cosas distintas
+      // Three random genres out of the top 6, so each reload recommends something different
       const picks = shuffleArray((await loadTopGenreNames()).slice(0, 6)).slice(0, 3);
       const lists = await Promise.all(picks.map((genre) => getSongsByGenre(genre, 60).catch(() => [])));
       const songs = uniqueById(shuffleArray(lists.flat())).slice(0, SECTION_SIZE);
       return {
-        title: 'Recomendados para ti',
-        subtitle: picks.length > 0 ? `Basado en ${picks.join(', ')}` : undefined,
+        title: 'Recommended for you',
+        subtitle: picks.length > 0 ? `Based on ${picks.join(', ')}` : undefined,
         items: songs.map(mapSongToCard),
       };
     },
   },
-  albumsSection('newest', 'Nuevos lanzamientos', () => getAlbumList('newest', SECTION_SIZE)),
+  albumsSection('newest', 'New releases', () => getAlbumList('newest', SECTION_SIZE)),
 ];
 
-// El resto: se barajan en cada carga
+// The rest are shuffled on every load
 export const DYNAMIC_FEED_SECTIONS = [
   {
     id: 'quick-picks',
     kind: 'quickPicks',
     load: async () => ({
-      title: 'Selección rápida',
-      subtitle: 'Canciones al azar de tu biblioteca',
+      title: 'Quick picks',
+      subtitle: 'Random songs from your library',
       items: (await getRandomSongs(16)).map(mapSongToCard),
     }),
   },
@@ -383,24 +382,24 @@ export const DYNAMIC_FEED_SECTIONS = [
       const items = [
         {
           id: 'random',
-          title: 'Mix aleatorio',
-          description: 'Canciones al azar de toda tu biblioteca',
+          title: 'Random mix',
+          description: 'Random songs from your entire library',
           loadSongs: () => getRandomSongs(60),
         },
       ];
       if (starred.length > 0) {
         items.push({
           id: 'favorites',
-          title: 'Mix de favoritas',
-          description: `${starred.length} canciones que marcaste con corazón`,
+          title: 'Favorites mix',
+          description: `${starred.length} songs you marked as favorites`,
           loadSongs: loadStarredSongs,
         });
       }
       genres.slice(0, 3).forEach((genre) =>
         items.push({
           id: `genre-${genre}`,
-          title: `Mix ${genre}`,
-          description: `Lo mejor de ${genre} en tu biblioteca`,
+          title: `${genre} mix`,
+          description: `Best of ${genre} in your library`,
           loadSongs: () => getSongsByGenre(genre, 100),
         }),
       );
@@ -409,25 +408,25 @@ export const DYNAMIC_FEED_SECTIONS = [
         .forEach((artist) =>
           items.push({
             id: `artist-${artist.id}`,
-            title: `Mix de ${artist.name}`,
-            description: 'Toda su música en tu biblioteca',
+            title: `${artist.name} mix`,
+            description: 'All their music in your library',
             loadSongs: async () => (await getArtistPage(artist.id)).songs,
           }),
         );
 
       return {
-        title: 'Mixes para ti',
-        subtitle: 'Colas automáticas: un clic y suenan en aleatorio',
+        title: 'Mixes for you',
+        subtitle: 'Automatic queues: one click to play them shuffled',
         items,
       };
     },
   },
-  videoSection('new-videos', 'Nuevos videos', 'Los últimos que agregaste a tu colección', (index) =>
+  videoSection('new-videos', 'New videos', 'The latest additions to your collection', (index) =>
     [...index.entries].sort((a, b) => b.mtime - a.mtime).slice(0, VIDEO_SECTION_SIZE),
   ),
-  withVideoSection('popular-videos', 'Videos populares', 'De lo que más escuchas', loadTopSongs),
-  withVideoSection('favorite-videos', 'Tus favoritas con video', 'Canciones marcadas con corazón', loadStarredSongs),
-  videoSection('random-videos', 'Videos al azar', 'Algo distinto de tu colección', (index) =>
+  withVideoSection('popular-videos', 'Popular videos', 'From what you listen to the most', loadTopSongs),
+  withVideoSection('favorite-videos', 'Favorites with video', 'Songs you marked as favorites', loadStarredSongs),
+  videoSection('random-videos', 'Random videos', 'Something different from your collection', (index) =>
     shuffleArray(index.entries).slice(0, VIDEO_SECTION_SIZE),
   ),
   {
@@ -441,7 +440,7 @@ export const DYNAMIC_FEED_SECTIONS = [
       const [artistEntries] = shuffleArray([...byArtist.values()].filter((list) => list.length >= 2));
       if (!artistEntries) return EMPTY;
       const items = await cardsFromEntries(index, artistEntries.slice(0, VIDEO_SECTION_SIZE));
-      return items.length > 0 ? { title: `Videos de ${artistEntries[0].artist}`, subtitle: 'De tu colección', items } : EMPTY;
+      return items.length > 0 ? { title: `Videos by ${artistEntries[0].artist}`, subtitle: 'From your collection', items } : EMPTY;
     },
   },
   {
@@ -452,13 +451,13 @@ export const DYNAMIC_FEED_SECTIONS = [
       if (week.length >= 3) {
         const minutes = Math.round(week.reduce((total, entry) => total + entry.d, 0) / 60);
         return {
-          title: 'Tu recap de la semana',
-          subtitle: `${week.length} reproducciones · ${minutes} min en los últimos 7 días`,
+          title: 'Your weekly recap',
+          subtitle: `${week.length} plays · ${minutes} min over the last 7 days`,
           items: songCards(rankHistorySongs(week)),
         };
       }
-      // Sin historial de esta web: lo último que Navidrome sabe que escuchaste
-      return { title: 'Tu recap reciente', subtitle: 'Lo último que escuchaste', items: songCards(await loadRecentlyPlayedSongs()) };
+      // No local history: use the latest plays Navidrome knows about
+      return { title: 'Your recent recap', subtitle: 'The last things you listened to', items: songCards(await loadRecentlyPlayedSongs()) };
     },
   },
   {
@@ -467,10 +466,10 @@ export const DYNAMIC_FEED_SECTIONS = [
     load: async () => {
       const month = rankHistorySongs(historySince(30));
       if (month.length >= 5) {
-        return { title: 'Canciones del momento', subtitle: 'Lo que más suena en tu último mes', items: songCards(month) };
+        return { title: 'Songs of the moment', subtitle: 'Your most played over the last month', items: songCards(month) };
       }
       const recent = await loadRecentlyPlayedSongs();
-      return { title: 'Canciones del momento', subtitle: 'Lo que escuchaste hace poco', items: songCards(recent) };
+      return { title: 'Songs of the moment', subtitle: 'What you listened to recently', items: songCards(recent) };
     },
   },
   {
@@ -482,28 +481,28 @@ export const DYNAMIC_FEED_SECTIONS = [
       const ranked = rankHistorySongs(matching);
       if (ranked.length < 4) return EMPTY;
       return {
-        title: 'Para esta hora del día',
-        subtitle: `Lo que sueles escuchar cerca de las ${String(hour).padStart(2, '0')}:00`,
+        title: 'For this time of day',
+        subtitle: `What you usually play around ${String(hour).padStart(2, '0')}:00`,
         items: songCards(ranked),
       };
     },
   },
   similarTo(0),
   similarTo(1),
-  titleMatchSection('covers-remixes', 'Covers y remixes', 'Versiones distintas de tus canciones', ['remix', 'cover', 'version'], /\b(remix|remixed|cover|covers|version|versión|rework|bootleg|mashup)\b|mix\)/i),
-  titleMatchSection('live-performances', 'Presentaciones en vivo', 'Conciertos, sesiones y versiones en directo', ['live', 'en vivo', 'unplugged'], /\b(live|en vivo|unplugged|concert|concierto|sessions?|mtv)\b/i),
+  titleMatchSection('covers-remixes', 'Covers and remixes', 'Alternate versions of your songs', ['remix', 'cover', 'version'], /\b(remix|remixed|cover|covers|version|versión|rework|bootleg|mashup)\b|mix\)/i),
+  titleMatchSection('live-performances', 'Live performances', 'Concerts, sessions and live versions', ['live', 'en vivo', 'unplugged'], /\b(live|en vivo|unplugged|concert|concierto|sessions?|mtv)\b/i),
   moodSongs(0),
   moodSongs(1),
   {
     id: 'year-mixes',
     kind: 'mixes',
     load: async () => {
-      // Solo años que tienen música en la biblioteca; se sortean 5 distintos en cada recarga
+      // Only years the library has music for; 5 different ones are drawn on each reload
       const years = (await loadYearCounts()).filter(([, count]) => count >= 2).map(([year]) => year);
       const items = shuffleArray(years)
         .slice(0, 5)
-        .map((year) => yearMixItem(year, year, `Mix ${year}`, `Canciones al azar de ${year}`));
-      return { title: 'Mixes aleatorios por año', subtitle: 'Un viaje distinto en cada recarga', items };
+        .map((year) => yearMixItem(year, year, `${year} mix`, `Random songs from ${year}`));
+      return { title: 'Random mixes by year', subtitle: 'A different trip on every reload', items };
     },
   },
   {
@@ -513,19 +512,19 @@ export const DYNAMIC_FEED_SECTIONS = [
       const decades = new Set((await loadYearCounts()).map(([year]) => Math.floor(year / 10) * 10));
       const items = shuffleArray([...decades])
         .slice(0, 5)
-        .map((decade) => yearMixItem(decade, decade + 9, `Mix ${decadeLabel(decade)}`, `Lo que sonaba entre ${decade} y ${decade + 9}`));
-      return { title: 'Mixes aleatorios por década', subtitle: 'Cada década, a tu manera', items };
+        .map((decade) => yearMixItem(decade, decade + 9, `${decadeLabel(decade)} mix`, `What was playing between ${decade} and ${decade + 9}`));
+      return { title: 'Random mixes by decade', subtitle: 'Every decade, your way', items };
     },
   },
-  catalogMixes('mood-mixes', 'Mixes por estado de ánimo', 'Según el género de tu música', MOODS, 'mood'),
-  catalogMixes('region-mixes', 'Mixes por región del mundo', 'Ritmos de distintos lugares', REGIONS, 'region'),
+  catalogMixes('mood-mixes', 'Mixes by mood', 'Based on the genres in your library', MOODS, 'mood'),
+  catalogMixes('region-mixes', 'Mixes by region', 'Rhythms from around the world', REGIONS, 'region'),
   {
     id: 'rediscover',
     kind: 'carousel',
     load: async () => {
       const starred = await loadStarredSongs().catch(() => []);
       return {
-        title: 'Redescubre tus favoritas',
+        title: 'Rediscover your favorites',
         items: shuffleArray(starred).slice(0, SECTION_SIZE).map(mapSongToCard),
       };
     },
@@ -533,7 +532,7 @@ export const DYNAMIC_FEED_SECTIONS = [
   genreSpotlight(0),
   genreSpotlight(1),
   genreSpotlight(2),
-  albumsSection('frequent', 'Más reproducidos', () => getAlbumList('frequent', SECTION_SIZE)),
+  albumsSection('frequent', 'Most played', () => getAlbumList('frequent', SECTION_SIZE)),
   {
     id: 'decade',
     kind: 'carousel',
@@ -548,18 +547,18 @@ export const DYNAMIC_FEED_SECTIONS = [
       const known = counts.size > 0 ? [...counts.keys()] : [1970, 1980, 1990, 2000, 2010];
       const decade = (await loadShuffledDecades(known))[0];
       const albums = await getAlbumList('byYear', SECTION_SIZE, 0, { fromYear: decade, toYear: decade + 9 });
-      return { title: `Música de los ${decade}`, items: albums.map(mapAlbumToCard) };
+      return { title: `Music from the ${decade}s`, items: albums.map(mapAlbumToCard) };
     },
   },
   {
     id: 'playlists',
     kind: 'carousel',
     load: async () => ({
-      title: 'Tus listas de reproducción',
+      title: 'Your playlists',
       items: shuffleArray(await getPlaylists()).map(mapPlaylistToCard),
     }),
   },
-  albumsSection('recent', 'Escuchado recientemente', async () => (await loadRecentAlbums()).slice(0, 12)),
+  albumsSection('recent', 'Recently played', async () => (await loadRecentAlbums()).slice(0, 12)),
   discovery(0),
   discovery(1),
   discovery(2),
@@ -570,6 +569,6 @@ export const FEED_SECTION_BY_ID = Object.fromEntries(
   [...FIXED_FEED_SECTIONS, ...DYNAMIC_FEED_SECTIONS].map((section) => [section.id, section]),
 );
 
-// Orden (barajado) de las secciones dinámicas. Es una consulta más: se guarda en caché y se
-// vuelve a sortear al pulsar Recargar, igual que los datos de cada sección.
+// Shuffled order of the dynamic sections. It is a regular cached query, so it is
+// redrawn on reload along with each section's data.
 export const loadFeedOrder = async () => shuffleArray(DYNAMIC_FEED_SECTIONS.map((section) => section.id));

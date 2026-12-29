@@ -2,7 +2,7 @@
 @import './customization.css';
 
 :root {
-  /* Valores por defecto; SettingsProvider los sobrescribe según la configuración del usuario */
+  /* Defaults; SettingsProvider overrides them with the user's settings */
   --text-scale: 1;
   --row-pad-y: 6px;
   --row-cover: 44px;
@@ -20,7 +20,7 @@ body {
   background: var(--bg-app);
   color: var(--text);
   font-family: Roboto, Arial, sans-serif;
-  overflow: hidden; /* el scroll vive dentro del contenido: la barra de reproducción nunca se tapa */
+  overflow: hidden; /* scrolling happens inside the content area, so the player bar is never covered */
 }
 
 #root {
@@ -33,7 +33,7 @@ select {
   font-family: inherit;
 }
 
-/* Barras de desplazamiento discretas que siguen la paleta */
+/* Subtle scrollbars that follow the palette */
 * {
   scrollbar-width: thin;
   scrollbar-color: rgb(var(--fg-rgb) / 0.25) transparent;

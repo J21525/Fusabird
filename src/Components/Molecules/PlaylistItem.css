@@ -8,13 +8,13 @@
   min-width: 0;
 }
 
-.playlist-item .texto-menu {
+.playlist-item .text-menu {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .playlist-item:hover,
-.playlist-item.activo {
+.playlist-item.active {
   background-color: rgb(var(--fg-rgb) / 0.08);
 }

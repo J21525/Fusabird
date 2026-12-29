@@ -1,5 +1,5 @@
-// Números de página a mostrar: siempre la primera, la última y las cercanas a la actual.
-// Los huecos se representan con 'gap-start' / 'gap-end' (puntos suspensivos).
+// Page numbers to show: always the first, the last and those near the current one.
+// Gaps are represented by 'gap-start' / 'gap-end' (ellipsis).
 export const getPageNumbers = (page, pageCount) => {
   if (pageCount <= 7) return Array.from({ length: pageCount }, (_, index) => index + 1);
   const numbers = [1];

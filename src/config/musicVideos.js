@@ -1,28 +1,28 @@
-// Videos musicales: archivos de la carpeta /MusicVideos (junto a /src) que se emparejan con las canciones por su nombre.
-// El servidor web la publica en esta ruta (ver README de la carpeta / configuración de nginx y Vite).
+// Music videos: files in /MusicVideos (next to /src), matched to songs by name.
+// The web server exposes the folder at this path (see nginx.conf and vite.config.js).
 export const MUSIC_VIDEOS_URL = '/music-videos';
 
-// Formatos que los navegadores reproducen sin plugins. (.mkv y .avi NO funcionan: conviértelos a .mp4)
+// Formats browsers play natively. .mkv and .avi are not supported and must be converted to .mp4.
 export const VIDEO_EXTENSIONS = ['mp4', 'm4v', 'webm', 'mov'];
 
-// Ajuste manual de sincronía: se guarda por archivo en este dispositivo
+// Manual sync adjustment, stored per file on this device
 export const SYNC_ADJUST_STEPS = [-1, -0.1, 0.1, 1];
 
-// Tamaño del video en la columna izquierda (multiplica el ancho de la carátula)
+// Video size in the left column, as a multiplier of the cover width
 export const VIDEO_SIZE_OPTIONS = [
-  { value: 'small', label: 'Pequeño', scale: 1.3 },
+  { value: 'small', label: 'Small', scale: 1.3 },
   { value: 'normal', label: 'Normal', scale: 1.7 },
-  { value: 'large', label: 'Grande', scale: 2.2 },
+  { value: 'large', label: 'Large', scale: 2.2 },
 ];
 
 export const VIDEO_QUALITY_OPTIONS = [
-  { value: 'auto', label: 'Automática' },
-  { value: 'saver', label: 'Ahorro' },
+  { value: 'auto', label: 'Automatic' },
+  { value: 'saver', label: 'Data saver' },
   { value: 'original', label: 'Original' },
 ];
 
 export const VIDEO_LOAD_OPTIONS = [
-  { value: 'auto', label: 'Automática' },
-  { value: 'always', label: 'Siempre' },
+  { value: 'auto', label: 'Automatic' },
+  { value: 'always', label: 'Always' },
   { value: 'manual', label: 'Manual' },
 ];

@@ -1,13 +1,13 @@
-/* ---------- Personalización ----------
-   Aquí se aplican las opciones de la configuración (tipografías, estilos de barra y listas, fondos...).
-   Todo depende de variables y atributos que pone applySettingsToDocument(): no hay colores fijos. */
+/* Customization
+   Applies the user's settings (fonts, player bar and list styles, wallpapers...).
+   Everything relies on the variables and attributes set by applySettingsToDocument(); no hard-coded colors. */
 
 body {
   font-family: var(--font-body, Roboto, Arial, sans-serif);
 }
 
-/* Tipografía por zona */
-:root .titulo-seccion,
+/* Fonts by area */
+:root .title-section,
 :root .now-playing-title,
 :root .profile-selector-title,
 :root .wrapped-big,
@@ -24,7 +24,7 @@ body {
   font-family: var(--font-lyrics, inherit);
 }
 
-/* Barra de reproducción */
+/* Player bar */
 :root[data-player-style='floating'] .player-bar {
   margin: 0 12px 10px;
   border: 1px solid var(--border);
@@ -42,7 +42,7 @@ body {
   padding-block: 4px;
 }
 
-:root[data-player-style='compact'] .player-info-text .texto-secundario {
+:root[data-player-style='compact'] .player-info-text .text-secondary {
   font-size: calc(11px * var(--text-scale));
 }
 
@@ -50,7 +50,7 @@ body {
   border-top: 3px solid var(--accent);
 }
 
-/* Estilo de las listas de canciones */
+/* Song list styles */
 :root[data-list-style='zebra'] .track-row:nth-child(even) {
   background-color: rgb(var(--fg-rgb) / 0.05);
 }
@@ -70,18 +70,18 @@ body {
   display: none;
 }
 
-/* Forma de las portadas (canciones, cola, rankings, tarjetas de álbum y canción) */
+/* Cover shape (songs, queue, rankings, album and song cards) */
 :root .track-row-cover,
 :root .queue-item-cover,
 :root .ranked-list-cover:not(.round),
-:root .espacio-imagen.album,
-:root .espacio-imagen.cancion,
-:root .espacio-imagen.album .imagen,
-:root .espacio-imagen.cancion .imagen {
+:root .image-frame.album,
+:root .image-frame.song,
+:root .image-frame.album .image,
+:root .image-frame.song .image {
   border-radius: var(--cover-radius, 8px);
 }
 
-/* Redondeo general de paneles y ventanas */
+/* Corner radius of panels and dialogs */
 :root .dialog,
 :root .stat-card,
 :root .stats-panel,
@@ -91,7 +91,7 @@ body {
   border-radius: var(--radius-ui, 12px);
 }
 
-/* Movimiento reducido elegido por la persona (además del ajuste del sistema) */
+/* Reduced motion chosen in the settings (on top of the system preference) */
 :root[data-motion='reduced'] *,
 :root[data-motion='reduced'] *::before,
 :root[data-motion='reduced'] *::after {
@@ -100,7 +100,7 @@ body {
   transition-duration: 0.01ms !important;
 }
 
-/* Fondo de pantalla: se ve detrás del contenido; las barras laterales se vuelven translúcidas */
+/* Wallpaper: sits behind the content, and the side bars become translucent */
 :root[data-wallpaper='on'] body {
   background-image:
     linear-gradient(color-mix(in srgb, var(--bg-app) 74%, transparent), color-mix(in srgb, var(--bg-app) 74%, transparent)),
@@ -110,8 +110,8 @@ body {
   background-attachment: fixed;
 }
 
-:root[data-wallpaper='on'] .sidebar-lateral,
-:root[data-wallpaper='on'] .navbar-superior {
+:root[data-wallpaper='on'] .sidebar,
+:root[data-wallpaper='on'] .top-navbar {
   background-color: color-mix(in srgb, var(--bg-chrome) 80%, transparent);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
