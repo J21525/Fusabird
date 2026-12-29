@@ -2,6 +2,7 @@ mod admin;
 mod auth;
 mod config;
 mod db;
+mod history;
 mod library;
 mod media;
 mod navidrome;

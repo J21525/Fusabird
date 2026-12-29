@@ -94,7 +94,7 @@ const songToPlay = (song) => ({
   timestamp: song.playDate ? Date.parse(song.playDate) || null : null,
 });
 
-// All-time figures: what the server has counted for this account, plus what this app has logged
+// All-time figures: what the server has counted for this account, plus the dated plays
 export const loadUserStats = async () => {
   const [playedSongs, starred, playlists] = await Promise.all([
     fetchPlayedSongs(),
@@ -114,7 +114,7 @@ export const loadUserStats = async () => {
 /* Wrapped */
 
 // Plays for the Wrapped, depending on the chosen source:
-//  - 'page'      history logged by this app (exact dates, but only since it has been in use)
+//  - 'page'      the dated plays of every device (exact, but only since they are kept)
 //  - 'server' the server's counters for the user. "All time" uses the full counts; a specific period is approximate,
 //                since each song counts once, by its last play date
 export const loadWrappedPlays = async ({ from, to, source, isAll }) => {

@@ -3,7 +3,7 @@ import { readHistory, readPlaylistActivity } from '../utils/listeningHistory.js'
 
 // Recent user activity, from two sources:
 //  - The server: last play date of each song (includes other apps)
-//  - This app: every logged play, with its date, and every playlist played
+//  - The listening history: every play with its date, and every playlist played
 export const loadActivity = async () => {
   const serverSongs = await getRecentlyPlayedSongs(100).catch(() => []);
   const history = readHistory();

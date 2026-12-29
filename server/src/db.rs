@@ -9,8 +9,11 @@ pub use r2d2_sqlite::rusqlite::Connection;
 
 pub type Pool = r2d2::Pool<SqliteConnectionManager>;
 
-const MIGRATIONS: &[&str] =
-    &[include_str!("../migrations/0001_init.sql"), include_str!("../migrations/0002_profiles_and_videos.sql")];
+const MIGRATIONS: &[&str] = &[
+    include_str!("../migrations/0001_init.sql"),
+    include_str!("../migrations/0002_profiles_and_videos.sql"),
+    include_str!("../migrations/0003_playlist_plays.sql"),
+];
 
 pub fn open(path: &Path) -> Result<Pool> {
     let manager = SqliteConnectionManager::file(path).with_init(|conn| {

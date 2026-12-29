@@ -10,12 +10,12 @@ import '../Organisms/WrappedBuilder.css';
 const WrappedStory = lazy(() => import('./WrappedStory.jsx'));
 
 const SOURCE_OPTIONS = [
-  { value: 'page', label: 'This app' },
-  { value: 'server', label: 'My account' },
+  { value: 'page', label: 'Listening history' },
+  { value: 'server', label: 'Play counts' },
 ];
 
 const SOURCE_HELP = {
-  page: "Uses the history this app logs on this device whenever you listen to something: exact dates, times and habits. It only covers what you've played here since logging started.",
+  page: "Uses the date of each play, from all your devices: exact dates, times and habits. It covers what you've played since MixVault started keeping your history.",
   server: 'Uses the play counts of the server, which include every app you listen from. “All time” is exact; a specific period is approximate (the server only keeps the last play date of each song) and has no listening habits.',
 };
 

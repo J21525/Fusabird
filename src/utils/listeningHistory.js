@@ -1,11 +1,11 @@
 import { ACTIVITY_KEY, HISTORY_KEY, readAccountJson, writeAccountJson } from './accountStorage.js';
 
-// This app's listening history, per account and only on this device. The server just keeps the play count and last
-// play date of each song, so every play is logged here for the date-based Wrapped (at the halfway point,
-// like the server's own counter).
+// Copy of the account's listening history. The server has the plays of every device (see historySync.js); this copy
+// lets the app read them at once and offline. A play counts at the halfway point.
 //
 // Compact entry format:
-//   { s: id, t: title, a: artist, ai: artistId, b: album, bi: albumId, g: genre, y: year, d: seconds, ts: date }
+//   { s: id, t: title, a: artist, ai: artistId, b: album, bi: albumId, g: genre, y: year, d: seconds, ts: date,
+//     n: id of the play on the server, x: 1 if the server doesn't have that song, so it only counts here }
 
 export const MAX_ENTRIES = 10000; // ~1.5 MB at most; the oldest entries are dropped past the limit
 
@@ -14,8 +14,9 @@ export const readHistory = () => {
   return Array.isArray(stored) ? stored : [];
 };
 
+// Returns its date, which identifies the play on the server too
 export const recordPlay = (track) => {
-  if (!track?.id) return;
+  if (!track?.id) return undefined;
   const entry = {
     s: track.id,
     t: track.title ?? '',
@@ -31,6 +32,40 @@ export const recordPlay = (track) => {
   const history = readHistory();
   history.push(entry);
   writeAccountJson(HISTORY_KEY, history.length > MAX_ENTRIES ? history.slice(-MAX_ENTRIES) : history);
+  return entry.ts;
+};
+
+/* Merging with the server */
+
+const SAME_PLAY_MS = 90_000; // like the server
+const JUST_PLAYED_MS = 60_000;
+
+export const playKey = (entry) => `${entry.s}:${entry.ts}`;
+
+// Whether the server may lack this play. The latest ones are left out: their scrobble may still be on its way.
+export const isPending = (entry, now = Date.now()) => !entry.n && !entry.x && entry.ts < now - JUST_PLAYED_MS;
+
+// `uploaded` and `missing` hold the keys of the plays the server accepted and of those whose song it doesn't have
+export const mergeHistory = (local, received, { uploaded = new Set(), missing = new Set() } = {}) => {
+  const receivedIds = new Set(received.map((entry) => entry.n));
+  const datesBySong = new Map();
+  received.forEach((entry) => datesBySong.set(entry.s, [...(datesBySong.get(entry.s) ?? []), entry.ts]));
+
+  const kept = local
+    .filter((entry) => {
+      if (entry.n) return !receivedIds.has(entry.n);
+      if (uploaded.has(playKey(entry))) return false; // it comes back in `received`, or was already here
+      return !datesBySong.get(entry.s)?.some((ts) => Math.abs(ts - entry.ts) <= SAME_PLAY_MS);
+    })
+    .map((entry) => (missing.has(playKey(entry)) ? { ...entry, x: 1 } : entry));
+  return [...kept, ...received].sort((a, b) => a.ts - b.ts).slice(-MAX_ENTRIES);
+};
+
+// The server sends its whole list of playlists. Only what was played since `sent` is added.
+export const mergeActivity = (local, received, sent) => {
+  const known = new Set([...received, ...sent].map((entry) => `${entry.id}:${entry.ts}`));
+  const recent = local.filter((entry) => !entry.n && !known.has(`${entry.id}:${entry.ts}`));
+  return [...received.map((entry) => ({ ...entry, n: 1 })), ...recent].sort((a, b) => a.ts - b.ts).slice(-MAX_ACTIVITY);
 };
 
 // Converts entries to the common statistics format (one row per play)
@@ -50,7 +85,7 @@ export const historyToPlays = (entries) =>
   }));
 
 /* Playlists played */
-// The server doesn't count playlist plays, so they are logged here.
+// Subsonic has no play count for playlists, so they are logged here and shared through historySync.js.
 
 export const MAX_ACTIVITY = 500;
 

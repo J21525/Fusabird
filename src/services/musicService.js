@@ -133,10 +133,10 @@ export const unstarSong = async (songId) => {
   await subsonicClient.get('/unstar', { params: { id: songId } });
 };
 
-// Tells the server a song was played (bumps its play count)
-export const scrobbleSong = async (songId) => {
+// Tells the server a song was played: bumps its play count and adds it to the listening history with that date
+export const scrobbleSong = async (songId, playedAt) => {
   try {
-    await subsonicClient.get('/scrobble', { params: { id: songId, submission: true } });
+    await subsonicClient.get('/scrobble', { params: { id: songId, time: playedAt, submission: true } });
   } catch (error) {
     console.error('Scrobble failed', error);
   }

@@ -25,7 +25,7 @@ use crate::{
     auth::{self, AuthError, Guard, User},
     config::Config,
     db::Pool,
-    library, media, performance,
+    history, library, media, performance,
     performance::Limits,
     profile, scan,
     subsonic::{self, Failure, Params},
@@ -240,6 +240,16 @@ async fn image(State(app): State<App>, UrlPath(kind): UrlPath<String>, headers: 
             ([(header::CONTENT_TYPE, content_type), (header::CACHE_CONTROL, "no-store".into())], data).into_response()
         }
     }
+}
+
+async fn read_history(State(app): State<App>, RawQuery(query): RawQuery, headers: HeaderMap) -> Response {
+    let params = Params(serde_urlencoded::from_str(&query.unwrap_or_default()).unwrap_or_default());
+    let after = params.get("after").and_then(|after| after.parse().ok()).unwrap_or(0);
+    signed_in(app, headers, move |conn, user, _| Ok(Ok(history::read(conn, user, after)?))).await
+}
+
+async fn add_history(State(app): State<App>, headers: HeaderMap, Json(body): Json<Value>) -> Response {
+    personalize(app, headers, move |conn, user| history::add(conn, user, &body)).await
 }
 
 async fn list_videos(State(app): State<App>, headers: HeaderMap) -> Response {
@@ -580,6 +590,7 @@ pub fn router(app: App) -> Router {
         .route("/api/song/{id}", get(native_song))
         .route("/api/password", post(change_password))
         .route("/api/me", get(read_profile).patch(update_profile))
+        .route("/api/me/history", get(read_history).post(add_history))
         .route("/api/me/images/{kind}", get(image).put(save_image).delete(delete_image))
         .route("/api/videos", get(list_videos))
         .route("/api/admin/videos", patch(update_videos))
@@ -1130,6 +1141,66 @@ mod tests {
             (status, body.as_slice(), &headers[header::CONTENT_TYPE]),
             (StatusCode::OK, JPEG, &HeaderValue::from_static("image/jpeg"))
         );
+    }
+
+    #[tokio::test]
+    async fn the_listening_history_is_shared_without_duplicates() {
+        let server = Fixture::new();
+        server.scan();
+        let ana = server.login("ana", "correct horse").await.2;
+        let leo = server.login("leo", "battery staple").await.2;
+        let songs = server.rest(&ana, "search3?query=").await["searchResult3"]["song"].take();
+        let find = |title: &str| {
+            let song = songs.as_array().unwrap().iter().find(|song| song["title"] == title).unwrap();
+            (song["id"].as_str().unwrap().to_owned(), song["artist"].clone())
+        };
+        let ((first, _), (second, artist)) = (find("First"), find("Second"));
+        let now = db::now_ms();
+        let hour = 3_600_000;
+
+        // The browser sends the time it noted
+        server.rest(&ana, &format!("scrobble?id={first}&time={}", now - hour)).await;
+        let start = server.api(&ana, "GET", "me/history", "").await.1;
+        assert_eq!((start["plays"].as_array().unwrap().len(), &start["reset"]), (1, &json!(false)));
+        assert_eq!((&start["plays"][0]["s"], &start["plays"][0]["ts"]), (&json!(first), &json!(now - hour)));
+
+        let body = json!({
+            "now": now,
+            "plays": [
+                { "s": first, "ts": now - hour + 5000 },
+                { "s": "other-server", "t": "second", "a": artist, "b": "", "ts": now - 2 * hour },
+                { "s": "gone", "t": "Gone", "a": "Nobody", "ts": now - 3 * hour },
+                { "s": first, "ts": -5 },
+            ],
+            "playlists": [{ "id": "p1", "name": "Mix", "ts": now - hour }],
+        })
+        .to_string();
+        for _ in 0..2 {
+            assert_eq!(server.api(&ana, "POST", "me/history", body.clone()).await, (200, json!({ "missing": [2, 3] })));
+        }
+        // A browser whose clock is a day behind noted the first play a day earlier
+        let day = 24 * hour;
+        let late = json!({ "now": now - day, "plays": [{ "s": first, "ts": now - hour - day }] }).to_string();
+        server.api(&ana, "POST", "me/history", late).await;
+
+        let news = server.api(&ana, "GET", &format!("me/history?after={}", start["last"]), "").await.1;
+        assert_eq!((news["plays"].as_array().unwrap().len(), &news["plays"][0]["s"]), (1, &json!(second)));
+        assert_eq!(news["playlists"], json!([{ "id": "p1", "name": "Mix", "ts": now - hour }]));
+        let again = server.api(&ana, "GET", &format!("me/history?after={}", news["last"]), "").await.1;
+        assert_eq!((&again["plays"], &again["reset"]), (&json!([]), &json!(false)));
+        // Counts only come from the scrobble
+        assert!(server.rest(&ana, &format!("getSong?id={second}")).await["song"]["playCount"].as_i64().unwrap_or(0) == 0);
+
+        // A copy made with another database starts over
+        let other = server.api(&ana, "GET", "me/history?after=999", "").await.1;
+        assert_eq!((other["plays"].as_array().unwrap().len(), &other["reset"]), (2, &json!(true)));
+
+        assert_eq!(server.api(&leo, "GET", "me/history", "").await.1["plays"], json!([]));
+        let many = json!({ "plays": vec![json!({}); 1001] }).to_string();
+        assert_eq!(server.api(&leo, "POST", "me/history", many).await.0, 413);
+        auth::create_user(&server.app.pool.get().unwrap(), "guess", "defaultpass", false).unwrap();
+        let guest = server.login("guess", "defaultpass").await.2;
+        assert_eq!(server.api(&guest, "POST", "me/history", body).await.0, 403);
     }
 
     #[tokio::test]

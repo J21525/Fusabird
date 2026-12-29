@@ -51,7 +51,7 @@ A self-hosted music and music video server with its own web client: a self-gener
 **Statistics**
 - *My statistics*: plays, listening time, unique songs and artists, rankings, genres and eras.
 - *Library*: totals for the entire library.
-- **Wrapped**: a story-style recap with progress bars, animated counters, a listening personality and a downloadable summary image. Works for any period and with two data sources: this app's history (exact dates) or the play counts of the server.
+- **Wrapped**: a story-style recap with progress bars, animated counters, a listening personality and a downloadable summary image. Works for any period and with two data sources: your listening history (exact dates, from all your devices) or your play counts.
 
 **Library (recent activity)**
 - Your activity by songs, artists and playlists, grouped by day.
@@ -150,8 +150,8 @@ echo "a-long-password" | docker compose run --rm -T mixvault mixvault reset-pass
 |---|---|
 | MP3, FLAC, Ogg, Opus, M4A, WAV and more, with tags, covers and lyrics (embedded or `.lrc`) | Star ratings |
 | Original files with exact seeking, or MP3, Opus and AAC conversion (cached, needs `ffmpeg`) | Converting videos, and adaptive streaming |
-| Several users, each with their own profile, plays, favorites and playlists | Artist biographies and photos from the Internet |
-| `.mp4` music videos, only for signed-in users | Listening history shared between devices |
+| Several users, each with their own profile, dated plays, favorites and playlists on all their devices | Artist biographies and photos from the Internet |
+| `.mp4` music videos, only for signed-in users | |
 
 **Other Subsonic apps** can connect to `http://<server>:5068`. Passwords are stored as Argon2 hashes, so the app must send the password itself ("legacy" or "plain text" authentication in most apps), which requires HTTPS outside your home network.
 
@@ -331,8 +331,8 @@ Browser ──► mixvault ──► /              Web client
 - **Server** (`server/`): axum and SQLite. It scans the folders, stores the library and the users' data, and sends files with `Range` support.
 - **Profiles and settings** (`src/services/accountSync.js`): the server has the reference copy. The browser keeps another one so the app starts at once and works through short disconnections; changes are sent shortly after they are made.
 - **Remote data** goes through TanStack Query (caching, reloading). Home sections are defined in `src/config/feedSections.js`.
-- **Local database** (`src/services/appDb.js`, IndexedDB): loaded into memory at startup and written in the background. Holds the copy of profiles, settings and photos, the listening history and the encrypted password.
-- **Listening history**: the app logs every play with its date in the browser. It isn't shared between devices yet; *Settings → Data* can move it. That feeds date-based Wrapped, "For this time of day" and recent activity.
+- **Local database** (`src/services/appDb.js`, IndexedDB): loaded into memory at startup and written in the background. Holds the copy of profiles, settings and photos, plays and the encrypted password.
+- **Listening history**: the server keeps every play with its date, from all of a user's devices and Subsonic apps. The browser keeps a copy of the latest 10,000 and only asks for the new ones (`src/services/historySync.js`). That feeds date-based Wrapped, "For this time of day" and recent activity.
 - **Videos**: a single `<video>` element (`SharedVideoProvider`) moves between the large screen, the video view and the mini player. The audio is the master clock, and a light loop corrects drift eight times per second.
 - **Audio sync** (`src/plugins/videoSync`): decodes both audio tracks with Web Audio, extracts energy features (low/high bands), locates eight windows of the song in the video by cross-correlation (FFT), fits a robust line (RANSAC) to get offset and speed, and refines the result with the waveform. Runs in a Web Worker.
 - **Local caches**: covers, keyed by id and size rather than by tokenized URL.

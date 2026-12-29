@@ -121,8 +121,8 @@ function SettingsDialog() {
               <Text
                 text={
                   isAppDbPersistent()
-                    ? "Your listening history and a copy of your profile are stored in this browser's local database."
-                    : "This browser doesn't allow local databases: the listening history is saved in basic mode."
+                    ? "Your profile and listening history are on the server. This browser keeps a copy in its local database."
+                    : "Your profile and listening history are on the server. This browser doesn't allow local databases, so its copy is saved in basic mode."
                 }
               />
             </section>

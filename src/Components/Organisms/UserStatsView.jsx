@@ -101,9 +101,9 @@ function UserStatsView() {
       </div>
 
       <p className="stats-note">
-        These figures come from the server's play counts for your account. This app also logs every play
-        since you started using it ({number(stats.trackedPlays)} logged on this device),
-        which is what makes a Wrapped by date possible.
+        These figures come from the server's play counts for your account. The server also keeps the date of each
+        play, from all your devices ({number(stats.trackedPlays)} available here), which is what makes a Wrapped by
+        date possible.
       </p>
     </div>
   );

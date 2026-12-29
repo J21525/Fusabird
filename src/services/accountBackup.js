@@ -7,10 +7,10 @@ import { MAX_ACTIVITY, MAX_ENTRIES } from '../utils/listeningHistory.js';
 import { dbFlush, dbGet, dbSet, getImageUrl, saveImage } from './appDb.js';
 import { getAllSongs } from './musicService.js';
 import { pushAccount } from './accountSync.js';
+import { syncHistory } from './historySync.js';
 
-// Copy of an account's data as a JSON file: a backup, and the way to move the listening history, which is only kept in
-// the browser. Tokens and the encrypted password are
-// never included. Data that can be produced again (covers, thumbnails, video catalog and analysis) is left out.
+// Copy of an account's data as a JSON file: a backup, and the way to move it to another server.
+// Tokens and the encrypted password are never included. Data that can be produced again (covers, thumbnails, video catalog and analysis) is left out.
 
 const FORMAT = 'mixvault-account';
 const VERSION = 1;
@@ -195,6 +195,7 @@ export const restoreBackup = async (backup, activeProfile) => {
     accountId,
   );
   await pushAccount();
+  await syncHistory(); // the restored plays go to the server
   await dbFlush();
   return { plays: history.length, missingSongs: missing.size };
 };

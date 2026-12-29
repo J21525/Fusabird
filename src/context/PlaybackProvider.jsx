@@ -260,8 +260,7 @@ function PlaybackProvider({ children }) {
     const alreadyCounted = scrobbledTrackIdRef.current === trackId;
     if (!alreadyCounted && threshold > 0 && audio.currentTime >= threshold) {
       scrobbledTrackIdRef.current = trackId;
-      scrobbleSong(trackId);
-      recordPlay(track); // the local history feeds the date-based Wrapped
+      scrobbleSong(trackId, recordPlay(track));
     }
   };
 

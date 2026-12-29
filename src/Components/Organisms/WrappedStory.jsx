@@ -257,7 +257,7 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
 const SOURCE_NOTES = {
   'server-approx': 'Approximate: based on the last play date kept by the server (each song counts once).',
   server: 'Data from your account.',
-  page: "Data from this app's history.",
+  page: "Data from your listening history.",
 };
 
 // Story-style presentation: portrait card with self-advancing progress bars. Tap the left or right side to move,
@@ -279,7 +279,7 @@ function WrappedStory({ period, onClose }) {
 
   const name = activeProfile ? profileName(activeProfile) : 'You';
   const summary = data ? summarizePlays(data.plays, 10) : null;
-  // Times of day are only reliable with this app's own history
+  // Times of day are only known with the dated history
   const habits = data?.source === 'page' ? summarizeHabits(data.plays) : null;
   const persona = summary ? listenerPersona(summary, habits) : null;
   const periodLabel = period.label;
@@ -387,7 +387,7 @@ function WrappedStory({ period, onClose }) {
         <h2 className="wrapped-title small">No plays in this period</h2>
         <p className="wrapped-text">
           {period.source === 'page'
-            ? 'This app logs your plays from the moment you start using it. Try “All time”, another source, or listen to something and come back later.'
+            ? 'Your history starts when you began using MixVault. Try “All time”, another source, or listen to something and come back later.'
             : 'There are no plays for your account in this period. Try “All time” or another source.'}
         </p>
       </>

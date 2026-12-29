@@ -6,6 +6,19 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 2.2.0 - 2026-12-29
+
+**New**
+
+- Your listening history is shared by all your devices: Wrapped, recent activity and the home sections based on what you play are the same everywhere. Plays from other Subsonic apps are included.
+- The history each browser already had is added to the server the first time you open the app there, without duplicates. Play counts don't change.
+- Playlists played are shared too.
+
+**Improved**
+
+- Plays made without connection reach your history the next time the app is opened.
+- *Settings → Data → Restore my data* also saves the plays on the server.
+
 ## 2.1.0 - 2026-12-29
 
 **New**

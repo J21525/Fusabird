@@ -1,23 +1,30 @@
 import { useEffect, useState } from 'react';
 import LoginSkeleton from '../Molecules/LoginSkeleton.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
+import { useHistorySync } from '../../hooks/useHistorySync.js';
 import { pullAccount } from '../../services/accountSync.js';
+import { syncHistory } from '../../services/historySync.js';
 import '../../pages/LoginPage.css';
 import '../Organisms/LoginForm.css';
 
-// Brings the account's profile and settings from the server before showing the app. If the server doesn't answer, the
+const HISTORY_WAIT_MS = 3000; // past this, the app opens and the plays arrive later
+
+// Brings the account's profile, settings and plays from the server before showing the app. If the server doesn't answer, the
 // copy in this browser is used.
 function AccountGate({ children }) {
   const { applyServerAccount } = useAuth();
   const [isReady, setIsReady] = useState(false);
+  useHistorySync();
 
   useEffect(() => {
     let isCurrent = true;
-    pullAccount()
+    const profile = pullAccount()
       .then((account) => {
         if (isCurrent) applyServerAccount(account);
       })
-      .catch((error) => console.error("The profile couldn't be loaded from the server", error))
+      .catch((error) => console.error("The profile couldn't be loaded from the server", error));
+    const history = Promise.race([syncHistory(), new Promise((resolve) => setTimeout(resolve, HISTORY_WAIT_MS))]);
+    Promise.all([profile, history])
       .finally(() => {
         if (isCurrent) setIsReady(true);
       });

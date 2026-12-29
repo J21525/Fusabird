@@ -10,7 +10,7 @@ const plural = (count, word) => `${count.toLocaleString('en')} ${word}${count ==
 const describe = (backup, activeProfile) => {
   const owner = backup.profile ? `@${backup.profile.username}` : 'an unknown account';
   const date = backup.createdAt ? `, saved on ${new Date(backup.createdAt).toLocaleDateString('en', { dateStyle: 'long' })}` : '';
-  return `Backup of ${owner}${date}, with ${plural(backup.history.length, 'play')}. It replaces the profile, photos and settings of @${activeProfile.username}, and adds the plays to the ones in this browser.`;
+  return `Backup of ${owner}${date}, with ${plural(backup.history.length, 'play')}. It replaces the profile, photos and settings of @${activeProfile.username}, and adds the plays to your history.`;
 };
 
 const describeResult = ({ plays, missingSongs }) => {
@@ -67,7 +67,7 @@ function AccountTransfer() {
     <>
       <SettingRow
         title="Download my data"
-        description="Saves your listening history, profile, settings and photos to a file. The history is only kept in this browser, so use it as a backup or to move to another one. Passwords aren't included."
+        description="Saves your listening history, profile, settings and photos to a file. Use it as a backup or to move to another MixVault server. Passwords aren't included."
       >
         <Button text="Download" onClick={handleDownload} />
       </SettingRow>

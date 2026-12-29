@@ -25,7 +25,7 @@ function ProfileEditor({ profile, onForget, onRemoveVault, onBack }) {
 
       {isConfirmingForget ? (
         <>
-          <Text text="This device will forget the account, along with the listening history kept in this browser. Your account and profile stay on the server." />
+          <Text text="This device will forget the account. Your profile and listening history stay on the server." />
           <Button variant="secondary" text="Yes, forget it" icon="trash" onClick={onForget} />
           <Button variant="secondary" text="Cancel" onClick={() => setIsConfirmingForget(false)} />
         </>
