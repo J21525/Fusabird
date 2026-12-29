@@ -1,21 +1,24 @@
 // Automatic sync is applied from this confidence (0 to 1) upwards
 export const SYNC_OK_CONFIDENCE = 0.55;
 
-// Video time at audio time 0, and its speed: videoTime = offset + audioTime × rate.
-// File name tags ([offset=…], [rate=…]) take precedence; without them the automatic sync is used if it is reliable.
-export const getVideoTiming = (video) => {
-  if (video.offset !== null || video.rate !== null) return { offset: video.offset ?? 0, rate: video.rate ?? 1, source: 'tag' };
-  if (video.sync?.status === 'ok') return { offset: video.sync.offset, rate: video.sync.rate, source: 'auto' };
-  return { offset: 0, rate: 1, source: 'none' };
-};
+const isManual = (entry) => entry.source === 'manual';
 
-// Whether the video still has to be analyzed: it is new, or the file has changed since
-export const needsSync = (entry) => entry.sync?.mtime !== entry.mtime;
+// Whether the video still has to be analyzed: it is new, or the file has changed since. Manual sync is never replaced.
+export const needsSync = (entry) => !isManual(entry) && entry.sync?.mtime !== entry.mtime;
+
+export const needsAttention = (entry) =>
+  entry.songs.length === 0 || (!isManual(entry) && ['low', 'failed'].includes(entry.sync?.status));
+
+export const videoStatus = (entry) => {
+  if (entry.songs.length === 0) return 'No song found';
+  if (isManual(entry)) return 'Manual';
+  if (needsSync(entry)) return 'Pending';
+  return { ok: 'Synced', low: 'Low confidence' }[entry.sync.status] ?? 'Failed';
+};
 
 // Collection summary for the administration page
 export const summarizeVideos = (entries) => {
-  const summary = { count: entries.length, knownDuration: 0, knownCount: 0, ok: 0, low: 0, noSong: 0, failed: 0, manual: 0, pending: 0, lastSync: null };
-  const counters = { ok: 'ok', low: 'low', 'no-song': 'noSong', manual: 'manual' };
+  const summary = { count: entries.length, knownDuration: 0, knownCount: 0, synced: 0, manual: 0, attention: 0, pending: 0, lastSync: null };
 
   entries.forEach((entry) => {
     if (entry.duration) {
@@ -23,7 +26,9 @@ export const summarizeVideos = (entries) => {
       summary.knownCount += 1;
     }
     if (needsSync(entry)) summary.pending += 1;
-    else summary[counters[entry.sync.status] ?? 'failed'] += 1;
+    if (needsAttention(entry)) summary.attention += 1;
+    if (isManual(entry)) summary.manual += 1;
+    if (entry.source !== 'none') summary.synced += 1;
     summary.lastSync = Math.max(summary.lastSync ?? 0, entry.sync?.analyzedAt ?? 0) || null;
   });
   return summary;

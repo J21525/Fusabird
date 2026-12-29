@@ -1,0 +1,79 @@
+import { useState } from 'react';
+import Button from '../Atoms/generalbutton.jsx';
+import Text from '../Atoms/generalText.jsx';
+import TextField from '../Atoms/generalTextField.jsx';
+import SegmentedControl from '../Molecules/SegmentedControl.jsx';
+import VideoEditor from './VideoEditor.jsx';
+import { needsAttention, videoStatus } from '../../services/videoSyncStore.js';
+
+const PAGE_SIZE = 25;
+const FILTERS = [
+  { value: 'attention', label: 'Need attention', test: needsAttention },
+  { value: 'manual', label: 'Manual', test: (entry) => entry.source === 'manual' },
+  { value: 'all', label: 'All', test: () => true },
+];
+
+const signed = (value) => `${value > 0 ? '+' : ''}${Math.round(value * 100) / 100} s`;
+const details = (entry) => {
+  const timing = entry.source === 'none' && entry.adjust === 0 ? null : signed(entry.offset + entry.adjust);
+  const speed = entry.rate === 1 ? null : `speed ${Math.round(entry.rate * 1000) / 1000}`;
+  return [timing, speed, entry.loop && 'loop', needsAttention(entry) && entry.sync?.message].filter(Boolean).join(' · ');
+};
+
+// Every video, to change its song, delay, speed and loop
+function VideoList({ entries }) {
+  const [filter, setFilter] = useState(() => (entries.some(needsAttention) ? 'attention' : 'all'));
+  const [query, setQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [openKey, setOpenKey] = useState(null);
+
+  const { test } = FILTERS.find((option) => option.value === filter);
+  const text = query.trim().toLowerCase();
+  // The open one stays in the list while it is being edited
+  const matching = entries.filter((entry) => entry.key === openKey || (test(entry) && entry.key.toLowerCase().includes(text)));
+
+  const showFrom = (change) => (value) => {
+    change(value);
+    setVisibleCount(PAGE_SIZE);
+  };
+
+  return (
+    <section className="video-sync-panel">
+      <Text text="Sync of each video" variant="section" />
+      <div className="video-list-tools">
+        <SegmentedControl label="Videos to show" options={FILTERS} value={filter} onChange={showFrom(setFilter)} />
+        <TextField id="video-search" label="Search" value={query} onChange={showFrom(setQuery)} autoComplete="off" />
+      </div>
+
+      {matching.length === 0 ? (
+        <p className="video-sync-message" role="status">{filter === 'attention' && !text ? 'All the videos are fine.' : 'No videos found.'}</p>
+      ) : (
+        <ul className="video-list">
+          {matching.slice(0, visibleCount).map((entry) => (
+            <li key={entry.key}>
+              <div className="video-list-row">
+                {entry.thumbnail ? <img src={entry.thumbnail} alt="" loading="lazy" /> : <span className="video-list-blank" />}
+                <div className="video-list-text">
+                  <strong>{entry.title}</strong>
+                  <span>{[entry.artist, entry.album].filter(Boolean).join(' · ')}</span>
+                  <small className={needsAttention(entry) ? 'needs-attention' : undefined}>
+                    {[videoStatus(entry), details(entry)].filter(Boolean).join(' · ')}
+                  </small>
+                </div>
+                {openKey !== entry.key && <Button text="Edit" onClick={() => setOpenKey(entry.key)} />}
+              </div>
+              {openKey === entry.key && <VideoEditor entry={entry} onClose={() => setOpenKey(null)} />}
+            </li>
+          ))}
+        </ul>
+      )}
+      {matching.length > visibleCount && (
+        <div className="video-sync-actions">
+          <Button text={`Show more (${matching.length - visibleCount} left)`} onClick={() => setVisibleCount(visibleCount + PAGE_SIZE)} />
+        </div>
+      )}
+    </section>
+  );
+}
+
+export default VideoList;

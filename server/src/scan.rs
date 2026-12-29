@@ -25,6 +25,7 @@ use walkdir::WalkDir;
 use crate::{
     config::Config,
     db::{Pool, now_ms, random_hex},
+    matching,
 };
 
 const AUDIO: &[&str] = &["mp3", "flac", "ogg", "opus", "m4a", "aac", "wav", "aiff", "aif", "ape", "wv", "mpc"];
@@ -397,19 +398,36 @@ fn scan_music(conn: &mut Connection, music_dir: &Path, report: &mut Report) -> R
     Ok(())
 }
 
-/// `Artist/Album/Title.mp4`, `Artist/Title.mp4` or `Artist - Title.mp4`.
-fn video_names(path: &str) -> (String, Option<String>, Option<String>) {
-    let parts: Vec<&str> = path.split('/').collect();
-    let (file, folders) = parts.split_last().unwrap_or((&path, &[]));
-    let stem = file.rsplit_once('.').map_or(*file, |(stem, _)| stem);
-    match folders {
-        [] => match stem.split_once(" - ") {
-            Some((artist, title)) => (title.into(), Some(artist.into()), None),
-            None => (stem.into(), None, None),
-        },
-        [artist] => (stem.into(), Some((*artist).into()), None),
-        [artist, album, ..] => (stem.into(), Some((*artist).into()), Some((*album).into())),
-    }
+/// Copies the tags of the file name to the database, where they are kept from then on.
+fn import_tags(tx: &Transaction, path: &str) -> Result<()> {
+    let tags = matching::parse_path(path).tags;
+    let is_timed = tags.offset.is_some() || tags.rate.is_some();
+    tx.prepare_cached("INSERT INTO video_details (path) VALUES (?1) ON CONFLICT DO NOTHING")?.execute([path])?;
+    tx.prepare_cached(
+        "UPDATE video_details SET tags_read = 1, manual_offset = coalesce(manual_offset, ?2), manual_rate = coalesce(manual_rate, ?3),
+            loops = max(loops, ?4), only_year = coalesce(only_year, ?5), only_album = coalesce(only_album, ?6) WHERE path = ?1",
+    )?
+    .execute(params![
+        path,
+        is_timed.then(|| tags.offset.unwrap_or(0.0)),
+        is_timed.then(|| tags.rate.unwrap_or(1.0)),
+        tags.loops,
+        tags.year,
+        tags.album
+    ])?;
+    Ok(())
+}
+
+/// Renamed or moved files keep their size and date. Only pairs that can't be confused are returned.
+fn renamed_videos(gone: &[(String, i64, i64)], new: &[&Found]) -> Vec<(String, String)> {
+    gone.iter()
+        .filter(|(_, size, mtime)| gone.iter().filter(|other| (other.1, other.2) == (*size, *mtime)).count() == 1)
+        .filter_map(|(path, size, mtime)| {
+            let mut same = new.iter().filter(|file| (file.size, file.mtime) == (*size, *mtime));
+            let found = same.next()?;
+            same.next().is_none().then(|| (path.clone(), found.path.clone()))
+        })
+        .collect()
 }
 
 fn scan_videos(conn: &mut Connection, videos_dir: &Path, report: &mut Report) -> Result<()> {
@@ -422,29 +440,54 @@ fn scan_videos(conn: &mut Connection, videos_dir: &Path, report: &mut Report) ->
     if !other.is_empty() {
         tracing::warn!(count = other.len(), "ignored videos that are not .mp4; convert them to make them playable");
     }
+    let is_lite = |path: &str| path.to_lowercase().ends_with(".lite.mp4");
     let tx = conn.transaction()?;
+    let known: Vec<(String, i64, i64)> = tx
+        .prepare("SELECT path, size, mtime FROM videos")?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?
+        .collect::<Result<_, _>>()?;
+    let mut read: HashSet<String> = tx
+        .prepare("SELECT path FROM video_details WHERE tags_read = 1")?
+        .query_map([], |row| row.get(0))?
+        .collect::<Result<_, _>>()?;
+    for (path, ..) in known.iter().filter(|(path, ..)| !read.contains(path)) {
+        import_tags(&tx, path)?;
+    }
+    read.extend(known.iter().map(|(path, ..)| path.clone()));
     if complete && !files.is_empty() {
         let present: HashSet<&str> = files.iter().map(|file| file.path.as_str()).collect();
-        let known: Vec<String> =
-            tx.prepare("SELECT path FROM videos")?.query_map([], |row| row.get(0))?.collect::<Result<_, _>>()?;
-        for path in known.iter().filter(|path| !present.contains(path.as_str())) {
+        let before: HashSet<&str> = known.iter().map(|(path, ..)| path.as_str()).collect();
+        let gone: Vec<_> = known.iter().filter(|(path, ..)| !present.contains(path.as_str())).cloned().collect();
+        let new: Vec<&Found> = files.iter().filter(|file| !is_lite(&file.path) && !before.contains(file.path.as_str())).collect();
+        for (from, to) in renamed_videos(&gone, &new) {
+            // What was known about an older file with the new name gives way to the sync of the renamed one
+            tx.execute("DELETE FROM video_details WHERE path = ?1", [&to])?;
+            tx.execute("UPDATE video_details SET path = ?2 WHERE path = ?1", [&from, &to])?;
+            tx.execute("UPDATE videos SET path = ?2 WHERE path = ?1", [&from, &to])?;
+            read.insert(to);
+        }
+        for (path, ..) in &gone {
             tx.execute("DELETE FROM videos WHERE path = ?1", [path])?;
         }
     }
     // `Title.lite.mp4` is the light version of `Title.mp4`, not another video.
     let lites: HashSet<&str> = files.iter().filter_map(|file| file.path.strip_suffix(".lite.mp4")).collect();
-    for file in files.iter().filter(|file| !file.path.to_lowercase().ends_with(".lite.mp4")) {
-        let (title, artist, album) = video_names(&file.path);
+    for file in files.iter().filter(|file| !is_lite(&file.path)) {
+        if !read.contains(&file.path) {
+            import_tags(&tx, &file.path)?;
+        }
+        let name = matching::parse_path(&file.path);
         tx.prepare_cached(
             "INSERT INTO videos (id, path, title, artist, album, size, mtime, created_at, has_lite) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
-             ON CONFLICT (path) DO UPDATE SET size = excluded.size, mtime = excluded.mtime, has_lite = excluded.has_lite",
+             ON CONFLICT (path) DO UPDATE SET title = excluded.title, artist = excluded.artist, album = excluded.album,
+                size = excluded.size, mtime = excluded.mtime, has_lite = excluded.has_lite",
         )?
         .execute(params![
             format!("vi-{}", random_hex::<11>()),
             file.path,
-            title,
-            artist,
-            album,
+            name.title,
+            name.artist,
+            name.album,
             file.size,
             file.mtime,
             now_ms(),
@@ -452,6 +495,7 @@ fn scan_videos(conn: &mut Connection, videos_dir: &Path, report: &mut Report) ->
         ])?;
         report.videos += 1;
     }
+    matching::link(&tx)?;
     tx.commit()?;
     Ok(())
 }
@@ -479,15 +523,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn video_names_follow_the_folder_layout() {
-        let names = |path| {
-            let (title, artist, album) = video_names(path);
-            (title, artist.unwrap_or_default(), album.unwrap_or_default())
-        };
-        assert_eq!(names("Queen/Jazz/Bicycle Race.mp4"), ("Bicycle Race".into(), "Queen".into(), "Jazz".into()));
-        assert_eq!(names("Queen/Bicycle Race.mp4"), ("Bicycle Race".into(), "Queen".into(), String::new()));
-        assert_eq!(names("Queen - Bicycle Race.mp4"), ("Bicycle Race".into(), "Queen".into(), String::new()));
-        assert_eq!(names("Untitled.mp4"), ("Untitled".into(), String::new(), String::new()));
+    fn renamed_videos_are_recognized_only_without_doubt() {
+        let file = |path: &str, size| Found { path: path.into(), full: path.into(), mtime: 1, size };
+        let gone = [("a.mp4".into(), 10, 1), ("b.mp4".into(), 20, 1), ("c.mp4".into(), 30, 1), ("d.mp4".into(), 30, 1)];
+        let files = [file("x.mp4", 10), file("y.mp4", 20), file("z.mp4", 20), file("w.mp4", 30)];
+        let new: Vec<&Found> = files.iter().collect();
+        assert_eq!(renamed_videos(&gone, &new), [("a.mp4".to_string(), "x.mp4".to_string())]);
     }
 
     #[test]

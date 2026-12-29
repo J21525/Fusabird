@@ -2,7 +2,6 @@ import { getLibraryStatus, saveVideoThumbnail, startScan, updateVideos } from '.
 import { refreshVideoIndex } from '../../services/musicVideoService.js';
 import { getStreamUrl } from '../../services/subsonicClient.js';
 import { SYNC_OK_CONFIDENCE, needsSync } from '../../services/videoSyncStore.js';
-import { resolveVideoSong, clearVideoSongCache } from '../../services/videoSongResolver.js';
 import { alignInWorker, stopAlignWorker } from './alignClient.js';
 import { decodeToMono, fetchBytes } from './audioDecode.js';
 import { probeVideo } from './videoProbe.js';
@@ -10,7 +9,7 @@ import { probeVideo } from './videoProbe.js';
 // Video sync plugin. Runs only when an administrator asks for it (Administration → Videos):
 //  1. Has the server scan the library, so new, changed and deleted videos are known.
 //  2. Reads the duration of each new video and creates its thumbnail.
-//  3. Finds each video's song, compares both audio tracks and works out the offset and speed
+//  3. Compares the audio of each video with its song and works out the offset and speed
 //     (videoTime = offset + audioTime × rate). The player applies them automatically.
 // Results are saved on the server as they are ready, for every user. Videos are not played here; only their audio is
 // analyzed.
@@ -44,23 +43,18 @@ const fetchSongAudio = async (songId, signal) => {
   }
 };
 
-const analyzeEntry = async (index, entry, signal, report) => {
+const analyzeEntry = async (entry, signal, report) => {
   const base = { mtime: entry.mtime };
 
-  if (entry.offset !== null || entry.rate !== null) {
-    return { ...base, status: 'manual', message: 'The file name already sets offset or rate.' };
-  }
   if (entry.size > MAX_VIDEO_BYTES) {
     return { ...base, status: 'failed', message: 'The file is larger than 400 MB: re-encode it to 720p.' };
   }
 
-  report('Looking up the song…');
-  const song = await resolveVideoSong(index, entry);
-  throwIfAborted(signal);
-  if (!song) return { ...base, status: 'no-song', message: "The song wasn't found in the library." };
+  const [songId] = entry.songs;
+  if (!songId) return { ...base, status: 'no-song', message: "The song wasn't found in the library." };
 
   report("Downloading the song's audio…");
-  const songAudio = await decodeToMono(await fetchSongAudio(song.id, signal));
+  const songAudio = await decodeToMono(await fetchSongAudio(songId, signal));
   throwIfAborted(signal);
 
   report('Downloading the video to analyze its audio…');
@@ -72,7 +66,7 @@ const analyzeEntry = async (index, entry, signal, report) => {
   try {
     videoAudio = await decodeToMono(videoBytes);
   } catch {
-    return { ...base, status: 'failed', songId: song.id, message: "The browser couldn't decode this video's audio." };
+    return { ...base, status: 'failed', songId, message: "The browser couldn't decode this video's audio." };
   }
   throwIfAborted(signal);
 
@@ -85,9 +79,9 @@ const analyzeEntry = async (index, entry, signal, report) => {
     offset: result.offset,
     rate: result.rate,
     confidence: result.confidence,
-    songId: song.id,
+    songId,
     duration: videoAudio.duration,
-    message: status === 'ok' ? '' : "Couldn't be aligned reliably: adjust it by hand or use [offset=…] tags.",
+    message: status === 'ok' ? '' : "Couldn't be aligned reliably: set the delay by hand.",
   };
 };
 
@@ -108,7 +102,6 @@ export const runVideoSync = async ({ mode = 'new', signal, onProgress = () => {}
   /* 1) Catalog */
   onProgress({ phase: 'scan', message: 'Scanning the library…' });
   const index = await scanLibrary(signal);
-  clearVideoSongCache();
 
   /* 2) Duration and thumbnail */
   const toProbe = index.entries.filter((entry) => mode === 'all' || !entry.thumbnail || entry.probedMtime !== entry.mtime);
@@ -125,7 +118,7 @@ export const runVideoSync = async ({ mode = 'new', signal, onProgress = () => {}
 
   /* 3) Audio alignment */
   const pending = index.entries.filter((entry) => mode === 'all' || needsSync(entry));
-  const summary = { total: index.entries.length, analyzed: 0, ok: 0, low: 0, failed: 0, noSong: 0, manual: 0 };
+  const summary = { total: index.entries.length, analyzed: 0, ok: 0, low: 0, failed: 0, noSong: 0 };
 
   for (let position = 0; position < pending.length; position += 1) {
     const entry = pending[position];
@@ -133,7 +126,7 @@ export const runVideoSync = async ({ mode = 'new', signal, onProgress = () => {}
     const report = (message) => onProgress({ phase: 'analyze', index: position, total: pending.length, item: entry.fileName, message });
     let record;
     try {
-      record = await analyzeEntry(index, entry, signal, report);
+      record = await analyzeEntry(entry, signal, report);
     } catch (error) {
       if (error.name === 'AbortError') throw error;
       record = { mtime: entry.mtime, status: 'failed', message: error.message };
@@ -145,7 +138,6 @@ export const runVideoSync = async ({ mode = 'new', signal, onProgress = () => {}
     if (record.status === 'ok') summary.ok += 1;
     else if (record.status === 'low') summary.low += 1;
     else if (record.status === 'no-song') summary.noSong += 1;
-    else if (record.status === 'manual') summary.manual += 1;
     else summary.failed += 1;
     onProgress({ phase: 'analyze', index: position + 1, total: pending.length, item: entry.fileName, message: 'Done' });
   }

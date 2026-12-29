@@ -1144,6 +1144,70 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn video_sync_lives_in_the_database() {
+        let server = Fixture::new();
+        let file = |name: &str| server.dir.path().join("videos/Artist").join(name);
+        let tagged = file("Old [offset=9][rate=1.05][loop][year=2019].mp4");
+        fs::write(&tagged, b"another video").unwrap();
+        server.scan();
+        let ana = server.login("ana", "correct horse").await.2;
+        let conn = server.app.pool.get().unwrap();
+        conn.execute("UPDATE songs SET title = 'Clip', artist = 'Artist' WHERE path = 'First.wav'", []).unwrap();
+        conn.execute("UPDATE songs SET title = 'old', artist = 'ARTIST', year = 2019 WHERE path = 'Second.wav'", []).unwrap();
+        let id = |path: &str| conn.query_row("SELECT id FROM songs WHERE path = ?1", [path], |row| row.get::<_, String>(0)).unwrap();
+        let (first, second) = (id("First.wav"), id("Second.wav"));
+        let video = async |title: &str| {
+            let list = server.api(&ana, "GET", "videos", "").await.1;
+            list["videos"].as_array().unwrap().iter().find(|video| video["title"] == title).unwrap().clone()
+        };
+        let save = async |item: Value| server.api(&ana, "PATCH", "admin/videos", json!({ "items": [item] }).to_string()).await.0;
+
+        // The tags of old file names are copied, and stay when the file is renamed without them
+        for name in ["Old [offset=9][rate=1.05][loop][year=2019].mp4", "Old.mp4"] {
+            if name == "Old.mp4" {
+                fs::rename(&tagged, file(name)).unwrap();
+            }
+            server.scan();
+            let old = video("Old").await;
+            assert_eq!(old["path"], format!("Artist/{name}"));
+            assert_eq!(
+                json!([old["source"], old["offset"], old["rate"], old["loop"], old["onlyYear"], old["songs"]]),
+                json!(["manual", 9.0, 1.05, true, 2019, [second]]),
+                "{name}"
+            );
+        }
+        assert_eq!(video("Clip").await["songs"], json!([first]));
+
+        // The database wins from then on, also after another scan
+        let path = "Artist/Old.mp4";
+        let sync = json!({ "status": "ok", "offset": 3, "rate": 1, "songId": second, "mtime": 1 });
+        assert_eq!(save(json!({ "path": path, "sync": sync, "adjust": 0.4 })).await, 200);
+        assert_eq!(save(json!({ "path": path, "manual": { "offset": -2, "rate": 1 }, "loop": false, "limits": null })).await, 200);
+        server.scan();
+        let old = video("Old").await;
+        assert_eq!(json!([old["offset"], old["adjust"], old["loop"], old["onlyYear"]]), json!([-2.0, 0.0, false, null]));
+        assert_eq!(save(json!({ "path": path, "manual": null })).await, 200);
+        let old = video("Old").await;
+        assert_eq!(json!([old["source"], old["offset"]]), json!(["auto", 3.0]));
+
+        // A chosen song replaces the match by name, and its sync has to be measured again
+        assert_eq!(save(json!({ "path": path, "song": first })).await, 200);
+        let old = video("Old").await;
+        assert_eq!(json!([old["songs"], old["linkedSong"], old["sync"]]), json!([[first], first, null]));
+        assert_eq!(video("Clip").await["songs"], json!([]));
+        assert_eq!(save(json!({ "path": path, "song": null })).await, 200);
+        assert_eq!((video("Clip").await["songs"].clone(), video("Old").await["songs"].clone()), (json!([first]), json!([second])));
+
+        for wrong in [
+            json!({ "path": path, "song": "nope" }),
+            json!({ "path": path, "manual": { "offset": 1 } }),
+            json!({ "path": path, "manual": { "offset": 1, "rate": 0 } }),
+        ] {
+            assert_eq!(save(wrong.clone()).await, 400, "{wrong}");
+        }
+    }
+
+    #[tokio::test]
     async fn the_listening_history_is_shared_without_duplicates() {
         let server = Fixture::new();
         server.scan();

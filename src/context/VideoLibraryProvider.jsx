@@ -4,7 +4,6 @@ import { VideoLibraryContext } from './VideoLibraryContext.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { VIDEO_INDEX_QUERY } from '../services/musicVideoService.js';
 import { migrateLocalVideoData } from '../services/videoMigration.js';
-import { findVideo } from '../utils/musicVideoMatching.js';
 
 // Rows, cards and the now-playing screen check here whether a song has a video (in-memory lookup, no requests)
 function VideoLibraryProvider({ children }) {
@@ -17,7 +16,7 @@ function VideoLibraryProvider({ children }) {
 
   const value = {
     index,
-    findVideoFor: (track) => (index && track ? findVideo(index, track, index.matching) : null),
+    findVideoFor: (track) => index?.bySong.get(track?.id) ?? null,
   };
 
   return <VideoLibraryContext.Provider value={value}>{children}</VideoLibraryContext.Provider>;

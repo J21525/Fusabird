@@ -10,14 +10,6 @@ import { formatDuration } from '../../utils/statsAggregation.js';
 import { relativeTime } from '../../utils/timeLabels.js';
 import '../Organisms/VideoSyncPanel.css';
 
-const STATUS_LABELS = {
-  ok: 'Synced',
-  low: 'Low confidence',
-  'no-song': 'No song found',
-  failed: 'Failed',
-  manual: 'Manual (tags)',
-};
-
 const PHASE_LABELS = { scan: 'Looking for videos', probe: 'Reading durations and thumbnails', analyze: 'Analyzing audio', done: 'Finished' };
 
 const number = (value) => value.toLocaleString('en');
@@ -56,7 +48,6 @@ function VideoSyncPanel() {
   };
 
   const percent = progress?.total ? Math.round((progress.index / progress.total) * 100) : null;
-  const problems = entries.filter((entry) => ['low', 'failed', 'no-song'].includes(entry.sync?.status));
 
   return (
     <section className="video-sync-panel">
@@ -69,9 +60,9 @@ function VideoSyncPanel() {
           value={summary.knownCount > 0 ? formatDuration(Math.round(summary.knownDuration / 60)) : '—'}
           hint={summary.knownCount < summary.count ? `Measured on ${summary.knownCount} of ${summary.count}` : undefined}
         />
-        <StatCard label="Synced" value={number(summary.ok + summary.manual)} hint={summary.manual > 0 ? `${summary.manual} with tags` : undefined} />
+        <StatCard label="Synced" value={number(summary.synced)} hint={summary.manual > 0 ? `${summary.manual} by hand` : undefined} />
         <StatCard label="Pending" value={number(summary.pending)} />
-        <StatCard label="Need attention" value={number(summary.low + summary.noSong + summary.failed)} />
+        <StatCard label="Need attention" value={number(summary.attention)} />
       </div>
 
       <Text
@@ -95,7 +86,7 @@ function VideoSyncPanel() {
             {progress.total > 0 && <span>{progress.index} / {progress.total}</span>}
           </div>
           <div className="video-sync-bar">
-            <div className="video-sync-bar-fill" style={{ width: `${percent ?? 8}%` }} />
+            <div className="video-sync-bar-fill" style={{ transform: `scaleX(${(percent ?? 8) / 100})` }} />
           </div>
           <small>{[progress.item, progress.message].filter(Boolean).join(' · ')}</small>
         </div>
@@ -103,25 +94,7 @@ function VideoSyncPanel() {
 
       {message && <p className="video-sync-message" role="status">{message}</p>}
 
-      {problems.length > 0 && (
-        <div className="video-sync-problems">
-          <Text text="Videos that need attention" variant="song" />
-          <ul>
-            {problems.map((entry) => {
-              const record = entry.sync;
-              return (
-                <li key={entry.key}>
-                  <span className="video-sync-problem-name">{entry.path.join(' / ')}</span>
-                  <span className="video-sync-problem-status">{STATUS_LABELS[record.status]}</span>
-                  <small>{record.message}</small>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
-
-      <Text text="The analysis compares each video's audio with its song and saves the offset and speed for every user. It runs in this browser, so keep the page open until it finishes." />
+      <Text text="The analysis compares each video's audio with its song and saves the delay and speed for every user. What you change by hand is kept. It runs in this browser, so keep the page open until it finishes." />
     </section>
   );
 }

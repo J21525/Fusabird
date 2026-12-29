@@ -224,28 +224,23 @@ MusicVideos/
 - **Exact mode (default):** artist and title must equal the song's, including parentheses and text such as `Remastered 2014`, `Take 18` or `2024 Mix`. A video in an album folder only matches songs from that album; in `Singles` it matches any album. Case, accents and punctuation are ignored.
 - **Flexible mode:** ignores `remaster`, tries the title without parentheses and accepts other albums.
 
-An administrator chooses the mode in *Administration → Videos*, for every user.
+An administrator chooses the mode in *Administration → Videos*, for every user. There you can also choose the song of a single video by hand, which always wins.
 
-### Optional file name tags
+### File name tags from older versions
 
-Tags go in brackets (one per bracket, or several separated by `;`):
+Until 2.2.0, tags such as `[offset=9]`, `[rate=1.05]`, `[loop]`, `[year=1973]` or `[album=Name]` in the file name controlled the sync. Now everything is in the database:
 
-| Tag | Effect |
-|---|---|
-| `[year=1973]` | Only used if the song is from that year. Handy for versions sharing a title. |
-| `[album=Name]` | Only used if the song belongs to that album. |
-| `[offset=9]` | Second of the video that matches audio time 0 (can be negative). |
-| `[rate=1.05]` | Video speed relative to the audio. |
-| `[loop]` | Loops the video (ideal for short clips). |
-
-Example: `Something [year=2019][offset=9][loop].mp4`. An unknown bracket such as `[Take 18]` is treated as part of the title.
+- The tags a video has are copied to the database the first time the server sees the file. After that, changing them in the name has no effect.
+- You can rename the files without the tags whenever you want. A renamed or moved video is recognized by its size and date, and keeps its sync.
+- An unknown bracket such as `[Take 18]` is part of the title.
 
 ### Duration and sync
 
-- The video and the song **don't need** to have the same length. The audio is the master clock: the video is placed at `offset + audio second × rate`.
-- A video shorter than the song holds its last frame, or repeats with `[loop]`. A longer one is cut when the audio ends.
-- If the video has an intro the song lacks, work out the `offset` as *video second − audio second* at a recognizable moment, such as the first sung line.
-- Administrators can fine-tune it from the now-playing screen with the **Sync** button (±0.1 s and ±1 s). The adjustment is saved for everyone.
+- The video and the song **don't need** to have the same length. The audio is the master clock: the video is placed at `delay + audio second × speed`.
+- A video shorter than the song holds its last frame, or repeats if you turn on **Loop**. A longer one is cut when the audio ends.
+- *Administration → Videos* lists every video. **Edit** changes its song, delay, speed and loop, with the song playing over the video. If the video has an intro the song lacks, the delay is *video second − audio second* at a recognizable moment, such as the first sung line.
+- Administrators can also fine-tune it from the now-playing screen with the **Sync** button (±0.1 s and ±1 s).
+- Everything is saved in the server's database, for every user.
 
 ### Encoding recommendations
 
@@ -265,9 +260,9 @@ New videos appear with each library scan. To align them with their songs, an adm
 
 1. Scans the library, so new, changed and deleted videos are known.
 2. Reads the duration of each new video and creates its thumbnail.
-3. Finds each video's song, compares both audio tracks and saves the offset and speed on the server, for every user.
+3. Compares the audio of each video with its song, and saves the delay and speed on the server, for every user.
 
-Videos marked *Low confidence* or *Failed* appear in the attention list: adjust them with the **Sync** button or with file name tags, which always override the automatic result.
+Videos marked *Low confidence*, *Failed* or *No song found* appear under **Need attention**: press **Edit** to fix them. What you set by hand is never replaced by the automatic result.
 
 The analysis runs in the administrator's browser, so the page has to stay open until it finishes. It downloads each video in full once (files over 400 MB are skipped), and the browser must be able to decode its audio (AAC in MP4). *Reanalyze all* repeats the process for everything.
 

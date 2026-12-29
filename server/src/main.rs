@@ -4,6 +4,7 @@ mod config;
 mod db;
 mod history;
 mod library;
+mod matching;
 mod media;
 mod navidrome;
 mod performance;

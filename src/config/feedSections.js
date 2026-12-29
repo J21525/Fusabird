@@ -21,6 +21,7 @@ import {
   getPlaylists,
   getRandomSongs,
   getSimilarSongs,
+  getSong,
   getSongsByGenre,
   searchSongs,
 } from '../services/musicService.js';
@@ -40,8 +41,6 @@ import {
 import { getSongCoverUrl, mapAlbumToCard, mapPlaylistToCard, mapSongToCard } from '../utils/mappers.js';
 import { shuffleArray } from '../utils/shuffle.js';
 import { getVideoIndex } from '../services/musicVideoService.js';
-import { resolveVideoSong } from '../services/videoSongResolver.js';
-import { findVideo } from '../utils/musicVideoMatching.js';
 import { historySince, rankHistorySongs } from '../utils/listeningHistory.js';
 import { MOODS, REGIONS, decadeLabel, matchGenreNames } from './mixCatalog.js';
 
@@ -244,7 +243,7 @@ const hourDistance = (first, second) => Math.min(Math.abs(first - second), 24 - 
 
 
 /* Music videos */
-// These sections read the /MusicVideos catalog (Artist / Album folders) and only look up in the server the songs
+// These sections read the video catalog and only look up in the server the songs
 // of the selected videos. Their cards are wide and show a frame of the video.
 
 const VIDEO_SECTION_SIZE = 12;
@@ -257,19 +256,21 @@ const videoCard = (song, entry) => ({
   previewVideo: true,
 });
 
-const cardsFromEntries = async (index, entries) => {
-  const songs = await Promise.all(entries.map((entry) => resolveVideoSong(index, entry)));
+const cardsFromEntries = async (entries) => {
+  const songs = await Promise.all(entries.map((entry) => getSong(entry.songs[0]).catch(() => null)));
   return songs.map((song, position) => (song ? videoCard(song, entries[position]) : null)).filter(Boolean);
 };
 
-// pickEntries(index) decides which catalog files are shown
+const withSong = (index) => index.entries.filter((entry) => entry.songs.length > 0);
+
+// pickEntries(entries) decides which videos are shown
 const videoSection = (id, title, subtitle, pickEntries) => ({
   id,
   kind: 'carousel',
   load: async () => {
     const index = await getVideoIndex();
     if (!index || index.size === 0) return EMPTY;
-    const items = await cardsFromEntries(index, pickEntries(index));
+    const items = await cardsFromEntries(pickEntries(withSong(index)));
     return items.length > 0 ? { title, subtitle, items } : EMPTY;
   },
 });
@@ -282,7 +283,7 @@ const withVideoSection = (id, title, subtitle, loadSongs, minimum = 3) => ({
     const index = await getVideoIndex();
     if (!index || index.size === 0) return EMPTY;
     const pairs = (await loadSongs())
-      .map((song) => ({ song, entry: findVideo(index, song, index.matching) }))
+      .map((song) => ({ song, entry: index.bySong.get(song.id) }))
       .filter(({ entry }) => entry)
       .slice(0, VIDEO_SECTION_SIZE);
     if (pairs.length < minimum) return EMPTY;
@@ -419,13 +420,13 @@ export const DYNAMIC_FEED_SECTIONS = [
       };
     },
   },
-  videoSection('new-videos', 'New videos', 'The latest additions to your collection', (index) =>
-    [...index.entries].sort((a, b) => b.mtime - a.mtime).slice(0, VIDEO_SECTION_SIZE),
+  videoSection('new-videos', 'New videos', 'The latest additions to your collection', (entries) =>
+    [...entries].sort((a, b) => b.mtime - a.mtime).slice(0, VIDEO_SECTION_SIZE),
   ),
   withVideoSection('popular-videos', 'Popular videos', 'From what you listen to the most', loadTopSongs),
   withVideoSection('favorite-videos', 'Favorites with video', 'Songs you marked as favorites', loadStarredSongs),
-  videoSection('random-videos', 'Random videos', 'Something different from your collection', (index) =>
-    shuffleArray(index.entries).slice(0, VIDEO_SECTION_SIZE),
+  videoSection('random-videos', 'Random videos', 'Something different from your collection', (entries) =>
+    shuffleArray(entries).slice(0, VIDEO_SECTION_SIZE),
   ),
   {
     id: 'artist-videos',
@@ -434,10 +435,13 @@ export const DYNAMIC_FEED_SECTIONS = [
       const index = await getVideoIndex();
       if (!index || index.size === 0) return EMPTY;
       const byArtist = new Map();
-      index.entries.forEach((entry) => byArtist.set(entry.artistKey, [...(byArtist.get(entry.artistKey) ?? []), entry]));
+      withSong(index).forEach((entry) => {
+        const artist = (entry.artist ?? '').toLowerCase();
+        byArtist.set(artist, [...(byArtist.get(artist) ?? []), entry]);
+      });
       const [artistEntries] = shuffleArray([...byArtist.values()].filter((list) => list.length >= 2));
       if (!artistEntries) return EMPTY;
-      const items = await cardsFromEntries(index, artistEntries.slice(0, VIDEO_SECTION_SIZE));
+      const items = await cardsFromEntries(artistEntries.slice(0, VIDEO_SECTION_SIZE));
       return items.length > 0 ? { title: `Videos by ${artistEntries[0].artist}`, subtitle: 'From your collection', items } : EMPTY;
     },
   },

@@ -13,6 +13,7 @@ const MESSAGES = {
   last_admin: 'There must be at least one administrator.',
   video_not_found: 'That video is no longer in the library.',
   invalid_video: "The server didn't accept the video data.",
+  invalid_song: 'That song is no longer in the library.',
   invalid_image: "The server didn't accept the thumbnail.",
   invalid_performance: "The server didn't accept that value.",
   scan_running: 'The library is being scanned. Try again when it finishes.',
@@ -41,6 +42,6 @@ export const getPerformance = () => call('get', 'performance');
 export const updatePerformance = (changes) => call('patch', 'performance', changes);
 export const runMaintenance = (action) => call('post', `performance/${action}`, undefined, undefined, MAINTENANCE_TIMEOUT_MS);
 
-// { matching } for the whole library, and items: [{ path, adjust?, probe?, sync? }]
+// { matching } for the whole library, and items: [{ path, adjust?, probe?, sync?, manual?, loop?, song?, limits? }]
 export const updateVideos = (changes) => call('patch', 'videos', changes);
 export const saveVideoThumbnail = (path, blob) => call('put', 'videos/thumbnail', blob, { path });

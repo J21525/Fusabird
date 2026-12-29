@@ -5,7 +5,6 @@ import { useSettings } from '../hooks/useSettings.js';
 import { useVideoSync } from '../hooks/useVideoSync.js';
 import { updateVideos } from '../services/adminService.js';
 import { refreshVideoIndex } from '../services/musicVideoService.js';
-import { getVideoTiming } from '../services/videoSyncStore.js';
 import { isSlowConnection } from '../utils/connection.js';
 
 const NETWORK_RETRY_DELAYS_MS = [1000, 3000, 8000];
@@ -144,13 +143,12 @@ function SharedVideoProvider({ children }) {
   }, [key, canUseLite, state.preferLite, patchState]);
 
   /* Audio sync (runs once, wherever the video is shown) */
-  const timing = video ? getVideoTiming(video) : { offset: 0, rate: 1 };
   const adjust = video ? (adjusts[video.key] ?? video.adjust) : 0;
   useVideoSync(videoRef, {
     enabled,
     getAudio: getAudioElement,
-    offset: timing.offset + adjust,
-    rate: timing.rate,
+    offset: (video?.offset ?? 0) + adjust,
+    rate: video?.rate ?? 1,
     loop: Boolean(video?.loop),
     audioWaitsVideo: settings.audioWaitsVideo,
     videoWaitsAudio: settings.videoWaitsAudio,
@@ -177,6 +175,8 @@ function SharedVideoProvider({ children }) {
     adjustTimerRef.current = setTimeout(() => {
       updateVideos({ items: [{ path: key, adjust: seconds }] })
         .then(refreshVideoIndex)
+        // The catalog has it now. Keeping it here would hide later changes to the sync
+        .then(() => setAdjusts((current) => Object.fromEntries(Object.entries(current).filter(([path, value]) => path !== key || value !== seconds))))
         .catch((error) => setAdjustError(error.message));
     }, ADJUST_SAVE_DELAY_MS);
   }, []);

@@ -6,6 +6,24 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 2.3.0 - 2026-12-29
+
+**New**
+
+- *Administration → Videos* lists every video, with search and a view of the ones that need attention. **Edit** changes its song, delay, speed and loop, with the song playing over the video.
+- A video can be given to a song by hand, whatever their names are.
+
+**Improved**
+
+- The sync of the videos is kept only in the database. The `[offset=…]`, `[rate=…]`, `[loop]`, `[year=…]` and `[album=…]` tags of your file names are copied to it in the first scan, and stop being used afterwards. No file is renamed.
+- Renamed and moved videos keep their sync and thumbnail.
+- The server matches videos with songs once, after each scan. Before, every browser repeated that work.
+- *Reanalyze all* never replaces what you set by hand.
+
+**Fixed**
+
+- Titles written entirely in other scripts, such as Japanese or Cyrillic, are no longer mistaken for one another.
+
 ## 2.2.0 - 2026-12-29
 
 **New**

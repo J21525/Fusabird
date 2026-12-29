@@ -86,6 +86,11 @@ export const getAllSongs = async (offset = 0, size = 60) => {
 };
 
 // Songs only (used to look up covers, remixes, live versions...)
+export const getSong = async (id) => {
+  const { data } = await subsonicClient.get('/getSong', { params: { id } });
+  return unwrap(data).song;
+};
+
 export const searchSongs = async (query, count = 60) => {
   const { data } = await subsonicClient.get('/search3', {
     params: { query, songCount: count, albumCount: 0, artistCount: 0 },
