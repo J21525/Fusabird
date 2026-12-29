@@ -3,17 +3,19 @@ mod config;
 mod db;
 mod library;
 mod media;
+mod navidrome;
 mod scan;
 mod subsonic;
 mod web;
 
-use std::{env, fs, io, sync::Arc};
+use std::{env, fs, io, path::Path, sync::Arc};
 
 use anyhow::{Context, Result, bail};
 
 const USAGE: &str = "Usage:
-  mixvault                          Start the server
-  mixvault user <name> [--admin]    Create a user or change their password (read from standard input)";
+  mixvault                              Start the server
+  mixvault user <name> [--admin]        Create a user or change their password (read from standard input)
+  mixvault import-navidrome <file>      Import users, plays, favorites and playlists from a navidrome.db";
 
 /// The first start needs an administrator: from the environment, or with a generated password shown once.
 fn ensure_admin(conn: &mut db::Connection) -> Result<()> {
@@ -49,6 +51,10 @@ async fn main() -> Result<()> {
             io::stdin().read_line(&mut password)?;
             auth::set_password(&mut *pool.get()?, name, password.trim_end_matches(['\r', '\n']), args.len() == 3)?;
             println!("Saved user {name}");
+            return Ok(());
+        }
+        ["import-navidrome", file] => {
+            navidrome::import(&mut *pool.get()?, Path::new(file), &config.data_dir)?.print();
             return Ok(());
         }
         _ => bail!("{USAGE}"),

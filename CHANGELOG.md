@@ -6,6 +6,10 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 1.3.0 - 2026-12-28
+
+- Built-in server: `mixvault import-navidrome` brings users, plays, favorites and playlists from Navidrome without modifying its database. Passwords are not imported.
+
 ## 1.2.3 - 2026-12-28
 
 - The built-in server now uses port **5068** by default (it was 4534).

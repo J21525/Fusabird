@@ -112,9 +112,10 @@ Open `http://localhost:5068`. Your folders are mounted read-only: the server nev
 
 | Works | Not yet |
 |---|---|
-| MP3, FLAC, Ogg, Opus, M4A, WAV and more, with tags, covers and lyrics (embedded or `.lrc`) | Importing users, plays and playlists from Navidrome |
+| MP3, FLAC, Ogg, Opus, M4A, WAV and more, with tags, covers and lyrics (embedded or `.lrc`) | Star ratings |
 | Original files with exact seeking, or MP3, Opus and AAC conversion (cached, needs `ffmpeg`) | Admin screens: users are managed from the command line |
 | Several users, each with their own plays, favorites and playlists | Artist biographies and photos from the Internet |
+| Importing users, plays, favorites and playlists from Navidrome |  |
 | `.mp4` music videos, only for signed-in users | Converting videos, and adaptive streaming |
 
 **Videos** must be `.mp4`, ideally with H.264 video and AAC audio, which every browser decodes in hardware. The server sends them as they are, so playing them takes almost no CPU.
@@ -124,6 +125,20 @@ Open `http://localhost:5068`. Your folders are mounted read-only: the server nev
 ```bash
 echo "a-long-password" | docker compose -f docker-compose.server.yml run --rm -T mixvault-server mixvault user maria
 ```
+
+**Moving from Navidrome.** Start the server with the same music folder and wait for its first scan. Then stop Navidrome for a moment, so its database is complete on disk, and import it (`/path/to/navidrome/data` is the folder that contains `navidrome.db`):
+
+```bash
+docker stop navidrome
+docker compose -f docker-compose.server.yml run --rm -v /path/to/navidrome/data:/navidrome:ro mixvault-server mixvault import-navidrome /navidrome/navidrome.db
+docker start navidrome
+```
+
+- The file is copied and only the copy is read. The import can be repeated without duplicating anything.
+- Songs are matched by path, then by title, artist, album and duration. Those not found are listed.
+- Passwords are not imported: set one for each user with the command above. Users who already exist in MixVault keep theirs.
+- Dated plays are only available from recent Navidrome versions; older ones provide play counts and the last date. Star ratings are not imported.
+- Settings, profiles and the listening history kept in the browser belong to the web address, so they don't carry over to the new port.
 
 **Other Subsonic apps** can connect to `http://<server>:5068`. Passwords are stored as Argon2 hashes, so the app must send the password itself ("legacy" or "plain text" authentication in most apps), which requires HTTPS outside your home network.
 
