@@ -1,18 +1,18 @@
-# Fusabird (called MixVault until version 2.3): everything needed to run the server is in this file.
+# Fusabird: everything needed to run the server is in this file.
 # Edit the lines marked with "<--", then run: docker compose up -d
 # Your copy may contain a password, so keep it private.
 
-# The project and volume names are where existing installations keep their data. Don't change them.
-name: mixvault-server
+# Your data is kept in the volume named at the end of this file. With another name, the server starts empty.
+name: fusabird
 
 services:
-  mixvault:
+  fusabird:
     # ":3" follows every 3.x version. To stay on one, write it in full, such as ":3.0.0".
     # The version in use is shown in Administration > About.
-    image: ghcr.io/j21525/mixvault:3
+    image: ghcr.io/j21525/fusabird:3
     # Looks for a newer image on every "docker compose up -d" instead of reusing the downloaded one
     pull_policy: always
-    container_name: mixvault
+    container_name: fusabird
     restart: unless-stopped
     ports:
       - "5068:5068" # To use another port, change only the first number
@@ -41,8 +41,8 @@ services:
         bind:
           create_host_path: false
       # Database, profiles, photos and caches
-      - mixvault-data:/data
+      - fusabird-data:/data
 
 volumes:
-  mixvault-data:
-    name: mixvault-data
+  fusabird-data:
+    name: fusabird-data

@@ -24,9 +24,9 @@ use std::{
 use anyhow::{Context, Result, bail};
 
 const USAGE: &str = "Usage:
-  mixvault                              Start the server
-  mixvault reset-password <name>        Set a user's password (read from standard input)
-  mixvault import-navidrome <file>      Import users, plays, favorites and playlists from a navidrome.db";
+  fusabird                              Start the server
+  fusabird reset-password <name>        Set a user's password (read from standard input)
+  fusabird import-navidrome <file>      Import users, plays, favorites and playlists from a navidrome.db";
 
 /// The first start needs an administrator: from the environment, or with a generated password shown once.
 fn ensure_admin(conn: &mut db::Connection) -> Result<()> {

@@ -1,5 +1,5 @@
-export const REPOSITORY_URL = 'https://github.com/J21525/MixVault';
-export const LATEST_RELEASE_API = 'https://api.github.com/repos/J21525/MixVault/releases/latest';
+export const REPOSITORY_URL = 'https://github.com/J21525/Fusabird';
+export const LATEST_RELEASE_API = 'https://api.github.com/repos/J21525/Fusabird/releases/latest';
 
 // Version this web client was built from (see vite.config.js)
 export const CLIENT_VERSION = __APP_VERSION__;

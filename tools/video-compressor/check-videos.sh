@@ -2,8 +2,8 @@
 # Lists the videos that are likely to play badly, and why. It only reads: nothing is converted or modified.
 # It reads the headers and about 20 seconds of each file, one file at a time and with low priority.
 #
-# On the server, with the ffprobe that the MixVault container already has:
-#   docker exec -i mixvault sh < check-videos.sh
+# On the server, with the ffprobe that the Fusabird container already has:
+#   docker exec -i fusabird sh < check-videos.sh
 # Anywhere else with ffmpeg installed:
 #   ./check-videos.sh /path/to/MusicVideos
 ROOT="${1:-/videos}"

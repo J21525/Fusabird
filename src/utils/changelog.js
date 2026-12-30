@@ -1,7 +1,18 @@
-// Reads CHANGELOG.md: "## 2.1.0 - 2026-12-29" starts a version, with "**Heading**" lines, "- item" lines and paragraphs.
+// Reads CHANGELOG.md: "## 2.1.0 - 2026-12-29" starts a version, with "**Heading**" lines, "- item" lines, paragraphs and
+// code blocks between ``` lines.
 export const parseChangelog = (markdown) => {
   const versions = [];
+  let code = null;
   markdown.split(/\r?\n/).forEach((line) => {
+    if (line.startsWith('```')) {
+      if (code) versions.at(-1)?.blocks.push({ type: 'code', text: code.join('\n') });
+      code = code ? null : [];
+      return;
+    }
+    if (code) {
+      code.push(line);
+      return;
+    }
     const title = /^## (\d+\.\d+\.\d+)(?: - (.+))?$/.exec(line);
     if (title) {
       versions.push({ version: title[1], date: title[2] ?? '', blocks: [] });

@@ -60,7 +60,7 @@ function AboutPanel() {
           <>
             <pre className="admin-code">docker compose pull && docker compose up -d</pre>
             <p className="admin-text">
-              The file must say <code>image: ghcr.io/j21525/mixvault:{check.latest.split('.')[0]}</code>. With a full version number, such as <code>:{server.version}</code>, it stays on that version.
+              The file must say <code>image: ghcr.io/j21525/fusabird:{check.latest.split('.')[0]}</code>. With a full version number, such as <code>:{server.version}</code>, it stays on that version.
             </p>
           </>
         )}
@@ -96,7 +96,7 @@ function AboutPanel() {
       <section className="stats-panel">
         <Text text="Credits" variant="song" />
         <p className="admin-text">
-          Fusabird, called MixVault until version 2.3, was created by{' '}
+          Fusabird was created by{' '}
           <a href="https://github.com/J21525" target="_blank" rel="noreferrer">
             J21525
           </a>

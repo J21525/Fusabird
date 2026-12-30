@@ -12,7 +12,8 @@ import { syncHistory } from './historySync.js';
 // Copy of an account's data as a JSON file: a backup, and the way to move it to another server.
 // Tokens and the encrypted password are never included. Data that can be produced again (covers, thumbnails, video catalog and analysis) is left out.
 
-const FORMAT = 'mixvault-account'; // the first name of the app: files saved before 2.4.0 have it too
+const FORMAT = 'fusabird-account';
+const OLD_FORMAT = 'mixvault-account'; // files saved before 3.0.1
 const VERSION = 1;
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const IMAGE_PATTERN = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -92,7 +93,7 @@ export const readBackup = async (file) => {
   } catch {
     throw new Error("The file couldn't be read. Choose one downloaded from Fusabird.");
   }
-  if (!isObject(data) || data.format !== FORMAT) throw new Error('This is not a Fusabird backup.');
+  if (!isObject(data) || ![FORMAT, OLD_FORMAT].includes(data.format)) throw new Error('This is not a Fusabird backup.');
   if (data.version !== VERSION) throw new Error('This backup comes from a newer version of Fusabird. Update this one first.');
   return {
     createdAt: Date.parse(data.createdAt) || null,

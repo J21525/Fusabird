@@ -324,7 +324,7 @@ impl Report {
             println!("Playlist entries skipped because the song was not found: {}", self.playlist_songs_skipped);
         }
         if !self.locked.is_empty() {
-            println!("\nPasswords are not imported. Set one for each of these users with `mixvault user <name>`:");
+            println!("\nPasswords are not imported. Set one for each of these users in Administration > Users:");
             println!("  {}", self.locked.join(", "));
         }
     }

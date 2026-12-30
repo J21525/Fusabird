@@ -25,6 +25,7 @@ function ChangelogEntry({ entry }) {
     <div className="changelog-entry">
       {entry.blocks.map((block, index) => {
         if (block.type === 'heading') return <h4 key={index}>{block.text}</h4>;
+        if (block.type === 'code') return <pre key={index} className="admin-code">{block.text}</pre>;
         if (block.type === 'text') {
           return (
             <p key={index}>

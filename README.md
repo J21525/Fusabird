@@ -1,29 +1,67 @@
-<img src="public/images/symbol.svg" alt="" width="120">
+<div align="center">
+  <a href="https://github.com/J21525/Fusabird">
+    <img src="public/images/symbol.svg" alt="Fusabird logo" width="160">
+  </a>
 
-# Fusabird
+  <h1>Fusabird</h1>
 
-A self-hosted music and music video server with its own web client: a self-generating home feed, statistics and *Wrapped*, music videos synced to your audio, and profiles that follow each user to every device. One small Rust program, one container.
+  <p>
+    A self-hosted music and music video server, with its own web client.
+    <br>
+    <a href="#installation"><strong>Install it</strong></a>
+    &nbsp;·&nbsp;
+    <a href="CHANGELOG.md">Changelog</a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/J21525/Fusabird/issues">Report a problem</a>
+  </p>
 
-It was called MixVault until version 2.3. The repository, the Docker image, the commands and the data volume keep that name, so existing installations continue to work.
+[![Latest release][release-shield]][release-url] [![Docker image][build-shield]][build-url] [![License][license-shield]][license-url]
 
-> Your music and videos stay yours: the server reads your folders and never writes to them.
+</div>
 
-## Contents
+<details>
+  <summary>Contents</summary>
 
+- [About](#about)
+  - [Built with](#built-with)
 - [Features](#features)
 - [Installation](#installation)
-- [Updating from 2.0.0](#updating-from-200)
-- [Updating from 1.x](#updating-from-1x)
-- [Moving from Navidrome](#moving-from-navidrome)
+- [Usage](#usage)
 - [Administration](#administration)
+- [Music videos](#music-videos)
+  - [Folder layout](#folder-layout)
+  - [Matching videos to songs](#matching-videos-to-songs)
+  - [Special characters](#special-characters)
+  - [Syncing videos](#syncing-videos)
+- [Moving from Navidrome](#moving-from-navidrome)
+- [Updating](#updating)
 - [Server reference](#server-reference)
 - [Local development](#local-development)
-- [Usage](#usage)
-- [Music videos](#music-videos)
 - [Project structure](#project-structure)
 - [Architecture](#architecture)
 - [Security and privacy](#security-and-privacy)
+- [Versions](#versions)
 - [License](#license)
+
+</details>
+
+## About
+
+**Fusabird** plays the music and the music videos you already have, from your own server. It builds a home feed from your library, keeps each video in sync with its song, and turns what you listen to into statistics and a *Wrapped*. Every user has a profile that follows them to all their devices.
+
+It is one small Rust program in one container. Your music and videos stay yours: the server reads your folders and never writes to them.
+
+### Built with
+
+- **Web client**
+
+  [![React][react-shield]][react-url] [![React Router][router-shield]][router-url] [![TanStack Query][query-shield]][query-url] [![Vite][vite-shield]][vite-url]
+- **Server**
+
+  [![Rust][rust-shield]][rust-url] [![Axum and Tokio][tokio-shield]][tokio-url] [![SQLite][sqlite-shield]][sqlite-url] [![FFmpeg][ffmpeg-shield]][ffmpeg-url]
+- **Installation**
+
+  [![Docker][docker-shield]][docker-url] [![GitHub Actions][actions-shield]][actions-url]
 
 ## Features
 
@@ -73,75 +111,33 @@ It was called MixVault until version 2.3. The repository, the Docker image, the 
 Requirements: Docker with Compose, on a 64-bit Intel, AMD or ARM computer. One file, [`docker-compose.yml`](docker-compose.yml), holds the whole configuration; the image is downloaded ready to use.
 
 ```bash
-mkdir mixvault && cd mixvault
-curl -fLO https://raw.githubusercontent.com/J21525/MixVault/master/docker-compose.yml
+mkdir fusabird && cd fusabird
+curl -fLO https://raw.githubusercontent.com/J21525/Fusabird/master/docker-compose.yml
 chmod 600 docker-compose.yml
 nano docker-compose.yml        # administrator, music folder and videos folder, marked with <--
 docker compose up -d
 ```
 
-Open `http://localhost:5068` and sign in as `admin`. If you leave `ADMIN_PASSWORD` empty, a password is generated and printed once in the log (`docker logs mixvault`).
+Open `http://localhost:5068` and sign in as `admin`. If you leave `ADMIN_PASSWORD` empty, a password is generated and printed once in the log (`docker logs fusabird`).
 
 - The server must be able to read your folders: it runs as user 1000, not as root.
 - Your copy of the file may contain a password. Keep it outside any Git repository.
 
-**To update**, from the same folder: `docker compose pull`, then `docker compose up -d`. Your data is in the `mixvault-data` volume, outside the container. The `:3` tag follows every 3.x version; use a full one, such as `:3.0.0`, to stay on it. *Administration → About* shows which version is running.
+**To update**, from the same folder: `docker compose pull`, then `docker compose up -d`. Your data is in the `fusabird-data` volume, outside the container. The `:3` tag follows every 3.x version; use a full one, such as `:3.0.1`, to stay on it. *Administration → About* shows which version is running.
 
-To build the image yourself, clone the repository, run `docker build -t mixvault .` and set `image: mixvault` in the file.
+To build the image yourself, clone the repository, run `docker build -t fusabird .` and set `image: fusabird` in the file.
 
 If the server can be reached from the Internet, put it behind a reverse proxy with HTTPS: without it, passwords travel unencrypted.
 
-## Updating from 2.x
+## Usage
 
-In your `docker-compose.yml`, change the image to `ghcr.io/j21525/mixvault:3`, because `:2` stays on 2.x. Then run `docker compose up -d`. Coming from 2.0.0, read the next section first.
-
-The first start updates the database, which can take a minute with a large library. The previous one is kept in the same volume as `library.v4.db` (the number is lower from versions before 2.3.0), so there must be free space for a second copy. To go back to 2.4.3:
-
-```bash
-docker compose down
-docker run --rm -v mixvault-data:/data alpine sh -c 'cp /data/library.v4.db /data/library.db && rm -f /data/library.db-wal /data/library.db-shm'
-# Set the image to ghcr.io/j21525/mixvault:2.4.3 in docker-compose.yml
-docker compose up -d
-```
-
-What was played, saved or changed after the update is lost when you go back. Once you are happy with the new version, `library.v4.db` can be deleted.
-
-## Updating from 2.0.0
-
-2.0.0 was built from a clone of the repository and configured in `.env`. Now you only need the compose file. Follow [Installation](#installation) in a **new folder**, copying `MUSIC_DIR` and `VIDEOS_DIR` from your `.env` as full paths. The administrator settings can stay as they are, because they are only used on the first start.
-
-`docker compose up -d` replaces the old container and keeps your data. Once it works, the clone and its `.env` are no longer needed. Don't delete them before if your music or videos are inside that folder.
-
-## Updating from 1.x
-
-Version 2.0.0 left a single container, `mixvault`, on port 5068. The web client in front of Navidrome (port 8080) is gone. The data of the 1.x built-in server is kept.
-
-**Before you start:** if someone still has data at the old 8080 address, download it there first with *Settings → Data → Download my data*.
-
-```bash
-docker rm -f mixvault mixvault-server     # the containers hold no data; the volume stays
-docker run --rm -v mixvault-data:/data:ro -v "$HOME":/backup alpine tar czf /backup/mixvault-data.tgz -C /data .
-```
-
-The second line saves a copy of your data in your home folder. Keep it until you have checked the new version: the database can't be opened by 1.x afterwards. Never add `-v` to `docker compose down`, because it deletes the volume.
-
-Then follow [Installation](#installation) in a new folder, and sign in **first from the browser an administrator normally uses**. Its video sync, adjustments and thumbnails are moved to the server, so nothing has to be analyzed again. Each user's profile, settings and photos are uploaded the first time they open the app; use the browser that has the version you want to keep.
-
-## Moving from Navidrome
-
-Start Fusabird with the same music folder and wait for its first scan. Then stop Navidrome for a moment, so its database is complete on disk, and import it (`/path/to/navidrome/data` is the folder that contains `navidrome.db`):
-
-```bash
-# In the folder of your docker-compose.yml
-docker stop navidrome
-docker compose run --rm -v /path/to/navidrome/data:/navidrome:ro mixvault mixvault import-navidrome /navidrome/navidrome.db
-docker start navidrome
-```
-
-- The file is copied and only the copy is read. The import can be repeated without duplicating anything.
-- Songs are matched by path, then by title, artist, album and duration. Those not found are listed.
-- Passwords are not imported: set one for each user in *Administration → Users*. Users who already exist in Fusabird keep theirs.
-- Dated plays are only available from recent Navidrome versions; older ones provide play counts and the last date. Star ratings are not imported.
+1. **Sign in** with the account your administrator gave you. You can use several accounts on the same device and optionally set a *quick-access passcode* instead of typing the full password.
+2. **Browse the home feed**: click a cover to play, a title to open the album, or an artist to open their page.
+3. **Open the now-playing screen** by clicking the cover in the player bar. The icons at the bottom right switch the right-hand view (queue, lyrics, video…).
+4. **Customize** from the gear icon: account and profile, appearance, text, styles, playback, video and data.
+5. **Check your statistics** and create your **Wrapped** from *Statistics → Wrapped*.
+6. **Refresh data** with the *Reload data* button.
+7. **Keyboard shortcuts**: `Space` play/pause · `N`/`P` next/previous · `S` shuffle · `R` repeat · `X` stop · `←`/`→` ±10 s · `↑`/`↓` volume · `M` mute · `F` favorite · `E` now playing · `L` lyrics · `Q` queue · `V` video/audio only · `Esc` close. The full list is in *Settings → Playback*.
 
 ## Administration
 
@@ -160,53 +156,8 @@ The guest button of the sign-in screen only works if you create a user called `g
 If you forget the administrator's password, set a new one from the command line:
 
 ```bash
-echo "a-long-password" | docker compose run --rm -T mixvault mixvault reset-password admin
+echo "a-long-password" | docker compose run --rm -T fusabird fusabird reset-password admin
 ```
-
-## Server reference
-
-| Works | Not yet |
-|---|---|
-| MP3, FLAC, Ogg, Opus, M4A, WAV and more, with tags, covers and lyrics (embedded or `.lrc`) | Star ratings |
-| Original files with exact seeking, or MP3, Opus and AAC conversion (cached, needs `ffmpeg`) | Converting videos, and adaptive streaming |
-| Several users, each with their own profile, dated plays, favorites and playlists on all their devices | Artist biographies and photos from the Internet |
-| `.mp4` music videos, only for signed-in users | |
-
-**Other Subsonic apps** can connect to `http://<server>:5068`. Passwords are stored as Argon2 hashes, so the app must send the password itself ("legacy" or "plain text" authentication in most apps), which requires HTTPS outside your home network.
-
-The image already sets the folders, so `docker-compose.yml` only shows the options worth changing. When running the program without Docker:
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `MUSIC_DIR`, `VIDEOS_DIR` | `./Music`, `./MusicVideos` | Media folders |
-| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | `admin`, generated | First administrator; only used on the first start |
-| `DATA_DIR` | `./data` | Database and caches. Back up `library.db`. `library.v4.db` is the copy made before updating from 2.x |
-| `WEB_DIR` | `./dist` | Built web client |
-| `LISTEN_ADDR` | `0.0.0.0:5068` | Address and port |
-| `SCAN_INTERVAL_MINUTES` | `60` | Time between scans; `0` scans only at startup. *Administration → Performance* can override it |
-| `FFMPEG_PATH` | `ffmpeg` | Used for audio conversion |
-| `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
-
-## Local development
-
-```bash
-npm install
-npm run build
-cargo run --manifest-path server/Cargo.toml     # server on port 5068, with the built client
-npm run dev                                     # client with live reload, using that server
-```
-
-Set `MIXVAULT_URL` to develop the client against another server. Tests: `cargo test --manifest-path server/Cargo.toml`.
-
-## Usage
-
-1. **Sign in** with the account your administrator gave you. You can use several accounts on the same device and optionally set a *quick-access passcode* instead of typing the full password.
-2. **Browse the home feed**: click a cover to play, a title to open the album, or an artist to open their page.
-3. **Open the now-playing screen** by clicking the cover in the player bar. The icons at the bottom right switch the right-hand view (queue, lyrics, video…).
-4. **Customize** from the gear icon: account and profile, appearance, text, styles, playback, video and data.
-5. **Check your statistics** and create your **Wrapped** from *Statistics → Wrapped*.
-6. **Refresh data** with the *Reload data* button.
-7. **Keyboard shortcuts**: `Space` play/pause · `N`/`P` next/previous · `S` shuffle · `R` repeat · `X` stop · `←`/`→` ±10 s · `↑`/`↓` volume · `M` mute · `F` favorite · `E` now playing · `L` lyrics · `Q` queue · `V` video/audio only · `Esc` close. The full list is in *Settings → Playback*.
 
 ## Music videos
 
@@ -244,6 +195,26 @@ MusicVideos/
 - **Flexible mode:** ignores `remaster`, tries the title without parentheses and accepts other albums.
 
 An administrator chooses the mode in *Administration → Videos*, for every user. There you can also choose the song of a single video by hand, which always wins.
+
+**Which artist counts?** A song has its own artist, and its album has another. On *The Concert for Bangladesh*, the album artist is George Harrison, but Ringo Starr and Bob Dylan sing some of the songs.
+
+1. The **song artist** comes first: `Ringo Starr/Singles/It Don't Come Easy.mp4`. With "Artist feat. Other", the main artist counts too.
+2. Then the **album artist**, only in the folder of that album: `George Harrison/The Concert for Bangladesh/It Don't Come Easy.mp4`.
+
+In the app, the name next to a song opens the song artist, and the one on an album opens the album artist.
+
+### Special characters
+
+Files can't have some characters that songs do. Replace them with `_`, `-` or a space:
+
+| In the song | In the file or folder |
+|---|---|
+| `Thirty Three & 1/3` | `Thirty Three & 1_3`, `1-3`, `1 3`, `1${frac}3` or `⅓` |
+| `AC/DC` | `AC_DC`, `AC-DC` or `ACDC` |
+| `A$AP Rocky` | `A$AP Rocky` or `ASAP Rocky` |
+| `Who Are You?` | `Who Are You` or `Who Are You_` |
+
+When a character is missing and not replaced, as in `ACDC`, the video is only used if no other one fits.
 
 ### File name tags from older versions
 
@@ -297,13 +268,73 @@ With *Settings → Video → Video quality* set to **Automatic**, the mini playe
 
 - *Settings → Video → Video loading*: **Automatic** (on a slow connection or with data saver on, the video waits until you press "Load video"), **Always** or **Manual**.
 - *Audio waits for video* and *Video waits for audio* prevent drift while something is loading.
-- If the video stalls 3 times within 30 s it pauses itself to protect the music, and you can retry it.
+- If the video spends more than 25 of the last 45 seconds loading, it stops to protect the music, and you can retry it.
 - The browser may keep videos and thumbnails in its cache.
+
+## Moving from Navidrome
+
+Start Fusabird with the same music folder and wait for its first scan. Then stop Navidrome for a moment, so its database is complete on disk, and import it (`/path/to/navidrome/data` is the folder that contains `navidrome.db`):
+
+```bash
+# In the folder of your docker-compose.yml
+docker stop navidrome
+docker compose run --rm -v /path/to/navidrome/data:/navidrome:ro fusabird fusabird import-navidrome /navidrome/navidrome.db
+docker start navidrome
+```
+
+- The file is copied and only the copy is read. The import can be repeated without duplicating anything.
+- Songs are matched by path, then by title, artist, album and duration. Those not found are listed.
+- Passwords are not imported: set one for each user in *Administration → Users*. Users who already exist in Fusabird keep theirs.
+- Dated plays are only available from recent Navidrome versions; older ones provide play counts and the last date. Star ratings are not imported.
+
+## Updating
+
+For most versions, `docker compose pull` and `docker compose up -d` are enough. The [changelog](CHANGELOG.md) says when something else is needed:
+
+- **From 3.0.0 or earlier:** the names in Docker changed in [3.0.1](CHANGELOG.md#301---2026-12-30). Follow its steps **before** using the new `docker-compose.yml`: with it alone, the server starts empty, although your data is still in the old volume.
+- **From 2.x or 1.x:** update to 3.0.0 first, with the [steps of that version](https://github.com/J21525/Fusabird/blob/v3.0.0/README.md#updating-from-2x), and then follow the ones above.
+
+When a version changes the database, the previous one is kept in the same volume, as `library.v4.db` or a similar name, so there must be free space for a second copy. Older versions can't open an updated database.
+
+## Server reference
+
+| Works | Not yet |
+|---|---|
+| MP3, FLAC, Ogg, Opus, M4A, WAV and more, with tags, covers and lyrics (embedded or `.lrc`) | Star ratings |
+| Original files with exact seeking, or MP3, Opus and AAC conversion (cached, needs `ffmpeg`) | Converting videos, and adaptive streaming |
+| Several users, each with their own profile, dated plays, favorites and playlists on all their devices | Artist biographies and photos from the Internet |
+| `.mp4` music videos, only for signed-in users | |
+
+**Other Subsonic apps** can connect to `http://<server>:5068`. Passwords are stored as Argon2 hashes, so the app must send the password itself ("legacy" or "plain text" authentication in most apps), which requires HTTPS outside your home network.
+
+The image already sets the folders, so `docker-compose.yml` only shows the options worth changing. When running the program without Docker:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `MUSIC_DIR`, `VIDEOS_DIR` | `./Music`, `./MusicVideos` | Media folders |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | `admin`, generated | First administrator; only used on the first start |
+| `DATA_DIR` | `./data` | Database and caches. Back up `library.db`. `library.v4.db` and similar are the copies made before an update |
+| `WEB_DIR` | `./dist` | Built web client |
+| `LISTEN_ADDR` | `0.0.0.0:5068` | Address and port |
+| `SCAN_INTERVAL_MINUTES` | `60` | Time between scans; `0` scans only at startup. *Administration → Performance* can override it |
+| `FFMPEG_PATH` | `ffmpeg` | Used for audio conversion |
+| `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
+
+## Local development
+
+```bash
+npm install
+npm run build
+cargo run --manifest-path server/Cargo.toml     # server on port 5068, with the built client
+npm run dev                                     # client with live reload, using that server
+```
+
+Set `FUSABIRD_URL` to develop the client against another server. Tests: `cargo test --manifest-path server/Cargo.toml`.
 
 ## Project structure
 
 ```
-mixvault/
+fusabird/
 ├── MusicVideos/            Music videos (Artist/Album/Video.mp4, optionally Video.lite.mp4)
 ├── tools/
 │   └── video-compressor/   Standalone tool: creates lite versions of the videos (ffmpeg)
@@ -335,7 +366,7 @@ Conventions: React, layered components (atoms → molecules → organisms → pa
 ## Architecture
 
 ```
-Browser ──► mixvault ──► /              Web client
+Browser ──► fusabird ──► /              Web client
                     ├──► /auth, /api    Accounts, profiles, administration, video catalog
                     ├──► /rest          Subsonic API, also for other apps
                     └──► /music-videos  Videos and thumbnails, only with a session
@@ -367,3 +398,31 @@ Versions follow `MAJOR.MINOR.PATCH`: large or incompatible changes, new features
 ## License
 
 Released under the [MIT](LICENSE) license: free to use, including commercially, as long as the copyright notice is kept. Replace the holder's name in `LICENSE` with your own.
+
+<!-- Badges: https://shields.io -->
+[release-shield]: https://img.shields.io/github/v/release/J21525/Fusabird?style=for-the-badge&label=Release&color=FFC21A
+[release-url]: https://github.com/J21525/Fusabird/releases/latest
+[build-shield]: https://img.shields.io/github/actions/workflow/status/J21525/Fusabird/docker.yml?style=for-the-badge&logo=docker&logoColor=white&label=Docker%20image
+[build-url]: https://github.com/J21525/Fusabird/actions/workflows/docker.yml
+[license-shield]: https://img.shields.io/badge/License-MIT-1B34C9?style=for-the-badge
+[license-url]: LICENSE
+[react-shield]: https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB
+[react-url]: https://react.dev/
+[router-shield]: https://img.shields.io/badge/React%20Router-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white
+[router-url]: https://reactrouter.com/
+[query-shield]: https://img.shields.io/badge/TanStack%20Query-FF4154?style=for-the-badge&logo=reactquery&logoColor=white
+[query-url]: https://tanstack.com/query
+[vite-shield]: https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white
+[vite-url]: https://vite.dev/
+[rust-shield]: https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white
+[rust-url]: https://www.rust-lang.org/
+[tokio-shield]: https://img.shields.io/badge/Axum%20and%20Tokio-2B2B2B?style=for-the-badge&logo=tokio&logoColor=white
+[tokio-url]: https://github.com/tokio-rs/axum
+[sqlite-shield]: https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white
+[sqlite-url]: https://www.sqlite.org/
+[ffmpeg-shield]: https://img.shields.io/badge/FFmpeg-007808?style=for-the-badge&logo=ffmpeg&logoColor=white
+[ffmpeg-url]: https://ffmpeg.org/
+[docker-shield]: https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white
+[docker-url]: https://www.docker.com/
+[actions-shield]: https://img.shields.io/badge/GitHub%20Actions-181717?style=for-the-badge&logo=github&logoColor=white
+[actions-url]: https://github.com/features/actions

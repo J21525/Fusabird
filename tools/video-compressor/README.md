@@ -15,7 +15,7 @@ It runs with low priority and half of the processor cores, so other services kee
 `check-videos.sh` lists the videos that may play badly and why: codec, bit rate, distance between keyframes and position of the index. It only reads a small part of each file and changes nothing. On the server, with the container running:
 
 ```bash
-docker exec -i mixvault sh < check-videos.sh
+docker exec -i fusabird sh < check-videos.sh
 ```
 
 A video with its **index at the end** is fixed in seconds and without losing quality, because nothing is converted:

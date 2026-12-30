@@ -116,7 +116,7 @@ pub fn respond(params: &Params, result: Result<Value, Failure>) -> Response {
     };
     body["status"] = json!(status);
     body["version"] = json!(API_VERSION);
-    body["type"] = json!("mixvault");
+    body["type"] = json!("fusabird");
     body["serverVersion"] = json!(env!("CARGO_PKG_VERSION"));
     body["openSubsonic"] = json!(true);
 

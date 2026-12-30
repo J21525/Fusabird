@@ -6,11 +6,42 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.0.1 - 2026-12-30
+
+Everything is called Fusabird now, also in Docker, and more videos find their song.
+
+**Videos and songs**
+
+- The guests of an album find their videos. The artist of the song still comes first, and then the artist of the album, for videos in the folder of that album. For example, a song by Ringo Starr in `George Harrison/The Concert for Bangladesh/`.
+- A `/` is recognized when the file has `${frac}`, `⅓`, `⁄` or `／` in its place.
+- Names that lost a character, such as `ACDC` or `ASAP`, are matched too, if only one video fits.
+- With "Artist feat. Other", the videos of the main artist count.
+- Titles made only of symbols, such as "÷" and "+", are no longer mistaken for one another.
+
+**The name in Docker**
+
+- The image is `ghcr.io/j21525/fusabird`, and the container, the command and the data volume have the same name. Until 3.0.0 they were called `mixvault`.
+- Nothing has to change now: the old image name keeps receiving the 3.x versions. From 4.0.0 only the new one will.
+- `MIXVAULT_URL`, for developers, is now `FUSABIRD_URL`.
+- Files saved with *Settings → Data → Download my data* in older versions can still be restored.
+
+**To change the name in an existing installation**, run this in the folder of your `docker-compose.yml`. It copies your data to the new volume, and leaves the old volume and a copy of the file as they were:
+
+```
+docker compose down
+sed -i.bak -e 's/^name: mixvault-server/name: fusabird/' -e 's/^  mixvault:/  fusabird:/' -e 's#j21525/mixvault:[^ ]*#j21525/fusabird:3#' -e 's/container_name: mixvault/container_name: fusabird/' -e 's/- mixvault-data:/- fusabird-data:/' -e 's/^  mixvault-data:/  fusabird-data:/' -e 's/name: mixvault-data/name: fusabird-data/' docker-compose.yml
+docker compose create
+docker run --rm -v mixvault-data:/from:ro -v fusabird-data:/to alpine cp -a /from/. /to/
+docker compose up -d
+```
+
+Run it only once, because it would copy the old data again. To go back, run `docker compose down`, replace `docker-compose.yml` with `docker-compose.yml.bak` and start it again. When everything works, `docker volume rm mixvault-data` deletes the old copy.
+
 ## 3.0.0 - 2026-12-29
 
 The database stays on SQLite. It was compared with MariaDB using the same queries and up to 50,000 songs, and once both had the improvements below, SQLite was faster in all of them. It also needs no second server, password or extra memory.
 
-**Update from 2.x:** the image in `docker-compose.yml` must be `ghcr.io/j21525/mixvault:3`. The first start updates the database and keeps a copy of the previous one, `library.v4.db`. Versions 2.x can't open the updated database; the README explains how to go back.
+**Update from 2.x:** the image in `docker-compose.yml` must be `ghcr.io/j21525/mixvault:3`. The first start updates the database and keeps a copy of the previous one, `library.v4.db`. Versions 2.x can't open the updated database; the README explains [how to go back](https://github.com/J21525/Fusabird/blob/v3.0.0/README.md#updating-from-2x).
 
 **Faster**
 
@@ -166,12 +197,12 @@ All the animations respect *Animations → Reduced*.
 ## 2.0.1 - 2026-12-29
 
 - Ready-made Docker image for 64-bit Intel, AMD and ARM: `ghcr.io/j21525/mixvault`. Nothing has to be built or cloned.
-- The whole configuration is in `docker-compose.yml`; `.env` is no longer used. See [how to update](README.md#updating-from-200).
+- The whole configuration is in `docker-compose.yml`; `.env` is no longer used. See [how to update](https://github.com/J21525/Fusabird/blob/v3.0.0/README.md#updating-from-200).
 - The container no longer starts if the music or videos folder doesn't exist, instead of showing an empty library.
 
 ## 2.0.0 - 2026-12-28
 
-MixVault is a complete server: a single container, without Navidrome or nginx. The steps to update are in the [README](README.md#updating-from-1x).
+MixVault is a complete server: a single container, without Navidrome or nginx. The steps to update are in the [README](https://github.com/J21525/Fusabird/blob/v3.0.0/README.md#updating-from-1x).
 
 **Incompatible changes**
 
