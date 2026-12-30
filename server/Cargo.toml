@@ -1,6 +1,6 @@
 [package]
 name = "mixvault"
-version = "2.4.1"
+version = "2.4.2"
 edition = "2024"
 license = "MIT"
 description = "Self-hosted music and music video server with a Subsonic-compatible API"

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Text from '../Atoms/generalText.jsx';
 import TextLink from '../Atoms/generalLink.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
@@ -17,6 +17,7 @@ import { usePlayer } from '../../hooks/usePlayer.js';
 import { usePlayback } from '../../hooks/usePlayback.js';
 import { useUi } from '../../hooks/useUi.js';
 import { useSettings } from '../../hooks/useSettings.js';
+import { useTabMotion, useTrackMotion } from '../../hooks/useTabMotion.js';
 import { useCoverColor } from '../../hooks/useCoverColor.js';
 import {
   ACCENT_OPTIONS,
@@ -40,12 +41,15 @@ const SIDE_VIEWS = [
 // Only offered when the song has a music video
 const VIDEO_VIEW = { id: 'video', icon: 'video', label: 'Watch the video here' };
 
+const VIEW_ORDER = SIDE_VIEWS.map(({ id }) => ({ value: id }));
+const MODES = [{ value: 'settings' }, { value: 'video' }, { value: 'song' }];
+
 const findOption = (options, value) => options.find((option) => option.value === value) ?? options[0];
 
 // Now-playing screen: cover and details on the left; lyrics, queue, suggested queue, controls, track details
 // or visualizer on the right. It fills the content area but leaves the player bar visible.
 function NowPlayingScreen() {
-  const { currentTrack: track } = usePlayer();
+  const { currentTrack: track, currentIndex } = usePlayer();
   const { currentTime, seekTo } = usePlayback();
   const { isNowPlayingOpen, closeNowPlaying, setWatchingVideo } = useUi();
   const { settings, updateSetting } = useSettings();
@@ -59,6 +63,13 @@ function NowPlayingScreen() {
   const videoOnly = videoOn && sideView === 'video';
   const videoInMain = videoOn && !videoOnly;
   const activeSideView = sideView === 'video' ? 'lyrics' : sideView; // right-hand view while both columns are visible
+
+  const bodyRef = useRef(null);
+  const mainRef = useRef(null);
+  const sideRef = useRef(null);
+  useTabMotion(bodyRef, isSettingsView ? 'settings' : videoOnly ? 'video' : 'song', MODES);
+  useTabMotion(sideRef, activeSideView, VIEW_ORDER);
+  useTrackMotion(mainRef, track?.id, currentIndex, '.now-playing-cover, .now-playing-info, .now-playing-chips', 48);
 
   // Minimizing the screen while watching a video brings up the mini player
   useEffect(() => {
@@ -165,7 +176,7 @@ function NowPlayingScreen() {
       aria-label="Now playing"
     >
       {/* Backdrop: heavily blurred copy of the cover */}
-      {options.background === 'cover' && <img className="now-playing-backdrop" src={track.coverUrl} alt="" />}
+      {options.background === 'cover' && <img key={track.coverUrl} className="now-playing-backdrop" src={track.coverUrl} alt="" />}
       <div className="now-playing-shade" />
 
       <div className="now-playing-top">
@@ -179,11 +190,11 @@ function NowPlayingScreen() {
       </div>
 
       {isSettingsView ? (
-        <div className="now-playing-settings">
+        <div className="now-playing-settings" ref={bodyRef}>
           <NowPlayingSettings accentColor={accentColor} />
         </div>
       ) : videoOnly ? (
-        <div className="now-playing-body now-playing-body-video">
+        <div className="now-playing-body now-playing-body-video" ref={bodyRef}>
           {modeSwitch}
           <MusicVideoPlayer
             key={matchedVideo.fileName}
@@ -195,8 +206,8 @@ function NowPlayingScreen() {
           {videoCaption}
         </div>
       ) : (
-        <div className="now-playing-body">
-          <div className="now-playing-main">
+        <div className="now-playing-body" ref={bodyRef}>
+          <div className="now-playing-main" ref={mainRef}>
             {modeSwitch}
 
             {videoInMain ? (
@@ -208,7 +219,10 @@ function NowPlayingScreen() {
               />
             ) : (
               <img
+                key={track.id}
                 className="now-playing-cover"
+                // The small cover, already loaded, shows until the large one arrives
+                style={{ backgroundImage: `url("${track.coverUrl}")` }}
                 src={getSongCoverUrl(track, 800)}
                 alt={`Cover of ${track.album ?? track.title}`}
               />
@@ -247,7 +261,7 @@ function NowPlayingScreen() {
             )}
           </div>
 
-          <div className={`now-playing-side view-${activeSideView}`}>{renderSideView()}</div>
+          <div className={`now-playing-side view-${activeSideView}`} ref={sideRef}>{renderSideView()}</div>
         </div>
       )}
 

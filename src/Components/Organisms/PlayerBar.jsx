@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import Text from '../Atoms/generalText.jsx';
 import TextLink from '../Atoms/generalLink.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
@@ -9,6 +10,7 @@ import { usePlayback } from '../../hooks/usePlayback.js';
 import { useUi } from '../../hooks/useUi.js';
 import { useFavorites } from '../../hooks/useFavorites.js';
 import { shortcutOf } from '../../config/shortcuts.js';
+import { useTrackMotion } from '../../hooks/useTabMotion.js';
 import '../Organisms/PlayerBar.css';
 
 const REPEAT_LABELS = {
@@ -22,6 +24,7 @@ const REPEAT_LABELS = {
 function PlayerBar() {
   const {
     currentTrack: track,
+    currentIndex,
     isShuffled,
     repeatMode,
     playNext,
@@ -46,13 +49,16 @@ function PlayerBar() {
   const { sidePanel, toggleSidePanel, isNowPlayingOpen, openNowPlaying, closeNowPlaying } = useUi();
   const { isFavorite, toggleFavorite } = useFavorites();
 
+  const infoRef = useRef(null);
+  useTrackMotion(infoRef, track?.id, currentIndex, '.player-cover, .player-info-text', 20);
+
   if (!track) return null;
 
   const favorite = isFavorite(track);
 
   return (
     <footer className="player-bar">
-      <div className="player-info">
+      <div className="player-info" ref={infoRef}>
         <button
           type="button"
           className="player-cover-button"
@@ -121,14 +127,16 @@ function PlayerBar() {
           onVolumeChange={changeVolume}
           onToggleMute={toggleMute}
         />
-        <IconButton
-          icon={favorite ? 'heart' : 'heart-outline'}
-          label={favorite ? 'Remove from favorites' : 'Add to favorites'}
-          shortcut={shortcutOf('favorite')}
-          active={favorite}
-          onClick={() => toggleFavorite(track)}
-        />
-        <AddToPlaylistMenu songId={track.id} placement="up" />
+        <span className="player-heart">
+          <IconButton
+            icon={favorite ? 'heart' : 'heart-outline'}
+            label={favorite ? 'Remove from favorites' : 'Add to favorites'}
+            shortcut={shortcutOf('favorite')}
+            active={favorite}
+            onClick={(event) => toggleFavorite(track, event.currentTarget)}
+          />
+        </span>
+        <AddToPlaylistMenu songId={track.id} />
         <IconButton
           icon="lyrics"
           label="Lyrics"

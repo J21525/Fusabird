@@ -3,10 +3,12 @@ import LazyImage from '../Atoms/generalLazyImage.jsx';
 import TextLink from '../Atoms/generalLink.jsx';
 import Icon from '../Atoms/generalIcon.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
-import AddToPlaylistMenu from './AddToPlaylistMenu.jsx';
+import SongMenu from './SongMenu.jsx';
+import { useSwipe } from '../../hooks/useSwipe.js';
 import { useVideoFor } from '../../hooks/useVideoLibrary.js';
 import { getSongCoverUrl } from '../../utils/mappers.js';
 import { formatTime } from '../../utils/formatTime.js';
+import { burst } from '../../utils/particles.js';
 import '../Molecules/TrackRow.css';
 
 // song: a song as returned by the server
@@ -22,17 +24,30 @@ function TrackRow({
   onPlay,
   onToggleFavorite,
   onRemove,
+  onPlayNext,
 }) {
   // Clicking the row plays it, unless the click landed on a link or button
   const video = useVideoFor(song);
 
   const handleRowClick = (event) => {
-    if (event.target.closest('a, button, input')) return;
+    if (event.target.closest('a, button, input, [popover]')) return;
     onPlay();
   };
 
+  const heartOf = (row) => row.querySelector('.track-row-heart button');
+  const startSwipe = useSwipe({
+    right: { run: (row) => { burst(heartOf(row), 'add'); onPlayNext(song); } },
+    left: { run: (row) => onToggleFavorite(song, heartOf(row)) },
+  });
+
   return (
-    <li className={`track-row${isActive ? ' active' : ''}`} onClick={handleRowClick}>
+    <li
+      className={`track-row${isActive ? ' active' : ''}`}
+      onClick={handleRowClick}
+      onPointerDown={startSwipe}
+      data-swipe-right="Play next"
+      data-swipe-left={isFavorite ? 'Remove from favorites' : 'Favorite'}
+    >
       <div className="track-row-lead">
         {lead === 'cover' ? (
           <LazyImage className="track-row-cover" src={getSongCoverUrl(song, 100)} />
@@ -75,17 +90,24 @@ function TrackRow({
           label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
           active={isFavorite}
           size={20}
-          onClick={() => onToggleFavorite(song)}
+          onClick={(event) => onToggleFavorite(song, event.currentTarget)}
         />
       </div>
 
       {showPlays && <span className="track-row-cell col-plays">{song.playCount ?? 0}</span>}
 
       <div className="track-row-actions">
-        {onRemove ? (
-          <IconButton icon="close" label="Remove from playlist" size={20} onClick={onRemove} />
-        ) : (
-          <AddToPlaylistMenu songId={song.id} />
+        <SongMenu song={song} />
+        {onRemove && (
+          <IconButton
+            icon="close"
+            label="Remove from playlist"
+            size={20}
+            onClick={(event) => {
+              burst(event.currentTarget.closest('li'), 'remove');
+              onRemove();
+            }}
+          />
         )}
       </div>
     </li>

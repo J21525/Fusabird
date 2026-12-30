@@ -1,3 +1,4 @@
+import AlbumMenu from './AlbumMenu.jsx';
 import CoverImage from '../Atoms/generalImage.jsx';
 import Text from '../Atoms/generalText.jsx';
 import TextLink from '../Atoms/generalLink.jsx';
@@ -17,6 +18,7 @@ function SongCard({
   track = null,
   video = null,
   previewVideo = false,
+  album = null,
 }) {
   // Video sections pass the video and show a frame of it; everywhere else the card only gets the badge.
   const matchedVideo = useVideoFor(track);
@@ -25,13 +27,20 @@ function SongCard({
   return (
     <div className={`song-card song-card-${variant}`}>
       {/* Cover: plays the item */}
-      <CoverImage
-        image={previewVideo && thumbnail ? thumbnail : cover}
-        alt={title}
-        variant={variant}
-        onClick={onPlay}
-        hasVideo={Boolean(cardVideo) && !(previewVideo && thumbnail)}
-      />
+      <div className="song-card-cover">
+        <CoverImage
+          image={previewVideo && thumbnail ? thumbnail : cover}
+          alt={title}
+          variant={variant}
+          onClick={onPlay}
+          hasVideo={Boolean(cardVideo) && !(previewVideo && thumbnail)}
+        />
+        {album && (
+          <div className="song-card-options">
+            <AlbumMenu album={album} />
+          </div>
+        )}
+      </div>
 
       {/* Title: links to the album, or plain text when there's no destination */}
       {titleTo ? (

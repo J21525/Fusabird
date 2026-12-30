@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Text from '../Components/Atoms/generalText.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
 import SegmentedControl from '../Components/Molecules/SegmentedControl.jsx';
+import TabPanel from '../Components/Molecules/TabPanel.jsx';
 import AboutPanel from '../Components/Organisms/AboutPanel.jsx';
 import LibraryScanPanel from '../Components/Organisms/LibraryScanPanel.jsx';
 import PerformancePanel from '../Components/Organisms/PerformancePanel.jsx';
@@ -33,11 +34,13 @@ function AdminPage() {
         <SegmentedControl label="Administration sections" options={TABS} value={tab} onChange={setTab} />
       </div>
 
-      {tab === 'users' && <UserManager />}
-      {tab === 'library' && <LibraryScanPanel />}
-      {tab === 'videos' && <VideoAdminPanel />}
-      {tab === 'performance' && <PerformancePanel />}
-      {tab === 'about' && <AboutPanel />}
+      <TabPanel value={tab} options={TABS}>
+        {tab === 'users' && <UserManager />}
+        {tab === 'library' && <LibraryScanPanel />}
+        {tab === 'videos' && <VideoAdminPanel />}
+        {tab === 'performance' && <PerformancePanel />}
+        {tab === 'about' && <AboutPanel />}
+      </TabPanel>
     </section>
   );
 }

@@ -2,29 +2,33 @@ import { useState } from 'react';
 import Text from '../Atoms/generalText.jsx';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { useLibrary } from '../../hooks/useLibrary.js';
-import { addSongToPlaylist, createPlaylist, getPlaylists } from '../../services/musicService.js';
+import { addSongsToPlaylist, addSongToPlaylist, createPlaylist, getPlaylists } from '../../services/musicService.js';
+import { burst } from '../../utils/particles.js';
 import '../Molecules/PlaylistPicker.css';
 
+// songId, or loadSongIds: async function with the ids of several songs, such as an album.
 // Mounted only while the menu is open, so rows don't each request the playlists
-function PlaylistPicker({ songId, onClose }) {
+function PlaylistPicker({ songId, loadSongIds, onClose }) {
   const { playlistsVersion, notifyPlaylistsChanged } = useLibrary();
   const { data: playlists, isLoading } = useRemoteData(getPlaylists, playlistsVersion);
   const [message, setMessage] = useState('');
   const [newName, setNewName] = useState('');
 
-  const finish = (text) => {
+  const finish = (text, button) => {
+    burst(button, 'add');
     setMessage(text);
     notifyPlaylistsChanged();
     setTimeout(onClose, 900);
   };
 
-  const handleAdd = async (playlist) => {
+  const handleAdd = async (playlist, button) => {
     try {
-      await addSongToPlaylist(playlist.id, songId);
-      finish(`Added to "${playlist.name}"`);
+      if (loadSongIds) await addSongsToPlaylist(playlist.id, await loadSongIds());
+      else await addSongToPlaylist(playlist.id, songId);
+      finish(`Added to “${playlist.name}”`, button);
     } catch (error) {
       console.error(error);
-      setMessage("The song couldn't be added.");
+      setMessage("It couldn't be added. Check the connection and try again.");
     }
   };
 
@@ -32,9 +36,12 @@ function PlaylistPicker({ songId, onClose }) {
     event.preventDefault();
     const name = newName.trim();
     if (!name) return;
+    const button = event.currentTarget.querySelector('button');
     try {
-      await createPlaylist(name, songId);
-      finish(`Playlist "${name}" created`);
+      const songIds = loadSongIds ? await loadSongIds() : null;
+      const playlist = await createPlaylist(name, songId);
+      if (songIds) await addSongsToPlaylist(playlist.id, songIds);
+      finish(`Playlist “${name}” created`, button);
     } catch (error) {
       console.error(error);
       setMessage("The playlist couldn't be created.");
@@ -53,7 +60,7 @@ function PlaylistPicker({ songId, onClose }) {
           <ul className="playlist-picker-list">
             {(playlists ?? []).map((playlist) => (
               <li key={playlist.id}>
-                <button type="button" onClick={() => handleAdd(playlist)}>
+                <button type="button" onClick={(event) => handleAdd(playlist, event.currentTarget)}>
                   {playlist.name}
                 </button>
               </li>

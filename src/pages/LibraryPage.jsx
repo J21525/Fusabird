@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Text from '../Components/Atoms/generalText.jsx';
 import ActivityList from '../Components/Molecules/ActivityList.jsx';
 import SegmentedControl from '../Components/Molecules/SegmentedControl.jsx';
+import TabPanel from '../Components/Molecules/TabPanel.jsx';
 import StatCard from '../Components/Molecules/StatCard.jsx';
 import StatsSkeleton from '../Components/Molecules/StatsSkeleton.jsx';
 import { usePlayer } from '../hooks/usePlayer.js';
@@ -83,14 +84,16 @@ function LibraryPage() {
 
           <SegmentedControl label="Activity type" options={TABS} value={tab} onChange={setTab} />
 
-          {tab === 'songs' && <ActivityList items={songItems} emptyText="No songs played yet." />}
-          {tab === 'artists' && <ActivityList items={artistItems} emptyText="No artists played yet." />}
-          {tab === 'playlists' && (
-            <ActivityList
-              items={playlistItems}
-              emptyText="Play a playlist from this app and it will show up here."
-            />
-          )}
+          <TabPanel value={tab} options={TABS}>
+            {tab === 'songs' && <ActivityList items={songItems} emptyText="No songs played yet." />}
+            {tab === 'artists' && <ActivityList items={artistItems} emptyText="No artists played yet." />}
+            {tab === 'playlists' && (
+              <ActivityList
+                items={playlistItems}
+                emptyText="Play a playlist from this app and it will show up here."
+              />
+            )}
+          </TabPanel>
         </div>
       )}
     </section>

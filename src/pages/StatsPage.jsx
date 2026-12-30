@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Text from '../Components/Atoms/generalText.jsx';
 import SegmentedControl from '../Components/Molecules/SegmentedControl.jsx';
+import TabPanel from '../Components/Molecules/TabPanel.jsx';
 import UserStatsView from '../Components/Organisms/UserStatsView.jsx';
 import LibraryStatsView from '../Components/Organisms/LibraryStatsView.jsx';
 import WrappedBuilder from '../Components/Organisms/WrappedBuilder.jsx';
@@ -23,9 +24,11 @@ function StatsPage() {
         <SegmentedControl label="Statistics type" options={TABS} value={tab} onChange={setTab} />
       </div>
 
-      {tab === 'me' && <UserStatsView />}
-      {tab === 'library' && <LibraryStatsView />}
-      {tab === 'wrapped' && <WrappedBuilder />}
+      <TabPanel value={tab} options={TABS}>
+        {tab === 'me' && <UserStatsView />}
+        {tab === 'library' && <LibraryStatsView />}
+        {tab === 'wrapped' && <WrappedBuilder />}
+      </TabPanel>
     </section>
   );
 }

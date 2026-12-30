@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from 'react';
-import { starSong, unstarSong, getStarredSongs } from '../services/musicService';
+import { getAlbumDetails, getStarredSongs, setAlbumStarred, starSong, unstarSong } from '../services/musicService';
 import { queryClient } from '../services/queryClient.js';
 import { getFunctionId } from '../utils/functionId.js';
 import { dismissNotice, showNotice } from '../utils/notices.js';
+import { burst } from '../utils/particles.js';
 
 // Favorite changes go to a shared store: marking a song in the player updates its heart in every list.
 let overrides = {};
@@ -34,19 +35,38 @@ const saveFavorite = async (song, value) => {
   }
 };
 
+const albumKey = (album) => `album:${album.id}`;
+
+const saveAlbumFavorite = async (album, value) => {
+  setOverride(albumKey(album), value);
+  try {
+    await setAlbumStarred(album.id, value);
+    queryClient.invalidateQueries({ queryKey: [getFunctionId(getAlbumDetails), album.id] });
+  } catch (error) {
+    console.error('Could not update favorite', error);
+    setOverride(albumKey(album), !value);
+    showNotice(`“${album.name}” couldn't be ${value ? 'added to' : 'removed from'} your favorites. Check the connection and try again.`);
+  }
+};
+
 export const useFavorites = () => {
   const current = useSyncExternalStore(subscribe, getSnapshot);
 
   const isFavorite = (song) => current[song.id] ?? Boolean(song.starred);
 
-  const toggleFavorite = (song) => {
-    const nextValue = !isFavorite(song);
-    if (nextValue) dismissNotice('favorites');
-    else {
-      showNotice(`“${song.title}” is no longer a favorite.`, { scope: 'favorites', onUndo: () => saveFavorite(song, true) });
-    }
-    return saveFavorite(song, nextValue);
+  // button: where the particles come out
+  const toggle = (isOn, name, save, button) => {
+    burst(button, isOn ? 'unfavorite' : 'favorite');
+    if (isOn) showNotice(`“${name}” is no longer a favorite.`, { scope: 'favorites', onUndo: () => save(true) });
+    else dismissNotice('favorites');
+    return save(!isOn);
   };
 
-  return { isFavorite, toggleFavorite };
+  const toggleFavorite = (song, button) => toggle(isFavorite(song), song.title, (value) => saveFavorite(song, value), button);
+
+  const isAlbumFavorite = (album) => current[albumKey(album)] ?? Boolean(album.starred);
+  const toggleAlbumFavorite = (album, button) =>
+    toggle(isAlbumFavorite(album), album.name, (value) => saveAlbumFavorite(album, value), button);
+
+  return { isFavorite, toggleFavorite, isAlbumFavorite, toggleAlbumFavorite };
 };

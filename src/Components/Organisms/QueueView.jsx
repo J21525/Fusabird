@@ -4,6 +4,7 @@ import Button from '../Atoms/generalbutton.jsx';
 import QueueItem from '../Molecules/QueueItem.jsx';
 import { useListDrag } from '../../hooks/useListDrag.js';
 import { usePlayer } from '../../hooks/usePlayer.js';
+import { burst } from '../../utils/particles.js';
 import { animateList } from '../../utils/motion.js';
 import { scrollElementInContainer } from '../../utils/scrollToElement.js';
 import '../Organisms/QueueView.css';
@@ -33,6 +34,11 @@ function QueueView() {
   };
   const drag = useListDrag(scrollRef, handleMove);
 
+  const playNext = (index) => {
+    const to = index < currentIndex ? currentIndex : currentIndex + 1;
+    animateList(listRef.current, () => handleMove(index, to));
+  };
+
   // Keep the current song in view when the queue opens or the track changes, but not when the order does
   useEffect(() => {
     scrollElementInContainer(scrollRef.current, activeItemRef.current, { smooth: false });
@@ -46,7 +52,10 @@ function QueueView() {
           text="Clear"
           variant="secondary"
           disabled={queue.length <= 1}
-          onClick={() => animateList(listRef.current, clearQueue)}
+          onClick={() => {
+            burst(scrollRef.current, 'remove');
+            animateList(listRef.current, clearQueue);
+          }}
         />
       </div>
 
@@ -60,6 +69,7 @@ function QueueView() {
               isActive={index === currentIndex}
               onSelect={() => playAt(index)}
               onRemove={() => animateList(listRef.current, () => removeFromQueue(index))}
+              onPlayNext={index === currentIndex || index === currentIndex + 1 ? undefined : () => playNext(index)}
               onGrab={queue.length > 1 ? (event) => drag.start(event, index) : undefined}
               onGrabKey={(event) => drag.moveWithKeys(event, index, queue.length)}
             />

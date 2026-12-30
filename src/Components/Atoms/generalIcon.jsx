@@ -2,6 +2,8 @@ import '../Atoms/generalIcon.css';
 
 // Single source for the app's icons. They use currentColor, so they inherit the surrounding text color.
 const ICON_PATHS = {
+  'sort-up': 'M7 14L12 9L17 14Z',
+  'sort-down': 'M7 10L12 15L17 10Z',
   // Both have two four-sided halves, so one can turn into the other (see generalIcon.css)
   play: 'M8 5L13.6 8.56L13.6 15.44L8 19ZM13.5 8.5L19 12L19 12L13.5 15.5Z',
   pause: 'M6 5L10 5L10 19L6 19ZM14 5L18 5L18 19L14 19Z',
@@ -34,9 +36,6 @@ const ICON_PATHS = {
   'playlist-add': 'M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z',
   search:
     'M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
-  menu: 'M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z',
-  plus: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
-  close: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
   trash: 'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
   'queue-next':
     'M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z',
@@ -52,9 +51,6 @@ const ICON_PATHS = {
   server: 'M4 4h16v7H4V4zm3 2.5v2h2v-2H7zM4 13h16v7H4v-7zm3 2.5v2h2v-2H7z',
   refresh:
     'M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
-  'sort-up': 'M7 14l5-5 5 5z',
-  'sort-down': 'M7 10l5 5 5-5z',
-  check: 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
   mix: 'M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z',
   grip: 'M4 9h16v2H4V9zm0 4h16v2H4v-2z',
   tune: 'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z',
@@ -73,17 +69,42 @@ const ICON_PATHS = {
   'open-full': 'M21 11V3h-8l3.29 3.29-10 10L3 13v8h8l-3.29-3.29 10-10z',
 };
 
+// Drawn with three lines each, so any of them can turn into another one
+const LINE_ICONS = {
+  menu: ['M4 7L20 7', 'M4 12L20 12', 'M4 17L20 17'],
+  more: ['M5 12L5.01 12', 'M12 12L12.01 12', 'M19 12L19.01 12'],
+  plus: ['M5 12L19 12', 'M12 5L12 19', 'M12 12L12.01 12'],
+  close: ['M6 6L18 18', 'M12 12L12.01 12', 'M6 18L18 6'],
+  check: ['M5 12.5L10 17.5', 'M10 17.5L10.01 17.5', 'M10 17.5L19 7.5'],
+};
+
+function IconShape({ name }) {
+  const lines = LINE_ICONS[name];
+  if (lines) {
+    return (
+      <g className={`icon-lines${name === 'more' ? ' is-dots' : ''}`}>
+        {lines.map((line, index) => (
+          <path key={index} className="icon-path" d={line} />
+        ))}
+      </g>
+    );
+  }
+  // The outline stays and the heart fills from its center
+  if (name === 'heart' || name === 'heart-outline') {
+    return (
+      <>
+        <path d={ICON_PATHS['heart-outline']} />
+        <path className={`icon-heart-fill${name === 'heart' ? ' is-full' : ''}`} d={ICON_PATHS.heart} />
+      </>
+    );
+  }
+  return <path className="icon-path" d={ICON_PATHS[name] ?? ''} />;
+}
+
 function Icon({ name, size = 24 }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      fill="currentColor"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path className="icon-path" d={ICON_PATHS[name] ?? ''} />
+    <svg className="icon" viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true" focusable="false">
+      <IconShape name={name} />
     </svg>
   );
 }

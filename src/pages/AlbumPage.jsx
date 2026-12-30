@@ -2,6 +2,8 @@ import { useParams } from 'react-router-dom';
 import CoverImage from '../Components/Atoms/generalImage.jsx';
 import Text from '../Components/Atoms/generalText.jsx';
 import TextLink from '../Components/Atoms/generalLink.jsx';
+import IconButton from '../Components/Atoms/generalIconButton.jsx';
+import AlbumMenu from '../Components/Molecules/AlbumMenu.jsx';
 import DetailHeader from '../Components/Molecules/DetailHeader.jsx';
 import PlaybackActions from '../Components/Molecules/PlaybackActions.jsx';
 import ExternalLinks from '../Components/Molecules/ExternalLinks.jsx';
@@ -10,6 +12,7 @@ import EmptyState from '../Components/Molecules/EmptyState.jsx';
 import LoadingView from '../Components/Molecules/LoadingView.jsx';
 import TrackList from '../Components/Organisms/TrackList.jsx';
 import { useRemoteData } from '../hooks/useRemoteData.js';
+import { useFavorites } from '../hooks/useFavorites.js';
 import { useSongList } from '../hooks/useSongList.js';
 import { getAlbumDetails } from '../services/musicService.js';
 import { getAlbumCoverUrl } from '../utils/mappers.js';
@@ -28,9 +31,12 @@ function AlbumPage() {
   const { data: album, isLoading, error } = useRemoteData(getAlbumDetails, albumId);
   const { toTracks, listPropsFor, playAll } = useSongList();
 
+  const { isAlbumFavorite, toggleAlbumFavorite } = useFavorites();
+
   if (isLoading) return <LoadingView shape="detail" label="Loading the album" />;
   if (error || !album) return <EmptyState message="The album couldn't be loaded." mood="offline" />;
 
+  const isFavorite = isAlbumFavorite(album);
   const songs = album.song ?? [];
   const totalSize = songs.reduce((sum, song) => sum + (song.size ?? 0), 0);
   const totalPlays = album.playCount ?? songs.reduce((sum, song) => sum + (song.playCount ?? 0), 0);
@@ -84,6 +90,15 @@ function AlbumPage() {
         }
       >
         <PlaybackActions tracks={toTracks(songs)} />
+        <div className="album-options">
+          <IconButton
+            icon={isFavorite ? 'heart' : 'heart-outline'}
+            label={isFavorite ? 'Remove the album from favorites' : 'Add the album to favorites'}
+            active={isFavorite}
+            onClick={(event) => toggleAlbumFavorite(album, event.currentTarget)}
+          />
+          <AlbumMenu album={album} isAlbumPage />
+        </div>
       </DetailHeader>
 
       <div className="detail-layout">

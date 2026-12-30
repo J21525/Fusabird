@@ -57,6 +57,84 @@ pre,
   mix-blend-mode: normal;
 }
 
+/* The page keeps responding during a transition */
+::view-transition {
+  pointer-events: none;
+}
+
+/* Opening and closing the now-playing screen: the cover travels between the player bar and the screen */
+:root[data-transition='screen'] .now-playing {
+  view-transition-name: now-playing;
+}
+
+:root[data-transition='screen'] .player-bar {
+  view-transition-name: player-bar;
+}
+
+:root[data-transition='screen'] .now-playing-cover,
+:root[data-transition='screen'] .layout-app:not(:has(.now-playing-cover)) .player-cover {
+  view-transition-name: cover;
+}
+
+::view-transition-group(cover),
+::view-transition-group(now-playing) {
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-new(now-playing) {
+  animation: screen-in 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(now-playing) {
+  animation: screen-out 0.3s ease-in both;
+}
+
+/* The browser puts what is new on top: the cover has to travel over everything */
+::view-transition-group(player-bar) {
+  z-index: 1;
+}
+
+::view-transition-group(cover) {
+  z-index: 2;
+}
+
+::view-transition-old(player-bar) {
+  display: none;
+}
+
+::view-transition-new(player-bar) {
+  animation: none;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(72px);
+  }
+}
+
+@keyframes screen-out {
+  to {
+    opacity: 0;
+    transform: translateY(72px);
+  }
+}
+
+/* Particles (see utils/particles.js) */
+.particle-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.particle-layer i {
+  position: absolute;
+  border-radius: 50%;
+}
+
 /* Subtle scrollbars that follow the palette */
 * {
   scrollbar-width: thin;

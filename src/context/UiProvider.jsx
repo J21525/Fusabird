@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { UiContext } from './UiContext.js';
+import { runTransition } from '../utils/viewTransition.js';
 
 // UI state shared across areas: side panel, now-playing screen and settings
 function UiProvider({ children }) {
@@ -14,8 +15,8 @@ function UiProvider({ children }) {
     toggleSidePanel: (name) => setSidePanel((current) => (current === name ? null : name)),
     closeSidePanel: () => setSidePanel(null),
     isNowPlayingOpen,
-    openNowPlaying: () => setIsNowPlayingOpen(true),
-    closeNowPlaying: () => setIsNowPlayingOpen(false),
+    openNowPlaying: () => runTransition('screen', () => setIsNowPlayingOpen(true)),
+    closeNowPlaying: () => runTransition('screen', () => setIsNowPlayingOpen(false)),
     isWatchingVideo,
     setWatchingVideo,
     isSettingsOpen,

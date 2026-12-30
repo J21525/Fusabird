@@ -33,9 +33,12 @@
 }
 
 .notice-undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   flex-shrink: 0;
   min-height: 36px;
-  padding: 0 18px;
+  padding: 0 16px 0 10px;
   border: none;
   border-radius: 18px;
   background-color: var(--bg-app);
@@ -53,6 +56,49 @@
 .notice-undo:focus-visible {
   outline: 2px solid var(--bg-app);
   outline-offset: 2px;
+}
+
+.notice-undo circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+}
+
+/* Time left to undo */
+.notice-ring {
+  stroke-dasharray: 50.3;
+  animation: notice-ring 4s linear forwards;
+}
+
+.notice.is-held .notice-ring {
+  animation-play-state: paused;
+}
+
+:root[data-motion='reduced'] .notice-ring {
+  animation: none !important;
+}
+
+.notice.is-leaving {
+  animation: notice-out 0.18s ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice-ring {
+    animation: none !important;
+  }
+}
+
+@keyframes notice-ring {
+  to {
+    stroke-dashoffset: 50.3;
+  }
+}
+
+@keyframes notice-out {
+  to {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }
 
 @keyframes notice-in {

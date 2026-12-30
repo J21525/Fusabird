@@ -29,3 +29,45 @@
   height: auto;
   aspect-ratio: 1 / 1;
 }
+
+.song-card-cover {
+  position: relative;
+}
+
+/* Options of the album, over the cover. Always visible on touch screens, which have no hover */
+.song-card-options {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.18s, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.song-card-cover:hover .song-card-options,
+.song-card-cover:focus-within .song-card-options {
+  opacity: 1;
+  transform: none;
+}
+
+.song-card-options .options-menu > .btn-icon {
+  border-radius: 50%;
+  background-color: rgb(0 0 0 / 0.72);
+  color: #fff;
+}
+
+.song-card-options .options-menu > .btn-icon:hover {
+  background-color: #000;
+  color: #fff;
+}
+
+.song-card-options .options-menu > .btn-icon::after {
+  display: none;
+}
+
+@media (hover: none) {
+  .song-card-options {
+    opacity: 1;
+    transform: none;
+  }
+}

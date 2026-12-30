@@ -90,3 +90,14 @@
 .search-top {
   margin-bottom: 32px;
 }
+
+/* Favorite and options of an album */
+.album-options {
+  display: flex;
+  gap: 4px;
+}
+
+.album-options > .btn-icon.active {
+  color: var(--heart);
+  background-color: transparent;
+}

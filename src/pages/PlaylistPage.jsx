@@ -14,6 +14,7 @@ import { useLibrary } from '../hooks/useLibrary.js';
 import { useSongList } from '../hooks/useSongList.js';
 import { deletePlaylist, getPlaylistDetails, insertSongInPlaylist, removeSongFromPlaylist } from '../services/musicService.js';
 import { getCoverArtUrl } from '../services/subsonicClient.js';
+import { burst } from '../utils/particles.js';
 import { showNotice } from '../utils/notices.js';
 import { formatDuration } from '../utils/formatTime.js';
 
@@ -57,6 +58,7 @@ function PlaylistPage() {
     if (!window.confirm(`Delete the playlist "${playlist.name}"? This can't be undone.`)) return;
     try {
       await deletePlaylist(playlistId);
+      burst(document.querySelector('.detail-header'), 'remove');
       notifyPlaylistsChanged();
       navigate('/playlists');
     } catch (err) {

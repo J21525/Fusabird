@@ -1,45 +1,56 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { dismissNotice, getNotice, subscribeToNotices } from '../../utils/notices.js';
 import '../Molecules/NoticeBar.css';
 
-const VISIBLE_MS = 7000;
+const VISIBLE_MS = 4000; // the ring of the Undo button takes the same time (see NoticeBar.css)
 
-// Latest message, with its Undo button. It waits while the pointer or the keyboard focus is on it.
-function NoticeBar() {
-  const notice = useSyncExternalStore(subscribeToNotices, getNotice);
+// One message. It waits while the pointer or the keyboard focus is on it.
+function Notice({ notice }) {
   const [isHeld, setIsHeld] = useState(false);
+  const leftRef = useRef(VISIBLE_MS);
 
   useEffect(() => {
-    if (!notice || isHeld) return undefined;
-    const timer = setTimeout(() => dismissNotice(), VISIBLE_MS);
-    return () => clearTimeout(timer);
-  }, [notice, isHeld]);
+    if (isHeld) return undefined;
+    const start = Date.now();
+    const timer = setTimeout(() => dismissNotice(), leftRef.current);
+    return () => {
+      clearTimeout(timer);
+      leftRef.current = Math.max(600, leftRef.current - (Date.now() - start));
+    };
+  }, [isHeld]);
 
   const handleUndo = () => {
-    setIsHeld(false); // the button disappears without a blur or leave event
     dismissNotice();
     notice.onUndo();
   };
 
   return (
-    <div className="notice-area" role="status">
-      {notice && (
-        <div
-          key={notice.id}
-          className="notice"
-          onPointerEnter={() => setIsHeld(true)}
-          onPointerLeave={() => setIsHeld(false)}
-          onFocus={() => setIsHeld(true)}
-          onBlur={() => setIsHeld(false)}
-        >
-          <span className="notice-text">{notice.text}</span>
-          {notice.onUndo && (
-            <button type="button" className="notice-undo" onClick={handleUndo}>
-              Undo
-            </button>
-          )}
-        </div>
+    <div
+      className={`notice${notice.isLeaving ? ' is-leaving' : ''}${isHeld ? ' is-held' : ''}`}
+      onPointerEnter={(event) => event.pointerType === 'mouse' && setIsHeld(true)}
+      onPointerLeave={() => setIsHeld(false)}
+      onFocus={() => setIsHeld(true)}
+      onBlur={() => setIsHeld(false)}
+    >
+      <span className="notice-text">{notice.text}</span>
+      {notice.onUndo && (
+        <button type="button" className="notice-undo" disabled={notice.isLeaving} onClick={handleUndo}>
+          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8" opacity="0.3" />
+            <circle className="notice-ring" cx="10" cy="10" r="8" transform="rotate(-90 10 10)" />
+          </svg>
+          Undo
+        </button>
       )}
+    </div>
+  );
+}
+
+function NoticeBar() {
+  const notice = useSyncExternalStore(subscribeToNotices, getNotice);
+  return (
+    <div className="notice-area" role="status">
+      {notice && <Notice key={notice.id} notice={notice} />}
     </div>
   );
 }

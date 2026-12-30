@@ -5,6 +5,7 @@ import Toggle from '../Atoms/generalToggle.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
 import SettingRow from '../Molecules/SettingRow.jsx';
 import SegmentedControl from '../Molecules/SegmentedControl.jsx';
+import TabPanel from '../Molecules/TabPanel.jsx';
 import ThemeOption from '../Molecules/ThemeOption.jsx';
 import ColorPicker from '../Molecules/ColorPicker.jsx';
 import ChoiceSelect from '../Molecules/ChoiceSelect.jsx';
@@ -92,7 +93,7 @@ function SettingsDialog() {
           <SegmentedControl label="Settings sections" options={TABS} value={tab} onChange={setTab} />
         </div>
 
-        <div className="dialog-body">
+        <TabPanel className="dialog-body" value={tab} options={TABS}>
           {tab === 'account' && (
             <section className="dialog-section">
               <Text text="Account" variant="song" />
@@ -360,7 +361,7 @@ function SettingsDialog() {
               <AccountTransfer />
             </section>
           )}
-        </div>
+        </TabPanel>
 
         <div className="dialog-footer">
           <Button text="Reset" variant="secondary" onClick={resetSettings} />

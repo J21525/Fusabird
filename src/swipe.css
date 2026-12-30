@@ -1,0 +1,49 @@
+/* Rows that can be swiped with the finger (see hooks/useSwipe.js) */
+[data-swipe-right],
+[data-swipe-left] {
+  touch-action: pan-y;
+}
+
+.is-swiping {
+  position: relative;
+  content-visibility: visible;
+  user-select: none;
+}
+
+/* The label of each side travels next to the row */
+.is-swiping[data-swipe-right]::before,
+.is-swiping[data-swipe-left]::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 20px;
+  border-radius: 8px;
+  font-size: calc(14px * var(--text-scale));
+  font-weight: 700;
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.is-swiping[data-swipe-right]::before {
+  content: attr(data-swipe-right);
+  right: 100%;
+  justify-content: flex-end;
+  background-color: var(--fill);
+  color: var(--on-fill);
+}
+
+.is-swiping[data-swipe-left]::after {
+  content: attr(data-swipe-left);
+  left: 100%;
+  background-color: var(--text);
+  color: var(--bg-app);
+}
+
+.is-swiping.is-ready::before,
+.is-swiping.is-ready::after {
+  opacity: 1;
+}

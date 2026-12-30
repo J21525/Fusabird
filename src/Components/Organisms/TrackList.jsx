@@ -4,8 +4,11 @@ import EmptyState from '../Molecules/EmptyState.jsx';
 import CollectionToolbar from '../Molecules/CollectionToolbar.jsx';
 import Pagination from '../Molecules/Pagination.jsx';
 import Icon from '../Atoms/generalIcon.jsx';
+import { usePlayer } from '../../hooks/usePlayer.js';
 import { useCollectionView } from '../../hooks/useCollectionView.js';
 import { animateList } from '../../utils/motion.js';
+import { mapSongToTrack } from '../../utils/mappers.js';
+import { showNotice } from '../../utils/notices.js';
 import { toTimestamp } from '../../utils/sortValues.js';
 import '../Organisms/TrackList.css';
 
@@ -86,6 +89,12 @@ function TrackList({
     [view.processedItems],
   );
 
+  const { enqueueNext } = usePlayer();
+  const playNext = (song) => {
+    enqueueNext([mapSongToTrack(song)]);
+    showNotice(`“${song.title}” plays next.`);
+  };
+
   const rowsRef = useRef(null);
   const cycleSort = (key) => animateList(rowsRef.current, () => view.cycleSort(key));
   const setSortKey = (key) => animateList(rowsRef.current, () => view.setSortKey(key));
@@ -94,6 +103,7 @@ function TrackList({
   if (songs.length === 0) return <EmptyState message={emptyMessage} mood="empty" />;
 
   const leadWidth = lead === 'cover' ? 'calc(var(--row-cover) + 8px)' : '36px';
+  const actionsWidth = onRemove ? '80px' : '40px';
   const columns = [
     leadWidth,
     'minmax(0, 2fr)',
@@ -101,11 +111,11 @@ function TrackList({
     '64px', // duration
     '40px', // heart
     showPlays && '72px',
-    '40px', // actions
+    actionsWidth,
   ]
     .filter(Boolean)
     .join(' ');
-  const compactColumns = `${leadWidth} minmax(0, 1fr) 40px 40px`;
+  const compactColumns = `${leadWidth} minmax(0, 1fr) 40px ${actionsWidth}`;
 
   return (
     <div className="track-list" style={{ '--cols': columns, '--cols-sm': compactColumns }}>
@@ -153,6 +163,7 @@ function TrackList({
               showPlays={showPlays}
               onPlay={() => onPlaySong(view.pageStart + index, orderedSongs)}
               onToggleFavorite={onToggleFavorite}
+              onPlayNext={playNext}
               onRemove={onRemove ? () => onRemove(entry.song, entry.originalIndex) : undefined}
             />
           ))}

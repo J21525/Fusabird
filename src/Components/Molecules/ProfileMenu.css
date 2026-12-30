@@ -32,6 +32,8 @@
   border-radius: 12px;
   background-color: var(--surface);
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  transform-origin: calc(100% - 20px) 0;
+  animation: menu-in 0.22s cubic-bezier(0.22, 1, 0.36, 1); /* in OptionsMenu.css */
 }
 
 .profile-menu-header {

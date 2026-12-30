@@ -6,6 +6,30 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 2.4.2 - 2026-12-29
+
+**New**
+
+- **Album options**, on every album cover and on its page: shuffle, play next, add to queue, add the whole album to a playlist, and go to the artist. Albums can also be favorites, and *Albums → Favorites first* sorts by them.
+- **Song options** in the lists: play next, add to queue and add to playlist.
+- Particles when you mark a favorite, remove a song, clear the queue, delete a playlist or add songs.
+- On touch screens, swipe a song to the right to play it next. To the left, it becomes a favorite, or leaves the queue if you are there.
+
+**Improved**
+
+- The cover travels from the player bar to the now-playing screen and back. Changing the song or the view moves softly to its side.
+- Tabs, pages, menus, panels and the settings come in with a short transition.
+- The **Undo** message lasts four seconds, with a ring that shows the time left. It waits while the pointer is on it.
+- The buttons to add songs to the queue open from a single round button.
+- The heart fills, and the plus, menu, options and close icons turn into each other.
+- Menus are no longer cut off by the lists they are in.
+
+**Fixed**
+
+- The *Create* button of the playlist menu can be read in every theme.
+
+All the animations respect *Animations → Reduced*.
+
 ## 2.4.1 - 2026-12-29
 
 **New**

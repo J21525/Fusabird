@@ -2,18 +2,38 @@ import Icon from '../Atoms/generalIcon.jsx';
 import Text from '../Atoms/generalText.jsx';
 import LazyImage from '../Atoms/generalLazyImage.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
+import { useSwipe } from '../../hooks/useSwipe.js';
+import { burst } from '../../utils/particles.js';
 import { formatTime } from '../../utils/formatTime.js';
 import '../Molecules/QueueItem.css';
 
 // onGrab, onGrabKey: pointer and keyboard events of the handle that moves the song (without onGrab there is no handle)
-function QueueItem({ track, isActive, onSelect, onRemove, onGrab, onGrabKey, ref }) {
+function QueueItem({ track, isActive, onSelect, onRemove, onPlayNext, onGrab, onGrabKey, ref }) {
   const handleClick = (event) => {
     if (event.target.closest('button')) return;
     onSelect();
   };
 
+  const startSwipe = useSwipe({
+    right: onPlayNext && { run: () => onPlayNext() },
+    left: onRemove && {
+      run: (row) => {
+        burst(row, 'remove');
+        onRemove();
+      },
+      leaves: true,
+    },
+  });
+
   return (
-    <li ref={ref} className={`queue-item${isActive ? ' active' : ''}`} onClick={handleClick}>
+    <li
+      ref={ref}
+      className={`queue-item${isActive ? ' active' : ''}`}
+      onClick={handleClick}
+      onPointerDown={onRemove ? startSwipe : undefined}
+      data-swipe-right={onPlayNext && 'Play next'}
+      data-swipe-left={onRemove && 'Remove'}
+    >
       {onGrab && (
         <button
           type="button"
@@ -32,7 +52,15 @@ function QueueItem({ track, isActive, onSelect, onRemove, onGrab, onGrabKey, ref
       </div>
       <span className="queue-item-duration">{formatTime(track.duration)}</span>
       {onRemove && (
-        <IconButton icon="close" label="Remove from queue" size={18} onClick={onRemove} />
+        <IconButton
+          icon="close"
+          label="Remove from queue"
+          size={18}
+          onClick={(event) => {
+            burst(event.currentTarget.closest('li'), 'remove');
+            onRemove();
+          }}
+        />
       )}
     </li>
   );

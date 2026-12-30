@@ -38,7 +38,7 @@ export const useShortcuts = () => {
       volumeUp: () => changeVolume(Math.min(1, Math.round((volume + VOLUME_STEP) * 100) / 100)),
       volumeDown: () => changeVolume(Math.max(0, Math.round((volume - VOLUME_STEP) * 100) / 100)),
       mute: toggleMute,
-      favorite: () => currentTrack && toggleFavorite(currentTrack),
+      favorite: () => currentTrack && toggleFavorite(currentTrack, document.querySelector('.player-heart button')),
       nowPlaying: () => (isNowPlayingOpen ? closeNowPlaying() : openNowPlaying()),
       video: () => updateSetting('musicVideos', !settings.musicVideos),
       // With the now-playing screen open, lyrics and queue are handled there (they switch its side view)

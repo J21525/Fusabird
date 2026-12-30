@@ -10,6 +10,7 @@ import { useMediaQuery } from './hooks/useMediaQuery.js';
 import StatsSkeleton from './Components/Molecules/StatsSkeleton.jsx';
 import NoticeBar from './Components/Molecules/NoticeBar.jsx';
 import './layout.css';
+import './swipe.css';
 import './pages/pages.css';
 
 // Route-level code splitting: heavy screens are only fetched when first visited.

@@ -54,6 +54,7 @@ export const mapAlbumToCard = (album) => ({
   artist: album.artistId ? { id: album.artistId, name: album.artist } : null,
   subtitle: album.artist,
   subtitlePrefix: 'Album - ',
+  album: { id: album.id, name: album.name, artistId: album.artistId, starred: album.starred },
 });
 
 export const mapPlaylistToCard = (playlist) => ({

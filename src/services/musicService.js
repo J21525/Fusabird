@@ -134,6 +134,10 @@ export const starSong = async (songId) => {
   await subsonicClient.get('/star', { params: { id: songId } });
 };
 
+export const setAlbumStarred = async (albumId, isStarred) => {
+  await subsonicClient.get(isStarred ? '/star' : '/unstar', { params: { albumId } });
+};
+
 export const unstarSong = async (songId) => {
   await subsonicClient.get('/unstar', { params: { id: songId } });
 };
@@ -195,6 +199,13 @@ export const addSongToPlaylist = async (playlistId, songId) => {
   await subsonicClient.get('/updatePlaylist', {
     params: { playlistId, songIdToAdd: songId },
   });
+};
+
+// Several songs at once. The ids go in the body because an album may not fit in the address
+export const addSongsToPlaylist = async (playlistId, songIds) => {
+  const body = new URLSearchParams(songIds.map((id) => ['songIdToAdd', id]));
+  const { data } = await subsonicClient.post('/updatePlaylist', body, { params: { playlistId } });
+  unwrap(data);
 };
 
 export const removeSongFromPlaylist = async (playlistId, songIndex) => {

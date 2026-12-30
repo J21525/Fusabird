@@ -1,0 +1,116 @@
+.options-menu {
+  display: inline-flex;
+}
+
+.options-menu-content {
+  position: fixed;
+  right: auto;
+  z-index: 400;
+  box-sizing: border-box;
+  width: min(272px, calc(100vw - 16px));
+  margin: 0;
+  padding: 8px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background-color: var(--menu-bg, var(--surface));
+  color: var(--text);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--bg-app) 40%, rgb(0 0 0 / 0.45));
+  transform-origin: calc(100% - 20px) 0;
+  animation: menu-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.options-menu-content.is-up {
+  transform-origin: calc(100% - 20px) 100%;
+}
+
+.options-menu-content:focus {
+  outline: none;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+
+.menu-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: calc(14px * var(--text-scale));
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-action:hover {
+  background-color: rgb(var(--fg-rgb) / 0.1);
+}
+
+.menu-action:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+.menu-action svg {
+  flex-shrink: 0;
+}
+
+.menu-action-chevron {
+  display: inline-flex;
+  margin-left: auto;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu-action[aria-expanded='true'] .menu-action-chevron {
+  transform: rotate(180deg);
+}
+
+/* Content that opens under an option */
+.menu-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s;
+}
+
+.menu-more.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.menu-more > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The picker takes the box of the menu */
+.options-menu-content .playlist-picker {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+
+.menu-divider {
+  margin: 6px 8px;
+  border: none;
+  border-top: 1px solid var(--border);
+}
+
+/* The option above already says it */
+.menu-more .playlist-picker > :first-child {
+  display: none;
+}

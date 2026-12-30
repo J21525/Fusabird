@@ -7,6 +7,14 @@
   padding: 20px 20px 0;
   background-color: var(--surface-2);
   border-left: 1px solid var(--border);
+  animation: panel-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
 }
 
 .side-panel-header {

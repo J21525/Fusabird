@@ -59,6 +59,18 @@
   overflow-x: clip;
 }
 
+/* Each page comes in softly. The placeholders don't, so it only happens once */
+.main-content > section {
+  animation: page-in 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
 .side-panel {
   grid-area: panel;
 }
