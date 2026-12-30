@@ -65,8 +65,8 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: 8px;
-  background-color: rgb(255 80 80 / 0.14);
-  color: #ff9d9d;
+  background-color: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--text);
   font-size: calc(13px * var(--text-scale));
 }
 

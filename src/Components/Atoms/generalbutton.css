@@ -4,35 +4,41 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: var(--radius-control);
-  padding: 8px 16px;
+  min-height: 40px;
+  border-radius: 999px;
+  padding: 8px 18px;
   font-size: calc(14px * var(--text-scale));
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s, transform 0.1s;
+  transition: background-color 0.2s, transform 0.1s cubic-bezier(0.22, 1, 0.36, 1);
   white-space: nowrap;
 }
 
 /* Filled: Sign in, Play... */
 .btn-primary {
-  background-color: var(--accent);
-  color: var(--on-accent);
+  background-color: var(--fill);
+  color: var(--on-fill);
   border: none;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--accent-soft);
+  background-color: var(--fill-hover);
 }
 
 /* Muted: Sign out, More... */
 .btn-secondary {
   background-color: transparent;
   color: var(--text);
-  border: 1px solid rgb(var(--fg-rgb) / 0.24);
+  border: 1.5px solid var(--control);
 }
 
 .btn-secondary:hover:not(:disabled) {
   background-color: rgb(var(--fg-rgb) / 0.1);
+}
+
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
 .btn-primary:disabled,

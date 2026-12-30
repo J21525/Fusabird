@@ -67,19 +67,6 @@
   justify-content: center;
 }
 
-@media (max-width: 768px) {
-  .track-row,
-  .track-list-header {
-    grid-template-columns: var(--cols-sm) !important;
-  }
-
-  .col-album,
-  .col-time,
-  .col-plays {
-    display: none;
-  }
-}
-
 /* Video badge next to the duration */
 .track-row-cell.col-time {
   display: inline-flex;
@@ -91,4 +78,17 @@
 .track-row-video {
   display: inline-flex;
   color: var(--text-muted);
+}
+
+/* Last, so it wins over the rules above */
+@media (max-width: 768px) {
+  .track-row,
+  .track-list-header {
+    grid-template-columns: var(--cols-sm) !important;
+  }
+
+  .track-row > :is(.col-album, .col-time, .col-plays),
+  .track-list-header > :is(.col-album, .col-time, .col-plays) {
+    display: none;
+  }
 }

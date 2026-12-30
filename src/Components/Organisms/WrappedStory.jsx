@@ -387,7 +387,7 @@ function WrappedStory({ period, onClose }) {
         <h2 className="wrapped-title small">No plays in this period</h2>
         <p className="wrapped-text">
           {period.source === 'page'
-            ? 'Your history starts when you began using MixVault. Try “All time”, another source, or listen to something and come back later.'
+            ? 'Your history starts when you began using Fusabird. Try “All time”, another source, or listen to something and come back later.'
             : 'There are no plays for your account in this period. Try “All time” or another source.'}
         </p>
       </>

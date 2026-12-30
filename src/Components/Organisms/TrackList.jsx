@@ -85,7 +85,7 @@ function TrackList({
     [view.processedItems],
   );
 
-  if (songs.length === 0) return <EmptyState message={emptyMessage} />;
+  if (songs.length === 0) return <EmptyState message={emptyMessage} mood="empty" />;
 
   const leadWidth = lead === 'cover' ? 'calc(var(--row-cover) + 8px)' : '36px';
   const columns = [

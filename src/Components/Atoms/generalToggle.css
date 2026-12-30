@@ -6,13 +6,13 @@
   padding: 0;
   border: none;
   border-radius: 999px;
-  background-color: rgb(var(--fg-rgb) / 0.25);
+  background-color: var(--control);
   cursor: pointer;
   transition: background-color 0.2s;
 }
 
 .toggle.active {
-  background-color: var(--accent);
+  background-color: var(--fill);
 }
 
 .toggle-knob {
@@ -22,7 +22,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background-color: var(--bg-app);
+  background-color: var(--on-fill);
   transition: transform 0.2s;
 }
 
@@ -31,7 +31,12 @@
 }
 
 .toggle:not(.active) .toggle-knob {
-  background-color: var(--text);
+  background-color: #ffffff;
+}
+
+.toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .toggle:focus-visible {

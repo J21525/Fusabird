@@ -18,27 +18,6 @@
   padding: 0 0 20px;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-}
-
-.text-logo {
-  line-height: 1.15;
-  color: var(--text);
-  font-size: calc(16px * var(--text-scale));
-  font-weight: 700;
-  font-stretch: 115%;
-}
-
-.brand-mark {
-  flex-shrink: 0;
-  width: 34px;
-  height: 28px;
-}
-
 .menu-list {
   list-style: none;
   padding: 0;

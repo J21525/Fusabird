@@ -29,6 +29,7 @@ import {
 import { VIDEO_LOAD_OPTIONS, VIDEO_QUALITY_OPTIONS, VIDEO_SIZE_OPTIONS } from '../../config/musicVideos.js';
 import { SHORTCUTS, bindingLabel } from '../../config/shortcuts.js';
 import { TRANSCODE_BITRATES, TRANSCODE_FILE_TYPES, TRANSCODE_FORMATS } from '../../config/transcodingOptions.js';
+import { changeThemeFrom } from '../../utils/themeTransition.js';
 import { profileName } from '../../utils/profileStorage.js';
 import { isAppDbPersistent } from '../../services/appDb.js';
 import { useSettings } from '../../hooks/useSettings.js';
@@ -48,6 +49,8 @@ const TABS = [
   { value: 'data', label: 'Data' },
 ];
 
+const OLED_THEMES = new Intl.ListFormat('en').format(THEME_OPTIONS.filter((theme) => theme.hasOled).map((theme) => theme.label));
+
 // Tabbed settings dialog. Changes apply immediately and are saved for the account.
 function SettingsDialog() {
   const { isSettingsOpen, closeSettings } = useUi();
@@ -55,6 +58,7 @@ function SettingsDialog() {
   const [tab, setTab] = useState('account');
   const { clearStoredData } = useReloadData();
   const { activeProfile, isGuest, signOut, removeVault } = useAuth();
+  const currentTheme = THEME_OPTIONS.find((theme) => theme.value === settings.theme);
   const hasPasscode = useHasVault(activeProfile?.accountId);
 
   useEffect(() => {
@@ -139,10 +143,26 @@ function SettingsDialog() {
                     label={theme.label}
                     colors={theme.colors}
                     isSelected={settings.theme === theme.value}
-                    onSelect={() => updateSetting('theme', theme.value)}
+                    onSelect={(event) => changeThemeFrom(event.currentTarget, () => updateSetting('theme', theme.value))}
                   />
                 ))}
               </div>
+
+              <SettingRow
+                title="OLED black"
+                description={
+                  currentTheme?.hasOled
+                    ? 'A true black background, which turns those pixels off on OLED screens and has more contrast.'
+                    : `Only for the dark themes: ${OLED_THEMES}.`
+                }
+              >
+                <Toggle
+                  label="OLED black"
+                  checked={settings.oled && Boolean(currentTheme?.hasOled)}
+                  disabled={!currentTheme?.hasOled}
+                  onChange={(value, event) => changeThemeFrom(event.currentTarget, () => updateSetting('oled', value))}
+                />
+              </SettingRow>
 
               <SettingRow title="Accent color" description="Buttons, progress bars and highlights.">
                 <ColorPicker value={settings.accent} presets={ACCENT_PRESETS} onChange={(value) => updateSetting('accent', value)} />

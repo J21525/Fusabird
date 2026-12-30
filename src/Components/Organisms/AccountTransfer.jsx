@@ -31,7 +31,7 @@ function AccountTransfer() {
       const url = URL.createObjectURL(await createBackup(activeProfile));
       const link = document.createElement('a');
       link.href = url;
-      link.download = `mixvault-${activeProfile.accountId}-${new Date().toISOString().slice(0, 10)}.json`;
+      link.download = `fusabird-${activeProfile.accountId}-${new Date().toISOString().slice(0, 10)}.json`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch {
@@ -67,11 +67,11 @@ function AccountTransfer() {
     <>
       <SettingRow
         title="Download my data"
-        description="Saves your listening history, profile, settings and photos to a file. Use it as a backup or to move to another MixVault server. Passwords aren't included."
+        description="Saves your listening history, profile, settings and photos to a file. Use it as a backup or to move to another Fusabird server. Passwords aren't included."
       >
         <Button text="Download" onClick={handleDownload} />
       </SettingRow>
-      <SettingRow title="Restore my data" description="Loads a file downloaded from MixVault into the account you're using now.">
+      <SettingRow title="Restore my data" description="Loads a file downloaded from Fusabird into the account you're using now.">
         <Button text="Choose file" disabled={step.name === 'working' || step.name === 'done'} onClick={() => inputRef.current?.click()} />
         <input ref={inputRef} type="file" accept="application/json,.json" aria-label="Backup file" hidden onChange={handleFile} />
       </SettingRow>

@@ -1,5 +1,6 @@
 import CollectionToolbar from '../Molecules/CollectionToolbar.jsx';
 import EmptyState from '../Molecules/EmptyState.jsx';
+import LoadingView from '../Molecules/LoadingView.jsx';
 import Pagination from '../Molecules/Pagination.jsx';
 import { useCollectionView } from '../../hooks/useCollectionView.js';
 
@@ -27,9 +28,9 @@ function CollectionBrowser({
     defaultPageSize: pageSizeOptions[1] ?? pageSizeOptions[0],
   });
 
-  if (isLoading) return <EmptyState message="Loading..." />;
-  if (error && items.length === 0) return <EmptyState message="The list couldn't be loaded." />;
-  if (items.length === 0 && !isLoadingMore) return <EmptyState message={emptyMessage} />;
+  if (isLoading) return <LoadingView shape="cards" />;
+  if (error && items.length === 0) return <EmptyState message="The list couldn't be loaded. Check that your server is on." mood="offline" />;
+  if (items.length === 0 && !isLoadingMore) return <EmptyState message={emptyMessage} mood="empty" />;
 
   return (
     <>

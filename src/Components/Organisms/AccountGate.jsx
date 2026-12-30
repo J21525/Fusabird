@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
-import LoginSkeleton from '../Molecules/LoginSkeleton.jsx';
+import LoadingBird from '../Molecules/LoadingBird.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useHistorySync } from '../../hooks/useHistorySync.js';
 import { pullAccount } from '../../services/accountSync.js';
 import { syncHistory } from '../../services/historySync.js';
 import '../../pages/LoginPage.css';
-import '../Organisms/LoginForm.css';
 
 const HISTORY_WAIT_MS = 3000; // past this, the app opens and the plays arrive later
 
@@ -39,9 +38,7 @@ function AccountGate({ children }) {
   return (
     <div className="login-page">
       <main className="login-main">
-        <div className="login-form login-form-loading">
-          <LoginSkeleton message="Loading your profile…" />
-        </div>
+        <LoadingBird message="Opening your library" canReload />
       </main>
     </div>
   );

@@ -1,0 +1,23 @@
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand-mark {
+  flex-shrink: 0;
+}
+
+.text-logo {
+  font-family: var(--font-display);
+  font-size: calc(22px * var(--text-scale));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.text-logo > span {
+  color: var(--accent);
+}

@@ -6,6 +6,7 @@ import GenresBar from '../Components/Molecules/GenresBar.jsx';
 import TopResultCard from '../Components/Molecules/TopResultCard.jsx';
 import ArtistCard from '../Components/Molecules/ArtistCard.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
+import LoadingView from '../Components/Molecules/LoadingView.jsx';
 import TrackList from '../Components/Organisms/TrackList.jsx';
 import CardGrid from '../Components/Organisms/CardGrid.jsx';
 import { useRemoteData } from '../hooks/useRemoteData.js';
@@ -57,15 +58,15 @@ function SearchPage() {
   const { listPropsFor, playAll } = useSongList();
   const searchListProps = listPropsFor(data?.songs ?? []);
 
-  if (!query) return <EmptyState message="Type something in the search bar to find music." />;
-  if (isLoading) return <EmptyState message={`Searching for "${query}"...`} />;
-  if (error || !data) return <EmptyState message="The search couldn't be completed." />;
+  if (!query) return <EmptyState message="Type something in the search bar to find music." mood="searching" />;
+  if (isLoading) return <LoadingView shape="cards" label={`Searching for ${query}`} />;
+  if (error || !data) return <EmptyState message="The search couldn't be completed. Check that your server is on, then try again." mood="offline" />;
 
   const albums = data.albums.filter(isFullAlbum);
   const singles = data.albums.filter(isSmallRelease);
   const total = data.songs.length + data.albums.length + data.artists.length + data.playlists.length;
 
-  if (total === 0) return <EmptyState message={`No results for "${query}".`} />;
+  if (total === 0) return <EmptyState message={`Nothing in your library matches “${query}”. Check the spelling or try fewer words.`} mood="searching" />;
 
   const show = (type) => filter === null || filter === type;
   const limit = (list) => (filter === null ? list.slice(0, PREVIEW_COUNT) : list);

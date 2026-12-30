@@ -38,7 +38,7 @@ function AboutPanel() {
   return (
     <div className="admin-panel">
       <div className="stats-grid">
-        <StatCard label="MixVault version" value={server.version} />
+        <StatCard label="Fusabird version" value={server.version} />
         <StatCard label="Running since" value={formatDate(server.startedAt, { dateStyle: 'medium' })} hint={formatDate(server.startedAt, { timeStyle: 'short' })} />
         <StatCard label="System" value={server.processor} hint={server.system} />
       </div>
@@ -96,7 +96,7 @@ function AboutPanel() {
       <section className="stats-panel">
         <Text text="Credits" variant="song" />
         <p className="admin-text">
-          MixVault was created by{' '}
+          Fusabird, called MixVault until version 2.3, was created by{' '}
           <a href="https://github.com/J21525" target="_blank" rel="noreferrer">
             J21525
           </a>

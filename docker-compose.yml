@@ -1,4 +1,4 @@
-# MixVault: everything needed to run the server is in this file.
+# Fusabird (called MixVault until version 2.3): everything needed to run the server is in this file.
 # Edit the lines marked with "<--", then run: docker compose up -d
 # Your copy may contain a password, so keep it private.
 

@@ -3,6 +3,7 @@ import Text from '../Components/Atoms/generalText.jsx';
 import DetailHeader from '../Components/Molecules/DetailHeader.jsx';
 import PlaybackActions from '../Components/Molecules/PlaybackActions.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
+import LoadingView from '../Components/Molecules/LoadingView.jsx';
 import TrackList from '../Components/Organisms/TrackList.jsx';
 import GenreChips from './GenreChips.jsx';
 import { useRemoteData } from '../hooks/useRemoteData.js';
@@ -19,8 +20,8 @@ function GenrePage() {
     <>
       <GenreChips activeGenre={genreName} />
 
-      {isLoading && <EmptyState message="Loading songs..." />}
-      {!isLoading && error && <EmptyState message="The songs in this genre couldn't be loaded." />}
+      {isLoading && <LoadingView label="Loading the songs" />}
+      {!isLoading && error && <EmptyState message="The songs in this genre couldn't be loaded." mood="offline" />}
 
       {!isLoading && !error && (
         <>

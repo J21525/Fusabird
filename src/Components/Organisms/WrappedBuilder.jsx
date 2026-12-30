@@ -15,7 +15,7 @@ const SOURCE_OPTIONS = [
 ];
 
 const SOURCE_HELP = {
-  page: "Uses the date of each play, from all your devices: exact dates, times and habits. It covers what you've played since MixVault started keeping your history.",
+  page: "Uses the date of each play, from all your devices: exact dates, times and habits. It covers what you've played since Fusabird started keeping your history.",
   server: 'Uses the play counts of the server, which include every app you listen from. “All time” is exact; a specific period is approximate (the server only keeps the last play date of each song) and has no listening habits.',
 };
 

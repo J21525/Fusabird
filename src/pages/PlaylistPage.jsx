@@ -6,6 +6,7 @@ import Button from '../Components/Atoms/generalbutton.jsx';
 import DetailHeader from '../Components/Molecules/DetailHeader.jsx';
 import PlaybackActions from '../Components/Molecules/PlaybackActions.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
+import LoadingView from '../Components/Molecules/LoadingView.jsx';
 import TrackList from '../Components/Organisms/TrackList.jsx';
 import { recordPlaylistPlay } from '../utils/listeningHistory.js';
 import { useRemoteData } from '../hooks/useRemoteData.js';
@@ -28,8 +29,8 @@ function PlaylistPage() {
 
   const songs = playlist?.entry ?? [];
 
-  if (isLoading) return <EmptyState message="Loading playlist..." />;
-  if (error || !playlist) return <EmptyState message="The playlist couldn't be loaded." />;
+  if (isLoading) return <LoadingView shape="detail" label="Loading the playlist" />;
+  if (error || !playlist) return <EmptyState message="The playlist couldn't be loaded." mood="offline" />;
 
   const handleRemoveSong = async (_song, index) => {
     try {

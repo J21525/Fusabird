@@ -6,6 +6,31 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 2.4.0 - 2026-12-29
+
+**New**
+
+- The app is now called **Fusabird**, with a new logo, character and fonts. The Docker image, the volume, the commands and the address of the project keep the name `mixvault`, so nothing has to change in your installation.
+- Six themes: **Graphite** (the default), Off White, Cobalt, Neon, Butter and Coral. All of them are designed for readable text.
+- **OLED black**, in *Settings → Appearance*: a true black background for Graphite, Cobalt and Neon.
+- Loading screens with the shape of what is about to appear, and a message when the server takes too long to answer.
+
+**Improved**
+
+- Changing the theme grows from the button you press. It respects *Animations → Reduced*.
+- Empty lists, searches without results and connection errors say what to do next.
+- Buttons, switches and fields have clearer edges, and buttons respond when pressed.
+- Errors and warnings can be read on light themes too.
+
+**Fixed**
+
+- On phones, each song in a list takes a single line again.
+- The tabs of the settings are no longer cut off in small windows.
+
+**Changed**
+
+- The old themes become the closest new one: Petrol, Forest and Wine become Graphite; Midnight becomes Cobalt; Light becomes Off White; and Black becomes Graphite with OLED black. Accent and background colors, wallpapers and other settings are kept.
+
 ## 2.3.0 - 2026-12-29
 
 **New**

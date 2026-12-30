@@ -7,6 +7,7 @@ import PlaybackActions from '../Components/Molecules/PlaybackActions.jsx';
 import ExternalLinks from '../Components/Molecules/ExternalLinks.jsx';
 import TagList from '../Components/Molecules/TagList.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
+import LoadingView from '../Components/Molecules/LoadingView.jsx';
 import TrackList from '../Components/Organisms/TrackList.jsx';
 import { useRemoteData } from '../hooks/useRemoteData.js';
 import { useSongList } from '../hooks/useSongList.js';
@@ -27,8 +28,8 @@ function AlbumPage() {
   const { data: album, isLoading, error } = useRemoteData(getAlbumDetails, albumId);
   const { toTracks, listPropsFor, playAll } = useSongList();
 
-  if (isLoading) return <EmptyState message="Loading album..." />;
-  if (error || !album) return <EmptyState message="The album couldn't be loaded." />;
+  if (isLoading) return <LoadingView shape="detail" label="Loading the album" />;
+  if (error || !album) return <EmptyState message="The album couldn't be loaded." mood="offline" />;
 
   const songs = album.song ?? [];
   const totalSize = songs.reduce((sum, song) => sum + (song.size ?? 0), 0);

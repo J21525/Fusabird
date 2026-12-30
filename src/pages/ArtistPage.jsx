@@ -6,6 +6,7 @@ import DetailHeader from '../Components/Molecules/DetailHeader.jsx';
 import PlaybackActions from '../Components/Molecules/PlaybackActions.jsx';
 import ExternalLinks from '../Components/Molecules/ExternalLinks.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
+import LoadingView from '../Components/Molecules/LoadingView.jsx';
 import TrackList from '../Components/Organisms/TrackList.jsx';
 import CardGrid from '../Components/Organisms/CardGrid.jsx';
 import { useRemoteData } from '../hooks/useRemoteData.js';
@@ -24,8 +25,8 @@ function ArtistPage() {
   const { playItem } = usePlayer();
   const { toTracks, listPropsFor } = useSongList();
 
-  if (isLoading) return <EmptyState message="Loading artist..." />;
-  if (error || !data?.artist) return <EmptyState message="The artist couldn't be loaded." />;
+  if (isLoading) return <LoadingView shape="detail" label="Loading the artist" />;
+  if (error || !data?.artist) return <EmptyState message="The artist couldn't be loaded." mood="offline" />;
 
   const { artist, info, songs } = data;
   const releases = artist.album ?? [];

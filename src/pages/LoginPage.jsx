@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { APP_NAME } from '../config/appInfo.js';
 import BrandMark from '../Components/Atoms/BrandMark.jsx';
 import LoginForm from '../Components/Organisms/LoginForm.jsx';
 import ProfileEditor from '../Components/Organisms/ProfileEditor.jsx';
@@ -46,14 +45,13 @@ function LoginPage() {
       <header className="login-header">
         <span className="brand">
           <BrandMark />
-          <span className="text-logo">{APP_NAME}</span>
         </span>
       </header>
 
       <main className="login-main">
         {isConnectionInsecure() && (
           <p className="login-banner login-banner-warning" role="alert">
-            This connection isn't encrypted (HTTP): your password could be visible on the network. Use HTTPS whenever possible.
+            Warning: this connection isn't encrypted (HTTP), so your password could be visible on the network. Use HTTPS whenever possible.
           </p>
         )}
         {endReason === 'expired' && currentName === 'select' && (

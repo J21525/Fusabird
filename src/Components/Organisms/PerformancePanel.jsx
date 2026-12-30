@@ -38,7 +38,7 @@ const ACTIONS = [
 
 const files = ({ files: count }) => `${count.toLocaleString('en')} file${count === 1 ? '' : 's'}`;
 
-// How much of the machine MixVault may use, what it is using, and maintenance
+// How much of the machine Fusabird may use, what it is using, and maintenance
 function PerformancePanel() {
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(null);
@@ -67,7 +67,7 @@ function PerformancePanel() {
   return (
     <div className="admin-panel">
       <div className="stats-grid">
-        {memoryBytes !== null && <StatCard label="Memory in use" value={formatBytes(memoryBytes)} hint="Only MixVault" />}
+        {memoryBytes !== null && <StatCard label="Memory in use" value={formatBytes(memoryBytes)} hint="Only Fusabird" />}
         {load !== null && <StatCard label="Machine load" value={`${Math.round((load / cores) * 100)}%`} hint={`Every program, ${cores} core${cores === 1 ? '' : 's'}`} />}
         <StatCard label="Converted songs" value={formatBytes(conversions.bytes)} hint={files(conversions)} />
         <StatCard label="Resized covers" value={formatBytes(covers.bytes)} hint={files(covers)} />

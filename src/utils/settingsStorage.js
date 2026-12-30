@@ -10,8 +10,10 @@ import {
   DEFAULT_SETTINGS,
   DENSITY_OPTIONS,
   FONT_OPTIONS,
+  OLD_THEMES,
   RADIUS_OPTIONS,
   TEXT_SIZE_OPTIONS,
+  THEME_OPTIONS,
 } from '../config/settingsOptions.js';
 
 // Settings are stored per account (see accountStorage.js) and sent to the server (see accountSync.js).
@@ -24,6 +26,7 @@ export const readStoredSettings = () => {
   return {
     ...DEFAULT_SETTINGS,
     ...stored,
+    ...(Object.hasOwn(OLD_THEMES, stored.theme) && OLD_THEMES[stored.theme]),
     nowPlaying: {
       ...DEFAULT_NOW_PLAYING,
       ...stored.nowPlaying,
@@ -64,27 +67,35 @@ const luminance = (hex) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 
-const CUSTOM_PROPERTIES = ['--accent', '--accent-soft', '--on-accent', '--bg-app', '--bg-chrome', '--wallpaper-image'];
+const CUSTOM_PROPERTIES = ['--accent', '--accent-soft', '--on-accent', '--fill', '--fill-hover', '--on-fill', '--font-body', '--font-heading', '--font-player', '--font-lyrics', '--bg-app', '--bg-chrome', '--wallpaper-image'];
 
 // Maps the settings to attributes and CSS variables on <html>
 export const applySettingsToDocument = (settings) => {
   const root = document.documentElement;
   CUSTOM_PROPERTIES.forEach((property) => root.style.removeProperty(property));
 
+  const theme = THEME_OPTIONS.find((option) => option.value === settings.theme) ?? THEME_OPTIONS[0];
+
   // Custom background: light ones use the light palette so text stays legible
   const customBg = isHexColor(settings.bgColor) ? settings.bgColor : null;
   if (customBg) {
-    root.dataset.theme = luminance(customBg) > 0.45 ? 'light' : settings.theme === 'light' ? 'dark' : settings.theme;
+    if (luminance(customBg) > 0.45) root.dataset.theme = theme.isLight ? theme.value : 'white';
+    else root.dataset.theme = theme.isLight ? 'graphite' : theme.value;
     root.style.setProperty('--bg-app', customBg);
     root.style.setProperty('--bg-chrome', customBg);
   } else {
-    root.dataset.theme = settings.theme;
+    root.dataset.theme = theme.value;
   }
+  root.dataset.oled = settings.oled && theme.hasOled && !customBg ? 'on' : 'off';
 
   if (isHexColor(settings.accent)) {
     root.style.setProperty('--accent', settings.accent);
     root.style.setProperty('--accent-soft', settings.accent);
-    root.style.setProperty('--on-accent', luminance(settings.accent) > 0.45 ? '#000000' : '#ffffff');
+    root.style.setProperty('--fill', settings.accent);
+    root.style.setProperty('--fill-hover', settings.accent);
+    const textOnAccent = luminance(settings.accent) > 0.18 ? '#000000' : '#ffffff'; // whichever has more contrast
+    root.style.setProperty('--on-accent', textOnAccent);
+    root.style.setProperty('--on-fill', textOnAccent);
   }
 
   root.style.setProperty('--text-scale', String(findOption(TEXT_SIZE_OPTIONS, settings.textSize).scale));
@@ -97,12 +108,15 @@ export const applySettingsToDocument = (settings) => {
   root.style.setProperty('--card-min', `${cardSize.min}px`);
   root.style.setProperty('--card-width', `${cardSize.width}px`);
 
-  // Fonts by area
-  const fontStack = (value) => (FONT_OPTIONS.find((font) => font.value === value) ?? FONT_OPTIONS[0]).stack;
-  root.style.setProperty('--font-body', fontStack(settings.fontBody));
-  root.style.setProperty('--font-heading', fontStack(settings.fontHeading));
-  root.style.setProperty('--font-player', fontStack(settings.fontPlayer));
-  root.style.setProperty('--font-lyrics', fontStack(settings.fontLyrics));
+  // Fonts by area. Without one, each area uses the font of the app
+  const setFont = (property, value) => {
+    const stack = FONT_OPTIONS.find((font) => font.value === value)?.stack;
+    if (stack) root.style.setProperty(property, stack);
+  };
+  setFont('--font-body', settings.fontBody);
+  setFont('--font-heading', settings.fontHeading);
+  setFont('--font-player', settings.fontPlayer);
+  setFont('--font-lyrics', settings.fontLyrics);
 
   // Styles (the rules live in customization.css)
   root.dataset.playerStyle = settings.playerStyle;

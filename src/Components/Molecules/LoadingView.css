@@ -1,0 +1,59 @@
+.loading-view {
+  margin-top: 20px;
+  animation: loading-view-in 0.2s ease 0.15s backwards; /* data that is already there shows no placeholder */
+}
+
+.loading-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr));
+  gap: 20px;
+}
+
+.loading-cards > div {
+  display: grid;
+  gap: 8px;
+}
+
+.loading-cards .skeleton-block {
+  aspect-ratio: 1;
+  border-radius: var(--cover-radius, 8px);
+}
+
+.loading-rows > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: var(--row-pad-y) 8px;
+}
+
+.loading-rows .skeleton-block {
+  flex-shrink: 0;
+  width: var(--row-cover);
+  height: var(--row-cover);
+  border-radius: var(--cover-radius, 8px);
+}
+
+.loading-text {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+}
+
+.loading-detail {
+  display: flex;
+  align-items: end;
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.loading-detail > .skeleton-block {
+  flex-shrink: 0;
+  width: clamp(120px, 24vw, 220px);
+  aspect-ratio: 1;
+}
+
+@keyframes loading-view-in {
+  from {
+    opacity: 0;
+  }
+}

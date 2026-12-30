@@ -9,7 +9,7 @@
   padding: 8px;
   border-radius: var(--radius-control);
   cursor: pointer;
-  transition: color 0.2s, background-color 0.2s;
+  transition: color 0.2s, background-color 0.2s, transform 0.1s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btn-icon:hover:not(:disabled) {
@@ -17,9 +17,13 @@
   background-color: rgb(var(--fg-rgb) / 0.1);
 }
 
+.btn-icon:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
 .btn-icon.active {
   color: var(--accent);
-  background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+  background-color: var(--accent-tint);
 }
 
 .btn-icon:disabled {
@@ -34,15 +38,15 @@
 
 /* Primary play/pause button: a wide key, like on a cassette deck */
 .btn-icon.large {
-  background-color: var(--accent);
-  color: var(--on-accent);
+  background-color: var(--fill);
+  color: var(--on-fill);
   margin-inline: 6px;
   padding: 8px 18px;
 }
 
 .btn-icon.large:hover:not(:disabled) {
-  background-color: var(--accent-soft);
-  color: var(--on-accent);
+  background-color: var(--fill-hover);
+  color: var(--on-fill);
 }
 
 /* Spins while data is reloading */

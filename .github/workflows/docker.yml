@@ -40,7 +40,7 @@ jobs:
         run: |
           docker run -d --name test -p 5068:5068 mixvault
           curl -sSf --retry 20 --retry-delay 1 --retry-all-errors http://localhost:5068/health
-          curl -sSf http://localhost:5068/ | grep -q '<title>MixVault'
+          curl -sSf http://localhost:5068/ | grep -q '<title>Fusabird'
           docker exec test ffmpeg -version | head -1
 
       - name: Show the log

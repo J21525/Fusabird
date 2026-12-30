@@ -57,5 +57,5 @@
   flex-basis: 100%;
   margin: 0;
   font-size: calc(12px * var(--text-scale));
-  color: #ff8a8a;
+  color: var(--danger);
 }

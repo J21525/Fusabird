@@ -10,6 +10,6 @@ export const CREDITS = [
   { name: 'SQLite', role: 'Database' },
   { name: 'FFmpeg', role: 'Audio conversion' },
   { name: 'Lofty', role: 'Song tags and covers' },
-  { name: 'Archivo', role: 'Typeface' },
+  { name: 'Bricolage Grotesque, Instrument Sans and Geist Mono', role: 'Typefaces' },
   { name: 'Subsonic and OpenSubsonic', role: 'API shared with other apps' },
 ];

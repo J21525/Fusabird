@@ -5,7 +5,8 @@ import { DEFAULT_NOW_PLAYING } from './nowPlayingOptions.js';
 import { DEFAULT_TRANSCODING } from './transcodingOptions.js';
 
 export const DEFAULT_SETTINGS = {
-  theme: 'dark',
+  theme: 'graphite',
+  oled: false, // true black background, only for the themes with `hasOled`
   textSize: 'md',
   density: 'normal',
   cardSize: 'md',
@@ -38,13 +39,23 @@ export const DEFAULT_SETTINGS = {
 
 // "colors" is only used for the swatch in the settings dialog
 export const THEME_OPTIONS = [
-  { value: 'dark', label: 'Petrol', colors: ['#101c20', '#1a2a2f', '#ff9b71'] },
-  { value: 'midnight', label: 'Midnight', colors: ['#070b16', '#172036', '#8fb0ff'] },
-  { value: 'forest', label: 'Forest', colors: ['#060b08', '#17251c', '#6fdc97'] },
-  { value: 'wine', label: 'Wine', colors: ['#0d0609', '#2a1219', '#ff8fa3'] },
-  { value: 'black', label: 'Black', colors: ['#000000', '#212121', '#ffffff'] },
-  { value: 'light', label: 'Light', colors: ['#edf2f1', '#f9fbfa', '#b5431b'] },
+  { value: 'graphite', label: 'Graphite', colors: ['#16181d', '#242830', '#ffc21a'], hasOled: true },
+  { value: 'white', label: 'Off White', colors: ['#f3f4f7', '#ffffff', '#1b34c9'], isLight: true },
+  { value: 'cobalt', label: 'Cobalt', colors: ['#152a8c', '#2340b4', '#ffc21a'], hasOled: true },
+  { value: 'neon', label: 'Neon', colors: ['#0d0f0a', '#1d2116', '#d4ff3a'], hasOled: true },
+  { value: 'butter', label: 'Butter', colors: ['#ffd95a', '#ffe99e', '#1a1606'], isLight: true },
+  { value: 'coral', label: 'Coral', colors: ['#ffd3ca', '#fff1ee', '#b3230e'], isLight: true },
 ];
+
+// Themes of the versions before 2.4.0, which may still be in the settings of an account
+export const OLD_THEMES = {
+  dark: { theme: 'graphite' },
+  black: { theme: 'graphite', oled: true },
+  midnight: { theme: 'cobalt' },
+  forest: { theme: 'graphite' },
+  wine: { theme: 'graphite' },
+  light: { theme: 'white' },
+};
 
 export const TEXT_SIZE_OPTIONS = [
   { value: 'sm', label: 'Small', scale: 0.9 },
@@ -66,12 +77,12 @@ export const CARD_SIZE_OPTIONS = [
 ];
 
 // Accent presets (besides the palette color and a custom one)
-export const ACCENT_PRESETS = ['#ff9b71', '#ff5a7a', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'];
-export const BACKGROUND_PRESETS = ['#101c20', '#000000', '#0b0f1a', '#14101f', '#10201a', '#2a1218', '#1c1c1c', '#f5f5f7', '#fdf6e3'];
+export const ACCENT_PRESETS = ['#ffc21a', '#ff8a1f', '#ff4a32', '#ff7d6b', '#d4ff3a', '#22c55e', '#06b6d4', '#5c78ff', '#2a4bff'];
+export const BACKGROUND_PRESETS = ['#16181d', '#000000', '#0d0f0a', '#0f2070', '#152a8c', '#242830', '#f3f4f7', '#ffffff', '#ffd95a'];
 
-// Archivo ships with the app and the rest are system stacks, so everything works offline
+// 'Default' uses the fonts of the app (see index.css), which ship with it. The rest are system stacks, so everything works offline
 export const FONT_OPTIONS = [
-  { value: 'default', label: 'Default', stack: '"Archivo Variable", system-ui, sans-serif' },
+  { value: 'default', label: 'Default', stack: null },
   { value: 'system', label: 'System', stack: 'system-ui, -apple-system, "Segoe UI", sans-serif' },
   { value: 'serif', label: 'Serif', stack: 'Georgia, "Times New Roman", serif' },
   { value: 'mono', label: 'Monospace', stack: 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace' },

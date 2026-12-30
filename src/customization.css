@@ -3,18 +3,18 @@
    Everything relies on the variables and attributes set by applySettingsToDocument(); no hard-coded colors. */
 
 body {
-  font-family: var(--font-body, 'Archivo Variable', system-ui, sans-serif);
+  font-family: var(--font-body, var(--font-text));
 }
 
 /* Fonts by area */
 :root .title-main,
 :root .title-section,
+:root .stat-card-value,
 :root .now-playing-title,
 :root .profile-selector-title,
 :root .wrapped-big,
 :root .wrapped-huge {
-  font-family: var(--font-heading, inherit);
-  font-stretch: 115%; /* wide cut of the same family; other fonts ignore it */
+  font-family: var(--font-heading, var(--font-display));
 }
 
 :root .player-bar {

@@ -1,120 +1,165 @@
 /* Themes
    A palette only redefines variables; components never use fixed colors.
-   To add one, add a block here and an entry in config/settingsOptions.js */
+   To add one, add a block here and an entry in config/settingsOptions.js.
+   --accent is for text, icons and marks; --fill is for the main buttons. Text has a contrast of 4.5 or more in all of them. */
 
-/* Petrol: the default. Cool blue-green neutrals, with apricot kept for playback and the current selection */
-:root,
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --bg-app: #101c20;
-  --bg-chrome: #0b1518;
-  --surface: #1a2a2f;
-  --surface-2: #152327;
-  --surface-tint: #3a2d29;
-  --border: #2b3e44;
-  --text: #eaf1f1;
-  --text-soft: #cfdcdd;
-  --text-muted: #9db1b5;
-  --text-faint: #7b9197;
-  --accent: #ff9b71;
-  --accent-soft: #ffb797;
-  --on-accent: #2b0f04;
-  --heart: #ff6f7d;
-  --fg-rgb: 220 238 240;
+:root {
+  --surface-tint: color-mix(in srgb, var(--accent) 18%, var(--surface));
+  --accent-soft: color-mix(in srgb, var(--accent) 86%, var(--text));
+  --accent-tint: color-mix(in srgb, var(--accent) 14%, transparent); /* behind accent text */
+  --fill-hover: color-mix(in srgb, var(--fill) 86%, var(--text));
+  --danger: var(--heart);
 }
 
-/* Pure black, for OLED screens */
-:root[data-theme='black'] {
+/* Graphite: the default */
+:root,
+:root[data-theme='graphite'] {
   color-scheme: dark;
-  --bg-app: #000000;
-  --bg-chrome: #030303;
-  --surface: #212121;
-  --surface-2: #181818;
-  --surface-tint: #3b2a2a;
-  --border: #333333;
+  --bg-app: #16181d;
+  --bg-chrome: #0f1115;
+  --surface: #242830;
+  --surface-2: #1c2027;
+  --border: #363c47;
+  --control: #7b8494;
   --text: #ffffff;
-  --text-soft: #e6e6e6;
-  --text-muted: #aaaaaa;
-  --text-faint: #717171;
-  --accent: #ffffff;
-  --accent-soft: #e6e6e6;
-  --on-accent: #000000;
-  --heart: #ff5a7a;
+  --text-soft: #dde1e8;
+  --text-muted: #b1b8c5;
+  --text-faint: #9da5b3;
+  --accent: #ffc21a;
+  --on-accent: #16181d;
+  --fill: #ffc21a;
+  --on-fill: #16181d;
+  --heart: #ff7d6b;
   --fg-rgb: 255 255 255;
 }
 
-:root[data-theme='midnight'] {
-  color-scheme: dark;
-  --bg-app: #070b16;
-  --bg-chrome: #0a1020;
-  --surface: #172036;
-  --surface-2: #101828;
-  --surface-tint: #1f2f55;
-  --border: #26324d;
-  --text: #f1f5ff;
-  --text-soft: #dbe4fb;
-  --text-muted: #9aa9c9;
-  --text-faint: #6a7899;
-  --accent: #8fb0ff;
-  --accent-soft: #b4c9ff;
-  --on-accent: #07102a;
-  --heart: #ff6b8b;
-  --fg-rgb: 214 228 255;
-}
-
-:root[data-theme='forest'] {
-  color-scheme: dark;
-  --bg-app: #060b08;
-  --bg-chrome: #08100b;
-  --surface: #17251c;
-  --surface-2: #101b14;
-  --surface-tint: #1f3a29;
-  --border: #25382c;
-  --text: #f0faf3;
-  --text-soft: #d6ecdc;
-  --text-muted: #9bb8a5;
-  --text-faint: #6b8574;
-  --accent: #6fdc97;
-  --accent-soft: #9aebb8;
-  --on-accent: #04170c;
-  --heart: #ff6b8b;
-  --fg-rgb: 214 245 223;
-}
-
-:root[data-theme='wine'] {
-  color-scheme: dark;
-  --bg-app: #0d0609;
-  --bg-chrome: #12080c;
-  --surface: #2a1219;
-  --surface-2: #1d0d12;
-  --surface-tint: #4a1b28;
-  --border: #3e1c27;
-  --text: #fff1f4;
-  --text-soft: #f3d6dd;
-  --text-muted: #c49aa6;
-  --text-faint: #8e6772;
-  --accent: #ff8fa3;
-  --accent-soft: #ffb3c1;
-  --on-accent: #2a0610;
-  --heart: #ff5a7a;
-  --fg-rgb: 255 225 232;
-}
-
-:root[data-theme='light'] {
+/* Off White: neutral, without cream */
+:root[data-theme='white'] {
   color-scheme: light;
-  --bg-app: #edf2f1;
-  --bg-chrome: #e1e9e8;
-  --surface: #f9fbfa;
-  --surface-2: #dde7e5;
-  --surface-tint: #f3dccf;
-  --border: #c5d2d0;
-  --text: #12262b;
-  --text-soft: #263d43;
-  --text-muted: #4c636a;
-  --text-faint: #5d7278;
-  --accent: #b5431b;
-  --accent-soft: #98360f;
+  --bg-app: #f3f4f7;
+  --bg-chrome: #e6e9ee;
+  --surface: #ffffff;
+  --surface-2: #e9ecf1;
+  --border: #c3c9d3;
+  --control: #6a7280;
+  --text: #0b0d11;
+  --text-soft: #23272f;
+  --text-muted: #3c424e;
+  --text-faint: #4a515e;
+  --accent: #1b34c9;
   --on-accent: #ffffff;
-  --heart: #c8324a;
-  --fg-rgb: 14 40 46;
+  --fill: #1b34c9;
+  --on-fill: #ffffff;
+  --heart: #a81c08;
+  --fg-rgb: 11 13 17;
+}
+
+/* Cobalt */
+:root[data-theme='cobalt'] {
+  color-scheme: dark;
+  --bg-app: #152a8c;
+  --bg-chrome: #0f2070;
+  --surface: #2340b4;
+  --surface-2: #1c349f;
+  --border: #3e5ad0;
+  --control: #8d9deb;
+  --text: #ffffff;
+  --text-soft: #e1e5fa;
+  --text-muted: #c6cff8;
+  --text-faint: #bac4f5;
+  --accent: #ffc21a;
+  --on-accent: #16181d;
+  --fill: #ffc21a;
+  --on-fill: #16181d;
+  --heart: #ffaa9c;
+  --fg-rgb: 255 255 255;
+}
+
+/* Neon */
+:root[data-theme='neon'] {
+  color-scheme: dark;
+  --bg-app: #0d0f0a;
+  --bg-chrome: #070805;
+  --surface: #1d2116;
+  --surface-2: #151810;
+  --border: #333928;
+  --control: #798069;
+  --text: #ffffff;
+  --text-soft: #dde2d2;
+  --text-muted: #aeb5a0;
+  --text-faint: #939a84;
+  --accent: #d4ff3a;
+  --on-accent: #16181d;
+  --fill: #d4ff3a;
+  --on-fill: #12150a;
+  --heart: #ff7d6b;
+  --fg-rgb: 255 255 255;
+}
+
+/* Butter */
+:root[data-theme='butter'] {
+  color-scheme: light;
+  --bg-app: #ffd95a;
+  --bg-chrome: #ffcf3a;
+  --surface: #ffe99e;
+  --surface-2: #ffe07a;
+  --border: #d9ae1f;
+  --control: #7a6516;
+  --text: #1a1606;
+  --text-soft: #322b10;
+  --text-muted: #443a14;
+  --text-faint: #4c4117;
+  --accent: #1b34c9;
+  --on-accent: #ffffff;
+  --fill: #1a1606;
+  --on-fill: #ffd95a;
+  --heart: #8f1705;
+  --fg-rgb: 26 22 6;
+}
+
+/* Coral */
+:root[data-theme='coral'] {
+  color-scheme: light;
+  --bg-app: #ffd3ca;
+  --bg-chrome: #ffc2b6;
+  --surface: #fff1ee;
+  --surface-2: #ffdfd8;
+  --border: #e59c8e;
+  --control: #97594c;
+  --text: #240c07;
+  --text-soft: #401b13;
+  --text-muted: #562a20;
+  --text-faint: #5e3026;
+  --accent: #9a1c09;
+  --on-accent: #ffffff;
+  --fill: #b3230e;
+  --on-fill: #ffffff;
+  --heart: #9a1c09;
+  --fg-rgb: 36 12 7;
+  --accent-tint: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+/* OLED black: turns off the background pixels of the dark themes */
+:root[data-theme='graphite'][data-oled='on'] {
+  --bg-app: #000000;
+  --bg-chrome: #000000;
+  --surface: #15181d;
+  --surface-2: #0b0d10;
+  --border: #3a414d;
+}
+
+:root[data-theme='cobalt'][data-oled='on'] {
+  --bg-app: #000000;
+  --bg-chrome: #000000;
+  --surface: #0f1f6b;
+  --surface-2: #081243;
+  --border: #3249b8;
+}
+
+:root[data-theme='neon'][data-oled='on'] {
+  --bg-app: #000000;
+  --bg-chrome: #000000;
+  --surface: #161a10;
+  --surface-2: #0b0d07;
+  --border: #363d2a;
 }

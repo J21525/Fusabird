@@ -2,6 +2,7 @@ import Text from '../Components/Atoms/generalText.jsx';
 import DetailHeader from '../Components/Molecules/DetailHeader.jsx';
 import PlaybackActions from '../Components/Molecules/PlaybackActions.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
+import LoadingView from '../Components/Molecules/LoadingView.jsx';
 import TrackList from '../Components/Organisms/TrackList.jsx';
 import { useRemoteData } from '../hooks/useRemoteData.js';
 import { useSongList } from '../hooks/useSongList.js';
@@ -22,8 +23,8 @@ function FavoritesPage() {
         <PlaybackActions tracks={toTracks(songs)} />
       </DetailHeader>
 
-      {isLoading && <EmptyState message="Loading favorites..." />}
-      {error && <EmptyState message="Your favorites couldn't be loaded." />}
+      {isLoading && <LoadingView label="Loading your favorites" />}
+      {error && <EmptyState message="Your favorites couldn't be loaded." mood="offline" />}
       {!isLoading && !error && (
         <TrackList
           songs={songs}

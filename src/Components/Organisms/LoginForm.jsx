@@ -5,7 +5,7 @@ import TextField from '../Atoms/generalTextField.jsx';
 import ProfileAvatar from '../Atoms/ProfileAvatar.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
 import PasswordField from '../Molecules/PasswordField.jsx';
-import LoginSkeleton from '../Molecules/LoginSkeleton.jsx';
+import LoadingBird from '../Molecules/LoadingBird.jsx';
 import { GUEST_CREDENTIALS } from '../../config/authConfig.js';
 import { validatePassword, validateUsername } from '../../utils/credentialRules.js';
 import { useHasVault } from '../../hooks/useHasVault.js';
@@ -76,7 +76,7 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
   if (isSubmitting) {
     return (
       <div className="login-form login-form-loading">
-        <LoginSkeleton message={isGuest ? 'Signing in as guest…' : 'Checking credentials…'} />
+        <LoadingBird message={isGuest ? 'Signing in as guest' : 'Signing in'} />
       </div>
     );
   }

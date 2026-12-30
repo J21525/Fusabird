@@ -1,4 +1,7 @@
 import { Component } from 'react';
+import Button from '../Atoms/generalbutton.jsx';
+import '../Atoms/generalText.css';
+import './ErrorBoundary.css';
 
 // Catches render errors, which would otherwise unmount the whole tree and leave a blank screen.
 // Must be a class: React has no hook equivalent for error boundaries.
@@ -21,19 +24,12 @@ class ErrorBoundary extends Component {
     if (!error) return this.props.children;
 
     return (
-      <div role="alert" style={{ maxWidth: 720, margin: '10vh auto', padding: 24, color: '#fff', fontFamily: 'sans-serif' }}>
-        <h1 style={{ fontSize: 24, marginBottom: 12 }}>Something went wrong</h1>
-        <p style={{ color: '#aaa', marginBottom: 16 }}>The app ran into an unexpected error.</p>
-        <pre style={{ whiteSpace: 'pre-wrap', background: '#212121', padding: 16, borderRadius: 8, fontSize: 13 }}>
-          {String(error?.message ?? error)}
-        </pre>
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          style={{ marginTop: 16, padding: '10px 20px', borderRadius: 20, border: 0, cursor: 'pointer', fontWeight: 600 }}
-        >
-          Reload the page
-        </button>
+      <div className="error-screen" role="alert">
+        <img src="/images/fusa-offline.svg" alt="" width="150" height="150" />
+        <h1 className="title-section">The app stopped because of an error</h1>
+        <p>Your music and your data are safe. Reload the page to continue.</p>
+        <pre>{String(error?.message ?? error)}</pre>
+        <Button text="Reload the page" variant="primary" icon="refresh" onClick={() => window.location.reload()} />
       </div>
     );
   }

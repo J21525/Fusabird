@@ -9,9 +9,9 @@ export const downloadWrappedImage = ({ name, periodLabel, summary, persona }) =>
   const ctx = canvas.getContext('2d');
 
   const gradient = ctx.createLinearGradient(0, 0, 1080, 1920);
-  gradient.addColorStop(0, '#6d28d9');
-  gradient.addColorStop(0.5, '#be185d');
-  gradient.addColorStop(1, '#f59e0b');
+  gradient.addColorStop(0, '#0f2070');
+  gradient.addColorStop(0.5, '#1b34c9');
+  gradient.addColorStop(1, '#2a4bff');
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 1080, 1920);
 

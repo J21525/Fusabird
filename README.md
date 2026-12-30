@@ -1,6 +1,10 @@
-# MixVault
+<img src="public/images/symbol.svg" alt="" width="120">
+
+# Fusabird
 
 A self-hosted music and music video server with its own web client: a self-generating home feed, statistics and *Wrapped*, music videos synced to your audio, and profiles that follow each user to every device. One small Rust program, one container.
+
+It was called MixVault until version 2.3. The repository, the Docker image, the commands and the data volume keep that name, so existing installations continue to work.
 
 > Your music and videos stay yours: the server reads your folders and never writes to them.
 
@@ -62,7 +66,7 @@ A self-hosted music and music video server with its own web client: a self-gener
 - Guest mode, and quick sign-in with the accounts used on each device.
 
 **Customization**
-- Palettes (Petrol by default, plus Midnight, Forest, Wine, Black and Light), accent and background colors, wallpapers (built-in SVGs or your own photo), fonts per area (general, headings, player bar, lyrics), player bar and list styles, cover shape, corners, text/list/card sizes, animations and more.
+- Themes (Graphite by default, plus Off White, Cobalt, Neon, Butter and Coral), true black for OLED screens, accent and background colors, wallpapers (built-in SVGs or your own photo), fonts per area (general, headings, player bar, lyrics), player bar and list styles, cover shape, corners, text/list/card sizes, animations and more.
 
 ## Installation
 
@@ -110,7 +114,7 @@ Then follow [Installation](#installation) in a new folder, and sign in **first f
 
 ## Moving from Navidrome
 
-Start MixVault with the same music folder and wait for its first scan. Then stop Navidrome for a moment, so its database is complete on disk, and import it (`/path/to/navidrome/data` is the folder that contains `navidrome.db`):
+Start Fusabird with the same music folder and wait for its first scan. Then stop Navidrome for a moment, so its database is complete on disk, and import it (`/path/to/navidrome/data` is the folder that contains `navidrome.db`):
 
 ```bash
 # In the folder of your docker-compose.yml
@@ -121,7 +125,7 @@ docker start navidrome
 
 - The file is copied and only the copy is read. The import can be repeated without duplicating anything.
 - Songs are matched by path, then by title, artist, album and duration. Those not found are listed.
-- Passwords are not imported: set one for each user in *Administration → Users*. Users who already exist in MixVault keep theirs.
+- Passwords are not imported: set one for each user in *Administration → Users*. Users who already exist in Fusabird keep theirs.
 - Dated plays are only available from recent Navidrome versions; older ones provide play counts and the last date. Star ratings are not imported.
 
 ## Administration

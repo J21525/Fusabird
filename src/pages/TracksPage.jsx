@@ -2,6 +2,7 @@ import DetailHeader from '../Components/Molecules/DetailHeader.jsx';
 import PlaybackActions from '../Components/Molecules/PlaybackActions.jsx';
 import Text from '../Components/Atoms/generalText.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
+import LoadingView from '../Components/Molecules/LoadingView.jsx';
 import TrackList from '../Components/Organisms/TrackList.jsx';
 import { useFullCollection } from '../hooks/useFullCollection.js';
 import { useSongList } from '../hooks/useSongList.js';
@@ -27,8 +28,8 @@ function TracksPage() {
         <PlaybackActions tracks={toTracks(songs)} />
       </DetailHeader>
 
-      {isLoading && <EmptyState message="Loading tracks..." />}
-      {error && songs.length === 0 && <EmptyState message="The tracks couldn't be loaded." />}
+      {isLoading && <LoadingView label="Loading the tracks" />}
+      {error && songs.length === 0 && <EmptyState message="The tracks couldn't be loaded." mood="offline" />}
       {!isLoading && (songs.length > 0 || !error) && (
         <TrackList
           songs={songs}
