@@ -6,6 +6,21 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.0.0 - 2026-12-29
+
+The database stays on SQLite. It was compared with MariaDB using the same queries and up to 50,000 songs, and once both had the improvements below, SQLite was faster in all of them. It also needs no second server, password or extra memory.
+
+**Update from 2.x:** the image in `docker-compose.yml` must be `ghcr.io/j21525/mixvault:3`. The first start updates the database and keeps a copy of the previous one, `library.v4.db`. Versions 2.x can't open the updated database; the README explains how to go back.
+
+**Faster**
+
+- The first scan of a large library no longer gets slower with every song it adds.
+- Song lists, favorites, search, random songs and the newest albums, most of all in large libraries. Lyrics are stored apart, so lists no longer read them.
+
+**Fixed**
+
+- A play, a favorite or a playlist change could fail if it was saved at the same moment as a scan. Now it waits for its turn.
+
 ## 2.4.3 - 2026-12-29
 
 **New**

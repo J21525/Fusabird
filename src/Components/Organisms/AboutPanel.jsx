@@ -60,7 +60,7 @@ function AboutPanel() {
           <>
             <pre className="admin-code">docker compose pull && docker compose up -d</pre>
             <p className="admin-text">
-              The file must say <code>image: ghcr.io/j21525/mixvault:2</code>. With a full version number, such as <code>:{server.version}</code>, it stays on that version.
+              The file must say <code>image: ghcr.io/j21525/mixvault:{check.latest.split('.')[0]}</code>. With a full version number, such as <code>:{server.version}</code>, it stays on that version.
             </p>
           </>
         )}

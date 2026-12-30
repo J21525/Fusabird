@@ -85,11 +85,26 @@ Open `http://localhost:5068` and sign in as `admin`. If you leave `ADMIN_PASSWOR
 - The server must be able to read your folders: it runs as user 1000, not as root.
 - Your copy of the file may contain a password. Keep it outside any Git repository.
 
-**To update**, from the same folder: `docker compose pull`, then `docker compose up -d`. Your data is in the `mixvault-data` volume, outside the container. The `:2` tag follows every 2.x version; use a full one, such as `:2.1.0`, to stay on it. *Administration → About* shows which version is running.
+**To update**, from the same folder: `docker compose pull`, then `docker compose up -d`. Your data is in the `mixvault-data` volume, outside the container. The `:3` tag follows every 3.x version; use a full one, such as `:3.0.0`, to stay on it. *Administration → About* shows which version is running.
 
 To build the image yourself, clone the repository, run `docker build -t mixvault .` and set `image: mixvault` in the file.
 
 If the server can be reached from the Internet, put it behind a reverse proxy with HTTPS: without it, passwords travel unencrypted.
+
+## Updating from 2.x
+
+In your `docker-compose.yml`, change the image to `ghcr.io/j21525/mixvault:3`, because `:2` stays on 2.x. Then run `docker compose up -d`. Coming from 2.0.0, read the next section first.
+
+The first start updates the database, which can take a minute with a large library. The previous one is kept in the same volume as `library.v4.db` (the number is lower from versions before 2.3.0), so there must be free space for a second copy. To go back to 2.4.3:
+
+```bash
+docker compose down
+docker run --rm -v mixvault-data:/data alpine sh -c 'cp /data/library.v4.db /data/library.db && rm -f /data/library.db-wal /data/library.db-shm'
+# Set the image to ghcr.io/j21525/mixvault:2.4.3 in docker-compose.yml
+docker compose up -d
+```
+
+What was played, saved or changed after the update is lost when you go back. Once you are happy with the new version, `library.v4.db` can be deleted.
 
 ## Updating from 2.0.0
 
@@ -165,7 +180,7 @@ The image already sets the folders, so `docker-compose.yml` only shows the optio
 |---|---|---|
 | `MUSIC_DIR`, `VIDEOS_DIR` | `./Music`, `./MusicVideos` | Media folders |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | `admin`, generated | First administrator; only used on the first start |
-| `DATA_DIR` | `./data` | Database and caches. Back up `library.db` |
+| `DATA_DIR` | `./data` | Database and caches. Back up `library.db`. `library.v4.db` is the copy made before updating from 2.x |
 | `WEB_DIR` | `./dist` | Built web client |
 | `LISTEN_ADDR` | `0.0.0.0:5068` | Address and port |
 | `SCAN_INTERVAL_MINUTES` | `60` | Time between scans; `0` scans only at startup. *Administration → Performance* can override it |

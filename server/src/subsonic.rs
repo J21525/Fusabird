@@ -162,10 +162,15 @@ fn search(conn: &Connection, user: &User, params: &Params) -> Result<Value, Fail
     let query = library::fts_query(params.get("query").unwrap_or_default());
     let range = |kind: &str| (params.count(&format!("{kind}Count"), 20), params.number(&format!("{kind}Offset"), 0));
     let tail = |kind: &str, id: &str, present: &str, name: &str| match query {
+        // Details are read only for the best matches
         Some(_) => format!(
-            "JOIN search ON search.id = {id} AND search.kind = '{kind}' WHERE search MATCH ?4 AND {present} ORDER BY rank, {name} LIMIT ?2 OFFSET ?3"
+            "JOIN (SELECT id, rank AS position FROM search WHERE search MATCH ?4 AND kind = '{kind}' ORDER BY rank LIMIT ?2 OFFSET ?3) k
+             ON k.id = {id} WHERE {present} ORDER BY k.position, {name}"
         ),
         // An empty query lists everything: clients use it to synchronize the whole library.
+        None if kind == "song" => "JOIN (SELECT id FROM songs WHERE missing = 0 AND ?4 IS NULL
+                 ORDER BY title COLLATE NOCASE, id LIMIT ?2 OFFSET ?3) k ON k.id = s.id ORDER BY s.title COLLATE NOCASE, s.id"
+            .to_owned(),
         None => format!("WHERE {present} AND ?4 IS NULL ORDER BY {name} LIMIT ?2 OFFSET ?3"),
     };
     let (songs, albums, artists) = (range("song"), range("album"), range("artist"));
@@ -194,8 +199,8 @@ fn artist_index(conn: &Connection, user: &User) -> Result<Value, Failure> {
 fn random_songs(conn: &Connection, user: &User, params: &Params) -> Result<Vec<Value>, Failure> {
     Ok(library::songs(
         conn,
-        "WHERE s.missing = 0 AND (?3 IS NULL OR s.id IN (SELECT song_id FROM song_genres WHERE genre = ?3))
-           AND (?4 = 0 OR s.year >= ?4) AND (?5 = 0 OR s.year <= ?5) ORDER BY random() LIMIT ?2",
+        "JOIN (SELECT id FROM songs WHERE missing = 0 AND (?3 IS NULL OR id IN (SELECT song_id FROM song_genres WHERE genre = ?3))
+               AND (?4 = 0 OR year >= ?4) AND (?5 = 0 OR year <= ?5) ORDER BY random() LIMIT ?2) k ON k.id = s.id ORDER BY random()",
         &[&user.id, &params.count("size", 10), &params.get("genre"), &params.number("fromYear", 0), &params.number("toYear", 0)],
     )?)
 }
@@ -339,10 +344,10 @@ fn update_playlist(conn: &mut Connection, user: &User, params: &Params) -> Resul
 }
 
 fn lyrics(conn: &Connection, params: &Params) -> Result<Value, Failure> {
-    let text: Option<Option<String>> =
-        conn.query_row("SELECT lyrics FROM songs WHERE id = ?1", [params.require("id")?], |row| row.get(0)).optional()?;
+    let text: Option<String> = conn
+        .query_row("SELECT lyrics FROM song_lyrics WHERE song_id = ?1", [params.require("id")?], |row| row.get(0))
+        .optional()?;
     let structured: Vec<Value> = text
-        .flatten()
         .map(|text| {
             let (lines, synced) = library::parse_lyrics(&text);
             let line: Vec<_> = lines
@@ -365,7 +370,13 @@ fn scan_status(conn: &Connection) -> Result<Value, Failure> {
 pub fn dispatch(conn: &mut Connection, user: &User, endpoint: &str, params: &Params) -> Result<Value, Failure> {
     let first = |items: Vec<Value>, what: &str| items.into_iter().next().ok_or_else(|| Failure::not_found(what));
     let by_track = "WHERE s.album_id = ?2 AND s.missing = 0 ORDER BY coalesce(s.disc, 1), s.track, s.title";
-    let starred = "a.starred_at IS NOT NULL ORDER BY a.starred_at DESC";
+    // Starts from the favorites instead of checking every song
+    let starred = |id: &str, kind: &str| {
+        format!(
+            "{id} IN (SELECT item_id FROM annotations WHERE user_id = ?1 AND item_type = '{kind}' AND starred_at IS NOT NULL)
+             ORDER BY a.starred_at DESC"
+        )
+    };
 
     Ok(match endpoint {
         "ping" => json!({}),
@@ -427,9 +438,9 @@ pub fn dispatch(conn: &mut Connection, user: &User, endpoint: &str, params: &Par
         "getLyricsBySongId" => lyrics(conn, params)?,
 
         "getStarred2" => json!({ "starred2": {
-            "song": library::songs(conn, &format!("WHERE s.missing = 0 AND {starred}"), &[&user.id])?,
-            "album": library::albums(conn, &format!("WHERE b.song_count > 0 AND {starred}"), &[&user.id])?,
-            "artist": library::artists(conn, &format!("WHERE {starred}"), &[&user.id])?,
+            "song": library::songs(conn, &format!("WHERE s.missing = 0 AND {}", starred("s.id", "song")), &[&user.id])?,
+            "album": library::albums(conn, &format!("WHERE b.song_count > 0 AND {}", starred("b.id", "album")), &[&user.id])?,
+            "artist": library::artists(conn, &format!("WHERE {}", starred("r.id", "artist")), &[&user.id])?,
         } }),
         "star" => set_star(conn, user, params, true)?,
         "unstar" => set_star(conn, user, params, false)?,

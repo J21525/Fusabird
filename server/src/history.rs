@@ -2,7 +2,7 @@
 
 use anyhow::Result;
 use axum::http::StatusCode;
-use r2d2_sqlite::rusqlite::{Connection, OptionalExtension, params};
+use r2d2_sqlite::rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use serde_json::{Value, json};
 
 use crate::{
@@ -23,7 +23,8 @@ const DAY_MS: i64 = 24 * 60 * 60 * 1000;
 /// Plays added after `after`, which is the `last` of the previous answer. `reset` means that value is from another
 /// database (a new or restored one), so everything is sent again.
 pub fn read(conn: &mut Connection, user: &User, after: i64) -> Result<Value> {
-    let tx = conn.transaction()?;
+    // Only reads, so it doesn't have to wait for a scan
+    let tx = conn.transaction_with_behavior(TransactionBehavior::Deferred)?;
     let last: i64 = tx.query_row("SELECT coalesce(max(id), 0) FROM plays WHERE user_id = ?1", [&user.id], |row| row.get(0))?;
     let reset = after > last;
     let after = if reset { 0 } else { after };

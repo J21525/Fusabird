@@ -236,14 +236,14 @@ fn save(tx: &Transaction, track: &Track, existing: Option<&str>, report: &mut Re
 
     tx.prepare_cached(
         "INSERT INTO songs (id, path, mtime, size, missing, title, artist, artist_id, album, album_id, album_artist, track, disc,
-            year, genre, duration, bit_rate, sample_rate, bit_depth, channels, suffix, has_cover, lyrics, created_at)
-         VALUES (?1, ?2, ?3, ?4, 0, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23)
+            year, genre, duration, bit_rate, sample_rate, bit_depth, channels, suffix, has_cover, created_at)
+         VALUES (?1, ?2, ?3, ?4, 0, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22)
          ON CONFLICT (id) DO UPDATE SET path = excluded.path, mtime = excluded.mtime, size = excluded.size, missing = 0,
             title = excluded.title, artist = excluded.artist, artist_id = excluded.artist_id, album = excluded.album,
             album_id = excluded.album_id, album_artist = excluded.album_artist, track = excluded.track, disc = excluded.disc,
             year = excluded.year, genre = excluded.genre, duration = excluded.duration, bit_rate = excluded.bit_rate,
             sample_rate = excluded.sample_rate, bit_depth = excluded.bit_depth, channels = excluded.channels,
-            suffix = excluded.suffix, has_cover = excluded.has_cover, lyrics = excluded.lyrics",
+            suffix = excluded.suffix, has_cover = excluded.has_cover",
     )?
     .execute(params![
         id,
@@ -267,9 +267,17 @@ fn save(tx: &Transaction, track: &Track, existing: Option<&str>, report: &mut Re
         track.channels,
         track.suffix,
         track.has_cover,
-        track.lyrics,
         now_ms()
     ])?;
+
+    match &track.lyrics {
+        Some(lyrics) => tx
+            .prepare_cached(
+                "INSERT INTO song_lyrics (song_id, lyrics) VALUES (?1, ?2) ON CONFLICT DO UPDATE SET lyrics = excluded.lyrics",
+            )?
+            .execute([&id, lyrics])?,
+        None => tx.prepare_cached("DELETE FROM song_lyrics WHERE song_id = ?1")?.execute([&id])?,
+    };
 
     tx.prepare_cached("DELETE FROM song_genres WHERE song_id = ?1")?.execute([&id])?;
     for genre in &track.genres {
@@ -393,7 +401,8 @@ fn scan_music(conn: &mut Connection, music_dir: &Path, report: &mut Report) -> R
         let tx = conn.transaction()?;
         refresh_derived(&tx, music_dir)?;
         tx.commit()?;
-        conn.execute_batch("PRAGMA optimize")?;
+        // Also measures the tables this connection hasn't used, so the lists get good plans
+        conn.execute_batch("PRAGMA optimize = 0x10002")?;
     }
     Ok(())
 }

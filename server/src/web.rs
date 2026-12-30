@@ -149,7 +149,12 @@ async fn native_songs(State(app): State<App>, RawQuery(query): RawQuery, headers
             _ => "s.title COLLATE NOCASE",
         };
         let order = if descending { "DESC" } else { "ASC" };
-        let tail = format!("WHERE s.missing = 0 ORDER BY {column} {order}, s.id LIMIT ?2 OFFSET ?3");
+        // First which songs, then their details: sorting complete rows is much slower in a large library
+        let tail = format!(
+            "JOIN (SELECT s.id FROM songs s LEFT JOIN annotations a ON a.user_id = ?1 AND a.item_type = 'song' AND a.item_id = s.id
+                   WHERE s.missing = 0 ORDER BY {column} {order}, s.id LIMIT ?2 OFFSET ?3) k ON k.id = s.id
+             ORDER BY {column} {order}, s.id"
+        );
         let songs = library::songs(conn, &tail, &[&user.id, &size, &start])?;
         Ok(Some(songs.into_iter().map(library::to_native).collect()))
     })
@@ -788,6 +793,32 @@ mod tests {
         let (status, headers, body) = server.send(Request::builder().uri(uri).header("range", "bytes=0-3"), Body::empty()).await;
         assert_eq!((status, body.as_slice()), (StatusCode::PARTIAL_CONTENT, b"RIFF".as_slice()));
         assert_eq!(headers[header::CONTENT_TYPE], "audio/wav");
+    }
+
+    #[tokio::test]
+    async fn lists_come_in_pages_and_lyrics_apart() {
+        let server = Fixture::new();
+        let music = server.dir.path().join("music");
+        fs::write(music.join("First.lrc"), "[00:01.00]La la").unwrap();
+        wav(&music.join("third.wav"));
+        server.scan();
+        let session = server.login("ana", "correct horse").await.2;
+
+        let mut ids = Vec::new();
+        for page in 0..4 {
+            let found = server.rest(&session, &format!("search3?query=&songCount=1&songOffset={page}")).await;
+            let native = server.api(&session, "GET", &format!("song?_start={page}&_end={}&_sort=title", page + 1), "").await.1;
+            let songs = found["searchResult3"]["song"].as_array().unwrap().clone();
+            assert_eq!(songs.len(), usize::from(page < 3));
+            assert_eq!(songs.first().map(|song| &song["title"]), native.as_array().unwrap().first().map(|song| &song["title"]));
+            ids.extend(songs.into_iter().map(|song| song["title"].as_str().unwrap().to_owned()));
+        }
+        assert_eq!(ids, ["First", "Second", "third"]);
+
+        let first = server.rest(&session, "search3?query=first&songCount=1").await["searchResult3"]["song"][0].take();
+        let lyrics = server.rest(&session, &format!("getLyricsBySongId?id={}", first["id"].as_str().unwrap())).await;
+        assert_eq!(lyrics["lyricsList"]["structuredLyrics"][0]["line"][0], json!({ "start": 1000, "value": "La la" }));
+        assert_eq!(server.rest(&session, "getRandomSongs?size=2").await["randomSongs"]["song"].as_array().unwrap().len(), 2);
     }
 
     #[tokio::test]

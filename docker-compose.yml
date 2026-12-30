@@ -7,9 +7,9 @@ name: mixvault-server
 
 services:
   mixvault:
-    # ":2" follows every 2.x version. To stay on one, write it in full, such as ":2.1.0".
+    # ":3" follows every 3.x version. To stay on one, write it in full, such as ":3.0.0".
     # The version in use is shown in Administration > About.
-    image: ghcr.io/j21525/mixvault:2
+    image: ghcr.io/j21525/mixvault:3
     # Looks for a newer image on every "docker compose up -d" instead of reusing the downloaded one
     pull_policy: always
     container_name: mixvault
