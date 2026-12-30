@@ -1,4 +1,9 @@
-# Tests the server, builds the Docker image and checks that it starts. Version tags (v2.0.1) also publish it to GitHub Packages.
+# 1. Tests the server
+# 2. Builds the Docker image for each processor and checks that it starts
+# 3. Updates a real 3.0.0 installation with the steps of the changelog, and checks that its data is still there
+# 4. Only for version tags (v3.0.1): publishes the image to GitHub Packages
+#
+# It never runs on a normal push: only with a version tag, or by hand from the Actions page.
 name: Docker image
 
 on:
@@ -45,9 +50,40 @@ jobs:
           curl -sSf http://localhost:5068/ | grep -q '<title>Fusabird'
           docker exec test ffmpeg -version | head -1
 
+      # Until 3.0.0 everything in Docker was called mixvault. The commands are read from CHANGELOG.md, so what is tested is
+      # what people run.
+      - name: Update a 3.0.0 installation
+        env:
+          OLD_COMPOSE: https://raw.githubusercontent.com/J21525/Fusabird/v3.0.0/docker-compose.yml
+        run: |
+          version="$(jq -r .version package.json)"
+          docker rm -f test
+          docker tag fusabird "$IMAGE:3"
+          mkdir -p "$HOME/old/music" "$HOME/old/videos" && cd "$HOME/old"
+          curl -sSfLO "$OLD_COMPOSE"
+          sed -i -e "s#/path/to/your/music#$PWD/music#" -e "s#/path/to/your/videos#$PWD/videos#" \
+            -e 's/ADMIN_PASSWORD: ""/ADMIN_PASSWORD: "old-password-1"/' -e 's#mixvault:3$#mixvault:3.0.0#' \
+            -e 's/pull_policy: always/pull_policy: missing/' docker-compose.yml
+          ping() {
+            curl -sSf --retry 20 --retry-delay 1 --retry-all-errors \
+              "http://localhost:5068/rest/ping?u=admin&p=old-password-1&v=1.16.1&c=test&f=json" | tee answer.json
+            jq -e --arg version "$1" '."subsonic-response" | .status == "ok" and .serverVersion == $version' answer.json
+          }
+          docker compose up -d
+          ping 3.0.0
+          # A server that starts empty would use this other password, and the last check would fail
+          sed -i 's/old-password-1/new-password-2/' docker-compose.yml
+          awk '/^## 3\.0\.1 /{on=1; next} /^## /{on=0} on && /^```/{code=!code; next} on && code' "$GITHUB_WORKSPACE/CHANGELOG.md" > steps.sh
+          test -s steps.sh
+          bash -ex steps.sh
+          ping "$version"
+          docker exec fusabird sh -c 'touch /data/check && rm /data/check'
+          docker volume inspect mixvault-data > /dev/null
+
       - name: Show the log
         if: failure()
-        run: docker logs test
+        run: |
+          for name in test mixvault fusabird; do docker logs "$name" || true; done
 
       - name: Publish
         if: github.ref_type == 'tag'
