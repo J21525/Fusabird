@@ -22,7 +22,8 @@ pub fn list(conn: &Connection) -> Result<Value> {
     let matching: Option<String> =
         conn.query_row("SELECT value FROM server_settings WHERE key = 'video_matching'", [], |row| row.get(0)).optional()?;
     let mut songs: HashMap<String, Vec<String>> = HashMap::new();
-    let mut statement = conn.prepare("SELECT l.path, l.song_id FROM video_songs l JOIN songs s ON s.id = l.song_id ORDER BY s.path")?;
+    let mut statement =
+        conn.prepare("SELECT l.path, l.song_id FROM video_songs l JOIN songs s ON s.id = l.song_id ORDER BY s.path")?;
     let mut rows = statement.query([])?;
     while let Some(row) = rows.next()? {
         songs.entry(row.get(0)?).or_default().push(row.get(1)?);
@@ -31,7 +32,7 @@ pub fn list(conn: &Connection) -> Result<Value> {
         .prepare(
             "SELECT v.path, v.size, v.mtime, v.has_lite, coalesce(d.adjust, 0), d.duration, d.probed_mtime, d.thumbnail_at,
                     d.sync_status, d.sync_offset, d.sync_rate, d.confidence, d.song_id, d.sync_message, d.synced_mtime, d.synced_at,
-                    v.title, v.artist, v.album, d.manual_offset, d.manual_rate, coalesce(d.loops, 0), d.linked_song, d.only_year, d.only_album
+                    v.title, v.artist, v.album, d.manual_offset, d.manual_rate, coalesce(d.loops, 0), d.linked_song, d.only_year, d.only_album, v.has_medium
              FROM videos v LEFT JOIN video_details d ON d.path = v.path ORDER BY v.path",
         )?
         .query_map([], |row| {
@@ -60,7 +61,7 @@ pub fn list(conn: &Connection) -> Result<Value> {
                 "source": source, "offset": offset, "rate": rate, "loop": row.get::<_, bool>(21)?,
                 "linkedSong": row.get::<_, Option<String>>(22)?, "onlyYear": row.get::<_, Option<i64>>(23)?,
                 "onlyAlbum": row.get::<_, Option<String>>(24)?, "size": row.get::<_, i64>(1)?, "mtime": row.get::<_, i64>(2)?,
-                "hasLite": row.get::<_, bool>(3)?, "adjust": row.get::<_, f64>(4)?,
+                "hasLite": row.get::<_, bool>(3)?, "hasMedium": row.get::<_, bool>(25)?, "adjust": row.get::<_, f64>(4)?,
                 "duration": row.get::<_, Option<f64>>(5)?, "probedMtime": row.get::<_, Option<i64>>(6)?,
                 "thumbnail": row.get::<_, Option<i64>>(7)?, "sync": sync,
             }))
@@ -102,7 +103,8 @@ pub fn update(conn: &mut Connection, body: &Value) -> Outcome {
         }
         if let Some(manual) = item.get("manual") {
             let (offset, rate) = (manual["offset"].as_f64(), manual["rate"].as_f64());
-            let is_valid = offset.is_some_and(|offset| offset.abs() <= MAX_ADJUST) && rate.is_some_and(|rate| rate > 0.0 && rate <= 10.0);
+            let is_valid =
+                offset.is_some_and(|offset| offset.abs() <= MAX_ADJUST) && rate.is_some_and(|rate| rate > 0.0 && rate <= 10.0);
             if !manual.is_null() && !is_valid {
                 return reject(StatusCode::BAD_REQUEST, "invalid_video");
             }
@@ -125,7 +127,10 @@ pub fn update(conn: &mut Connection, body: &Value) -> Outcome {
                 return reject(StatusCode::BAD_REQUEST, "invalid_song");
             }
             // A song has one video, and the automatic sync was measured with the previous song
-            tx.execute("UPDATE video_details SET linked_song = NULL WHERE linked_song = ?1 AND path <> ?2", params![song.as_str(), path])?;
+            tx.execute(
+                "UPDATE video_details SET linked_song = NULL WHERE linked_song = ?1 AND path <> ?2",
+                params![song.as_str(), path],
+            )?;
             tx.execute(
                 "UPDATE video_details SET sync_status = NULL, sync_offset = NULL, sync_rate = NULL, confidence = NULL, song_id = NULL,
                     sync_message = NULL, synced_mtime = NULL, synced_at = NULL

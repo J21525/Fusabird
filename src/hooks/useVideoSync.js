@@ -34,10 +34,11 @@ const seekCosts = new Map();
 // - videoWaitsAudio: hold the video while the audio loads
 // onStarved is called when the video spends most of the time loading, so the connection can't keep up with it. Loading
 // after a seek is normal and isn't enough to trigger it.
+// `element` is only needed when the <video> of the ref can be replaced by another one.
 // Checked about 8 times per second rather than on every frame; the browser renders the video on its own.
 export const useVideoSync = (
   videoRef,
-  { enabled, getAudio, offset, rate, loop, audioWaitsVideo, videoWaitsAudio, onHoldChange, onStarved },
+  { enabled, element, getAudio, offset, rate, loop, audioWaitsVideo, videoWaitsAudio, onHoldChange, onStarved },
 ) => {
   useEffect(() => {
     const video = videoRef.current;
@@ -175,5 +176,5 @@ export const useVideoSync = (
       video.removeEventListener('loadedmetadata', tick);
       releaseAudio(); // if the video goes away, don't leave the audio waiting
     };
-  }, [videoRef, enabled, getAudio, offset, rate, loop, audioWaitsVideo, videoWaitsAudio, onHoldChange, onStarved]);
+  }, [videoRef, element, enabled, getAudio, offset, rate, loop, audioWaitsVideo, videoWaitsAudio, onHoldChange, onStarved]);
 };

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import SegmentedControl from '../Molecules/SegmentedControl.jsx';
 import SettingRow from '../Molecules/SettingRow.jsx';
+import VideoHealthPanel from './VideoHealthPanel.jsx';
 import VideoList from './VideoList.jsx';
 import VideoSyncPanel from './VideoSyncPanel.jsx';
 import { updateVideos } from '../../services/adminService.js';
@@ -32,6 +33,7 @@ function VideoAdminPanel() {
     <div className="admin-panel">
       <VideoSyncPanel />
       {index?.size > 0 && <VideoList entries={index.entries} />}
+      {index?.size > 0 && <VideoHealthPanel entries={index.entries} />}
       <SettingRow
         title="Video matching"
         description="Exact: artist and title must be the same as the song's (including parentheses, “Remastered”, “Take”...) and the album must match the folder. Flexible: ignores those details to find more videos. It applies to every user."

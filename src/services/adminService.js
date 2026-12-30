@@ -44,4 +44,6 @@ export const runMaintenance = (action) => call('post', `performance/${action}`, 
 
 // { matching } for the whole library, and items: [{ path, adjust?, probe?, sync?, manual?, loop?, song?, limits? }]
 export const updateVideos = (changes) => call('patch', 'videos', changes);
+// Codec, size, bit rate and problems of every video, as found by the last scan
+export const getVideoHealth = async () => (await call('get', 'videos/health')).videos;
 export const saveVideoThumbnail = (path, blob) => call('put', 'videos/thumbnail', blob, { path });

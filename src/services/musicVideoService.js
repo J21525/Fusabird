@@ -8,12 +8,15 @@ import { queryClient } from './queryClient.js';
 const encodePath = (path) => path.split('/').map(encodeURIComponent).join('/');
 const fileUrl = (path) => `${MUSIC_VIDEOS_URL}/${encodePath(path)}`;
 
-const toEntry = ({ path, hasLite, thumbnail, ...details }) => ({
+const versionUrl = (path, version) => fileUrl(path.replace(/\.mp4$/i, `.${version}.mp4`));
+
+const toEntry = ({ path, hasMedium, hasLite, thumbnail, ...details }) => ({
   ...details,
   key: path,
   fileName: path.split('/').at(-1),
   url: fileUrl(path),
-  liteUrl: hasLite ? fileUrl(path.replace(/\.mp4$/i, '.lite.mp4')) : undefined,
+  mediumUrl: hasMedium ? versionUrl(path, 'medium') : undefined,
+  liteUrl: hasLite ? versionUrl(path, 'lite') : undefined,
   // The version makes browsers fetch the image again when it changes
   thumbnail: thumbnail ? `${MUSIC_VIDEOS_URL}/.thumbnails/${encodePath(path)}?v=${thumbnail}` : null,
 });

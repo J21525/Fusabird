@@ -12,7 +12,7 @@ export const DEFAULT_SETTINGS = {
   cardSize: 'md',
   useCache: true,
   autoQueue: false,
-  videoQuality: 'auto', // 'auto' (lite version in the mini player and left column) | 'saver' (always lite) | 'original'
+  videoQuality: 'auto', // 'auto' (by view, screen and connection) | 'original' | 'medium' (720p) | 'saver' (the lightest)
   videoLoadMode: 'auto', // 'auto' (holds back on slow connections) | 'always' | 'manual' (only after pressing "Load video")
   audioWaitsVideo: false, // pause the audio while the video loads
   videoWaitsAudio: false, // hold the video while the audio loads

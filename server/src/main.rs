@@ -2,6 +2,7 @@ mod admin;
 mod auth;
 mod config;
 mod db;
+mod health;
 mod history;
 mod library;
 mod matching;

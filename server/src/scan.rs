@@ -25,7 +25,7 @@ use walkdir::WalkDir;
 use crate::{
     config::Config,
     db::{Pool, now_ms, random_hex},
-    matching,
+    health, matching,
 };
 
 const AUDIO: &[&str] = &["mp3", "flac", "ogg", "opus", "m4a", "aac", "wav", "aiff", "aif", "ape", "wv", "mpc"];
@@ -449,7 +449,8 @@ fn scan_videos(conn: &mut Connection, videos_dir: &Path, report: &mut Report) ->
     if !other.is_empty() {
         tracing::warn!(count = other.len(), "ignored videos that are not .mp4; convert them to make them playable");
     }
-    let is_lite = |path: &str| path.to_lowercase().ends_with(".lite.mp4");
+    // `Title.medium.mp4` and `Title.lite.mp4` are smaller versions of `Title.mp4`, not other videos.
+    let is_version = |path: &str| [".medium.mp4", ".lite.mp4"].iter().any(|ending| path.to_lowercase().ends_with(ending));
     let tx = conn.transaction()?;
     let known: Vec<(String, i64, i64)> = tx
         .prepare("SELECT path, size, mtime FROM videos")?
@@ -467,7 +468,8 @@ fn scan_videos(conn: &mut Connection, videos_dir: &Path, report: &mut Report) ->
         let present: HashSet<&str> = files.iter().map(|file| file.path.as_str()).collect();
         let before: HashSet<&str> = known.iter().map(|(path, ..)| path.as_str()).collect();
         let gone: Vec<_> = known.iter().filter(|(path, ..)| !present.contains(path.as_str())).cloned().collect();
-        let new: Vec<&Found> = files.iter().filter(|file| !is_lite(&file.path) && !before.contains(file.path.as_str())).collect();
+        let new: Vec<&Found> =
+            files.iter().filter(|file| !is_version(&file.path) && !before.contains(file.path.as_str())).collect();
         for (from, to) in renamed_videos(&gone, &new) {
             // What was known about an older file with the new name gives way to the sync of the renamed one
             tx.execute("DELETE FROM video_details WHERE path = ?1", [&to])?;
@@ -479,17 +481,21 @@ fn scan_videos(conn: &mut Connection, videos_dir: &Path, report: &mut Report) ->
             tx.execute("DELETE FROM videos WHERE path = ?1", [path])?;
         }
     }
-    // `Title.lite.mp4` is the light version of `Title.mp4`, not another video.
-    let lites: HashSet<&str> = files.iter().filter_map(|file| file.path.strip_suffix(".lite.mp4")).collect();
-    for file in files.iter().filter(|file| !is_lite(&file.path)) {
+    let paths: HashSet<&str> = files.iter().map(|file| file.path.as_str()).collect();
+    let has = |path: &str, version: &str| {
+        path.strip_suffix(".mp4").is_some_and(|stem| paths.contains(format!("{stem}.{version}.mp4").as_str()))
+    };
+    for file in files.iter().filter(|file| !is_version(&file.path)) {
         if !read.contains(&file.path) {
             import_tags(&tx, &file.path)?;
         }
         let name = matching::parse_path(&file.path);
         tx.prepare_cached(
-            "INSERT INTO videos (id, path, title, artist, album, size, mtime, created_at, has_lite) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+            "INSERT INTO videos (id, path, title, artist, album, size, mtime, created_at, has_lite, has_medium)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
              ON CONFLICT (path) DO UPDATE SET title = excluded.title, artist = excluded.artist, album = excluded.album,
-                size = excluded.size, mtime = excluded.mtime, has_lite = excluded.has_lite",
+                size = excluded.size, mtime = excluded.mtime, has_lite = excluded.has_lite,
+                has_medium = excluded.has_medium",
         )?
         .execute(params![
             format!("vi-{}", random_hex::<11>()),
@@ -500,7 +506,8 @@ fn scan_videos(conn: &mut Connection, videos_dir: &Path, report: &mut Report) ->
             file.size,
             file.mtime,
             now_ms(),
-            file.path.strip_suffix(".mp4").is_some_and(|stem| lites.contains(stem))
+            has(&file.path, "lite"),
+            has(&file.path, "medium")
         ])?;
         report.videos += 1;
     }
@@ -524,6 +531,10 @@ fn scan_all(pool: &Pool, config: &Config) -> Result<Report> {
     let mut conn = pool.get()?;
     scan_music(&mut conn, &config.music_dir, &mut report)?;
     scan_videos(&mut conn, &config.videos_dir, &mut report)?;
+    // The library is already up to date, so a problem here doesn't make the scan fail
+    if let Err(error) = health::check(&conn, &config.videos_dir) {
+        tracing::warn!(%error, "could not check the videos");
+    }
     Ok(report)
 }
 

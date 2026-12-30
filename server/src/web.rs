@@ -25,7 +25,7 @@ use crate::{
     auth::{self, AuthError, Guard, User},
     config::Config,
     db::Pool,
-    history, library, media, performance,
+    health, history, library, media, performance,
     performance::Limits,
     profile, scan,
     subsonic::{self, Failure, Params},
@@ -299,6 +299,10 @@ async fn administer(
 
 async fn update_videos(State(app): State<App>, headers: HeaderMap, Json(body): Json<Value>) -> Response {
     administer(app, headers, move |conn, _, _| videos::update(conn, &body)).await
+}
+
+async fn video_health(State(app): State<App>, headers: HeaderMap) -> Response {
+    administer(app, headers, |conn, _, _| Ok(Ok(health::list(conn)?))).await
 }
 
 async fn save_thumbnail(State(app): State<App>, RawQuery(query): RawQuery, headers: HeaderMap, body: Bytes) -> Response {
@@ -600,6 +604,7 @@ pub fn router(app: App) -> Router {
         .route("/api/videos", get(list_videos))
         .route("/api/admin/videos", patch(update_videos))
         .route("/api/admin/videos/thumbnail", put(save_thumbnail))
+        .route("/api/admin/videos/health", get(video_health))
         .route("/api/admin/users", get(list_users).post(create_user))
         .route("/api/admin/users/{id}", patch(update_user).delete(delete_user))
         .route("/api/admin/library", get(library_status))
@@ -1175,6 +1180,39 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn heavy_videos_are_reported_to_administrators() {
+        let server = Fixture::new();
+        let file = |name: &str| server.dir.path().join("videos/Artist").join(name);
+        fs::write(file("Good.mp4"), crate::health::tests::sample(b"avc1", 100, true)).unwrap();
+        fs::write(file("Bad.mp4"), crate::health::tests::sample(b"hvc1", 0, false)).unwrap();
+        fs::write(file("Good.medium.mp4"), b"medium").unwrap();
+        server.scan();
+        let ana = server.login("ana", "correct horse").await.2;
+        let leo = server.login("leo", "battery staple").await.2;
+        assert_eq!(server.api(&leo, "GET", "admin/videos/health", "").await.0, 403);
+
+        let problems = async || {
+            let list = server.api(&ana, "GET", "admin/videos/health", "").await.1;
+            let videos = list["videos"].as_array().unwrap().iter();
+            videos.map(|video| json!([video["path"], video["problems"]])).collect::<Vec<_>>()
+        };
+        let clip = json!(["Artist/Clip.mp4", ["unreadable"]]);
+        let good = json!(["Artist/Good.mp4", []]);
+        assert_eq!(problems().await, [json!(["Artist/Bad.mp4", ["codec", "index"]]), clip.clone(), good.clone()]);
+        let list = server.api(&leo, "GET", "videos", "").await.1;
+        let medium = |title: &str| {
+            list["videos"].as_array().unwrap().iter().find(|video| video["title"] == title).unwrap()["hasMedium"].clone()
+        };
+        assert_eq!((list["videos"].as_array().unwrap().len(), medium("Good"), medium("Bad")), (3, json!(true), json!(false)));
+
+        // A file that is replaced is checked again, and one that is gone is forgotten
+        fs::write(file("Bad.mp4"), crate::health::tests::sample(b"avc1", 110, true)).unwrap();
+        fs::remove_file(file("Good.mp4")).unwrap();
+        server.scan();
+        assert_eq!(problems().await, [json!(["Artist/Bad.mp4", ["color"]]), clip]);
+    }
+
+    #[tokio::test]
     async fn video_sync_lives_in_the_database() {
         let server = Fixture::new();
         let file = |name: &str| server.dir.path().join("videos/Artist").join(name);
@@ -1185,7 +1223,8 @@ mod tests {
         let conn = server.app.pool.get().unwrap();
         conn.execute("UPDATE songs SET title = 'Clip', artist = 'Artist' WHERE path = 'First.wav'", []).unwrap();
         conn.execute("UPDATE songs SET title = 'old', artist = 'ARTIST', year = 2019 WHERE path = 'Second.wav'", []).unwrap();
-        let id = |path: &str| conn.query_row("SELECT id FROM songs WHERE path = ?1", [path], |row| row.get::<_, String>(0)).unwrap();
+        let id =
+            |path: &str| conn.query_row("SELECT id FROM songs WHERE path = ?1", [path], |row| row.get::<_, String>(0)).unwrap();
         let (first, second) = (id("First.wav"), id("Second.wav"));
         let video = async |title: &str| {
             let list = server.api(&ana, "GET", "videos", "").await.1;
@@ -1213,7 +1252,10 @@ mod tests {
         let path = "Artist/Old.mp4";
         let sync = json!({ "status": "ok", "offset": 3, "rate": 1, "songId": second, "mtime": 1 });
         assert_eq!(save(json!({ "path": path, "sync": sync, "adjust": 0.4 })).await, 200);
-        assert_eq!(save(json!({ "path": path, "manual": { "offset": -2, "rate": 1 }, "loop": false, "limits": null })).await, 200);
+        assert_eq!(
+            save(json!({ "path": path, "manual": { "offset": -2, "rate": 1 }, "loop": false, "limits": null })).await,
+            200
+        );
         server.scan();
         let old = video("Old").await;
         assert_eq!(json!([old["offset"], old["adjust"], old["loop"], old["onlyYear"]]), json!([-2.0, 0.0, false, null]));
@@ -1227,7 +1269,10 @@ mod tests {
         assert_eq!(json!([old["songs"], old["linkedSong"], old["sync"]]), json!([[first], first, null]));
         assert_eq!(video("Clip").await["songs"], json!([]));
         assert_eq!(save(json!({ "path": path, "song": null })).await, 200);
-        assert_eq!((video("Clip").await["songs"].clone(), video("Old").await["songs"].clone()), (json!([first]), json!([second])));
+        assert_eq!(
+            (video("Clip").await["songs"].clone(), video("Old").await["songs"].clone()),
+            (json!([first]), json!([second]))
+        );
 
         for wrong in [
             json!({ "path": path, "song": "nope" }),
@@ -1304,7 +1349,9 @@ mod tests {
         let ana = server.login("ana", "correct horse").await.2;
         let leo = server.login("leo", "battery staple").await.2;
         assert_eq!(server.api(&ana, "GET", "admin/about", "").await.1["version"], env!("CARGO_PKG_VERSION"));
-        for (method, path) in [("GET", "about"), ("GET", "performance"), ("PATCH", "performance"), ("POST", "performance/optimize")] {
+        for (method, path) in
+            [("GET", "about"), ("GET", "performance"), ("PATCH", "performance"), ("POST", "performance/optimize")]
+        {
             assert_eq!(server.api(&leo, method, &format!("admin/{path}"), "{}").await.0, 403, "{path}");
         }
 

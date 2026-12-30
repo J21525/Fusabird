@@ -20,6 +20,8 @@ const MAX_RESULTS = 6;
 const round = (value) => Math.round(value * 100) / 100;
 // Accepts a decimal comma
 const toNumber = (text) => (text.trim() === '' ? NaN : Number(text.trim().replace(',', '.')));
+// The title without what is usually added to it, such as "(Official Video)"
+const toSuggestion = (title) => title.replace(/\s*[([{].*$/, '').trim() || title;
 const songLabel = (song) => [song.title, song.artist, song.album].filter(Boolean).join(' · ');
 
 // Edits one video: its song, delay, speed and loop, with the song playing over the video. Everything is saved in the
@@ -54,8 +56,10 @@ function VideoEditor({ entry, onClose }) {
     };
   }, [songId]);
 
+  // Without a song, the ones with a similar name are suggested
+  const searchText = query.trim() || (songId ? '' : toSuggestion(entry.title));
   useEffect(() => {
-    const text = query.trim();
+    const text = searchText;
     if (!text) return undefined;
     let isCurrent = true;
     const timer = setTimeout(() => {
@@ -65,7 +69,7 @@ function VideoEditor({ entry, onClose }) {
       isCurrent = false;
       clearTimeout(timer);
     };
-  }, [query]);
+  }, [searchText]);
 
   const getAudio = () => audioRef.current;
   useVideoSync(videoRef, {
@@ -117,12 +121,12 @@ function VideoEditor({ entry, onClose }) {
 
   const isMatchedByName = !linkedSong;
   const limits = [entry.onlyAlbum && `the album “${entry.onlyAlbum}”`, entry.onlyYear && `the year ${entry.onlyYear}`].filter(Boolean);
-  const visibleResults = query.trim() ? results : [];
+  const visibleResults = searchText ? results : [];
 
   return (
     <form className="video-editor" onSubmit={handleSubmit} aria-label={`Edit ${entry.title}`}>
       <div className="video-editor-preview">
-        <video ref={videoRef} src={entry.liteUrl ?? entry.url} poster={entry.thumbnail ?? undefined} muted playsInline preload="metadata" />
+        <video ref={videoRef} src={entry.liteUrl ?? entry.mediumUrl ?? entry.url} poster={entry.thumbnail ?? undefined} muted playsInline preload="metadata" />
         {songId ? (
           <audio
             ref={audioRef}
@@ -141,7 +145,7 @@ function VideoEditor({ entry, onClose }) {
         <div>
           <TextField id="video-song" label="Search for another song" value={query} onChange={setQuery} autoComplete="off" />
           <p className="video-sync-message">
-            {songId ? `Song: ${song ? songLabel(song) : 'Loading…'} (${isMatchedByName ? 'found by name' : 'chosen by hand'})` : 'No song has this name. Search for it here.'}
+            {songId ? `Song: ${song ? songLabel(song) : 'Loading…'} (${isMatchedByName ? 'found by name' : 'chosen by hand'})` : visibleResults.length > 0 && !query.trim() ? 'No song has this name. These are similar:' : 'No song has this name. Search for it here.'}
           </p>
           {visibleResults.length > 0 && (
             <ul className="video-editor-results" aria-label="Songs found">

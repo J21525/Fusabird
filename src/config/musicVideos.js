@@ -13,8 +13,9 @@ export const VIDEO_SIZE_OPTIONS = [
 
 export const VIDEO_QUALITY_OPTIONS = [
   { value: 'auto', label: 'Automatic' },
-  { value: 'saver', label: 'Data saver' },
   { value: 'original', label: 'Original' },
+  { value: 'medium', label: '720p' },
+  { value: 'saver', label: 'Data saver' },
 ];
 
 export const VIDEO_LOAD_OPTIONS = [

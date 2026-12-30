@@ -327,7 +327,7 @@ function SettingsDialog() {
               <Text text="Quality and data" variant="song" />
               <SettingRow
                 title="Video quality"
-                description="When a video has a lite version next to it (“Title.lite.mp4”), Automatic uses it in the mini player and left column, and keeps the original for the large video view. Data saver always uses the lite version; Original never does."
+                description="Automatic chooses by view, screen and connection: the lightest version in the mini player and left column, and the original or 720p in the large view. Data saver always uses the lightest one. Videos without lighter versions use the original."
               >
                 <SegmentedControl label="Video quality" options={VIDEO_QUALITY_OPTIONS} value={settings.videoQuality} onChange={(value) => updateSetting('videoQuality', value)} />
               </SettingRow>
@@ -345,7 +345,7 @@ function SettingsDialog() {
               <SettingRow title="Video waits for audio" description="If the music is loading, the video stops and resumes along with it.">
                 <Toggle label="Video waits for audio" checked={settings.videoWaitsAudio} onChange={(value) => updateSetting('videoWaitsAudio', value)} />
               </SettingRow>
-              <Text text="If the connection can't keep up with a video, its lite version is used when there is one. Otherwise the video pauses so it doesn't affect the audio, and you can retry it at any time." />
+              <Text text="If the connection can't keep up with a video, a lighter version is used when there is one, except with Original. Otherwise the video pauses so it doesn't affect the audio, and you can retry it at any time." />
             </section>
           )}
 

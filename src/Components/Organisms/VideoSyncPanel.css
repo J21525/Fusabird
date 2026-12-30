@@ -192,3 +192,7 @@
   color: var(--text-muted);
   font-size: calc(14px * var(--text-scale));
 }
+
+.video-list-text .is-wrapping {
+  white-space: normal;
+}

@@ -16,6 +16,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0003_playlist_plays.sql"),
     include_str!("../migrations/0004_video_sync.sql"),
     include_str!("../migrations/0005_faster_library.sql"),
+    include_str!("../migrations/0006_video_quality.sql"),
 ];
 
 pub fn open(path: &Path) -> Result<Pool> {
@@ -123,7 +124,10 @@ mod tests {
 
         let copy = Connection::open(dir.path().join("library.v4.db")).unwrap();
         assert_eq!(copy.query_row("PRAGMA user_version", [], |row| row.get::<_, i64>(0)).unwrap(), 4);
-        assert_eq!(copy.query_row("SELECT lyrics FROM songs WHERE id = 'one'", [], |row| row.get::<_, String>(0)).unwrap(), "La la");
+        assert_eq!(
+            copy.query_row("SELECT lyrics FROM songs WHERE id = 'one'", [], |row| row.get::<_, String>(0)).unwrap(),
+            "La la"
+        );
         assert!(!dir.path().join("library.copying").exists());
     }
 
@@ -139,7 +143,9 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let conn = open(&dir.path().join("library.db")).unwrap().get().unwrap();
         let plan: String = conn
-            .query_row("EXPLAIN QUERY PLAN SELECT id FROM songs WHERE missing = 1 AND size = 5 AND title = 'x'", [], |row| row.get(3))
+            .query_row("EXPLAIN QUERY PLAN SELECT id FROM songs WHERE missing = 1 AND size = 5 AND title = 'x'", [], |row| {
+                row.get(3)
+            })
             .unwrap();
         assert!(plan.contains("songs_moved"), "{plan}");
     }

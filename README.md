@@ -84,7 +84,7 @@ It is one small Rust program in one container. Your music and videos stay yours:
 - Muted video synced to the song. Supports offsets, speeds and loops, plus a manual adjustment per video that administrators save for everyone.
 - **Automatic audio sync** (plugin in `src/plugins/videoSync`): compares each video's audio with its song and works out the offset and speed. An administrator runs it once from *Administration → Videos* and every user benefits.
 - **A single video player** shared by the large screen, the video view and the draggable mini player, so the video never reloads when you switch views.
-- Tuned for slow connections: on-demand loading, automatic pause when it stalls, lite versions (`.lite.mp4`) for the small views, and options to make the audio wait for the video and vice versa.
+- Tuned for slow connections: on-demand loading, automatic pause when it stalls, 720p and lite versions of large videos, and options to make the audio wait for the video and vice versa.
 - Cards show a frame of the video, prepared in advance, without downloading the video.
 
 **Keyboard shortcuts**
@@ -186,7 +186,7 @@ MusicVideos/
 ```
 
 - The server finds the videos when it scans the library.
-- Videos must be `.mp4`, ideally with H.264 video and AAC audio, which every browser decodes in hardware. They are sent as they are, so playing them takes almost no CPU. To find the ones that may play badly, see [check-videos.sh](tools/video-compressor/README.md#checking-the-videos).
+- Videos must be `.mp4`, ideally with H.264 video and AAC audio, which every browser decodes in hardware. They are sent as they are, so playing them takes almost no CPU. *Administration → Videos → Video health* lists the ones that may play badly, and why.
 - The flat `Artist - Title.mp4` style is also accepted, in any folder.
 
 ### Matching videos to songs
@@ -256,13 +256,19 @@ Videos marked *Low confidence*, *Failed* or *No song found* appear under **Need 
 
 The analysis runs in the administrator's browser, so the page has to stay open until it finishes. It downloads each video in full once (files over 400 MB are skipped), and the browser must be able to decode its audio (AAC in MP4). *Reanalyze all* repeats the process for everything.
 
-### Lite versions and data savings
+### Quality and data savings
 
-A single video player serves every view, so a video is never downloaded twice. Smaller versions can also be used where full quality isn't needed:
+A single video player serves every view, so a video is never downloaded again when you change the view. Large videos can also have lighter versions next to them:
 
-The app plays them when a `Title.lite.mp4` sits next to `Title.mp4`. Creating them is a separate job: see [`tools/video-compressor`](tools/video-compressor/README.md).
+| File | Picture | With **Automatic**, used in |
+|---|---|---|
+| `Title.mp4` | The original | The large view |
+| `Title.medium.mp4` | 720p | The large view, on small screens or very slow connections |
+| `Title.lite.mp4` | 480p | The mini player and the left column |
 
-With *Settings → Video → Video quality* set to **Automatic**, the mini player and left column use the lite version and the large video view uses the original. An original that is already playing stays when you go to a smaller view, so it isn't loaded again. If it can't be played, the lite version takes over. **Data saver** always uses the lite version; **Original** never does. `.lite` files aren't counted as separate videos.
+They are optional, and aren't counted as separate videos. Creating them is a separate job: see [`tools/video-compressor`](tools/video-compressor/README.md).
+
+*Settings → Video → Video quality* can also be set to **Original**, **720p** or **Data saver** (always the lightest). While the quality changes, the current one keeps playing until the next is ready. A better version that is already playing stays when you go to a smaller view. If a version can't be played or the connection can't keep up with it, the next lighter one takes over, except with **Original**.
 
 ### Slow connections
 
@@ -335,9 +341,9 @@ Set `FUSABIRD_URL` to develop the client against another server. Tests: `cargo t
 
 ```
 fusabird/
-├── MusicVideos/            Music videos (Artist/Album/Video.mp4, optionally Video.lite.mp4)
+├── MusicVideos/            Music videos (Artist/Album/Video.mp4, optionally Video.medium.mp4 and Video.lite.mp4)
 ├── tools/
-│   └── video-compressor/   Standalone tool: creates lite versions of the videos (ffmpeg)
+│   └── video-compressor/   Standalone tool: creates lighter versions of the videos (ffmpeg)
 ├── server/                 Server (Rust)
 │   ├── migrations/         Database schema (SQLite)
 │   └── src/                Scanner, accounts, profiles, videos, Subsonic API and HTTP routes

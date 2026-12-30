@@ -6,6 +6,32 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.1.0 - 2026-12-30
+
+Large videos have a new 720p version, the quality changes without stopping the picture, and administrators can see which videos may play badly.
+
+**Quality**
+
+- New level between the original and the lite version: a `Title.medium.mp4` next to `Title.mp4`, at 720p.
+- *Automatic* chooses by view, screen and connection. In the large view, small screens and very slow connections use 720p when it exists.
+- *Settings → Video → Video quality* also has *720p*, to use it always.
+- When the quality changes, the current one keeps playing until the next is ready.
+- If a video can't be played or the connection can't keep up with it, the next lighter version takes over.
+
+**Administration → Videos**
+
+- **Video health** lists the videos that may play badly, and why: codec, color, bit rate, distance between keyframes, position of the index, or a damaged file. Each scan checks the new ones by reading only the start and the index of the file.
+- A video without a song suggests the songs with a similar name in *Edit*.
+
+**Creating the versions** (`tools/video-compressor`)
+
+- `make-versions.sh` replaces `make-lite-videos.sh`. It creates the 720p and lite versions, with a keyframe about every second, so jumps are fast. Lite versions you already have are kept.
+- It can use the graphics card (`--encoder nvenc`, `qsv`, `vaapi` or `amf`). The processor is still the default.
+- `--repair` fixes the videos whose index is at the end, without converting them.
+- Videos with less than 30 frames per second keep their own rate.
+
+The database is updated by itself the first time the server starts. The first scan takes a little longer, because it checks every video.
+
 ## 3.0.2 - 2026-12-30
 
 Changing the quality or the view of a video no longer leaves it behind the song. Only the web client changes.
