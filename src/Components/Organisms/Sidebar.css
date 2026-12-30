@@ -18,6 +18,21 @@
   padding: 0 0 20px;
 }
 
+.menu-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.menu-group-title {
+  margin: 0;
+  padding: 0 12px 6px;
+  font-family: inherit;
+  font-size: calc(13px * var(--text-scale));
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
 .menu-list {
   list-style: none;
   padding: 0;

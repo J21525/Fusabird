@@ -30,7 +30,7 @@ import '../Organisms/NowPlayingScreen.css';
 // Right-hand views, in the order of the icons at the bottom
 const SIDE_VIEWS = [
   { id: 'queue', icon: 'queue', label: 'Show queue' },
-  { id: 'suggested', icon: 'sparkle', label: 'Show suggested queue' },
+  { id: 'suggested', icon: 'mix', label: 'Show suggested queue' },
   { id: 'lyrics', icon: 'lyrics', label: 'Show lyrics' },
   { id: 'playback', icon: 'tune', label: 'Playback controls' },
   { id: 'details', icon: 'info', label: 'Full track details' },

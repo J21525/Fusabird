@@ -8,6 +8,7 @@ import HomePage from './pages/HomePage.jsx';
 import { useShortcuts } from './hooks/useShortcuts.js';
 import { useMediaQuery } from './hooks/useMediaQuery.js';
 import StatsSkeleton from './Components/Molecules/StatsSkeleton.jsx';
+import NoticeBar from './Components/Molecules/NoticeBar.jsx';
 import './layout.css';
 import './pages/pages.css';
 
@@ -86,6 +87,7 @@ function App() {
         <NowPlayingScreen />
         <MiniVideo />
       </Suspense>
+      <NoticeBar />
       <PlayerBar />
       <Suspense fallback={null}>
         <SettingsDialog />

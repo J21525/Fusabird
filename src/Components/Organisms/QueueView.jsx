@@ -1,44 +1,72 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Text from '../Atoms/generalText.jsx';
 import Button from '../Atoms/generalbutton.jsx';
 import QueueItem from '../Molecules/QueueItem.jsx';
+import { useListDrag } from '../../hooks/useListDrag.js';
 import { usePlayer } from '../../hooks/usePlayer.js';
+import { animateList } from '../../utils/motion.js';
 import { scrollElementInContainer } from '../../utils/scrollToElement.js';
 import '../Organisms/QueueView.css';
+
+// Gives each row a key that follows its song when the order changes, even if the song is there more than once
+const withKeys = (queue) => {
+  const seen = new Map();
+  return queue.map((track) => {
+    const times = (seen.get(track.id) ?? 0) + 1;
+    seen.set(track.id, times);
+    return { track, key: `${track.id}-${times}` };
+  });
+};
 
 // Playback queue. Off-screen rows aren't painted (content-visibility), so long queues stay smooth
 // without incremental loading.
 function QueueView() {
-  const { queue, currentIndex, playAt, removeFromQueue, clearQueue } = usePlayer();
+  const { queue, currentIndex, currentTrack, playAt, removeFromQueue, moveInQueue, clearQueue } = usePlayer();
   const scrollRef = useRef(null);
+  const listRef = useRef(null);
   const activeItemRef = useRef(null);
+  const [announcement, setAnnouncement] = useState('');
 
-  // Keep the current song in view when the queue opens or the track changes
+  const handleMove = (from, to) => {
+    setAnnouncement(`${queue[from].title} is now number ${to + 1} of ${queue.length}.`);
+    moveInQueue(from, to);
+  };
+  const drag = useListDrag(scrollRef, handleMove);
+
+  // Keep the current song in view when the queue opens or the track changes, but not when the order does
   useEffect(() => {
     scrollElementInContainer(scrollRef.current, activeItemRef.current, { smooth: false });
-  }, [currentIndex]);
+  }, [currentTrack]);
 
   return (
     <div className="queue-view">
       <div className="queue-view-header">
         <Text text={`${queue.length} ${queue.length === 1 ? 'song' : 'songs'}`} />
-        <Button text="Clear" variant="secondary" disabled={queue.length <= 1} onClick={clearQueue} />
+        <Button
+          text="Clear"
+          variant="secondary"
+          disabled={queue.length <= 1}
+          onClick={() => animateList(listRef.current, clearQueue)}
+        />
       </div>
 
       <div className="queue-view-scroll" ref={scrollRef}>
-        <ul className="panel-list">
-          {queue.map((track, index) => (
+        <ul className="panel-list queue-list" ref={listRef}>
+          {withKeys(queue).map(({ track, key }, index) => (
             <QueueItem
-              key={`${track.id}-${index}`}
+              key={key}
               ref={index === currentIndex ? activeItemRef : null}
               track={track}
               isActive={index === currentIndex}
               onSelect={() => playAt(index)}
-              onRemove={() => removeFromQueue(index)}
+              onRemove={() => animateList(listRef.current, () => removeFromQueue(index))}
+              onGrab={queue.length > 1 ? (event) => drag.start(event, index) : undefined}
+              onGrabKey={(event) => drag.moveWithKeys(event, index, queue.length)}
             />
           ))}
         </ul>
       </div>
+      <p className="visually-hidden" aria-live="polite">{announcement}</p>
     </div>
   );
 }

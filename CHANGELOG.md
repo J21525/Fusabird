@@ -6,6 +6,21 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 2.4.1 - 2026-12-29
+
+**New**
+
+- Songs in the queue can be moved: drag them by the handle on the left, or use the up and down arrows while it is selected.
+- **Undo**, for seven seconds, after removing a song from the queue, from a playlist or from your favorites, and after clearing the queue.
+
+**Improved**
+
+- The side menu is split into groups: Browse, Yours and Server.
+- Sorting a list of songs moves each row to its new place.
+- The highlight of the tabs slides to the one you choose, play and pause turn into each other, and the big numbers of the statistics count up. All of it respects *Animations → Reduced*.
+- If a favorite can't be saved, a message says so. Before, the heart changed back without an explanation.
+- The star icons of the mixes and the suggested queue are now a list with a note.
+
 ## 2.4.0 - 2026-12-29
 
 **New**

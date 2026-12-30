@@ -17,7 +17,7 @@ function MixCard({ title, description, isLoading, onPlay }) {
       aria-label={`Play ${title}`}
     >
       <span className="mix-card-icon">
-        <Icon name="sparkle" size={22} />
+        <Icon name="mix" size={22} />
       </span>
       <span className="mix-card-title">{title}</span>
       <span className="mix-card-description">{description}</span>

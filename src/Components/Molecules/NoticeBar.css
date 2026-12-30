@@ -1,0 +1,63 @@
+/* Sits over the bottom of the content, right above the player bar */
+.notice-area {
+  grid-area: main;
+  align-self: end;
+  justify-self: center;
+  z-index: 90; /* above the now-playing screen and the mini player */
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0 16px 16px;
+  pointer-events: none;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 6px 8px 6px 20px;
+  border-radius: 24px;
+  background-color: var(--text);
+  color: var(--bg-app);
+  font-size: calc(14px * var(--text-scale));
+  font-weight: 500;
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--bg-app) 40%, rgb(0 0 0 / 0.45));
+  pointer-events: auto;
+  animation: notice-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.notice-text {
+  padding-right: 12px;
+  overflow-wrap: anywhere;
+}
+
+.notice-undo {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 18px;
+  background-color: var(--bg-app);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.notice-undo:active {
+  transform: scale(0.95);
+}
+
+.notice-undo:focus-visible {
+  outline: 2px solid var(--bg-app);
+  outline-offset: 2px;
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}

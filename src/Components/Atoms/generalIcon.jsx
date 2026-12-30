@@ -1,7 +1,10 @@
+import '../Atoms/generalIcon.css';
+
 // Single source for the app's icons. They use currentColor, so they inherit the surrounding text color.
 const ICON_PATHS = {
-  play: 'M8 5v14l11-7z',
-  pause: 'M6 19h4V5H6v14zm8-14v14h4V5h-4z',
+  // Both have two four-sided halves, so one can turn into the other (see generalIcon.css)
+  play: 'M8 5L13.6 8.56L13.6 15.44L8 19ZM13.5 8.5L19 12L19 12L13.5 15.5Z',
+  pause: 'M6 5L10 5L10 19L6 19ZM14 5L18 5L18 19L14 19Z',
   stop: 'M6 6h12v12H6z',
   previous: 'M6 6h2v12H6zm3.5 6l8.5 6V6z',
   next: 'M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z',
@@ -52,7 +55,8 @@ const ICON_PATHS = {
   'sort-up': 'M7 14l5-5 5 5z',
   'sort-down': 'M7 10l5 5 5-5z',
   check: 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
-  sparkle: 'M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z',
+  mix: 'M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z',
+  grip: 'M4 9h16v2H4V9zm0 4h16v2H4v-2z',
   tune: 'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z',
   info: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
   equalizer: 'M10 20h4V4h-4v16zm-6 0h4v-8H4v8zM16 9v11h4V9h-4z',
@@ -79,7 +83,7 @@ function Icon({ name, size = 24 }) {
       aria-hidden="true"
       focusable="false"
     >
-      <path d={ICON_PATHS[name] ?? ''} />
+      <path className="icon-path" d={ICON_PATHS[name] ?? ''} />
     </svg>
   );
 }

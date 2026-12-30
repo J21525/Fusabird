@@ -12,8 +12,9 @@ import { recordPlaylistPlay } from '../utils/listeningHistory.js';
 import { useRemoteData } from '../hooks/useRemoteData.js';
 import { useLibrary } from '../hooks/useLibrary.js';
 import { useSongList } from '../hooks/useSongList.js';
-import { deletePlaylist, getPlaylistDetails, removeSongFromPlaylist } from '../services/musicService.js';
+import { deletePlaylist, getPlaylistDetails, insertSongInPlaylist, removeSongFromPlaylist } from '../services/musicService.js';
 import { getCoverArtUrl } from '../services/subsonicClient.js';
+import { showNotice } from '../utils/notices.js';
 import { formatDuration } from '../utils/formatTime.js';
 
 // The key combines the id and the playlists version, so it refetches after every change
@@ -32,10 +33,20 @@ function PlaylistPage() {
   if (isLoading) return <LoadingView shape="detail" label="Loading the playlist" />;
   if (error || !playlist) return <EmptyState message="The playlist couldn't be loaded." mood="offline" />;
 
-  const handleRemoveSong = async (_song, index) => {
+  const handleRemoveSong = async (song, index) => {
     try {
       await removeSongFromPlaylist(playlistId, index);
       notifyPlaylistsChanged();
+      const putBack = async () => {
+        try {
+          await insertSongInPlaylist(playlistId, song.id, index);
+          notifyPlaylistsChanged();
+        } catch (err) {
+          console.error(err);
+          showNotice(`“${song.title}” couldn't be put back in “${playlist.name}”. Add it again from its song list.`);
+        }
+      };
+      showNotice(`“${song.title}” left “${playlist.name}”.`, { onUndo: putBack });
     } catch (err) {
       console.error(err);
       setActionError("The song couldn't be removed.");

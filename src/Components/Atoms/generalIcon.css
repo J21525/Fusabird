@@ -1,0 +1,4 @@
+/* Icons whose shapes have the same points, such as play and pause, turn into each other. The rest change at once */
+.icon-path {
+  transition: d 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -65,7 +65,7 @@ function WrappedBuilder() {
       {periodValue !== 'custom' && error && <p className="wrapped-builder-error">{error}</p>}
 
       <div>
-        <Button text="Create Wrapped" variant="primary" icon="sparkle" onClick={handleCreate} />
+        <Button text="Create Wrapped" variant="primary" icon="stats" onClick={handleCreate} />
       </div>
 
 

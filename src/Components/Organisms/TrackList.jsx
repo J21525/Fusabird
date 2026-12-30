@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import TrackRow from '../Molecules/TrackRow.jsx';
 import EmptyState from '../Molecules/EmptyState.jsx';
 import CollectionToolbar from '../Molecules/CollectionToolbar.jsx';
 import Pagination from '../Molecules/Pagination.jsx';
 import Icon from '../Atoms/generalIcon.jsx';
 import { useCollectionView } from '../../hooks/useCollectionView.js';
+import { animateList } from '../../utils/motion.js';
 import { toTimestamp } from '../../utils/sortValues.js';
 import '../Organisms/TrackList.css';
 
@@ -85,6 +86,11 @@ function TrackList({
     [view.processedItems],
   );
 
+  const rowsRef = useRef(null);
+  const cycleSort = (key) => animateList(rowsRef.current, () => view.cycleSort(key));
+  const setSortKey = (key) => animateList(rowsRef.current, () => view.setSortKey(key));
+  const toggleDirection = () => animateList(rowsRef.current, () => view.toggleDirection());
+
   if (songs.length === 0) return <EmptyState message={emptyMessage} mood="empty" />;
 
   const leadWidth = lead === 'cover' ? 'calc(var(--row-cover) + 8px)' : '36px';
@@ -110,8 +116,8 @@ function TrackList({
           searchPlaceholder="Filter by title, artist, album or genre"
           sortOptions={SORT_OPTIONS}
           sort={view.sort}
-          onSortKeyChange={view.setSortKey}
-          onToggleDirection={view.toggleDirection}
+          onSortKeyChange={setSortKey}
+          onToggleDirection={toggleDirection}
           filteredCount={view.filteredCount}
           totalCount={view.totalCount}
         />
@@ -119,14 +125,14 @@ function TrackList({
 
       <div className="track-list-header">
         <span className="track-list-head-lead">{lead === 'number' ? '#' : ''}</span>
-        <SortHeader label="Title" sortKey="title" sort={view.sort} onSort={view.cycleSort} />
+        <SortHeader label="Title" sortKey="title" sort={view.sort} onSort={cycleSort} />
         {showAlbum && (
-          <SortHeader label="Album" sortKey="album" sort={view.sort} onSort={view.cycleSort} className="col-album" />
+          <SortHeader label="Album" sortKey="album" sort={view.sort} onSort={cycleSort} className="col-album" />
         )}
-        <SortHeader label="Time" sortKey="duration" sort={view.sort} onSort={view.cycleSort} className="col-time" />
+        <SortHeader label="Time" sortKey="duration" sort={view.sort} onSort={cycleSort} className="col-time" />
         <span />
         {showPlays && (
-          <SortHeader label="Plays" sortKey="plays" sort={view.sort} onSort={view.cycleSort} className="col-plays" />
+          <SortHeader label="Plays" sortKey="plays" sort={view.sort} onSort={cycleSort} className="col-plays" />
         )}
         <span />
       </div>
@@ -134,7 +140,7 @@ function TrackList({
       {view.filteredCount === 0 ? (
         <EmptyState message="No songs match the filter." />
       ) : (
-        <ul className="track-list-body">
+        <ul className="track-list-body" ref={rowsRef}>
           {view.pageItems.map((entry, index) => (
             <TrackRow
               key={`${entry.song.id}-${entry.originalIndex}`}

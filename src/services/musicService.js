@@ -203,6 +203,22 @@ export const removeSongFromPlaylist = async (playlistId, songIndex) => {
   });
 };
 
+// Replaces every song of the playlist. The ids go in the body because a long playlist doesn't fit in the address
+const replacePlaylistSongs = async (playlistId, songIds) => {
+  const body = new URLSearchParams(songIds.map((id) => ['songId', id]));
+  const { data } = await subsonicClient.post('/createPlaylist', body, { params: { playlistId } });
+  unwrap(data);
+};
+
+// Puts a song back in its place. The playlist is read again so newer changes aren't lost.
+export const insertSongInPlaylist = async (playlistId, songId, index) => {
+  const playlist = await getPlaylistDetails(playlistId);
+  if (!playlist) throw new Error('The playlist could not be read');
+  const songIds = (playlist.entry ?? []).map((song) => song.id);
+  songIds.splice(index, 0, songId);
+  await replacePlaylistSongs(playlistId, songIds);
+};
+
 /* Search */
 
 export const searchLibrary = async (query) => {

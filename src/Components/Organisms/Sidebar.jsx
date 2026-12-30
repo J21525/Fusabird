@@ -4,7 +4,7 @@ import Button from '../Atoms/generalbutton.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
 import MenuItem from '../Molecules/menuItem.jsx';
 import PlaylistItem from '../Molecules/PlaylistItem.jsx';
-import { ADMIN_MENU_ITEM, MENU_ITEMS } from '../../config/menuItems.js';
+import { ADMIN_MENU_GROUP, MENU_GROUPS } from '../../config/menuItems.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { useLibrary } from '../../hooks/useLibrary.js';
@@ -15,7 +15,7 @@ import '../Organisms/Sidebar.css';
 function Sidebar({ isOpen = true, onToggleSidebar, onNavigate }) {
   const navigate = useNavigate();
   const { isServerAdmin } = useAuth();
-  const items = isServerAdmin ? [...MENU_ITEMS, ADMIN_MENU_ITEM] : MENU_ITEMS;
+  const groups = isServerAdmin ? [...MENU_GROUPS, ADMIN_MENU_GROUP] : MENU_GROUPS;
   const { playlistsVersion } = useLibrary();
   const { data: playlists } = useRemoteData(getPlaylists, playlistsVersion);
 
@@ -33,18 +33,21 @@ function Sidebar({ isOpen = true, onToggleSidebar, onNavigate }) {
         </Link>
       </div>
 
-      <nav aria-label="Sections">
-        <ul className="menu-list">
-          {items.map((item) => (
-            <MenuItem
-              key={item.id}
-              icon={item.icon}
-              label={item.label}
-              to={item.to}
-              onNavigate={onNavigate}
-            />
-          ))}
-        </ul>
+      <nav className="menu-groups" aria-label="Sections">
+        {groups.map((group) => (
+          <div key={group.id}>
+            {group.title && (
+              <h2 className="menu-group-title" id={`menu-${group.id}`}>
+                {group.title}
+              </h2>
+            )}
+            <ul className="menu-list" aria-labelledby={group.title ? `menu-${group.id}` : undefined}>
+              {group.items.map((item) => (
+                <MenuItem key={item.id} icon={item.icon} label={item.label} to={item.to} onNavigate={onNavigate} />
+              ))}
+            </ul>
+          </div>
+        ))}
       </nav>
 
       <hr className="sidebar-divider" />

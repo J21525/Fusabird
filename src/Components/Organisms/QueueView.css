@@ -1,4 +1,5 @@
 .queue-view {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -20,6 +21,7 @@
 .queue-view-scroll {
   flex: 1;
   min-height: 0;
+  overflow-x: hidden; /* the hints of the buttons don't widen the list */
   overflow-y: auto;
 }
 

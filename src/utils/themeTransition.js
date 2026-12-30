@@ -1,9 +1,7 @@
 import { flushSync } from 'react-dom';
+import { prefersLessMotion } from './motion.js';
 
 const DURATION_MS = 450;
-
-const prefersLessMotion = () =>
-  document.documentElement.dataset.motion === 'reduced' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Applies a change of colors that grows as a circle from the element that was pressed. Another change can start halfway.
 export const changeThemeFrom = (element, applyChange) => {

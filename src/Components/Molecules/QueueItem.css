@@ -35,3 +35,51 @@
   font-size: calc(12px * var(--text-scale));
   color: var(--text-muted);
 }
+
+.queue-item-grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 44px;
+  margin: 0 -6px 0 -8px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-muted);
+  cursor: grab;
+  touch-action: none; /* the finger moves the song instead of the list */
+}
+
+.queue-item-grip:hover {
+  color: var(--text);
+}
+
+.queue-item-grip:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+/* While a song is being moved (see useListDrag.js) */
+.is-sorting {
+  user-select: none;
+}
+
+.is-sorting .queue-item {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.is-sorting .queue-item.is-dragged {
+  position: relative;
+  z-index: 1;
+  content-visibility: visible;
+  background-color: var(--surface);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--bg-app) 50%, rgb(0 0 0 / 0.4));
+  transition: none;
+}
+
+.is-sorting .queue-item-grip {
+  cursor: grabbing;
+}

@@ -4,6 +4,8 @@ import { getAlbumTracks, getPlaylistTracks } from '../services/musicService';
 import { mapSongToTrack } from '../utils/mappers';
 import { shuffleArray } from '../utils/shuffle';
 import { recordPlaylistPlay } from '../utils/listeningHistory.js';
+import { animateList } from '../utils/motion.js';
+import { dismissNotice, showNotice } from '../utils/notices.js';
 
 const REPEAT_MODES = ['off', 'all', 'one'];
 
@@ -11,6 +13,11 @@ const removeFirstById = (list, id) => {
   const index = list.findIndex((track) => track.id === id);
   return index === -1 ? list : list.filter((_, i) => i !== index);
 };
+
+const insertAt = (list, index, item) => [...list.slice(0, index), item, ...list.slice(index)];
+
+// Undoing moves the rows of the queue if it is on screen
+const restoreQueue = (restore) => animateList(document.querySelector('.queue-list'), restore);
 
 function PlayerProvider({ children }) {
   const [queue, setQueue] = useState([]);
@@ -25,6 +32,7 @@ function PlayerProvider({ children }) {
 
   const playQueue = (tracks, startIndex = 0) => {
     if (tracks.length === 0) return;
+    dismissNotice('queue');
     setQueue(tracks);
     setOriginalQueue(null);
     setIsShuffled(false);
@@ -33,6 +41,7 @@ function PlayerProvider({ children }) {
 
   const playShuffled = (tracks) => {
     if (tracks.length === 0) return;
+    dismissNotice('queue');
     setOriginalQueue(tracks);
     setQueue(shuffleArray(tracks));
     setIsShuffled(true);
@@ -67,6 +76,7 @@ function PlayerProvider({ children }) {
       playQueue(tracks);
       return;
     }
+    dismissNotice('queue');
     setQueue((current) => [
       ...current.slice(0, currentIndex + 1),
       ...tracks,
@@ -82,6 +92,7 @@ function PlayerProvider({ children }) {
       playQueue(tracks);
       return;
     }
+    dismissNotice('queue');
     setQueue((current) => [...current, ...tracks]);
     setOriginalQueue((original) => (original ? [...original, ...tracks] : original));
   };
@@ -89,6 +100,7 @@ function PlayerProvider({ children }) {
   // Autoplay: append songs and jump to the first of them
   const appendAndAdvance = (tracks) => {
     if (tracks.length === 0) return;
+    dismissNotice('queue');
     setQueue((current) => [...current, ...tracks]);
     setOriginalQueue((original) => (original ? [...original, ...tracks] : original));
     setCurrentIndex((index) => index + 1);
@@ -98,6 +110,7 @@ function PlayerProvider({ children }) {
     if (index < 0 || index >= queue.length) return;
     const removed = queue[index];
     const newQueue = queue.filter((_, i) => i !== index);
+    const originalIndex = originalQueue?.findIndex((track) => track.id === removed.id) ?? -1;
 
     setOriginalQueue((original) => (original ? removeFirstById(original, removed.id) : original));
     setQueue(newQueue);
@@ -109,10 +122,35 @@ function PlayerProvider({ children }) {
     } else if (index === currentIndex) {
       setCurrentIndex(Math.min(currentIndex, newQueue.length - 1));
     }
+
+    // The song that is playing stays the same after undoing
+    const undo = () => {
+      setQueue((current) => insertAt(current, index, removed));
+      setOriginalQueue((original) => (original && originalIndex !== -1 ? insertAt(original, originalIndex, removed) : original));
+      if (newQueue.length > 0) setCurrentIndex((current) => (index <= current ? current + 1 : current));
+    };
+    showNotice(`“${removed.title}” left the queue.`, { scope: 'queue', onUndo: () => restoreQueue(undo) });
+  };
+
+  const moveInQueue = (from, to) => {
+    setQueue((current) => insertAt(current.filter((_, i) => i !== from), to, current[from]));
+    setCurrentIndex((current) => {
+      if (current === from) return to;
+      if (from < current && to >= current) return current - 1;
+      if (from > current && to <= current) return current + 1;
+      return current;
+    });
   };
 
   // Keep only the song that is playing
   const clearQueue = () => {
+    const undo = () => {
+      setQueue(queue);
+      setCurrentIndex(currentIndex);
+      setOriginalQueue(originalQueue);
+      setIsShuffled(isShuffled);
+    };
+    showNotice('Only the song that is playing stays in the queue.', { scope: 'queue', onUndo: () => restoreQueue(undo) });
     setQueue(currentTrack ? [currentTrack] : []);
     setCurrentIndex(0);
     setOriginalQueue(null);
@@ -136,6 +174,7 @@ function PlayerProvider({ children }) {
   /* Shuffle and repeat */
 
   const toggleShuffle = () => {
+    dismissNotice('queue');
     if (queue.length === 0) {
       setIsShuffled((value) => !value);
       return;
@@ -177,6 +216,7 @@ function PlayerProvider({ children }) {
     enqueueLast,
     appendAndAdvance,
     removeFromQueue,
+    moveInQueue,
     clearQueue,
     toggleShuffle,
     cycleRepeatMode,
