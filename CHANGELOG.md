@@ -6,6 +6,16 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.0.2 - 2026-12-30
+
+Changing the quality or the view of a video no longer leaves it behind the song. Only the web client changes.
+
+- After a change of quality, the video goes straight to the right moment. If you had just moved to another part of the song, it could take up to 10 seconds.
+- The last frame stays on screen while another quality loads.
+- Moving a video between the large view, the left column and the mini player no longer downloads it again. With *Automatic*, an original that is already playing stays.
+- If a video can't be played or was paused by a slow connection, choosing another quality tries again. With *Automatic*, the lite version takes over by itself.
+- Large videos: the time each file needs to load is remembered, so jumps in the song aim better.
+
 ## 3.0.1 - 2026-12-30
 
 Everything is called Fusabird now, also in Docker, and more videos find their song.

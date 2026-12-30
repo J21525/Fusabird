@@ -262,7 +262,7 @@ A single video player serves every view, so a video is never downloaded twice. S
 
 The app plays them when a `Title.lite.mp4` sits next to `Title.mp4`. Creating them is a separate job: see [`tools/video-compressor`](tools/video-compressor/README.md).
 
-With *Settings → Video → Video quality* set to **Automatic**, the mini player and left column use the lite version and the large video view uses the original. **Data saver** always uses the lite version; **Original** never does. `.lite` files aren't counted as separate videos.
+With *Settings → Video → Video quality* set to **Automatic**, the mini player and left column use the lite version and the large video view uses the original. An original that is already playing stays when you go to a smaller view, so it isn't loaded again. If it can't be played, the lite version takes over. **Data saver** always uses the lite version; **Original** never does. `.lite` files aren't counted as separate videos.
 
 ### Slow connections
 

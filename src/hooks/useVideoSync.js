@@ -10,12 +10,16 @@ const isBuffered = (video, time) => {
 const GIVE_UP_AFTER_MS = 12_000;
 const TICK_MS = 120;
 const SEEK_DRIFT = 1; // seconds; anything smaller is corrected with the playback rate
+const START_DRIFT = 0.2; // the same when the video appears, if that part is already downloaded
 const MAX_NUDGE = 0.2;
 const MAX_LEAD = 4;
 const BUSY_RESEEK_MS = 10_000;
 // The video can't keep up when it spends more than this much of the window loading
 const STALL_WINDOW_MS = 45_000;
 const STALL_LIMIT_MS = 25_000;
+const FIRST_SEEK_COST = 0.3;
+// Seconds a seek takes in each file on this connection, learned from the previous ones: a large file needs more
+const seekCosts = new Map();
 
 // Keeps a muted <video> in sync with the song's <audio>. The audio is the master clock:
 //   videoTime = offset + audioTime × rate
@@ -45,10 +49,12 @@ export const useVideoSync = (
     let lastSeekAt = 0;
     let measuring = false;
     let aligning = false; // after a seek, until the audio reaches the video
-    let seekCost = 0.3; // seconds a seek takes on this connection, learned from the previous ones
+    let starting = true;
     let lastAudioTime = null;
     let lastTickAt = Date.now();
     let stalls = []; // [time, ms] spent loading
+
+    const getSeekCost = () => seekCosts.get(video.src) ?? FIRST_SEEK_COST;
 
     const setHeld = (value) => {
       if (heldAudio === value) return;
@@ -121,15 +127,19 @@ export const useVideoSync = (
       const videoBusy = video.seeking || video.readyState < 3;
       if (measuring && !videoBusy) {
         measuring = false;
-        seekCost = clamp((seekCost + (now - lastSeekAt) / 1000) / 2, 0.05, MAX_LEAD);
+        const cost = (now - lastSeekAt) / 1000;
+        // Arriving late means seeking again, and arriving early only means waiting on a frame
+        seekCosts.set(video.src, clamp(cost > getSeekCost() ? cost : (getSeekCost() + cost) / 2, 0.05, MAX_LEAD));
       }
       if (aligning && !videoBusy && (drift <= 0.05 || drift > MAX_LEAD + 1)) aligning = false;
       const isAhead = aligning && drift > 0.05;
-      const needsSeek = Math.abs(drift) > (shouldPlay ? SEEK_DRIFT : 0.1) && !(isAhead && shouldPlay && !audioJumped);
+      const maxDrift = starting && isBuffered(video, target) ? START_DRIFT : SEEK_DRIFT;
+      if (shouldPlay && !videoBusy) starting = false;
+      const needsSeek = Math.abs(drift) > (shouldPlay ? maxDrift : 0.1) && !(isAhead && shouldPlay && !audioJumped);
       const wait = videoBusy ? BUSY_RESEEK_MS : 700;
       if (needsSeek && (audioJumped || now - lastSeekAt > wait)) {
         const buffered = isBuffered(video, target);
-        const lead = shouldPlay ? (buffered ? 0.2 : seekCost * 1.2 + 0.1) * rate * (audio.playbackRate || 1) : 0;
+        const lead = shouldPlay ? (buffered ? 0.2 : getSeekCost() * 1.2 + 0.1) * rate * (audio.playbackRate || 1) : 0;
         video.currentTime = Number.isFinite(length) && length > 0 ? Math.min(target + lead, Math.max(target, length - 0.05)) : target + lead;
         lastSeekAt = now;
         measuring = shouldPlay && !buffered;
@@ -146,10 +156,23 @@ export const useVideoSync = (
       }
     };
 
+    // Another file, such as another quality: what was measured with the previous one would delay the first seek
+    const handleNewFile = () => {
+      lastSeekAt = 0;
+      measuring = false;
+      aligning = false;
+      gaveUp = false;
+      stalls = [];
+    };
+
     const timer = setInterval(tick, TICK_MS);
+    video.addEventListener('emptied', handleNewFile);
+    video.addEventListener('loadedmetadata', tick); // seeks before the browser downloads the start of the file
     tick();
     return () => {
       clearInterval(timer);
+      video.removeEventListener('emptied', handleNewFile);
+      video.removeEventListener('loadedmetadata', tick);
       releaseAudio(); // if the video goes away, don't leave the audio waiting
     };
   }, [videoRef, enabled, getAudio, offset, rate, loop, audioWaitsVideo, videoWaitsAudio, onHoldChange, onStarved]);
