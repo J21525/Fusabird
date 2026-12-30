@@ -45,6 +45,25 @@ jobs:
           curl -sSf http://localhost:5068/ | grep -q '<title>Fusabird'
           docker exec test ffmpeg -version | head -1
 
+      - name: Change the name of a 3.0.0 installation with the steps of the changelog
+        run: |
+          docker rm -f test
+          docker tag fusabird ghcr.io/j21525/fusabird:3
+          mkdir -p "$HOME/old/music" "$HOME/old/videos" && cd "$HOME/old"
+          curl -sSfLO https://raw.githubusercontent.com/J21525/Fusabird/v3.0.0/docker-compose.yml
+          sed -i -e "s#/path/to/your/music#$PWD/music#" -e "s#/path/to/your/videos#$PWD/videos#" -e 's/ADMIN_PASSWORD: ""/ADMIN_PASSWORD: "old-password-1"/' -e 's#mixvault:3$#mixvault:3.0.0#' -e 's/pull_policy: always/pull_policy: missing/' docker-compose.yml
+          docker compose up -d
+          ping() { curl -sSf --retry 20 --retry-delay 1 --retry-all-errors "http://localhost:5068/rest/ping?u=admin&p=old-password-1&v=1.16.1&c=test&f=json"; }
+          ping | tee before.json; grep -q '"status":"ok"' before.json; grep -q '3.0.0' before.json
+          # A new installation would use this other password
+          sed -i 's/old-password-1/new-password-2/' docker-compose.yml
+          awk '/^## 3.0.1 /{on=1} /^## 3.0.0 /{on=0} on && /^```/{code=!code; next} on && code' "$GITHUB_WORKSPACE/CHANGELOG.md" > steps.sh
+          cat steps.sh; bash -ex steps.sh
+          ping | tee after.json; grep -q '"status":"ok"' after.json; grep -q '3.0.1' after.json; grep -q '"type":"fusabird"' after.json
+          docker exec fusabird sh -c 'ls -la /data && touch /data/check && rm /data/check'
+          grep -n -i mixvault docker-compose.yml || true
+          docker volume inspect mixvault-data --format '{{.Name}} is still there'
+
       - name: Show the log
         if: failure()
         run: docker logs test
