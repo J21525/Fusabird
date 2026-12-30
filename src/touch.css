@@ -1,0 +1,71 @@
+/* Touch screens and narrow windows: everything that can be pressed is at least 44 px. Last, so it wins over each component */
+@media (max-width: 768px), (pointer: coarse) {
+  :root .btn-icon,
+  :root .expanding-toggle,
+  :root .queue-item-grip,
+  :root .btn-carousel,
+  :root .pagination-page,
+  :root .profile-menu-button,
+  :root .color-swatch {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  :root .btn-primary,
+  :root .btn-secondary,
+  :root .expanding,
+  :root .expanding-action,
+  :root .filter-chip,
+  :root .filter-clear,
+  :root .btn-bar,
+  :root .pill-link,
+  :root .tag-pill,
+  :root .select,
+  :root .search-input,
+  :root .segmented-option,
+  :root .pagination-step,
+  :root .track-list-sort,
+  :root .stats-panel-more,
+  :root .profile-info-preset {
+    min-height: 44px;
+  }
+
+  :root .btn-bar {
+    min-width: 44px;
+  }
+
+  :root .tag-pill {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  :root .search-container {
+    padding-block: 0;
+  }
+
+  .slider.horizontal::before {
+    content: '';
+    position: absolute;
+    inset: -4px 0 -12px;
+  }
+
+  .track-list {
+    --cols-sm: var(--cols-touch);
+  }
+}
+
+/* Phones: less in the bars, because each button takes more. Everything hidden here has another place */
+@media (max-width: 640px) {
+  .navbar-reload, /* in the profile menu */
+  .navbar-settings, /* in the profile menu */
+  .player-lyrics, /* a view of the now-playing screen */
+  .player-expand /* the cover opens it */ {
+    display: none;
+  }
+
+  .player-controls {
+    justify-content: space-between;
+    width: 100%;
+    max-width: 360px;
+  }
+}

@@ -28,7 +28,7 @@ function LibraryPage() {
     return (
       <section>
         <div className="page-title">
-          <Text text="Library" variant="section" />
+          <Text text="Library" variant="page" />
         </div>
         <StatsSkeleton />
       </section>
@@ -68,7 +68,7 @@ function LibraryPage() {
   return (
     <section>
       <div className="page-title">
-        <Text text="Library" variant="section" />
+        <Text text="Library" variant="page" />
         <Text text="Your recent activity: what you listened to last and where it came from." />
       </div>
 

@@ -87,6 +87,7 @@ export const useCollectionView = (
   };
 
   return {
+    resetPage: () => setPage(1),
     searchText,
     setSearchText,
     sort,

@@ -23,6 +23,7 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  min-height: 28px;
   padding: 0;
   border: none;
   background: none;
@@ -48,4 +49,8 @@
   outline: 2px solid var(--text);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+.track-list {
+  --cols-sm: var(--cols-compact);
 }

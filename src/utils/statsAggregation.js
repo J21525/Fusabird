@@ -89,24 +89,24 @@ export const formatDuration = (minutes) => {
 };
 
 // Listening personality, inferred from how plays are distributed (repeating or exploring), the era of the music
-// and, when dates are available, the time of day.
+// and, when dates are available, the time of day. drawing: the one of Fusa in /images/fusa-*.svg
 export const listenerPersona = (summary, habits) => {
   const variety = summary.totalPlays > 0 ? summary.uniqueSongs / summary.totalPlays : 0;
   const [topDecade] = summary.topDecades;
   const currentYear = new Date().getFullYear();
 
   if (summary.totalPlays >= 20 && variety >= 0.8) {
-    return { emoji: '🧭', name: 'The Explorer', text: 'You rarely repeat: every play is a discovery.' };
+    return { drawing: 'searching', name: 'The Explorer', text: 'You rarely repeat: every play is a discovery.' };
   }
   if (summary.totalPlays >= 20 && variety <= 0.35) {
-    return { emoji: '🔁', name: 'The Loyalist', text: 'When you like something, you play it again and again.' };
+    return { drawing: 'listening', name: 'The Loyalist', text: 'When you like something, you play it again and again.' };
   }
   if (topDecade && topDecade.decade <= currentYear - 25) {
-    return { emoji: '📼', name: 'The Nostalgic', text: 'Your musical heart lives in another era.' };
+    return { drawing: 'found', name: 'The Nostalgic', text: 'Your musical heart lives in another era.' };
   }
   if (habits) {
     const persona = listenerPersonality(habits.topHour);
-    return { emoji: habits.topHour >= 5 && habits.topHour < 18 ? '☀️' : '🌙', ...persona };
+    return { drawing: habits.topHour >= 5 && habits.topHour < 18 ? 'hello' : 'sleeping', ...persona };
   }
-  return { emoji: '🎧', name: 'The Balanced Listener', text: 'A bit of everything, always with good music.' };
+  return { drawing: 'party', name: 'The Balanced Listener', text: 'A bit of everything, always with good music.' };
 };

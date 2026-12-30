@@ -16,6 +16,10 @@
   }
 }
 
+.dialog:focus {
+  outline: none;
+}
+
 @keyframes dialog-in {
   from {
     transform: translateY(24px) scale(0.97);
@@ -79,7 +83,7 @@
 
 .dialog-tabs {
   flex-shrink: 0;
-  padding: 0 24px 12px;
+  padding: 12px 24px;
   overflow-x: auto;
 }
 

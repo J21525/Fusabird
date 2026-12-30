@@ -1,5 +1,6 @@
 import Text from '../Atoms/generalText.jsx';
 import StatCard from '../Molecules/StatCard.jsx';
+import ExpandingPanel from '../Molecules/ExpandingPanel.jsx';
 import BarList from '../Molecules/BarList.jsx';
 import StatsSkeleton from '../Molecules/StatsSkeleton.jsx';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
@@ -31,43 +32,43 @@ function LibraryStatsView() {
       </div>
 
       <div className="stats-columns">
-        <section className="stats-panel">
-          <Text text="Genres with the most songs" variant="song" />
-          <BarList
-            items={stats.topGenres.map((genre) => ({
-              key: genre.name,
-              label: genre.name,
-              value: genre.songs,
-              valueLabel: `${number(genre.songs)} songs`,
-              to: `/genre/${encodeURIComponent(genre.name)}`,
-            }))}
-          />
-        </section>
+        <ExpandingPanel
+          title="Genres with the most songs"
+          items={stats.topGenres.map((genre) => ({
+            key: genre.name,
+            label: genre.name,
+            value: genre.songs,
+            valueLabel: `${number(genre.songs)} songs`,
+            to: `/genre/${encodeURIComponent(genre.name)}`,
+          }))}
+        >
+          {(items) => <BarList items={items} />}
+        </ExpandingPanel>
 
-        <section className="stats-panel">
-          <Text text="Artists with the most songs" variant="song" />
-          <BarList
-            items={stats.topArtists.map((artist) => ({
-              key: artist.id ?? artist.name,
-              label: artist.name,
-              value: artist.songs,
-              valueLabel: `${number(artist.songs)} songs · ${artist.albums} albums`,
-              to: artist.id ? `/artist/${artist.id}` : undefined,
-            }))}
-          />
-        </section>
+        <ExpandingPanel
+          title="Artists with the most songs"
+          items={stats.topArtists.map((artist) => ({
+            key: artist.id ?? artist.name,
+            label: artist.name,
+            value: artist.songs,
+            valueLabel: `${number(artist.songs)} songs · ${artist.albums} albums`,
+            to: artist.id ? `/artist/${artist.id}` : undefined,
+          }))}
+        >
+          {(items) => <BarList items={items} />}
+        </ExpandingPanel>
 
-        <section className="stats-panel">
-          <Text text="Songs by decade" variant="song" />
-          <BarList
-            items={stats.decades.map((entry) => ({
-              key: entry.decade,
-              label: decadeLabel(entry.decade),
-              value: entry.songs,
-              valueLabel: `${number(entry.songs)} songs`,
-            }))}
-          />
-        </section>
+        <ExpandingPanel
+          title="Songs by decade"
+          items={stats.decades.map((entry) => ({
+            key: entry.decade,
+            label: decadeLabel(entry.decade),
+            value: entry.songs,
+            valueLabel: `${number(entry.songs)} songs`,
+          }))}
+        >
+          {(items) => <BarList items={items} />}
+        </ExpandingPanel>
       </div>
     </div>
   );

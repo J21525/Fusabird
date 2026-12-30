@@ -24,7 +24,7 @@ function ArtistsPage() {
   return (
     <section>
       <div className="page-title">
-        <Text text="Artists" variant="section" />
+        <Text text="Artists" variant="page" />
       </div>
       <CollectionBrowser
         items={artists ?? []}

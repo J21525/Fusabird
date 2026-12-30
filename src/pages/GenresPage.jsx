@@ -24,7 +24,7 @@ function GenresPage() {
   return (
     <section>
       <div className="page-title">
-        <Text text="Genres" variant="section" />
+        <Text text="Genres" variant="page" />
       </div>
       <CollectionBrowser
         items={genres ?? []}

@@ -59,6 +59,27 @@
   overflow-x: clip;
 }
 
+.main-content:focus {
+  outline: none;
+}
+
+/* Only visible when the keyboard reaches it */
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 500;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background-color: var(--fill);
+  color: var(--on-fill);
+  font-weight: 600;
+}
+
+.skip-link:not(:focus) {
+  transform: translateY(-200%);
+}
+
 /* Each page comes in softly. The placeholders don't, so it only happens once */
 .main-content > section {
   animation: page-in 0.34s cubic-bezier(0.22, 1, 0.36, 1);

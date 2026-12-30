@@ -32,7 +32,7 @@ function WallpaperPicker({ accountId, value, onChange }) {
 
   return (
     <div className="wallpaper-picker">
-      <div className="wallpaper-grid" role="radiogroup" aria-label="Wallpaper">
+      <div className="wallpaper-grid" role="radiogroup" aria-label="Wallpaper" data-manual>
         <button
           type="button"
           role="radio"

@@ -6,6 +6,33 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 2.4.3 - 2026-12-29
+
+**New**
+
+- **Quick filters** in the song lists: favorites, not played yet, with video, genre and decade. They can be combined, and each one shows how many songs it would leave.
+- The cards of **Statistics** show the first five items and grow to show the rest.
+- **Wrapped** has drawings of Fusa, also in the image you can download, and a button to pause the slides.
+
+**Improved**
+
+- On phones, every button is at least 44 pixels. To make room, *Settings* and *Reload data* are in the profile menu, and the now-playing screen opens from the cover.
+- In a playlist on a phone, *Remove from this playlist* is in the options of each song.
+- Each page has its own name in the browser tab.
+- The smallest texts are larger.
+
+**Keyboard and screen readers**
+
+- Songs in the lists and in the queue can be played with the keyboard.
+- The arrow keys move through tabs, themes and other groups of options.
+- Settings and Wrapped keep the focus inside, and return it when they close.
+- Every page has a main heading, and a link to skip to the content.
+
+**Fixed**
+
+- Using the arrow keys on a slider, or Space on a cover, no longer changes the volume or pauses the music too.
+- The player shortcuts no longer work behind Settings and Wrapped.
+
 ## 2.4.2 - 2026-12-29
 
 **New**

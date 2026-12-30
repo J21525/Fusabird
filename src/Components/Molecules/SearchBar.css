@@ -27,6 +27,7 @@
   outline: none;
   color: var(--text);
   font-size: calc(14px * var(--text-scale));
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
   padding: 6px 0;

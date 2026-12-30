@@ -1,5 +1,6 @@
 import Text from '../Atoms/generalText.jsx';
 import StatCard from '../Molecules/StatCard.jsx';
+import ExpandingPanel from '../Molecules/ExpandingPanel.jsx';
 import BarList from '../Molecules/BarList.jsx';
 import RankedList from '../Molecules/RankedList.jsx';
 import StatsSkeleton from '../Molecules/StatsSkeleton.jsx';
@@ -34,70 +35,70 @@ function UserStatsView() {
       </div>
 
       <div className="stats-columns">
-        <section className="stats-panel">
-          <Text text="Most played songs" variant="song" />
-          <RankedList
-            items={stats.topSongs.map((song) => ({
-              key: song.id,
-              title: song.title,
-              subtitle: song.artist,
-              cover: getCoverArtUrl(`al-${song.albumId}`, 100),
-              valueLabel: `${number(song.plays)} plays`,
-            }))}
-          />
-        </section>
+        <ExpandingPanel
+          title="Most played songs"
+          items={stats.topSongs.map((song) => ({
+            key: song.id,
+            title: song.title,
+            subtitle: song.artist,
+            cover: getCoverArtUrl(`al-${song.albumId}`, 100),
+            valueLabel: `${number(song.plays)} plays`,
+          }))}
+        >
+          {(items) => <RankedList items={items} />}
+        </ExpandingPanel>
 
-        <section className="stats-panel">
-          <Text text="Most played artists" variant="song" />
-          <RankedList
-            items={stats.topArtists.map((artist) => ({
-              key: artist.id ?? artist.name,
-              title: artist.name,
-              cover: artist.id ? getCoverArtUrl(`ar-${artist.id}`, 100) : '',
-              to: artist.id ? `/artist/${artist.id}` : undefined,
-              round: true,
-              valueLabel: `${number(artist.plays)} plays`,
-            }))}
-          />
-        </section>
+        <ExpandingPanel
+          title="Most played artists"
+          items={stats.topArtists.map((artist) => ({
+            key: artist.id ?? artist.name,
+            title: artist.name,
+            cover: artist.id ? getCoverArtUrl(`ar-${artist.id}`, 100) : '',
+            to: artist.id ? `/artist/${artist.id}` : undefined,
+            round: true,
+            valueLabel: `${number(artist.plays)} plays`,
+          }))}
+        >
+          {(items) => <RankedList items={items} />}
+        </ExpandingPanel>
 
-        <section className="stats-panel">
-          <Text text="Most played albums" variant="song" />
-          <RankedList
-            items={stats.topAlbums.map((album) => ({
-              key: album.id,
-              title: album.name,
-              subtitle: album.artist,
-              cover: getCoverArtUrl(`al-${album.id}`, 100),
-              to: `/album/${album.id}`,
-              valueLabel: `${number(album.plays)} plays`,
-            }))}
-          />
-        </section>
+        <ExpandingPanel
+          title="Most played albums"
+          items={stats.topAlbums.map((album) => ({
+            key: album.id,
+            title: album.name,
+            subtitle: album.artist,
+            cover: getCoverArtUrl(`al-${album.id}`, 100),
+            to: `/album/${album.id}`,
+            valueLabel: `${number(album.plays)} plays`,
+          }))}
+        >
+          {(items) => <RankedList items={items} />}
+        </ExpandingPanel>
 
-        <section className="stats-panel">
-          <Text text="Your top genres" variant="song" />
-          <BarList
-            items={stats.topGenres.map((genre) => ({
-              key: genre.name,
-              label: genre.name,
-              value: genre.plays,
-              valueLabel: `${number(genre.plays)} · ${formatDuration(Math.round(genre.seconds / 60))}`,
-              to: `/genre/${encodeURIComponent(genre.name)}`,
-            }))}
-          />
-        </section>
+        <ExpandingPanel
+          title="Your top genres"
+          items={stats.topGenres.map((genre) => ({
+            key: genre.name,
+            label: genre.name,
+            value: genre.plays,
+            valueLabel: `${number(genre.plays)} · ${formatDuration(Math.round(genre.seconds / 60))}`,
+            to: `/genre/${encodeURIComponent(genre.name)}`,
+          }))}
+        >
+          {(items) => <BarList items={items} />}
+        </ExpandingPanel>
 
-        <section className="stats-panel">
-          <Text text="Your top eras" variant="song" />
-          <BarList
-            items={stats.topDecades.map((entry) => ({
-              key: entry.decade,
-              label: decadeLabel(entry.decade),
-              value: entry.plays,
-            }))}
-          />
-        </section>
+        <ExpandingPanel
+          title="Your top eras"
+          items={stats.topDecades.map((entry) => ({
+            key: entry.decade,
+            label: decadeLabel(entry.decade),
+            value: entry.plays,
+          }))}
+        >
+          {(items) => <BarList items={items} />}
+        </ExpandingPanel>
       </div>
 
       <p className="stats-note">

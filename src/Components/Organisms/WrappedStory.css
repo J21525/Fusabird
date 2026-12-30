@@ -107,7 +107,7 @@
   margin: 0;
   padding: 6px 20px calc(12px + env(safe-area-inset-bottom, 0px));
   text-align: center;
-  font-size: calc(11px * var(--text-scale));
+  font-size: calc(12px * var(--text-scale));
   color: rgb(255 255 255 / 0.6);
 }
 
@@ -141,10 +141,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-.wrapped-emoji {
-  margin: 0;
-  font-size: 96px;
-  line-height: 1;
+.wrapped-live {
+  display: contents;
+}
+
+.wrapped-overlay:focus {
+  outline: none;
+}
+
+.wrapped-character {
+  width: 200px;
+  height: auto;
   animation: wrapped-pop 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 
@@ -366,7 +373,7 @@
 :root[data-motion='reduced'] .wrapped-bubble,
 :root[data-motion='reduced'] .wrapped-weekday-bar,
 :root[data-motion='reduced'] .wrapped-hero-cover,
-:root[data-motion='reduced'] .wrapped-emoji {
+:root[data-motion='reduced'] .wrapped-character {
   animation: none !important;
   opacity: 1 !important;
   transform: none !important;
@@ -378,7 +385,7 @@
   .wrapped-bubble,
   .wrapped-weekday-bar,
   .wrapped-hero-cover,
-  .wrapped-emoji {
+  .wrapped-character {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

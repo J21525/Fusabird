@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import ProfileAvatar from '../Atoms/ProfileAvatar.jsx';
 import Icon from '../Atoms/generalIcon.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
+import { useReloadData } from '../../hooks/useReloadData.js';
+import { useSettings } from '../../hooks/useSettings.js';
 import { useUi } from '../../hooks/useUi.js';
 import { bannerCss } from '../../utils/banner.js';
 import { profileName } from '../../utils/profileStorage.js';
@@ -11,6 +13,8 @@ import '../Molecules/ProfileMenu.css';
 function ProfileMenu() {
   const { activeProfile, isGuest, signOut } = useAuth();
   const { openSettings } = useUi();
+  const { settings } = useSettings();
+  const { reload } = useReloadData();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
 
@@ -20,7 +24,9 @@ function ProfileMenu() {
       if (!containerRef.current?.contains(event.target)) setIsOpen(false);
     };
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') setIsOpen(false);
+      if (event.key !== 'Escape') return;
+      setIsOpen(false);
+      containerRef.current.querySelector('button').focus();
     };
     document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
@@ -38,7 +44,6 @@ function ProfileMenu() {
         type="button"
         className="profile-menu-button"
         onClick={() => setIsOpen((open) => !open)}
-        aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-label={`Account: ${profileName(activeProfile)}`}
       >
@@ -46,7 +51,7 @@ function ProfileMenu() {
       </button>
 
       {isOpen && (
-        <div className="profile-menu-popover" role="menu">
+        <div className="profile-menu-popover">
           <div
             className="profile-menu-header"
             style={bannerCss(activeProfile.bannerImageId) ? { backgroundImage: bannerCss(activeProfile.bannerImageId) } : undefined}
@@ -60,7 +65,6 @@ function ProfileMenu() {
           </div>
           <button
             type="button"
-            role="menuitem"
             className="profile-menu-item"
             onClick={() => {
               setIsOpen(false);
@@ -70,7 +74,20 @@ function ProfileMenu() {
             <Icon name="settings" size={18} />
             Settings
           </button>
-          <button type="button" role="menuitem" className="profile-menu-item" onClick={signOut}>
+          {settings.useCache && (
+            <button
+              type="button"
+              className="profile-menu-item"
+              onClick={() => {
+                setIsOpen(false);
+                reload();
+              }}
+            >
+              <Icon name="refresh" size={18} />
+              Reload data
+            </button>
+          )}
+          <button type="button" className="profile-menu-item" onClick={signOut}>
             <Icon name="logout" size={18} />
             {isGuest ? 'Leave guest mode' : 'Sign out'}
           </button>

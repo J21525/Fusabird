@@ -14,6 +14,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: 20px;
+  align-items: start; /* a card that grows doesn't stretch the one next to it */
 }
 
 .stats-panel {
@@ -28,6 +29,64 @@
 
 .stats-panel .title-song {
   margin: 0;
+}
+
+/* The whole row of a ranking opens its link */
+.stats-panel li {
+  position: relative;
+}
+
+.stats-panel li a::after {
+  content: '';
+  position: absolute;
+  inset: -7px 0;
+}
+
+.stats-panel li a:focus-visible {
+  outline: none;
+}
+
+.stats-panel li a:focus-visible::after {
+  outline: 2px solid var(--text);
+  border-radius: 6px;
+}
+
+.stats-panel-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  border: 1.5px solid var(--control);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: calc(14px * var(--text-scale));
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stats-panel-more:hover {
+  background-color: rgb(var(--fg-rgb) / 0.1);
+}
+
+.stats-panel-more:active {
+  transform: scale(0.97);
+}
+
+.stats-panel-more:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.stats-panel-more svg {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stats-panel-more[aria-expanded='true'] svg {
+  transform: rotate(180deg);
 }
 
 .stats-note {

@@ -32,7 +32,7 @@ function AlbumsPage() {
   return (
     <section>
       <div className="page-title">
-        <Text text="Albums" variant="section" />
+        <Text text="Albums" variant="page" />
       </div>
       <CollectionBrowser
         items={items}

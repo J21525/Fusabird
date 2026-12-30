@@ -47,14 +47,13 @@ function Navbar({ isSidebarOpen, onToggleSidebar }) {
       <div className="navbar-actions">
         {/* Only useful when there is cached data to refresh */}
         {settings.useCache && (
-          <IconButton
-            icon="refresh"
-            label="Reload data"
-            spinning={isReloading}
-            onClick={reload}
-          />
+          <span className="navbar-reload">
+            <IconButton icon="refresh" label="Reload data" spinning={isReloading} onClick={reload} />
+          </span>
         )}
-        <IconButton icon="settings" label="Settings" onClick={openSettings} />
+        <span className="navbar-settings">
+          <IconButton icon="settings" label="Settings" onClick={openSettings} />
+        </span>
         <ProfileMenu />
       </div>
     </header>

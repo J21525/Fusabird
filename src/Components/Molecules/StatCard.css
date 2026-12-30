@@ -23,6 +23,6 @@
 }
 
 .stat-card-hint {
-  font-size: calc(11px * var(--text-scale));
+  font-size: calc(12px * var(--text-scale));
   color: var(--text-faint);
 }

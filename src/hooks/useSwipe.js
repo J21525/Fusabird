@@ -12,7 +12,7 @@ export const useSwipe = ({ right, left }) => {
   useEffect(() => () => stopRef.current?.(), []);
 
   return (event) => {
-    if (event.pointerType === 'mouse' || !event.isPrimary || event.target.closest('button, input, [popover]')) return;
+    if (event.pointerType === 'mouse' || !event.isPrimary || event.target.closest('button:not(.row-play), input, [popover]')) return;
     const row = event.currentTarget;
     const startX = event.clientX;
     const startY = event.clientY;

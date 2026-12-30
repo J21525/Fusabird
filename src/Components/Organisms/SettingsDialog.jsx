@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Text from '../Atoms/generalText.jsx';
 import Button from '../Atoms/generalbutton.jsx';
 import Toggle from '../Atoms/generalToggle.jsx';
@@ -34,6 +34,7 @@ import { changeThemeFrom } from '../../utils/themeTransition.js';
 import { profileName } from '../../utils/profileStorage.js';
 import { isAppDbPersistent } from '../../services/appDb.js';
 import { useSettings } from '../../hooks/useSettings.js';
+import { useDialogFocus } from '../../hooks/useDialogFocus.js';
 import { useUi } from '../../hooks/useUi.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useHasVault } from '../../hooks/useHasVault.js';
@@ -57,6 +58,8 @@ function SettingsDialog() {
   const { isSettingsOpen, closeSettings } = useUi();
   const { settings, updateSetting, resetSettings, updateTranscoding, updateTranscodingType } = useSettings();
   const [tab, setTab] = useState('account');
+  const dialogRef = useRef(null);
+  useDialogFocus(dialogRef, isSettingsOpen);
   const { clearStoredData } = useReloadData();
   const { activeProfile, isGuest, signOut, removeVault } = useAuth();
   const currentTheme = THEME_OPTIONS.find((theme) => theme.value === settings.theme);
@@ -77,6 +80,8 @@ function SettingsDialog() {
     <div className="dialog-backdrop" onClick={closeSettings}>
       <div
         className="dialog"
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-title"

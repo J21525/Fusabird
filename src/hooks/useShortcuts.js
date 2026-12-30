@@ -49,6 +49,8 @@ export const useShortcuts = () => {
 
   useEffect(() => {
     const handleKeyDown = (event) => {
+      // Whatever has the focus already used the key, or a dialog covers the player
+      if (event.defaultPrevented || document.querySelector('[aria-modal="true"]')) return;
       if (event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) return;
       const action = findShortcutAction(event);
       const handler = action && handlersRef.current[action];

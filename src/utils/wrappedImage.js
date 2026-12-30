@@ -1,8 +1,17 @@
 import { formatDuration } from './statsAggregation.js';
 
+const loadImage = (src) =>
+  new Promise((resolve) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(null); // the summary is still useful without the drawing
+    image.src = src;
+  });
+
 // Renders the Wrapped summary as a portrait image (1080×1920) and downloads it.
-// Text and gradients only: without covers, the canvas is never tainted by cross-origin images.
-export const downloadWrappedImage = ({ name, periodLabel, summary, persona }) => {
+// Text, gradients and our own drawing only: without covers, the canvas is never tainted by cross-origin images.
+export const downloadWrappedImage = async ({ name, periodLabel, summary, persona }) => {
+  const character = await loadImage(`/images/fusa-${persona.drawing}.svg`);
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = 1920;
@@ -26,7 +35,7 @@ export const downloadWrappedImage = ({ name, periodLabel, summary, persona }) =>
   ctx.font = `500 38px ${font}`;
   ctx.fillText(`${name} · ${periodLabel}`, 80, 220);
 
-  let y = 420;
+  let y = 380;
   const section = (title, lines) => {
     ctx.font = `700 34px ${font}`;
     ctx.fillStyle = 'rgba(255,255,255,0.75)';
@@ -37,9 +46,9 @@ export const downloadWrappedImage = ({ name, periodLabel, summary, persona }) =>
     lines.slice(0, 5).forEach((line, index) => {
       const text = `${index + 1}. ${line}`;
       ctx.fillText(text.length > 34 ? `${text.slice(0, 33)}…` : text, 110, y);
-      y += 62;
+      y += 54;
     });
-    y += 34;
+    y += 28;
   };
 
   section('Artists', summary.topArtists.map((artist) => artist.name));
@@ -52,14 +61,22 @@ export const downloadWrappedImage = ({ name, periodLabel, summary, persona }) =>
   ctx.font = `500 40px ${font}`;
   ctx.fillText(`minutes · ${formatDuration(summary.minutes)}`, 110, 1620);
   ctx.font = `600 44px ${font}`;
-  ctx.fillText(`${persona.emoji} ${persona.name}`, 110, 1700);
+  ctx.fillText(persona.name, 110, 1700);
+  if (character) {
+    // The bird is blue too, so it goes over a light circle
+    ctx.fillStyle = '#dfe5ff';
+    ctx.beginPath();
+    ctx.arc(825, 1560, 160, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.drawImage(character, 700, 1445, 240, 229);
+  }
 
   canvas.toBlob((blob) => {
     if (!blob) return;
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'mi-wrapped.png';
+    link.download = 'fusabird-wrapped.png';
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }, 'image/png');

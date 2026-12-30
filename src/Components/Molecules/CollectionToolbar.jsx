@@ -6,6 +6,7 @@ import '../Molecules/SearchBar.css';
 import '../Molecules/CollectionToolbar.css';
 
 // Text filter, sort key and direction, plus a count summary ("1,234 items").
+// children: more filters, such as <FilterBar />
 // sortOptions: { key: { label } }
 function CollectionToolbar({
   searchText,
@@ -19,6 +20,7 @@ function CollectionToolbar({
   totalCount,
   isLoadingMore = false,
   defaultSortLabel = 'Original order',
+  children,
 }) {
   const selectOptions = [
     { value: '', label: defaultSortLabel },
@@ -36,6 +38,7 @@ function CollectionToolbar({
           </span>
           <Input
             placeholder={searchPlaceholder}
+            label={searchPlaceholder}
             value={searchText}
             onChange={(event) => onSearchChange(event.target.value)}
           />
@@ -64,6 +67,8 @@ function CollectionToolbar({
           />
         </div>
       </div>
+
+      {children}
 
       <p className="collection-summary" aria-live="polite">
         {filteredCount.toLocaleString('en')} {filteredCount === 1 ? 'item' : 'items'}

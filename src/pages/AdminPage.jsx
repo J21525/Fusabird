@@ -28,7 +28,7 @@ function AdminPage() {
   return (
     <section>
       <div className="page-title">
-        <Text text="Administration" variant="section" />
+        <Text text="Administration" variant="page" />
       </div>
       <div className="page-section">
         <SegmentedControl label="Administration sections" options={TABS} value={tab} onChange={setTab} />

@@ -117,7 +117,7 @@ function SearchPage() {
   return (
     <section>
       <div className="page-title">
-        <Text text={`Results for "${query}"`} variant="section" />
+        <Text text={`Results for "${query}"`} variant="page" />
       </div>
 
       <GenresBar chips={FILTERS} activeId={filter} onSelect={setFilter} ariaLabel="Filter results" />

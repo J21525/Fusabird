@@ -1,11 +1,14 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import TrackRow from '../Molecules/TrackRow.jsx';
 import EmptyState from '../Molecules/EmptyState.jsx';
 import CollectionToolbar from '../Molecules/CollectionToolbar.jsx';
+import FilterBar from '../Molecules/FilterBar.jsx';
 import Pagination from '../Molecules/Pagination.jsx';
 import Icon from '../Atoms/generalIcon.jsx';
 import { usePlayer } from '../../hooks/usePlayer.js';
 import { useCollectionView } from '../../hooks/useCollectionView.js';
+import { useVideoLibrary } from '../../hooks/useVideoLibrary.js';
+import { NO_FILTERS, describeFilters, matchesFilters } from '../../utils/trackFilters.js';
 import { animateList } from '../../utils/motion.js';
 import { mapSongToTrack } from '../../utils/mappers.js';
 import { showNotice } from '../../utils/notices.js';
@@ -79,7 +82,19 @@ function TrackList({
   emptyMessage = 'No songs to show.',
 }) {
   const entries = useMemo(() => songs.map((song, originalIndex) => ({ song, originalIndex })), [songs]);
-  const view = useCollectionView(entries, {
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const { findVideoFor } = useVideoLibrary();
+  const tools = useMemo(() => ({ isFavorite, findVideoFor }), [isFavorite, findVideoFor]);
+  const isFiltering = Object.values(filters).some(Boolean);
+  const listed = useMemo(
+    () => (isFiltering ? entries.filter((entry) => matchesFilters(entry.song, filters, tools)) : entries),
+    [entries, filters, tools, isFiltering],
+  );
+  const filterSummary = useMemo(
+    () => (showToolbar ? describeFilters(songs, filters, tools) : null),
+    [showToolbar, songs, filters, tools],
+  );
+  const view = useCollectionView(listed, {
     sortOptions: SORT_OPTIONS,
     getSearchText,
     defaultPageSize: 50,
@@ -100,6 +115,12 @@ function TrackList({
   const setSortKey = (key) => animateList(rowsRef.current, () => view.setSortKey(key));
   const toggleDirection = () => animateList(rowsRef.current, () => view.toggleDirection());
 
+  const changeFilters = (next) =>
+    animateList(rowsRef.current, () => {
+      setFilters(next);
+      view.resetPage();
+    });
+
   if (songs.length === 0) return <EmptyState message={emptyMessage} mood="empty" />;
 
   const leadWidth = lead === 'cover' ? 'calc(var(--row-cover) + 8px)' : '36px';
@@ -115,10 +136,11 @@ function TrackList({
   ]
     .filter(Boolean)
     .join(' ');
-  const compactColumns = `${leadWidth} minmax(0, 1fr) 40px ${actionsWidth}`;
+  const compactColumns = `${leadWidth} minmax(0, 1fr) 40px 40px`;
+  const touchColumns = `${leadWidth} minmax(0, 1fr) 44px 44px`;
 
   return (
-    <div className="track-list" style={{ '--cols': columns, '--cols-sm': compactColumns }}>
+    <div className="track-list" style={{ '--cols': columns, '--cols-compact': compactColumns, '--cols-touch': touchColumns }}>
       {showToolbar && (
         <CollectionToolbar
           searchText={view.searchText}
@@ -129,8 +151,15 @@ function TrackList({
           onSortKeyChange={setSortKey}
           onToggleDirection={toggleDirection}
           filteredCount={view.filteredCount}
-          totalCount={view.totalCount}
-        />
+          totalCount={songs.length}
+        >
+          <FilterBar
+            filters={filters}
+            summary={filterSummary}
+            onChange={(key, value) => changeFilters({ ...filters, [key]: value })}
+            onClear={() => changeFilters(NO_FILTERS)}
+          />
+        </CollectionToolbar>
       )}
 
       <div className="track-list-header">
@@ -148,7 +177,7 @@ function TrackList({
       </div>
 
       {view.filteredCount === 0 ? (
-        <EmptyState message="No songs match the filter." />
+        <EmptyState message="No songs match these filters. Remove one of them or change the text." />
       ) : (
         <ul className="track-list-body" ref={rowsRef}>
           {view.pageItems.map((entry, index) => (

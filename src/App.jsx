@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Sidebar from './Components/Organisms/Sidebar.jsx';
 import Navbar from './Components/Organisms/Navbar.jsx';
@@ -6,12 +6,16 @@ import PlayerBar from './Components/Organisms/PlayerBar.jsx';
 import SidePanel from './Components/Organisms/SidePanel.jsx';
 import HomePage from './pages/HomePage.jsx';
 import { useShortcuts } from './hooks/useShortcuts.js';
+import { usePageFocus } from './hooks/usePageFocus.js';
+import { usePlayer } from './hooks/usePlayer.js';
+import { useUi } from './hooks/useUi.js';
 import { useMediaQuery } from './hooks/useMediaQuery.js';
 import StatsSkeleton from './Components/Molecules/StatsSkeleton.jsx';
 import NoticeBar from './Components/Molecules/NoticeBar.jsx';
 import './layout.css';
 import './swipe.css';
 import './pages/pages.css';
+import './touch.css';
 
 // Route-level code splitting: heavy screens are only fetched when first visited.
 const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
@@ -46,7 +50,37 @@ function App() {
     setIsSidebarOpen(isDesktop);
   }
 
-  const toggleSidebar = () => setIsSidebarOpen((open) => !open);
+  const mainRef = useRef(null);
+  usePageFocus(mainRef);
+  // What the now-playing screen covers can't be reached with the keyboard
+  const { isNowPlayingOpen } = useUi();
+  const { currentTrack } = usePlayer();
+  const isCovered = isNowPlayingOpen && Boolean(currentTrack);
+
+  // The button that was pressed disappears with the menu, so the focus goes to the one that replaces it
+  const wasToggledRef = useRef(false);
+  const toggleSidebar = () => {
+    wasToggledRef.current = true;
+    setIsSidebarOpen((open) => !open);
+  };
+  useEffect(() => {
+    if (!wasToggledRef.current) return;
+    wasToggledRef.current = false;
+    document.querySelector(isSidebarOpen ? '.sidebar-logo .btn-icon' : '.top-navbar .btn-icon')?.focus({ preventScroll: true });
+  }, [isSidebarOpen]);
+
+  // Escape closes the menu when it is over the page
+  const isDrawerOpen = isSidebarOpen && !isDesktop;
+  useEffect(() => {
+    if (!isDrawerOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      wasToggledRef.current = true;
+      setIsSidebarOpen(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isDrawerOpen]);
   // On small screens the drawer closes once a destination is picked.
   const handleNavigate = () => {
     if (!isDesktop) setIsSidebarOpen(false);
@@ -54,13 +88,23 @@ function App() {
 
   return (
     <div className={`layout-app ${isSidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
-      <Sidebar isOpen={isSidebarOpen} onToggleSidebar={toggleSidebar} onNavigate={handleNavigate} />
+      <a
+        className="skip-link"
+        href="#content"
+        onClick={(event) => {
+          event.preventDefault();
+          mainRef.current.focus();
+        }}
+      >
+        Skip to the content
+      </a>
+      <Sidebar isOpen={isSidebarOpen && !isCovered} onToggleSidebar={toggleSidebar} onNavigate={handleNavigate} />
       <div className="sidebar-backdrop" onClick={toggleSidebar} aria-hidden="true" />
 
-      <div className="content-area">
+      <div className="content-area" inert={isCovered || isDrawerOpen}>
         <Navbar isSidebarOpen={isSidebarOpen} onToggleSidebar={toggleSidebar} />
 
-        <main className="main-content">
+        <main className="main-content" id="content" ref={mainRef} tabIndex={-1}>
           <Suspense fallback={<StatsSkeleton />}>
             <Routes>
             <Route path="/" element={<HomePage />} />

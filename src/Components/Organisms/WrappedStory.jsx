@@ -5,6 +5,7 @@ import LazyImage from '../Atoms/generalLazyImage.jsx';
 import Skeleton from '../Atoms/generalSkeleton.jsx';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { profileName } from '../../utils/profileStorage.js';
+import { useDialogFocus } from '../../hooks/useDialogFocus.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { loadWrappedPlays } from '../../services/statsService.js';
 import { getCoverArtUrl } from '../../services/subsonicClient.js';
@@ -196,7 +197,7 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
     render: () => (
       <>
         <p className="wrapped-text">Your listening personality</p>
-        <p className="wrapped-emoji">{persona.emoji}</p>
+        <img className="wrapped-character" src={`/images/fusa-${persona.drawing}.svg`} alt="" width="200" height="190" />
         <h2 className="wrapped-title">{persona.name}</h2>
         <p className="wrapped-text">{persona.text}</p>
       </>
@@ -241,7 +242,7 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
           {topArtist && <p>Artist: <strong>{topArtist.name}</strong></p>}
           {topSong && <p>Song: <strong>{topSong.title}</strong></p>}
           {topGenre && <p>Genre: <strong>{topGenre.name}</strong></p>}
-          <p>{persona.emoji} <strong>{persona.name}</strong></p>
+          <p>Personality: <strong>{persona.name}</strong></p>
         </div>
         <div className="wrapped-actions">
           <Button text="Download image" variant="primary" onClick={onDownload} />
@@ -272,6 +273,9 @@ function WrappedStory({ period, onClose }) {
   });
   const [index, setIndex] = useState(0);
   const [isHeld, setIsHeld] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const dialogRef = useRef(null);
+  useDialogFocus(dialogRef);
   const [copied, setCopied] = useState(false);
   const [progress, setProgress] = useState(0); // 0..1 within the current slide
   const progressRef = useRef(0);
@@ -291,7 +295,7 @@ function WrappedStory({ period, onClose }) {
         summary.topArtists[0] && `Artist: ${summary.topArtists[0].name}`,
         summary.topSongs[0] && `Song: ${summary.topSongs[0].title} — ${summary.topSongs[0].artist}`,
         summary.topGenres[0] && `Genre: ${summary.topGenres[0].name}`,
-        persona && `${persona.emoji} ${persona.name}`,
+        persona && `Personality: ${persona.name}`,
       ].filter(Boolean).join('\n')
     : '';
 
@@ -322,7 +326,7 @@ function WrappedStory({ period, onClose }) {
   const slideCount = slides.length;
   const isOnLastSlide = index >= lastIndex;
   useEffect(() => {
-    if (isHeld || slideCount === 0 || isOnLastSlide) return undefined;
+    if (isHeld || isPaused || slideCount === 0 || isOnLastSlide) return undefined;
     let frame;
     let previous = performance.now();
     const tick = (now) => {
@@ -342,13 +346,16 @@ function WrappedStory({ period, onClose }) {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [isHeld, slideCount, isOnLastSlide, index, lastIndex]);
+  }, [isHeld, isPaused, slideCount, isOnLastSlide, index, lastIndex]);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') onClose();
-      if (event.key === 'ArrowRight') setIndex((current) => Math.min(lastIndex, current + 1));
-      if (event.key === 'ArrowLeft') setIndex((current) => Math.max(0, current - 1));
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!step) return;
+      progressRef.current = 0;
+      setProgress(0);
+      setIndex((current) => Math.min(lastIndex, Math.max(0, current + step)));
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
@@ -397,7 +404,7 @@ function WrappedStory({ period, onClose }) {
   }
 
   return (
-    <div className="wrapped-overlay" role="dialog" aria-modal="true" aria-label="Wrapped">
+    <div className="wrapped-overlay" role="dialog" aria-modal="true" aria-label="Wrapped" ref={dialogRef} tabIndex={-1}>
       <div className="wrapped-card" style={{ '--wrapped-hue': slide?.hue ?? 270 }}>
         <div className="wrapped-blobs" aria-hidden="true" />
 
@@ -412,20 +419,29 @@ function WrappedStory({ period, onClose }) {
               </span>
             ))}
           </div>
+          {slides.length > 1 && (
+            <IconButton
+              icon={isPaused ? 'play' : 'pause'}
+              label={isPaused ? 'Continue the slides' : 'Pause the slides'}
+              onClick={() => setIsPaused((paused) => !paused)}
+            />
+          )}
           <IconButton icon="close" label="Close Wrapped" onClick={onClose} />
         </div>
 
-        <div
-          className="wrapped-stage"
-          key={slide?.id ?? 'state'}
-          onPointerDown={handlePointerDown}
-          onPointerUp={handlePointerUp}
-          onPointerLeave={() => {
-            clearTimeout(holdTimerRef.current);
-            setIsHeld(false);
-          }}
-        >
-          {body}
+        <div className="wrapped-live" aria-live="polite">
+          <div
+            className="wrapped-stage"
+            key={slide?.id ?? 'state'}
+            onPointerDown={handlePointerDown}
+            onPointerUp={handlePointerUp}
+            onPointerLeave={() => {
+              clearTimeout(holdTimerRef.current);
+              setIsHeld(false);
+            }}
+          >
+            {body}
+          </div>
         </div>
 
         <p className="wrapped-source">{data && SOURCE_NOTES[data.source]}</p>

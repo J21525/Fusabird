@@ -91,9 +91,16 @@
 /* Top-of-screen buttons show the tooltip below so it stays inside the viewport */
 .now-playing-top .btn-icon[data-tip]::after,
 .now-playing-mode .btn-icon[data-tip]::after,
-.top-navbar .btn-icon[data-tip]::after {
+.top-navbar .btn-icon[data-tip]::after,
+.sidebar-logo .btn-icon[data-tip]::after {
   top: calc(100% + 6px);
   bottom: auto;
+}
+
+/* At the left edge, it starts where the button does */
+.sidebar-logo .btn-icon[data-tip]::after {
+  left: 0;
+  transform: none;
 }
 
 /* No hover on touch screens */

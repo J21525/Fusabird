@@ -58,7 +58,7 @@ function PlaylistsPage() {
   return (
     <section>
       <div className="page-header-row">
-        <Text text="Playlists" variant="section" />
+        <Text text="Playlists" variant="page" />
         {!isCreating && (
           <Button text="New playlist" variant="primary" icon="plus" onClick={() => setSearchParams({ new: '1' })} />
         )}

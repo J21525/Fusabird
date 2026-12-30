@@ -18,7 +18,7 @@ function StatsPage() {
   return (
     <section>
       <div className="page-title">
-        <Text text="Statistics" variant="section" />
+        <Text text="Statistics" variant="page" />
       </div>
       <div className="page-section">
         <SegmentedControl label="Statistics type" options={TABS} value={tab} onChange={setTab} />

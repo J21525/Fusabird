@@ -3,6 +3,7 @@ import LazyImage from '../Atoms/generalLazyImage.jsx';
 import TextLink from '../Atoms/generalLink.jsx';
 import Icon from '../Atoms/generalIcon.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
+import RowTitle from '../Atoms/RowTitle.jsx';
 import SongMenu from './SongMenu.jsx';
 import { useSwipe } from '../../hooks/useSwipe.js';
 import { useVideoFor } from '../../hooks/useVideoLibrary.js';
@@ -40,6 +41,11 @@ function TrackRow({
     left: { run: (row) => onToggleFavorite(song, heartOf(row)) },
   });
 
+  const remove = (row) => {
+    burst(row, 'remove');
+    onRemove();
+  };
+
   return (
     <li
       className={`track-row${isActive ? ' active' : ''}`}
@@ -59,7 +65,7 @@ function TrackRow({
       </div>
 
       <div className="track-row-main">
-        <Text text={song.title} variant="song" />
+        <RowTitle text={song.title} isActive={isActive} onPlay={onPlay} />
         <Text>
           {song.artistId ? (
             <TextLink text={song.artist} to={`/artist/${song.artistId}`} />
@@ -97,17 +103,16 @@ function TrackRow({
       {showPlays && <span className="track-row-cell col-plays">{song.playCount ?? 0}</span>}
 
       <div className="track-row-actions">
-        <SongMenu song={song} />
+        <SongMenu song={song} onRemove={onRemove && remove} />
         {onRemove && (
-          <IconButton
-            icon="close"
-            label="Remove from playlist"
-            size={20}
-            onClick={(event) => {
-              burst(event.currentTarget.closest('li'), 'remove');
-              onRemove();
-            }}
-          />
+          <span className="track-row-remove">
+            <IconButton
+              icon="close"
+              label="Remove from playlist"
+              size={20}
+              onClick={(event) => remove(event.currentTarget.closest('li'))}
+            />
+          </span>
         )}
       </div>
     </li>

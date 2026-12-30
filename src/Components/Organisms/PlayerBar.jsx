@@ -63,7 +63,7 @@ function PlayerBar() {
           type="button"
           className="player-cover-button"
           onClick={isNowPlayingOpen ? closeNowPlaying : openNowPlaying}
-          aria-label="Open now playing"
+          aria-label={isNowPlayingOpen ? 'Return to the page' : 'Open now playing'}
         >
           <img className="player-cover" src={track.coverUrl} alt="" />
         </button>
@@ -137,13 +137,15 @@ function PlayerBar() {
           />
         </span>
         <AddToPlaylistMenu songId={track.id} />
-        <IconButton
-          icon="lyrics"
-          label="Lyrics"
-          shortcut={shortcutOf('lyrics')}
-          active={sidePanel === 'lyrics'}
-          onClick={() => toggleSidePanel('lyrics')}
-        />
+        <span className="player-lyrics">
+          <IconButton
+            icon="lyrics"
+            label="Lyrics"
+            shortcut={shortcutOf('lyrics')}
+            active={sidePanel === 'lyrics'}
+            onClick={() => toggleSidePanel('lyrics')}
+          />
+        </span>
         <IconButton
           icon="queue"
           label="Queue"
@@ -151,13 +153,15 @@ function PlayerBar() {
           active={sidePanel === 'queue'}
           onClick={() => toggleSidePanel('queue')}
         />
-        <IconButton
-          icon="expand"
-          label={isNowPlayingOpen ? 'Close now playing' : 'Now playing screen'}
-          shortcut={shortcutOf('nowPlaying')}
-          active={isNowPlayingOpen}
-          onClick={isNowPlayingOpen ? closeNowPlaying : openNowPlaying}
-        />
+        <span className="player-expand">
+          <IconButton
+            icon="expand"
+            label={isNowPlayingOpen ? 'Close now playing' : 'Now playing screen'}
+            shortcut={shortcutOf('nowPlaying')}
+            active={isNowPlayingOpen}
+            onClick={isNowPlayingOpen ? closeNowPlaying : openNowPlaying}
+          />
+        </span>
       </div>
     </footer>
   );

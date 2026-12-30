@@ -1,4 +1,5 @@
 import Icon from '../Atoms/generalIcon.jsx';
+import RowTitle from '../Atoms/RowTitle.jsx';
 import Text from '../Atoms/generalText.jsx';
 import LazyImage from '../Atoms/generalLazyImage.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
@@ -47,7 +48,7 @@ function QueueItem({ track, isActive, onSelect, onRemove, onPlayNext, onGrab, on
       )}
       <LazyImage className="queue-item-cover" src={track.coverUrl} />
       <div className="queue-item-info">
-        <Text text={track.title} variant="song" />
+        <RowTitle text={track.title} isActive={isActive} onPlay={onSelect} />
         <Text text={track.artist} />
       </div>
       <span className="queue-item-duration">{formatTime(track.duration)}</span>
