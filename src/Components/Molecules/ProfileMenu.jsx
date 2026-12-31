@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import ProfileAvatar from '../Atoms/ProfileAvatar.jsx';
 import Icon from '../Atoms/generalIcon.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
+import { useCloseMenu } from '../../hooks/useCloseMenu.js';
 import { useReloadData } from '../../hooks/useReloadData.js';
 import { useSettings } from '../../hooks/useSettings.js';
 import { useUi } from '../../hooks/useUi.js';
@@ -18,21 +19,18 @@ function ProfileMenu() {
   const { reload } = useReloadData();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
+  const close = useCallback(() => setIsOpen(false), []);
+  useCloseMenu(containerRef, isOpen, close);
 
   useEffect(() => {
     if (!isOpen) return undefined;
-    const handlePointerDown = (event) => {
-      if (!containerRef.current?.contains(event.target)) setIsOpen(false);
-    };
     const handleKeyDown = (event) => {
       if (event.key !== 'Escape') return;
       setIsOpen(false);
       containerRef.current.querySelector('button').focus();
     };
-    document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen]);

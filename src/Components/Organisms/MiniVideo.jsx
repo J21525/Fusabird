@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import IconButton from '../Atoms/generalIconButton.jsx';
 import VideoSlot from './VideoSlot.jsx';
 import { usePlayer } from '../../hooks/usePlayer.js';
@@ -30,19 +30,22 @@ function MiniVideo() {
     const element = containerRef.current;
     const width = element?.offsetWidth ?? 320;
     const height = element?.offsetHeight ?? 180;
+    const bottom = document.querySelector('.player-bar')?.getBoundingClientRect().top ?? window.innerHeight; // never over the bar
     return {
       x: Math.round(Math.min(Math.max(0, x), Math.max(0, window.innerWidth - width))),
-      y: Math.round(Math.min(Math.max(0, y), Math.max(0, window.innerHeight - height))),
+      y: Math.round(Math.min(Math.max(0, y), Math.max(0, bottom - height))),
     };
   };
 
-  // Keep the mini player on screen when the window shrinks
-  useEffect(() => {
-    if (!position || !isVisible) return undefined;
+  // Keep the mini player on screen when it appears and when the window shrinks
+  const hasPosition = Boolean(position);
+  useLayoutEffect(() => {
+    if (!hasPosition || !isVisible) return undefined;
     const handleResize = () => setPosition((current) => (current ? clampToScreen(current.x, current.y) : current));
+    handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [position, isVisible]);
+  }, [hasPosition, isVisible]);
 
   if (!isVisible) return null;
 

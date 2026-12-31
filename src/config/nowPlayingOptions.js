@@ -88,3 +88,6 @@ export const VISUALIZER_OPTIONS = [
   { value: 'area', label: t('Spectrum'), description: t('Smoothed area') },
   { value: 'dots', label: t('Dots'), description: t('Light matrix') },
 ];
+
+// Portrait screens, where the now-playing screen has room for one thing at a time
+export const COMPACT_QUERY = '(max-width: 1023px) and (orientation: portrait), (max-width: 559px)';

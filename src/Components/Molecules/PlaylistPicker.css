@@ -49,6 +49,7 @@
 }
 
 .playlist-picker-form input {
+  box-sizing: border-box;
   flex: 1;
   min-width: 0;
   padding: 6px 8px;

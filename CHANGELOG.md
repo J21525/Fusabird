@@ -6,6 +6,15 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.3.3 - 2026-12-30
+
+One option at a time, and nothing over anything else.
+
+- **The queue and the lyrics are in one place.** On the page they are the panel on the right. In now playing they are one of its views, and the player bar no longer repeats their buttons. Opening now playing closes the panel and continues with what it showed.
+- The settings of now playing are one more view: choosing another one closes them. On a phone, pressing the icon of the open view returns to the cover.
+- Opening a menu, a panel or now playing closes the menu that was open, also with the keyboard.
+- The mini video and the notices no longer cover the player bar or the buttons of now playing.
+
 ## 3.3.2 - 2026-12-30
 
 The back button closes what is on top first.

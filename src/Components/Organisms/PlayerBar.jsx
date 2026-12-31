@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import Text from '../Atoms/generalText.jsx';
 import TextLink from '../Atoms/generalLink.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
@@ -53,12 +53,30 @@ function PlayerBar() {
   const infoRef = useRef(null);
   useTrackMotion(infoRef, track?.id, currentIndex, '.player-cover, .player-info-text', 20);
 
+  // What floats over the page stays above the bar, whose height depends on the screen
+  const barRef = useRef(null);
+  const hasTrack = Boolean(track);
+  useLayoutEffect(() => {
+    if (!hasTrack) return undefined;
+    const root = document.documentElement;
+    const measure = () => root.style.setProperty('--player-height', `${Math.round(window.innerHeight - barRef.current.getBoundingClientRect().top)}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(barRef.current);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+      root.style.removeProperty('--player-height');
+    };
+  }, [hasTrack]);
+
   if (!track) return null;
 
   const favorite = isFavorite(track);
 
   return (
-    <footer className="player-bar">
+    <footer className="player-bar" ref={barRef}>
       <div className="player-info" ref={infoRef}>
         <button
           type="button"

@@ -179,6 +179,7 @@
 }
 
 .now-playing-side .queue-view {
+  box-sizing: border-box; /* only the list scrolls */
   padding-top: 8px;
 }
 
@@ -283,8 +284,8 @@
   padding-inline: 0;
 }
 
-/* With the cover, the bar is where the song is named */
-.layout-app:has(> .now-playing.is-compact) :is(.player-queue, .player-lyrics),
+/* The screen has its own buttons for the queue and the lyrics, and its cover replaces the one in the bar */
+.layout-app:has(> .now-playing) :is(.player-queue, .player-lyrics),
 .layout-app:has(> .now-playing.is-compact.shows-main) .player-cover-button {
   display: none;
 }

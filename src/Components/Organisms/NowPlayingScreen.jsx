@@ -11,7 +11,7 @@ import AudioVisualizerView from './AudioVisualizerView.jsx';
 import NowPlayingSettings from './NowPlayingSettings.jsx';
 import MusicVideoPlayer from './MusicVideoPlayer.jsx';
 import { useVideoFor } from '../../hooks/useVideoLibrary.js';
-import { findShortcutAction, isTypingTarget, shortcutOf } from '../../config/shortcuts.js';
+import { shortcutOf } from '../../config/shortcuts.js';
 import { VIDEO_SIZE_OPTIONS } from '../../config/musicVideos.js';
 import { usePlayer } from '../../hooks/usePlayer.js';
 import { usePlayback } from '../../hooks/usePlayback.js';
@@ -22,6 +22,7 @@ import { useTabMotion, useTrackMotion } from '../../hooks/useTabMotion.js';
 import { useCoverColor } from '../../hooks/useCoverColor.js';
 import {
   ACCENT_OPTIONS,
+  COMPACT_QUERY,
   COVER_SIZE_OPTIONS,
   LYRICS_FONT_OPTIONS,
   LYRICS_SIZE_OPTIONS,
@@ -40,9 +41,8 @@ const SIDE_VIEWS = [
   { id: 'visualizer', icon: 'equalizer', label: t('Audio visualizer'), title: t('Visualizer') },
 ];
 
-// Portrait screens have room for one thing at a time, so the cover is another view
+// In portrait there is one view at a time, so the cover is another one
 const COVER_VIEW = { id: 'cover', icon: 'music-note', label: t('Show cover'), title: t('Now playing') };
-const COMPACT_QUERY = '(max-width: 1023px) and (orientation: portrait), (max-width: 559px)';
 
 // Only offered when the song has a music video
 const VIDEO_VIEW = { id: 'video', icon: 'video', label: t('Watch the video here') };
@@ -58,10 +58,13 @@ const findOption = (options, value) => options.find((option) => option.value ===
 function NowPlayingScreen() {
   const { currentTrack: track, currentIndex } = usePlayer();
   const { currentTime, seekTo } = usePlayback();
-  const { isNowPlayingOpen, closeNowPlaying, setWatchingVideo } = useUi();
+  const { isNowPlayingOpen, closeNowPlaying, nowPlayingView, setNowPlayingView, setWatchingVideo } = useUi();
   const { settings, updateSetting } = useSettings();
-  const [sideView, setSideView] = useState(null); // null: the default one
-  const [isSettingsView, setIsSettingsView] = useState(false);
+  // The settings are one more view, and closing them returns to the one before
+  const isSettingsView = nowPlayingView === 'settings';
+  const [lastView, setLastView] = useState(null);
+  const sideView = isSettingsView ? lastView : nowPlayingView;
+  if (!isSettingsView && lastView !== nowPlayingView) setLastView(nowPlayingView);
   const isCompact = useMediaQuery(COMPACT_QUERY);
 
   // Matched by folder and file name
@@ -90,18 +93,11 @@ function NowPlayingScreen() {
   const accentOption = findOption(ACCENT_OPTIONS, options.accent);
   const coverColor = useCoverColor(track?.coverUrl, accentOption.value === 'cover');
 
-  // Escape closes the screen; L and Q switch the side view
+  // Escape closes the screen (useShortcuts has the other keys)
   useEffect(() => {
     if (!isNowPlayingOpen) return undefined;
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') closeNowPlaying();
-      if (event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) return;
-      // Side view shortcuts (useShortcuts handles the rest)
-      const action = findShortcutAction(event);
-      if (action === 'lyrics' || action === 'queue') {
-        setSideView(action);
-        setIsSettingsView(false);
-      }
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
@@ -133,8 +129,8 @@ function NowPlayingScreen() {
 
   const selectView = (viewId) => {
     if (viewId === 'video') updateSetting('musicVideos', true);
-    setSideView(viewId);
-    setIsSettingsView(false);
+    // On portrait screens, the same button also returns to the cover
+    setNowPlayingView(isCompact && !isSettingsView && viewId === activeSideView ? 'cover' : viewId);
   };
 
   // Audio only / watch video switch (above the left column, or centered in the video view)
@@ -147,7 +143,7 @@ function NowPlayingScreen() {
         active={!videoOn}
         onClick={() => {
           updateSetting('musicVideos', false);
-          if (sideView === 'video') setSideView(null);
+          if (sideView === 'video') setNowPlayingView(null);
         }}
       />
       <IconButton icon="video" label={t('Watch music video')} shortcut={shortcutOf('video')} active={videoOn} onClick={() => updateSetting('musicVideos', true)} />
@@ -204,7 +200,7 @@ function NowPlayingScreen() {
           icon="settings"
           label={t('Now playing settings')}
           active={isSettingsView}
-          onClick={() => setIsSettingsView((isOpen) => !isOpen)}
+          onClick={() => setNowPlayingView(isSettingsView ? lastView : 'settings')}
         />
       </div>
 
@@ -295,7 +291,7 @@ function NowPlayingScreen() {
             icon={view.icon}
             label={view.label}
             shortcut={shortcutOf(view.id === 'lyrics' ? 'lyrics' : view.id === 'queue' ? 'queue' : view.id === 'video' ? 'video' : '')}
-            active={!isSettingsView && (view.id === 'video' ? videoOnly : activeSideView === view.id)}
+            active={!isSettingsView && (videoOnly ? view.id === 'video' : activeSideView === view.id)}
             onClick={() => selectView(view.id)}
           />
         ))}

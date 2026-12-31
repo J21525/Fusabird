@@ -10,6 +10,11 @@
   pointer-events: none;
 }
 
+/* Over the buttons of the views */
+.layout-app:has(> .now-playing) .notice-area {
+  padding-bottom: 72px;
+}
+
 .notice {
   display: flex;
   align-items: center;

@@ -11,7 +11,7 @@ const VOLUME_STEP = 0.05;
 // Keys that repeat while held down
 const REPEATABLE = new Set(['seekBack', 'seekForward', 'volumeUp', 'volumeDown']);
 
-// Global playback shortcuts. The now-playing screen handles its own (lyrics, queue, close).
+// Global playback shortcuts. The now-playing screen handles Escape.
 export const useShortcuts = () => {
   const { currentTrack, playNext, toggleShuffle, cycleRepeatMode } = usePlayer();
   const { togglePlay, stop, previous, seekTo, volume, changeVolume, toggleMute, getAudioElement } = usePlayback();
@@ -41,9 +41,8 @@ export const useShortcuts = () => {
       favorite: () => currentTrack && toggleFavorite(currentTrack, document.querySelector('.player-heart button')),
       nowPlaying: () => (isNowPlayingOpen ? closeNowPlaying() : openNowPlaying()),
       video: () => updateSetting('musicVideos', !settings.musicVideos),
-      // With the now-playing screen open, lyrics and queue are handled there (they switch its side view)
-      lyrics: () => !isNowPlayingOpen && toggleSidePanel('lyrics'),
-      queue: () => !isNowPlayingOpen && toggleSidePanel('queue'),
+      lyrics: () => toggleSidePanel('lyrics'),
+      queue: () => toggleSidePanel('queue'),
     };
   });
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from '../Atoms/generalIcon.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
+import { useCloseMenu } from '../../hooks/useCloseMenu.js';
 import '../Molecules/OptionsMenu.css';
 
 const GAP = 6;
@@ -28,6 +29,7 @@ function OptionsMenu({ label, icon = 'more', size, children }) {
   const containerRef = useRef(null);
   const menuRef = useRef(null);
   const close = useCallback(() => setIsOpen(false), []);
+  useCloseMenu(containerRef, isOpen, close);
 
   // Below the button, or above it when there is more room there
   useLayoutEffect(() => {
@@ -48,9 +50,6 @@ function OptionsMenu({ label, icon = 'more', size, children }) {
 
   useEffect(() => {
     if (!isOpen) return undefined;
-    const closeOutside = (event) => {
-      if (!containerRef.current?.contains(event.target)) close();
-    };
     // Writing on a phone also scrolls the page
     const closeOnScroll = (event) => {
       if (!menuRef.current?.contains(event.target) && document.activeElement?.tagName !== 'INPUT') close();
@@ -70,12 +69,10 @@ function OptionsMenu({ label, icon = 'more', size, children }) {
       const next = options.indexOf(document.activeElement) + step;
       options[next < 0 ? options.length - 1 : next % options.length]?.focus();
     };
-    document.addEventListener('pointerdown', closeOutside);
     document.addEventListener('scroll', closeOnScroll, true);
     document.addEventListener('keydown', handleKeyDown, true);
     window.addEventListener('resize', closeOnScroll);
     return () => {
-      document.removeEventListener('pointerdown', closeOutside);
       document.removeEventListener('scroll', closeOnScroll, true);
       document.removeEventListener('keydown', handleKeyDown, true);
       window.removeEventListener('resize', closeOnScroll);
