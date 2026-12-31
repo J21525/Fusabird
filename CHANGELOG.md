@@ -6,6 +6,13 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.3.6 - 2026-12-31
+
+Menus that close by pressing anywhere else.
+
+- **The button that opens sideways** (*Play next*, *Add to queue*) closes with its X, by pressing anywhere outside, or when another menu opens. Before, only with the X.
+- **Every options menu** shows an X on its button while it is open, *Add to playlist* included.
+
 ## 3.3.5 - 2026-12-31
 
 The full-screen button on phones.

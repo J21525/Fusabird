@@ -82,7 +82,7 @@ function OptionsMenu({ label, icon = 'more', size, children }) {
   return (
     <div className="options-menu" ref={containerRef}>
       <IconButton
-        icon={isOpen && icon === 'more' ? 'close' : icon}
+        icon={isOpen ? 'close' : icon}
         label={label}
         size={size}
         active={isOpen}

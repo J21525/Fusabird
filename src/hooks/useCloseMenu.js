@@ -18,10 +18,11 @@ export const useCloseMenu = (containerRef, isOpen, close) => {
     const closeOutside = (event) => {
       if (!containerRef.current?.contains(event.target)) close();
     };
-    document.addEventListener('pointerdown', closeOutside);
+    // While it goes down, so nothing on the page can stop it first
+    document.addEventListener('pointerdown', closeOutside, true);
     document.addEventListener('focusin', closeOutside);
     return () => {
-      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('pointerdown', closeOutside, true);
       document.removeEventListener('focusin', closeOutside);
     };
   }, [containerRef, isOpen, close]);
