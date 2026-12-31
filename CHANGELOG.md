@@ -6,6 +6,14 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.3.2 - 2026-12-30
+
+The back button closes what is on top first.
+
+- **Back**, on any device: the button or gesture of a phone, the button of the browser, or the keys and buttons of a mouse. If now playing is open, it closes and you stay on the page you were on. Before, the page behind changed and now playing stayed open.
+- The same with the settings, and with the queue or the lyrics when they cover the page.
+- Opening an album or an artist from the player bar also closes now playing, so you see the page.
+
 ## 3.3.1 - 2026-12-30
 
 Now playing on phones, and buttons that fit.

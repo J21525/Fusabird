@@ -253,7 +253,7 @@ function NowPlayingScreen() {
                 {elements.artist &&
                   (track.artistId ? (
                     <Text>
-                      <TextLink text={track.artist} to={`/artist/${track.artistId}`} onClick={closeNowPlaying} />
+                      <TextLink text={track.artist} to={`/artist/${track.artistId}`} />
                     </Text>
                   ) : (
                     <Text text={track.artist} />
@@ -261,7 +261,7 @@ function NowPlayingScreen() {
                 {elements.album &&
                   (track.albumId ? (
                     <Text>
-                      <TextLink text={track.album} to={`/album/${track.albumId}`} onClick={closeNowPlaying} />
+                      <TextLink text={track.album} to={`/album/${track.albumId}`} />
                     </Text>
                   ) : (
                     <Text text={track.album} />
