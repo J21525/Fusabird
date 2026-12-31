@@ -58,6 +58,11 @@
   white-space: nowrap;
 }
 
+.profile-menu-names strong {
+  font-size: calc(18px * var(--text-scale));
+  line-height: 1.25;
+}
+
 .profile-menu-names span {
   font-size: calc(12px * var(--text-scale));
   color: var(--text-muted);

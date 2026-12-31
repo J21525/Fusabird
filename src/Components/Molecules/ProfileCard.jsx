@@ -1,6 +1,6 @@
 import ProfileAvatar from '../Atoms/ProfileAvatar.jsx';
 import Icon from '../Atoms/generalIcon.jsx';
-import { profileName } from '../../utils/profileStorage.js';
+import { profileDetail, profileName } from '../../utils/profileStorage.js';
 import { t } from '../../i18n/index.js';
 import '../Molecules/ProfileCard.css';
 
@@ -32,8 +32,8 @@ function ProfileCard({ profile, label, isAdd = false, isEditing = false, isSelec
           )}
         </span>
         <span className="profile-card-name">{name}</span>
-        {!isAdd && (profile.isGuest || profile.alias) && (
-          <span className="profile-card-note">{profile.isGuest ? t('No account needed') : profile.alias}</span>
+        {!isAdd && (profile.isGuest || profileDetail(profile)) && (
+          <span className="profile-card-note">{profile.isGuest ? t('No account needed') : profileDetail(profile)}</span>
         )}
       </button>
     </li>

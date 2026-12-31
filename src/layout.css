@@ -1,11 +1,11 @@
 /* App structure
    Full-screen grid:
    ┌──────────┬───────────────────┬──────────┐
-   │          │      main         │  panel   │   ← row 1: takes all the available height
-   │ sidebar  ├───────────────────┴──────────┤
-   │          │            player            │   ← row 2: own height, never covers anything
-   └──────────┴──────────────────────────────┘
-   Each area scrolls on its own, so the player behaves as a permanent footer. */
+   │ sidebar  │      main         │  panel   │   ← row 1: takes all the available height
+   ├──────────┴───────────────────┴──────────┤
+   │                 player                  │   ← row 2: the whole width, in front of everything
+   └─────────────────────────────────────────┘
+   Each area scrolls on its own and ends where the player starts, so the player never hides the end of anything. */
 
 .layout-app {
   position: relative; /* positioning context for the mobile drawer and the now-playing screen */
@@ -14,17 +14,10 @@
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas:
     'sidebar main panel'
-    'sidebar player player';
+    'player player player';
   height: 100vh;
   height: 100svh;
   overflow: hidden;
-}
-
-/* The now-playing screen takes the whole width, and the player with it */
-.layout-app:has(> .now-playing) {
-  grid-template-areas:
-    'sidebar main panel'
-    'player player player';
 }
 
 .layout-app.sidebar-closed {
@@ -104,6 +97,28 @@
   display: none;
 }
 
+/* Elastic end of the pages and lists (see utils/elasticScroll.js). The top bar stays in its place */
+.content-area.is-stretched > .top-navbar {
+  translate: 0 var(--elastic);
+}
+
+.sidebar.is-stretched {
+  box-shadow: 0 100px 0 var(--bg-chrome);
+}
+
+/* Where the browser has its own effect with the finger, only one of the two */
+@supports not (-webkit-touch-callout: none) {
+  .content-area,
+  .sidebar,
+  .queue-view-scroll,
+  .lyrics-view,
+  .now-playing-side,
+  .now-playing-settings,
+  .np-panel {
+    overscroll-behavior-y: none;
+  }
+}
+
 @media (max-width: 1023px) {
   .layout-app,
   .layout-app.sidebar-closed {
@@ -119,7 +134,8 @@
     position: fixed;
     top: 0;
     left: 0;
-    bottom: 0;
+    bottom: var(--player-height, 0px);
+    height: auto;
     width: min(300px, 85vw);
     z-index: 200;
     transform: translateX(-100%);
@@ -139,7 +155,7 @@
   .layout-app.sidebar-open .sidebar-backdrop {
     display: block;
     position: fixed;
-    inset: 0;
+    inset: 0 0 var(--player-height, 0px);
     z-index: 150;
     background-color: rgba(0, 0, 0, 0.6);
   }

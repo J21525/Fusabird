@@ -60,6 +60,9 @@ function App() {
   // On small screens the side panel is over the page
   const isPanelOver = !isDesktop && Boolean(sidePanel && currentTrack);
 
+  // The player bar is in front of the menu: what it opens closes the menu
+  if (!isDesktop && isSidebarOpen && (isCovered || isPanelOver)) setIsSidebarOpen(false);
+
   // The button that was pressed disappears with the menu, so the focus goes to the one that replaces it
   const wasToggledRef = useRef(false);
   const toggleSidebar = () => {

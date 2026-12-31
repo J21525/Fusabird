@@ -7,7 +7,7 @@ import { useReloadData } from '../../hooks/useReloadData.js';
 import { useSettings } from '../../hooks/useSettings.js';
 import { useUi } from '../../hooks/useUi.js';
 import { bannerCss } from '../../utils/banner.js';
-import { profileName } from '../../utils/profileStorage.js';
+import { profileDetail, profileName } from '../../utils/profileStorage.js';
 import { t } from '../../i18n/index.js';
 import '../Molecules/ProfileMenu.css';
 
@@ -58,7 +58,7 @@ function ProfileMenu() {
             <ProfileAvatar avatarId={activeProfile.avatarId} customImage={activeProfile.customImage} name="" size={44} />
             <div className="profile-menu-names">
               <strong>{profileName(activeProfile)}</strong>
-              {activeProfile.alias && <span>{activeProfile.alias}</span>}
+              {profileDetail(activeProfile) && <span>{profileDetail(activeProfile)}</span>}
               {activeProfile.bio && <span>{activeProfile.bio}</span>}
             </div>
           </div>

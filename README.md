@@ -98,7 +98,7 @@ It is one small Rust program in one container. Your music and videos stay yours:
 - A recap of what you listened to: slides with progress bars, animated counters, a listening personality and a downloadable summary image. Works for any period and with two data sources: your listening history (exact dates, from all your devices) or your play counts.
 
 **Accounts and profiles**
-- Administrators create the accounts. Your username is your name across the server, with an optional alias next to it.
+- Administrators create the accounts. You sign in with your username. If you add an alias, it is the name shown in the app, with the username smaller under it.
 - Alias, picture, banner, bio, color, settings and wallpaper are kept on the server, so they are the same on every device.
 - Guest mode, and quick sign-in with the accounts used on each device.
 

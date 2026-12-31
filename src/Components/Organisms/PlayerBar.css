@@ -1,7 +1,7 @@
 /* Permanent grid footer (see layout.css): has its own row and never covers content */
 .player-bar {
   position: relative;
-  z-index: 60; /* Above the now-playing screen so upward-opening menus stay visible */
+  z-index: 210; /* In front of the page, the menu and the now-playing screen */
   box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 460px) minmax(0, 1fr);

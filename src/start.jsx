@@ -8,11 +8,13 @@ import AppShell from './AppShell.jsx'
 import AuthProvider from './context/AuthProvider.jsx'
 import ErrorBoundary from './Components/Organisms/ErrorBoundary.jsx'
 import { applySettingsToDocument, readStoredSettings } from './utils/settingsStorage.js'
+import { installElasticScroll } from './utils/elasticScroll.js'
 import { installRadioKeys } from './utils/radioKeys.js'
 
 // The app itself. main.jsx loads this module once the local database and the language are ready.
 applySettingsToDocument(readStoredSettings())
 installRadioKeys()
+installElasticScroll()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -6,6 +6,14 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.3.4 - 2026-12-30
+
+The player bar across the whole window, elastic scrolling and the alias.
+
+- **The player bar** takes the whole width, under the menu too, and is in front of everything. The page, the menu and the lists end where it starts, so it never hides the last row.
+- **Elastic scrolling:** at the end of a page or a list, it stretches a little and comes back, with the wheel, the touchpad or the finger. It is off when the animations are reduced.
+- **The alias is the big name again**, in the profile menu, the sign-in screen, *Administration → Users* and Wrapped. The username is under it, smaller. You still sign in with the username.
+
 ## 3.3.3 - 2026-12-30
 
 One option at a time, and nothing over anything else.

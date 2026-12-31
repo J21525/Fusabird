@@ -98,5 +98,8 @@ export const imageFileToBlob = (file, maxSide = 1600) =>
     image.src = objectUrl;
   });
 
-// The username identifies people across the server. The alias is only shown next to it.
-export const profileName = (profile) => (profile.isGuest ? t('Guest') : profile.username);
+// Name shown for a person: the alias, or the username when there is no alias
+export const profileName = (profile) => (profile.isGuest ? t('Guest') : profile.alias || profile.username);
+
+// The username, shown smaller under the alias. Empty when it is already the name
+export const profileDetail = (profile) => (!profile.isGuest && profile.alias ? profile.username : '');

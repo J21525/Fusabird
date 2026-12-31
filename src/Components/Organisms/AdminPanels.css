@@ -83,6 +83,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  font-size: calc(17px * var(--text-scale));
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -103,8 +104,9 @@
   overflow-wrap: anywhere;
 }
 
-.admin-user-alias {
-  color: var(--text-secondary);
+.admin-user-login {
+  color: var(--text-muted);
+  font-size: calc(13px * var(--text-scale));
   font-weight: 400;
 }
 
