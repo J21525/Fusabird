@@ -12,17 +12,24 @@ use crate::{
 };
 
 /// The most recent plays a browser receives. Older ones stay here.
-const MAX_PLAYS: i64 = 10_000;
-const MAX_PLAYLIST_PLAYS: i64 = 500;
+pub const RECENT: Limits = Limits { plays: 10_000, playlists: 500 };
+/// For the backup of an account.
+pub const EVERYTHING: Limits = Limits { plays: -1, playlists: -1 };
 const MAX_ITEMS: usize = 1000;
 const MAX_NAME: usize = 500;
 /// Two records of the same song closer than this are the same listen, noted by the browser and by the server.
 const SAME_PLAY_MS: i64 = 90_000;
 const DAY_MS: i64 = 24 * 60 * 60 * 1000;
 
+/// How many of the latest plays are read. In SQLite, a negative limit is no limit.
+pub struct Limits {
+    plays: i64,
+    playlists: i64,
+}
+
 /// Plays added after `after`, which is the `last` of the previous answer. `reset` means that value is from another
 /// database (a new or restored one), so everything is sent again.
-pub fn read(conn: &mut Connection, user: &User, after: i64) -> Result<Value> {
+pub fn read(conn: &mut Connection, user: &User, after: i64, limits: &Limits) -> Result<Value> {
     // Only reads, so it doesn't have to wait for a scan
     let tx = conn.transaction_with_behavior(TransactionBehavior::Deferred)?;
     let last: i64 = tx.query_row("SELECT coalesce(max(id), 0) FROM plays WHERE user_id = ?1", [&user.id], |row| row.get(0))?;
@@ -34,7 +41,7 @@ pub fn read(conn: &mut Connection, user: &User, after: i64) -> Result<Value> {
              FROM plays p JOIN songs s ON s.id = p.song_id
              WHERE p.user_id = ?1 AND p.id > ?2 ORDER BY p.played_at DESC LIMIT ?3",
         )?
-        .query_map(params![user.id, after, MAX_PLAYS], |row| {
+        .query_map(params![user.id, after, limits.plays], |row| {
             // Same short names as the copy in the browser (see listeningHistory.js)
             Ok(json!({
                 "n": row.get::<_, i64>(0)?, "ts": row.get::<_, i64>(1)?, "s": row.get::<_, String>(2)?,
@@ -46,7 +53,7 @@ pub fn read(conn: &mut Connection, user: &User, after: i64) -> Result<Value> {
         .collect::<Result<Vec<_>, _>>()?;
     let playlists = tx
         .prepare("SELECT playlist_id, name, played_at FROM playlist_plays WHERE user_id = ?1 ORDER BY played_at DESC LIMIT ?2")?
-        .query_map(params![user.id, MAX_PLAYLIST_PLAYS], |row| {
+        .query_map(params![user.id, limits.playlists], |row| {
             Ok(json!({ "id": row.get::<_, String>(0)?, "name": row.get::<_, String>(1)?, "ts": row.get::<_, i64>(2)? }))
         })?
         .collect::<Result<Vec<_>, _>>()?;

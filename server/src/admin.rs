@@ -44,6 +44,12 @@ pub fn list_users(conn: &Connection) -> Result<Value> {
     Ok(Value::Array(users))
 }
 
+pub fn find_user(conn: &Connection, id: &str) -> Result<Option<auth::User>> {
+    let sql = "SELECT id, username, is_admin FROM users WHERE id = ?1";
+    let user = |row: &r2d2_sqlite::rusqlite::Row| Ok(auth::User { id: row.get(0)?, username: row.get(1)?, is_admin: row.get(2)? });
+    Ok(conn.query_row(sql, [id], user).optional()?)
+}
+
 pub fn create_user(conn: &Connection, body: &Value) -> Outcome {
     let username = body["username"].as_str().unwrap_or_default().trim();
     let password = body["password"].as_str().unwrap_or_default();

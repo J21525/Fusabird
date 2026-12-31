@@ -25,7 +25,7 @@ const writeVersion = (accountId, kind, version) =>
 
 /* Profile: the server says which banner is used; the uploaded photo travels separately */
 
-const toServer = ({ alias, avatarId, customImage, bio, color, bannerImageId }) => ({
+export const toServer = ({ alias, avatarId, customImage, bio, color, bannerImageId }) => ({
   alias,
   avatarId,
   photo: customImage,
@@ -34,7 +34,7 @@ const toServer = ({ alias, avatarId, customImage, bio, color, bannerImageId }) =
   banner: !bannerImageId || bannerImageId.startsWith('builtin:') ? bannerImageId : 'custom',
 });
 
-const fromServer = ({ alias, avatarId, photo, bio, color, banner }, accountId) => ({
+export const fromServer = ({ alias, avatarId, photo, bio, color, banner }, accountId) => ({
   alias,
   avatarId,
   customImage: photo,

@@ -1,16 +1,14 @@
-import { isValidAvatarId } from '../config/avatarOptions.js';
-import { ACTIVITY_KEY, AUDIO_KEY, HISTORY_KEY, SETTINGS_KEY } from '../utils/accountStorage.js';
-import { readProfiles, sanitizeProfile, saveProfiles } from '../utils/profileStorage.js';
+import { DEFAULT_AVATAR_ID } from '../config/authConfig.js';
+import { getAccountId, IMAGE_KINDS } from '../utils/accountStorage.js';
+import { sanitizeProfile } from '../utils/profileStorage.js';
 import { cleanSettings } from '../utils/settingsStorage.js';
-import { markUnsaved } from '../utils/unsavedChanges.js';
-import { MAX_ACTIVITY, MAX_ENTRIES } from '../utils/listeningHistory.js';
-import { dbFlush, dbGet, dbSet, getImageUrl, saveImage } from './appDb.js';
-import { getAllSongs } from './musicService.js';
-import { pushAccount } from './accountSync.js';
+import { fromServer, pushAccount, toServer } from './accountSync.js';
+import { addUserHistory, getUserHistory, getUserImage, getUserProfile, saveUserImage, updateUserProfile } from './adminService.js';
 import { syncHistory } from './historySync.js';
 import { t } from '../i18n/index.js';
 
-// Copy of an account's data as a JSON file: a backup, and the way to move it to another server.
+// Copy of an account's data as a JSON file: a backup, and the way to move it to another server. Only administrators can
+// download or restore it, and it always comes from the server and goes to it.
 // Tokens and the encrypted password are never included. Data that can be produced again (covers, thumbnails, video catalog and analysis) is left out.
 
 const FORMAT = 'fusabird-account';
@@ -18,7 +16,7 @@ const OLD_FORMAT = 'mixvault-account'; // files saved before 3.0.1
 const VERSION = 1;
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const IMAGE_PATTERN = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
-const PAGE_SIZE = 500;
+const CHUNK = 500;
 
 const blobToDataUrl = (blob) =>
   new Promise((resolve, reject) => {
@@ -28,29 +26,34 @@ const blobToDataUrl = (blob) =>
     reader.readAsDataURL(blob);
   });
 
-const readImage = async (id) => {
-  const url = getImageUrl(id);
-  if (!url) return null;
-  return blobToDataUrl(await (await fetch(url)).blob());
+// The changes this browser hasn't sent yet, if it is the account in use
+const sendPending = async () => {
+  await pushAccount();
+  await syncHistory();
 };
 
 /* Export */
 
-export const createBackup = async (profile) => {
-  const { accountId } = profile;
+const EMPTY_PROFILE = { alias: '', avatarId: DEFAULT_AVATAR_ID, photo: null, bio: '', color: null, banner: null };
+
+// user: one of getUsers(). isSelf: it is the account in use
+export const createBackup = async (user, isSelf) => {
+  if (isSelf) await sendPending();
+  const accountId = getAccountId(user.username);
+  const [server, history] = await Promise.all([getUserProfile(user.id), getUserHistory(user.id)]);
+  const images = await Promise.all(
+    IMAGE_KINDS.map(async (kind) => [kind, server.images[kind] ? await blobToDataUrl(await getUserImage(user.id, kind)) : null]),
+  );
   const backup = {
     format: FORMAT,
     version: VERSION,
     createdAt: new Date().toISOString(),
-    profile,
-    settings: dbGet(`${SETTINGS_KEY}:${accountId}`),
-    audio: dbGet(`${AUDIO_KEY}:${accountId}`),
-    history: dbGet(`${HISTORY_KEY}:${accountId}`) ?? [],
-    activity: dbGet(`${ACTIVITY_KEY}:${accountId}`) ?? [],
-    images: {
-      banner: await readImage(`banner:${accountId}`),
-      wallpaper: await readImage(`wallpaper:${accountId}`),
-    },
+    profile: { accountId, username: server.username, ...fromServer(server.profile ?? EMPTY_PROFILE, accountId) },
+    settings: server.settings,
+    audio: server.audio,
+    history: cleanHistory(history.plays).reverse(), // the oldest first
+    activity: cleanActivity(history.playlists).reverse(),
+    images: Object.fromEntries(images),
   };
   return new Blob([JSON.stringify(backup)], { type: 'application/json' });
 };
@@ -109,95 +112,32 @@ export const readBackup = async (file) => {
 
 /* Restore */
 
-const tagKey = (...parts) => parts.map((part) => String(part ?? '').normalize('NFC').trim().toLowerCase()).join('\u0000');
+// Restores into the account of `user`. Plays are added to the existing ones, so repeating it duplicates nothing.
+// Returns how many plays it had and how many are of songs that this library doesn't have, which can't be kept.
+export const restoreBackup = async (backup, user, isSelf) => {
+  if (isSelf) await sendPending(); // sent later, it would replace what is restored
 
-// Every server assigns its own song ids, so plays are matched to this library: by id, by tags, and lastly without the album
-const loadSongFinder = async () => {
-  const byId = new Map();
-  const byTags = new Map();
-  const byTitle = new Map();
-  for (let offset = 0; ; offset += PAGE_SIZE) {
-    const page = await getAllSongs(offset, PAGE_SIZE);
-    page.forEach((song) => {
-      byId.set(song.id, song);
-      byTags.set(tagKey(song.title, song.artist, song.album), song);
-      byTitle.set(tagKey(song.title, song.artist), song);
-    });
-    if (page.length < PAGE_SIZE) break;
-  }
-  return (entry) =>
-    byId.get(entry.s) ?? byTags.get(tagKey(entry.t, entry.a, entry.b)) ?? byTitle.get(tagKey(entry.t, entry.a)) ?? null;
-};
+  const images = Object.entries(backup.images).filter(([, image]) => image);
+  for (const [kind, image] of images) await saveUserImage(user.id, kind, await (await fetch(image)).blob());
+  const hasImage = (kind) => images.some(([name]) => name === kind);
 
-const mergeByDate = (current, incoming, keyOf, limit) => {
-  const merged = new Map();
-  [...incoming, ...current].forEach((entry) => merged.set(`${entry.ts}:${keyOf(entry)}`, entry));
-  return [...merged.values()].sort((a, b) => a.ts - b.ts).slice(-limit);
-};
-
-// Restores into the signed-in account. Plays are added to the existing ones, so repeating it duplicates nothing.
-// The app must be reloaded afterwards: open screens still hold the previous data.
-export const restoreBackup = async (backup, activeProfile) => {
-  const { accountId } = activeProfile;
-
-  // First, the only step that can fail: nothing has been changed yet if the server doesn't answer
-  const findSong = backup.history.length > 0 ? await loadSongFinder() : null;
-  const missing = new Set();
-  const history = backup.history.map((entry) => {
-    const song = findSong(entry);
-    if (!song) {
-      missing.add(entry.s);
-      return entry; // still counts in the statistics
-    }
-    return { ...entry, s: song.id, ai: song.artistId ?? null, bi: song.albumId ?? null };
-  });
-
-  const images = {};
-  for (const name of ['banner', 'wallpaper']) {
-    if (backup.images[name]) {
-      images[name] = `${name}:${accountId}`;
-      await saveImage(images[name], await (await fetch(backup.images[name])).blob());
-    }
-  }
-
-  if (backup.settings) {
-    const settings = { ...backup.settings };
-    if (settings.wallpaper === 'custom' && !images.wallpaper) settings.wallpaper = 'none';
-    dbSet(`${SETTINGS_KEY}:${accountId}`, settings);
-  }
-  if (backup.audio) dbSet(`${AUDIO_KEY}:${accountId}`, backup.audio);
-  dbSet(
-    `${HISTORY_KEY}:${accountId}`,
-    mergeByDate(dbGet(`${HISTORY_KEY}:${accountId}`) ?? [], history, (entry) => tagKey(entry.t, entry.a), MAX_ENTRIES),
-  );
-  dbSet(
-    `${ACTIVITY_KEY}:${accountId}`,
-    mergeByDate(dbGet(`${ACTIVITY_KEY}:${accountId}`) ?? [], backup.activity, (entry) => entry.id, MAX_ACTIVITY),
-  );
-
+  const changes = {};
   if (backup.profile) {
-    const { alias, avatarId, customImage, bio, color, bannerImageId } = backup.profile;
-    const banner = bannerImageId?.startsWith('builtin:') ? bannerImageId : (images.banner ?? null);
-    saveProfiles(
-      readProfiles().map((profile) =>
-        profile.accountId === accountId
-          ? { ...profile, alias, avatarId: isValidAvatarId(avatarId) ? avatarId : profile.avatarId, customImage, bio, color, bannerImageId: banner }
-          : profile,
-      ),
-    );
+    const profile = toServer(backup.profile);
+    changes.profile = { ...profile, banner: profile.banner === 'custom' && !hasImage('banner') ? null : profile.banner };
   }
-  markUnsaved(
-    [
-      backup.profile && 'profile',
-      backup.settings && 'settings',
-      backup.audio && 'audio',
-      images.banner && 'image:banner',
-      images.wallpaper && 'image:wallpaper',
-    ].filter(Boolean),
-    accountId,
-  );
-  await pushAccount();
-  await syncHistory(); // the restored plays go to the server
-  await dbFlush();
-  return { plays: history.length, missingSongs: missing.size };
+  if (backup.settings) {
+    const isLost = backup.settings.wallpaper === 'custom' && !hasImage('wallpaper');
+    changes.settings = isLost ? { ...backup.settings, wallpaper: 'none' } : backup.settings;
+  }
+  if (backup.audio) changes.audio = backup.audio;
+  await updateUserProfile(user.id, changes);
+
+  const { history, activity } = backup;
+  let missing = 0;
+  for (let start = 0; start < Math.max(history.length, activity.length); start += CHUNK) {
+    const sent = { plays: history.slice(start, start + CHUNK), playlists: activity.slice(start, start + CHUNK) };
+    missing += (await addUserHistory(user.id, sent)).missing.length;
+  }
+  return { plays: history.length, missing };
 };

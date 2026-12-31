@@ -51,6 +51,11 @@
     "one": "{count} reproducción · {minutes} min en los últimos 7 días",
     "other": "{count} reproducciones · {minutes} min en los últimos 7 días"
   },
+  "{count} plays were left out: their songs are not in this library.": {
+    "one": "{count} reproducción quedó fuera: su canción no está en esta biblioteca.",
+    "many": "{count} de reproducciones quedaron fuera: sus canciones no están en esta biblioteca.",
+    "other": "{count} reproducciones quedaron fuera: sus canciones no están en esta biblioteca."
+  },
   "{count} plays, the latest on {date}": {
     "one": "{count} reproducción, el {date}",
     "other": "{count} reproducciones, la última el {date}"
@@ -70,10 +75,6 @@
   "{count} songs added to the end of the queue.": {
     "one": "{count} canción agregada al final de la cola.",
     "other": "{count} canciones agregadas al final de la cola."
-  },
-  "{count} songs are not in this library. Their plays still count in your statistics.": {
-    "one": "{count} canción no está en esta biblioteca. Sus reproducciones siguen contando en tus estadísticas.",
-    "other": "{count} canciones no están en esta biblioteca. Sus reproducciones siguen contando en tus estadísticas."
   },
   "{count} songs couldn't be read": {
     "one": "No se pudo leer {count} canción",
@@ -215,7 +216,6 @@
   "Background": "Fondo",
   "Background color": "Color de fondo",
   "background image picture photo": "fondo imagen foto",
-  "Backup": "Copia de seguridad",
   "Backup file": "Archivo de copia de seguridad",
   "Backup of {owner}.": "Copia de seguridad de {owner}.",
   "Band {frequency} Hz": "Banda de {frequency} Hz",
@@ -322,6 +322,7 @@
   "Data": "Datos",
   "Data from your account.": "Datos de tu cuenta.",
   "Data from your listening history.": "Datos de tu historial.",
+  "Data of {name}": "Datos de {name}",
   "Data saver": "Ahorro de datos",
   "Data source": "Origen de los datos",
   "Database": "Base de datos",
@@ -358,7 +359,7 @@
   "Dots": "Puntos",
   "Download": "Descargar",
   "Download image": "Descargar imagen",
-  "Download my data": "Descargar mis datos",
+  "Download their data": "Descargar sus datos",
   "Downloaded data": "Datos descargados",
   "Downloading the song's audio…": "Descargando el audio de la canción…",
   "Downloading the video to analyze its audio…": "Descargando el video para analizar su audio…",
@@ -512,7 +513,7 @@
     "one": "Tiene {count} reproducción.",
     "other": "Tiene {count} reproducciones."
   },
-  "It replaces the profile, photos and settings of {account}, and adds the plays to your history.": "Reemplaza el perfil, las fotos y los ajustes de {account}, y agrega las reproducciones a tu historial.",
+  "It replaces the profile, photos and settings of {account}, and adds the plays to their history.": "Reemplaza el perfil, las fotos y los ajustes de {account}, y agrega las reproducciones a su historial.",
   "Items per page": "Elementos por página",
   "Items per page:": "Elementos por página:",
   "Jazz": "Jazz",
@@ -573,7 +574,7 @@
   "Loading video…": "Cargando video…",
   "Loading your favorites": "Cargando tus favoritos",
   "Loading…": "Cargando…",
-  "Loads a file downloaded from Fusabird into the account you're using now.": "Carga un archivo descargado de Fusabird en la cuenta que estás usando.",
+  "Loads a file downloaded from Fusabird into this account.": "Carga en esta cuenta un archivo descargado de Fusabird.",
   "Logged by this app": "Registradas por esta app",
   "Look": "Personalización",
   "Looking for lyrics...": "Buscando la letra...",
@@ -764,6 +765,7 @@
   "Popular videos": "Videos populares",
   "Position of the sections": "Posición de las secciones",
   "Position of the sections in {page}": "Posición de las secciones en {page}",
+  "Preparing the file…": "Preparando el archivo…",
   "Preparing your Wrapped": "Preparando tu Wrapped",
   "Press “Sync videos” to align the videos with their songs and create their thumbnails.": "Presiona “Sincronizar videos” para alinear los videos con sus canciones y crear sus miniaturas.",
   "Previous": "Anterior",
@@ -838,13 +840,13 @@
   "Restore all": "Restaurar todo",
   "Restore every setting": "Restaurar todos los ajustes",
   "Restore every setting to its original option?": "¿Restaurar todos los ajustes a su opción original?",
-  "Restore my data": "Restaurar mis datos",
+  "Restore their data": "Restaurar sus datos",
   "Restore this section": "Restaurar esta sección",
   "Restored, with {count} plays.": {
     "one": "Restaurada, con {count} reproducción.",
     "other": "Restaurada, con {count} reproducciones."
   },
-  "Restoring and matching your plays to this library…": "Restaurando y buscando tus reproducciones en esta biblioteca…",
+  "Restoring and matching the plays to this library…": "Restaurando y buscando las reproducciones en esta biblioteca…",
   "Results for “{query}”": "Resultados de “{query}”",
   "Retry": "Reintentar",
   "Retry video": "Reintentar video",
@@ -869,7 +871,7 @@
   "Save password": "Guardar contraseña",
   "Save profile": "Guardar perfil",
   "Saved on {date}.": "Guardada el {date}.",
-  "Saves your listening history, profile, settings and photos to a file. Use it as a backup or to move to another Fusabird server. Passwords aren't included.": "Guarda tu historial, perfil, ajustes y fotos en un archivo. Úsalo como copia de seguridad o para pasar a otro servidor de Fusabird. Las contraseñas no se incluyen.",
+  "Saves the listening history, profile, settings and photos to a file. Use it as a backup or to move the account to another Fusabird server. Passwords aren't included.": "Guarda el historial, el perfil, los ajustes y las fotos en un archivo. Úsalo como copia de seguridad o para pasar la cuenta a otro servidor de Fusabird. Las contraseñas no se incluyen.",
   "Scan now": "Escanear ahora",
   "Scanning the library…": "Escaneando la biblioteca…",
   "Scanning…": "Escaneando…",
@@ -990,7 +992,7 @@
   "The analysis compares each video's audio with its song and saves the delay and speed for every user. What you change by hand is kept. It runs in this browser, so keep the page open until it finishes.": "El análisis compara el audio de cada video con su canción y guarda el retraso y la velocidad para todos. Lo que cambias a mano se conserva. Funciona en este navegador, así que deja la página abierta hasta que termine.",
   "The app stopped because of an error": "La app se detuvo por un error",
   "The artist couldn't be loaded.": "No se pudo cargar el artista.",
-  "The backup couldn't be restored. Check the connection to the server and try again.": "No se pudo restaurar la copia. Revisa la conexión con el servidor e inténtalo de nuevo.",
+  "The backup is too large for the server.": "La copia es demasiado grande para el servidor.",
   "The Balanced Listener": "Alma equilibrada",
   "The browser couldn't decode the video: the file is damaged or uses an unsupported codec.": "El navegador no pudo leer el video: el archivo está dañado o usa un códec no compatible.",
   "The browser couldn't decode this video's audio.": "El navegador no pudo leer el audio de este video.",
@@ -998,13 +1000,13 @@
   "The current password is incorrect.": "La contraseña actual no es correcta.",
   "The delay is the second of the video where the song starts: more moves the video ahead. A negative delay makes the video wait.": "El retraso es el segundo del video en el que empieza la canción: con más, el video se adelanta. Con un retraso negativo, el video espera.",
   "The Explorer": "Alma exploradora",
-  "The file couldn't be created. Try again.": "No se pudo crear el archivo. Inténtalo de nuevo.",
   "The file couldn't be downloaded.": "No se pudo descargar el archivo.",
   "The file couldn't be read. Choose one downloaded from Fusabird.": "No se pudo leer el archivo. Elige uno descargado de Fusabird.",
   "The file is damaged or has no video.": "El archivo está dañado o no tiene video.",
   "The file is larger than 400 MB: re-encode it to 720p.": "El archivo pesa más de 400 MB: conviértelo a 720p.",
   "The file is too large to be a Fusabird backup.": "El archivo es demasiado grande para ser una copia de Fusabird.",
   "The file must say {image}. With a full version number, such as {version}, it stays on that version.": "El archivo debe decir {image}. Con un número de versión completo, como {version}, se queda en esa versión.",
+  "The guest account has no data of its own.": "La cuenta de invitado no tiene datos propios.",
   "The guest account isn't available on this server.": "La cuenta de invitado no está disponible en este servidor.",
   "The guest credentials are prefilled and can't be changed.": "Los datos del invitado ya están puestos y no se pueden cambiar.",
   "The image can't be larger than 12 MB.": "La imagen no puede pesar más de 12 MB.",
@@ -1032,6 +1034,7 @@
   "The search couldn't be completed. Check that your server is on, then try again.": "No se pudo completar la búsqueda. Comprueba que tu servidor esté encendido e inténtalo de nuevo.",
   "The server converts music to a lighter format before sending it: less data in exchange for some quality. Applies from the next song.": "El servidor convierte la música a un formato más ligero antes de enviarla: menos datos a cambio de algo de calidad. Se aplica desde la siguiente canción.",
   "The server didn't accept that value.": "El servidor no aceptó ese valor.",
+  "The server didn't accept the profile of the backup.": "El servidor no aceptó el perfil de la copia.",
   "The server didn't accept the thumbnail.": "El servidor no aceptó la miniatura.",
   "The server didn't accept the video data.": "El servidor no aceptó los datos del video.",
   "The server had a problem. Try again.": "El servidor tuvo un problema. Inténtalo de nuevo.",
@@ -1057,6 +1060,7 @@
   "There must be at least one administrator.": "Tiene que haber al menos un administrador.",
   "These figures come from the server's play counts for your account. The server also keeps the date of each play, from all your devices ({count} available here), which is what makes a Wrapped by date possible.": "Estas cifras salen de las reproducciones de tu cuenta en el servidor. El servidor también guarda la fecha de cada una, de todos tus dispositivos ({count} disponibles aquí), y eso permite hacer un Wrapped por fechas.",
   "These files are damaged or aren't really audio, so they were left out.": "Estos archivos están dañados o no son audio, así que quedaron fuera.",
+  "They will see it the next time they open Fusabird.": "Lo verá la próxima vez que abra Fusabird.",
   "This artist has no full albums.": "Este artista no tiene álbumes completos.",
   "This backup comes from a newer version of Fusabird. Update this one first.": "Esta copia viene de una versión más nueva de Fusabird. Actualiza esta primero.",
   "This browser can't analyze audio.": "Este navegador no puede analizar audio.",

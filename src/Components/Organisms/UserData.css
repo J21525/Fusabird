@@ -1,0 +1,17 @@
+.user-data {
+  margin-top: 12px;
+}
+
+.user-data-status {
+  font-size: calc(14px * var(--text-scale));
+  line-height: 1.5;
+}
+
+.user-data-status p {
+  max-width: 60ch;
+  margin: 12px 0;
+}
+
+.user-data-error {
+  color: var(--heart);
+}

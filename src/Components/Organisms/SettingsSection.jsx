@@ -9,7 +9,6 @@ import ThemeOption from '../Molecules/ThemeOption.jsx';
 import ColorPicker from '../Molecules/ColorPicker.jsx';
 import ChoiceSelect from '../Molecules/ChoiceSelect.jsx';
 import WallpaperPicker from '../Molecules/WallpaperPicker.jsx';
-import AccountTransfer from './AccountTransfer.jsx';
 import ChangePassword from './ChangePassword.jsx';
 import NowPlayingOptions from './NowPlayingOptions.jsx';
 import ProfileInfoEditor from './ProfileInfoEditor.jsx';
@@ -399,10 +398,6 @@ function DataSettings() {
         <SettingRow title={t('Stored data')} description={t("Discards cached data and requests what you're currently viewing again.")}>
           <Button text={t('Clear and reload')} variant="secondary" icon="refresh" onClick={clearStoredData} />
         </SettingRow>
-      </SettingGroup>
-
-      <SettingGroup title={t('Backup')}>
-        <AccountTransfer />
       </SettingGroup>
 
       <SettingGroup title={t('Original settings')}>

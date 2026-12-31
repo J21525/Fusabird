@@ -236,7 +236,12 @@ async fn delete_image(State(app): State<App>, UrlPath(kind): UrlPath<String>, he
 
 async fn image(State(app): State<App>, UrlPath(kind): UrlPath<String>, headers: HeaderMap) -> Response {
     let Some(token) = bearer(&headers) else { return StatusCode::UNAUTHORIZED.into_response() };
-    let found = app.db(move |conn, _| auth::from_bearer(conn, &token).map(|user| profile::image(conn, &user, &kind))).await;
+    image_response(app.db(move |conn, _| auth::from_bearer(conn, &token).map(|user| profile::image(conn, &user, &kind))).await)
+}
+
+type FoundImage = Result<Result<Result<Option<(String, Vec<u8>)>>, AuthError>>;
+
+fn image_response(found: FoundImage) -> Response {
     match found {
         Err(error) | Ok(Ok(Err(error))) => internal(error),
         Ok(Err(error)) => auth_status(&error).into_response(),
@@ -250,7 +255,7 @@ async fn image(State(app): State<App>, UrlPath(kind): UrlPath<String>, headers: 
 async fn read_history(State(app): State<App>, RawQuery(query): RawQuery, headers: HeaderMap) -> Response {
     let params = Params(serde_urlencoded::from_str(&query.unwrap_or_default()).unwrap_or_default());
     let after = params.get("after").and_then(|after| after.parse().ok()).unwrap_or(0);
-    signed_in(app, headers, move |conn, user, _| Ok(Ok(history::read(conn, user, after)?))).await
+    signed_in(app, headers, move |conn, user, _| Ok(Ok(history::read(conn, user, after, &history::RECENT)?))).await
 }
 
 async fn add_history(State(app): State<App>, headers: HeaderMap, Json(body): Json<Value>) -> Response {
@@ -329,6 +334,72 @@ async fn update_user(
 
 async fn delete_user(State(app): State<App>, UrlPath(id): UrlPath<String>, headers: HeaderMap) -> Response {
     administer(app, headers, move |conn, actor, _| admin::delete_user(conn, actor, &id)).await
+}
+
+/// Runs `work` with the account `id`, for an administrator. It is the only way to take the data of an account out of the
+/// server or to put it back. The guest account has no data of its own.
+async fn manage(
+    app: App,
+    headers: HeaderMap,
+    id: String,
+    work: impl FnOnce(&mut Connection, &User) -> Outcome + Send + 'static,
+) -> Response {
+    administer(app, headers, move |conn, _, _| match admin::find_user(conn, &id)? {
+        None => admin::reject(StatusCode::NOT_FOUND, "user_not_found"),
+        Some(user) if user.is_guest() => admin::reject(StatusCode::FORBIDDEN, "guest_account"),
+        Some(user) => work(conn, &user),
+    })
+    .await
+}
+
+async fn read_user_profile(State(app): State<App>, UrlPath(id): UrlPath<String>, headers: HeaderMap) -> Response {
+    manage(app, headers, id, |conn, user| Ok(Ok(profile::read(conn, user)?))).await
+}
+
+async fn update_user_profile(
+    State(app): State<App>,
+    UrlPath(id): UrlPath<String>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> Response {
+    manage(app, headers, id, move |conn, user| profile::update(conn, user, &body)).await
+}
+
+async fn read_user_history(State(app): State<App>, UrlPath(id): UrlPath<String>, headers: HeaderMap) -> Response {
+    manage(app, headers, id, |conn, user| Ok(Ok(history::read(conn, user, 0, &history::EVERYTHING)?))).await
+}
+
+async fn add_user_history(
+    State(app): State<App>,
+    UrlPath(id): UrlPath<String>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> Response {
+    manage(app, headers, id, move |conn, user| history::add(conn, user, &body)).await
+}
+
+async fn user_image(
+    State(app): State<App>,
+    UrlPath((id, kind)): UrlPath<(String, String)>,
+    headers: HeaderMap,
+) -> Response {
+    let Some(token) = bearer(&headers) else { return StatusCode::UNAUTHORIZED.into_response() };
+    let find = move |conn: &Connection, actor: &User| -> Result<Option<(String, Vec<u8>)>> {
+        match admin::find_user(conn, &id)? {
+            Some(user) if actor.is_admin => profile::image(conn, &user, &kind),
+            _ => Ok(None),
+        }
+    };
+    image_response(app.db(move |conn, _| auth::from_bearer(conn, &token).map(|actor| find(conn, &actor))).await)
+}
+
+async fn save_user_image(
+    State(app): State<App>,
+    UrlPath((id, kind)): UrlPath<(String, String)>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    manage(app, headers, id, move |conn, user| profile::save_image(conn, user, &kind, &body)).await
 }
 
 async fn library_status(State(app): State<App>, headers: HeaderMap) -> Response {
@@ -628,6 +699,9 @@ pub fn router(app: App) -> Router {
         .route("/api/admin/videos/health", get(video_health))
         .route("/api/admin/users", get(list_users).post(create_user))
         .route("/api/admin/users/{id}", patch(update_user).delete(delete_user))
+        .route("/api/admin/users/{id}/profile", get(read_user_profile).patch(update_user_profile))
+        .route("/api/admin/users/{id}/history", get(read_user_history).post(add_user_history))
+        .route("/api/admin/users/{id}/images/{kind}", get(user_image).put(save_user_image))
         .route("/api/admin/library", get(library_status))
         .route("/api/admin/library/totals", get(library_totals))
         .route("/api/admin/scan", post(start_scan))
@@ -1412,6 +1486,54 @@ mod tests {
         auth::create_user(&server.app.pool.get().unwrap(), "guess", "defaultpass", false).unwrap();
         let guest = server.login("guess", "defaultpass").await.2;
         assert_eq!(server.api(&guest, "POST", "me/history", body).await.0, 403);
+    }
+
+    #[tokio::test]
+    async fn only_administrators_move_the_data_of_an_account() {
+        let server = Fixture::new();
+        server.scan();
+        let ana = server.login("ana", "correct horse").await.2;
+        let leo = server.login("leo", "battery staple").await.2;
+        let data = format!("admin/users/{}", leo["id"].as_str().unwrap());
+        let own = format!("admin/users/{}", ana["id"].as_str().unwrap());
+        let song = server.rest(&ana, "search3?query=First").await["searchResult3"]["song"][0]["id"].take();
+        let now = db::now_ms();
+        let body = json!({ "settings": { "theme": "wine" } }).to_string();
+        let plays = json!({ "plays": [{ "s": song, "ts": now - 5000 }], "playlists": [] }).to_string();
+
+        // Nobody else, not even for their own account
+        for account in [&data, &own] {
+            assert_eq!(server.api(&leo, "GET", &format!("{account}/profile"), "").await.0, 403);
+            assert_eq!(server.api(&leo, "PATCH", &format!("{account}/profile"), body.clone()).await.0, 403);
+            assert_eq!(server.api(&leo, "GET", &format!("{account}/history"), "").await.0, 403);
+            assert_eq!(server.api(&leo, "POST", &format!("{account}/history"), plays.clone()).await.0, 403);
+            assert_eq!(server.api(&leo, "PUT", &format!("{account}/images/banner"), JPEG).await.0, 403);
+        }
+
+        assert_eq!(server.api(&ana, "PATCH", &format!("{data}/profile"), body.clone()).await.0, 200);
+        assert_eq!(server.api(&ana, "PUT", &format!("{data}/images/banner"), JPEG).await.0, 200);
+        for _ in 0..2 {
+            let added = server.api(&ana, "POST", &format!("{data}/history"), plays.clone()).await;
+            assert_eq!(added, (200, json!({ "missing": [] })));
+        }
+        // It is in the account of the user, and not in the one of the administrator
+        assert_eq!(server.api(&leo, "GET", "me", "").await.1["settings"]["theme"], "wine");
+        assert_eq!(server.api(&leo, "GET", "me/history", "").await.1["plays"].as_array().unwrap().len(), 1);
+        assert_eq!(server.api(&ana, "GET", "me", "").await.1["settings"], Value::Null);
+        assert_eq!(server.api(&ana, "GET", "me/history", "").await.1["plays"], json!([]));
+
+        let saved = server.api(&ana, "GET", &format!("{data}/profile"), "").await.1;
+        assert_eq!((&saved["username"], &saved["settings"]["theme"]), (&json!("leo"), &json!("wine")));
+        assert_eq!(server.api(&ana, "GET", &format!("{data}/history"), "").await.1["plays"].as_array().unwrap().len(), 1);
+        assert_eq!(server.api(&ana, "GET", &format!("{data}/images/banner"), "").await.0, 200);
+        // A picture of someone else looks like one that doesn't exist
+        assert_eq!(server.api(&leo, "GET", &format!("{data}/images/banner"), "").await.0, 404);
+
+        assert_eq!(server.api(&ana, "GET", "admin/users/nobody/profile", "").await.0, 404);
+        auth::create_user(&server.app.pool.get().unwrap(), "guess", "defaultpass", false).unwrap();
+        let guest = server.login("guess", "defaultpass").await.2;
+        let path = format!("admin/users/{}/profile", guest["id"].as_str().unwrap());
+        assert_eq!(server.api(&ana, "PATCH", &path, body).await.0, 403);
     }
 
     #[tokio::test]

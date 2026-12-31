@@ -6,6 +6,16 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.3.11 - 2026-12-31
+
+Only administrators download and restore the data of an account.
+
+- **Administration → Users → Data** is new, in every user except the guest. It downloads the history, profile, settings and photos of that account to a file, and restores them, here or in another Fusabird server.
+- **Settings → Data** no longer has *Download my data* and *Restore my data*.
+- The files saved before still work.
+- The plays of songs that aren't in the library are left out when restoring, and the result says how many.
+- The file now comes from the server, so it has the whole history and not only the latest 10,000 plays.
+
 ## 3.3.10 - 2026-12-31
 
 Choose where the sections of the pages go.

@@ -145,7 +145,7 @@ If the server can be reached from the Internet, put it behind a reverse proxy wi
 
 Administrators have an *Administration* entry in the menu:
 
-- **Users:** create and delete users, set their passwords and choose who else is an administrator. This is the only place where accounts are created. A new password signs that user out everywhere. Deleting a user also deletes their profile, plays, favorites and playlists. The language of the sign-in screen is here too.
+- **Users:** create and delete users, set their passwords and choose who else is an administrator. This is the only place where accounts are created. A new password signs that user out everywhere. Deleting a user also deletes their profile, plays, favorites and playlists. *Data* downloads everything of an account to a file (history, profile, settings and photos) and restores it, here or in another Fusabird server: only administrators can do it. The language of the sign-in screen is here too.
 - **Library:** totals of songs, artists, genres and decades. Scan on demand, and see which files couldn't be read and how many videos were skipped for not being `.mp4`.
 - **Videos:** sync the videos with their songs and choose how they are matched. It applies to everyone.
 - **Performance:** see the memory, load and space in use, limit audio conversions and library scans, delete cached files and optimize the database.

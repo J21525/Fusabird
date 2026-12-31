@@ -7,7 +7,9 @@ import Toggle from '../Atoms/generalToggle.jsx';
 import LanguageSelect from '../Molecules/LanguageSelect.jsx';
 import PasswordField from '../Molecules/PasswordField.jsx';
 import SettingRow from '../Molecules/SettingRow.jsx';
+import UserData from './UserData.jsx';
 import { createUser, deleteUser, getSignInOptions, getUsers, updateSignInOptions, updateUser } from '../../services/adminService.js';
+import { GUEST_PROFILE } from '../../config/authConfig.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { getAccountId } from '../../utils/accountStorage.js';
 import { validateNewPassword, validateUsername } from '../../utils/credentialRules.js';
@@ -105,7 +107,7 @@ function PasswordForm({ user, isSelf, onSubmit, onCancel, isBusy }) {
 function UserManager() {
   const { activeProfile } = useAuth();
   const { data: users, error, isPending, refetch } = useQuery({ queryKey: ['admin', 'users'], queryFn: getUsers, staleTime: 0 });
-  const [openForm, setOpenForm] = useState(null); // 'new' | id of the user whose password is being changed
+  const [openForm, setOpenForm] = useState(null); // 'new' | { id, name: 'password' | 'data' }
   const [isBusy, setIsBusy] = useState(false);
   const [status, setStatus] = useState({ text: '', isError: false });
 
@@ -166,7 +168,9 @@ function UserManager() {
 
       <ul className="admin-list">
         {users.map((user) => {
-          const isSelf = getAccountId(user.username) === activeProfile.accountId;
+          const accountId = getAccountId(user.username);
+          const isSelf = accountId === activeProfile.accountId;
+          const isOpen = (name) => openForm?.id === user.id && openForm.name === name;
           return (
             <li key={user.id} className="admin-user">
               <div className="admin-user-row">
@@ -180,7 +184,10 @@ function UserManager() {
                   <Text text={describe(user)} />
                 </div>
                 <div className="admin-actions">
-                  <Button text={t('Set password')} disabled={isBusy} onClick={() => showForm(user.id)} />
+                  <Button text={t('Set password')} disabled={isBusy} onClick={() => showForm({ id: user.id, name: 'password' })} />
+                  {accountId !== GUEST_PROFILE.accountId && (
+                    <Button text={t('Data')} disabled={isBusy} expanded={isOpen('data')} onClick={() => showForm(isOpen('data') ? null : { id: user.id, name: 'data' })} />
+                  )}
                   {!isSelf && (
                     <>
                       <Button text={user.isAdmin ? t('Remove administrator') : t('Make administrator')} disabled={isBusy} onClick={() => handleRole(user)} />
@@ -189,7 +196,8 @@ function UserManager() {
                   )}
                 </div>
               </div>
-              {openForm === user.id && (
+              {isOpen('data') && <UserData user={user} isSelf={isSelf} onRestored={refetch} />}
+              {isOpen('password') && (
                 <PasswordForm
                   user={user}
                   isSelf={isSelf}
