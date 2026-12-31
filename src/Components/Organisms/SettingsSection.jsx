@@ -11,6 +11,7 @@ import ChoiceSelect from '../Molecules/ChoiceSelect.jsx';
 import WallpaperPicker from '../Molecules/WallpaperPicker.jsx';
 import AccountTransfer from './AccountTransfer.jsx';
 import ChangePassword from './ChangePassword.jsx';
+import NowPlayingOptions from './NowPlayingOptions.jsx';
 import ProfileInfoEditor from './ProfileInfoEditor.jsx';
 import {
   ACCENT_PRESETS,
@@ -183,7 +184,7 @@ function TextSettings() {
         <SettingRow title={t('Player bar')} description={t('Song name and controls.')}>
           <ChoiceSelect label={t('Player bar font')} options={FONT_OPTIONS} value={settings.fontPlayer} onChange={(value) => updateSetting('fontPlayer', value)} />
         </SettingRow>
-        <SettingRow title={t('Lyrics')} description={t('Synced song lyrics.')}>
+        <SettingRow title={t('Lyrics')} description={t('Synced song lyrics, in the panel and in now playing.')}>
           <ChoiceSelect label={t('Lyrics font')} options={FONT_OPTIONS} value={settings.fontLyrics} onChange={(value) => updateSetting('fontLyrics', value)} />
         </SettingRow>
       </SettingGroup>
@@ -390,6 +391,7 @@ const PANELS = {
   appearance: AppearanceSettings,
   text: TextSettings,
   styles: StyleSettings,
+  nowPlaying: NowPlayingOptions,
   playback: PlaybackSettings,
   video: VideoSettings,
   shortcuts: ShortcutSettings,

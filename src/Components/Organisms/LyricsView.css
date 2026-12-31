@@ -60,7 +60,6 @@ button.lyrics-line:focus-visible {
 .lyrics-view.screen .lyrics-line {
   /* Font, size and alignment come from the now-playing settings */
   text-align: var(--np-lyrics-align, center);
-  font-family: var(--np-lyrics-font, inherit);
   font-size: calc(26px * var(--text-scale) * var(--np-lyrics-scale, 1));
   font-weight: 700;
   color: var(--text);

@@ -16,21 +16,34 @@ import {
   THEME_OPTIONS,
 } from '../config/settingsOptions.js';
 
+// Until 3.3.8, now playing had its own font for the lyrics, which hid the one of the app, and its accent was white
+const joinNowPlaying = ({ fontLyrics = 'default', nowPlaying }) => {
+  if (!nowPlaying || !('lyricsFont' in nowPlaying)) return { nowPlaying };
+  const { lyricsFont, ...rest } = nowPlaying;
+  const font = lyricsFont === 'handwritten' ? 'script' : lyricsFont;
+  return {
+    fontLyrics: fontLyrics === 'default' ? font : fontLyrics,
+    nowPlaying: { ...rest, accent: rest.accent === 'white' ? 'app' : rest.accent },
+  };
+};
+
 // Settings are stored per account (see accountStorage.js) and sent to the server (see accountSync.js).
 // Defaults are used without an active account.
 export const readStoredSettings = () => {
   const stored = readAccountJson(SETTINGS_KEY);
   if (!stored || typeof stored !== 'object') return { ...DEFAULT_SETTINGS };
+  const { nowPlaying, ...joined } = joinNowPlaying(stored);
   // Now-playing settings are a nested object, merged level by level so new options
   // get their default value in previously saved settings.
   return {
     ...DEFAULT_SETTINGS,
     ...stored,
+    ...joined,
     ...(Object.hasOwn(OLD_THEMES, stored.theme) && OLD_THEMES[stored.theme]),
     nowPlaying: {
       ...DEFAULT_NOW_PLAYING,
-      ...stored.nowPlaying,
-      elements: { ...DEFAULT_NOW_PLAYING.elements, ...stored.nowPlaying?.elements },
+      ...nowPlaying,
+      elements: { ...DEFAULT_NOW_PLAYING.elements, ...nowPlaying?.elements },
     },
     transcoding: {
       ...DEFAULT_TRANSCODING,
@@ -65,6 +78,20 @@ const luminance = (hex) => {
     return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+// Half way to white, as many times as it needs to be read on black
+const lighten = (hex) => {
+  if (luminance(hex) >= 0.25) return hex;
+  const channels = [1, 3, 5].map((index) => Math.round((parseInt(hex.slice(index, index + 2), 16) + 255) / 2));
+  return lighten(`#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`);
+};
+
+// The accent of the app for now playing, which is always dark. Light themes have a dark accent, so their background goes instead
+export const getAccentOnDark = ({ accent, theme }) => {
+  if (isHexColor(accent)) return lighten(accent);
+  const { colors, isLight } = THEME_OPTIONS.find((option) => option.value === theme) ?? THEME_OPTIONS[0];
+  return isLight ? colors[0] : colors[2];
 };
 
 const CUSTOM_PROPERTIES = ['--accent', '--accent-soft', '--on-accent', '--fill', '--fill-hover', '--on-fill', '--font-body', '--font-heading', '--font-player', '--font-lyrics', '--bg-app', '--bg-chrome', '--wallpaper-image'];

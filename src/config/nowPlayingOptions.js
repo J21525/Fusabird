@@ -2,11 +2,11 @@
 
 import { localized, t } from '../i18n/index.js';
 
+// The font of the lyrics and the options of the video are in the general settings, because other screens use them too
 export const DEFAULT_NOW_PLAYING = {
-  lyricsFont: 'default',
   lyricsSize: 'md',
   lyricsAlign: 'center',
-  accent: 'white',
+  accent: 'app',
   background: 'cover',
   coverSize: 'md',
   visualizer: 'bars',
@@ -23,15 +23,6 @@ export const DEFAULT_NOW_PLAYING = {
   },
 };
 
-// System fonts only: nothing to download, and they work offline
-export const LYRICS_FONT_OPTIONS = localized(() => [
-  { value: 'default', label: t('Default'), stack: 'inherit' },
-  { value: 'serif', label: t('Serif'), stack: "Georgia, 'Times New Roman', serif" },
-  { value: 'mono', label: t('Monospace'), stack: "ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" },
-  { value: 'rounded', label: t('Rounded'), stack: "ui-rounded, 'Nunito', 'Trebuchet MS', 'Segoe UI', sans-serif" },
-  { value: 'handwritten', label: t('Handwritten'), stack: "'Segoe Script', 'Bradley Hand', 'Brush Script MT', cursive" },
-]);
-
 export const LYRICS_SIZE_OPTIONS = localized(() => [
   { value: 'sm', label: t('Small'), scale: 0.8 },
   { value: 'md', label: t('Medium'), scale: 1 },
@@ -45,8 +36,9 @@ export const LYRICS_ALIGN_OPTIONS = localized(() => [
   { value: 'right', label: t('Right') },
 ]);
 
-// color: null means "take it from the current song's cover"
+// Without a color, it is the one of the app or of the cover (see useNowPlayingAccent.js)
 export const ACCENT_OPTIONS = localized(() => [
+  { value: 'app', label: t('Same as the app'), color: null },
   { value: 'white', label: t('White'), color: '#ffffff' },
   { value: 'amber', label: t('Amber'), color: '#ffc857' },
   { value: 'mint', label: t('Mint'), color: '#6fdc97' },

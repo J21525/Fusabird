@@ -6,6 +6,15 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.3.9 - 2026-12-31
+
+Now playing and the settings of the app go together.
+
+- **Settings → Now playing** is new. It has the same options as the settings button of now playing, and changing one changes the other.
+- **One font for the lyrics.** Now playing had its own, which hid the one chosen in *Settings → Text*. If you had chosen one there, it is kept for both.
+- **The accent color of now playing follows the app** by default, before it was white. You can still choose white, another color, or the one of the cover.
+- The options of the video are in both places too.
+
 ## 3.3.8 - 2026-12-31
 
 The language changes without reloading the page.

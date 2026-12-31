@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { SettingsContext } from './SettingsContext.js';
 import { DEFAULT_SETTINGS } from '../config/settingsOptions.js';
-import { DEFAULT_NOW_PLAYING } from '../config/nowPlayingOptions.js';
+import { NOW_PLAYING_KEYS } from '../config/settingsSections.js';
 import {
   applySettingsToDocument,
   readStoredSettings,
@@ -46,7 +46,7 @@ function SettingsProvider({ children }) {
       transcoding: { ...current.transcoding, types: { ...current.transcoding.types, [typeId]: enabled } },
     }));
   const resetNowPlaying = () =>
-    setSettings((current) => ({ ...current, nowPlaying: DEFAULT_NOW_PLAYING }));
+    updateSettings(Object.fromEntries(NOW_PLAYING_KEYS.map((key) => [key, DEFAULT_SETTINGS[key]])));
 
   return (
     <SettingsContext.Provider

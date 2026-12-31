@@ -1,5 +1,8 @@
 import { localized, t } from '../i18n/index.js';
 
+// What the options of now playing change (see NowPlayingOptions.jsx)
+export const NOW_PLAYING_KEYS = ['nowPlaying', 'fontLyrics', 'musicVideos', 'videoSize', 'videoShowInfo'];
+
 // Sections of the settings dialog, in groups. keys: the settings that “Restore this section” puts back
 export const SETTINGS_GROUPS = localized(() => [
   {
@@ -24,6 +27,7 @@ export const SETTINGS_GROUPS = localized(() => [
   {
     title: t('Playing'),
     items: [
+      { value: 'nowPlaying', label: t('Now playing'), keys: NOW_PLAYING_KEYS },
       { value: 'playback', label: t('Playback'), keys: ['autoQueue', 'transcoding'] },
       {
         value: 'video',

@@ -19,12 +19,10 @@ import { useUi } from '../../hooks/useUi.js';
 import { useSettings } from '../../hooks/useSettings.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { useTabMotion, useTrackMotion } from '../../hooks/useTabMotion.js';
-import { useCoverColor } from '../../hooks/useCoverColor.js';
+import { useNowPlayingAccent } from '../../hooks/useNowPlayingAccent.js';
 import {
-  ACCENT_OPTIONS,
   COMPACT_QUERY,
   COVER_SIZE_OPTIONS,
-  LYRICS_FONT_OPTIONS,
   LYRICS_SIZE_OPTIONS,
 } from '../../config/nowPlayingOptions.js';
 import { getSongCoverUrl } from '../../utils/mappers.js';
@@ -90,8 +88,7 @@ function NowPlayingScreen() {
   }, [isNowPlayingOpen, videoOn, setWatchingVideo]);
 
   const options = settings.nowPlaying;
-  const accentOption = findOption(ACCENT_OPTIONS, options.accent);
-  const coverColor = useCoverColor(track?.coverUrl, accentOption.value === 'cover');
+  const accentColor = useNowPlayingAccent();
 
   // Escape closes the screen (useShortcuts has the other keys)
   useEffect(() => {
@@ -105,10 +102,8 @@ function NowPlayingScreen() {
 
   if (!isNowPlayingOpen || !track) return null;
 
-  const accentColor = accentOption.color ?? coverColor ?? '#ffffff';
   const screenStyle = {
     '--np-accent': accentColor,
-    '--np-lyrics-font': findOption(LYRICS_FONT_OPTIONS, options.lyricsFont).stack,
     '--np-lyrics-scale': findOption(LYRICS_SIZE_OPTIONS, options.lyricsSize).scale,
     '--np-lyrics-align': options.lyricsAlign,
     '--np-cover-size': findOption(COVER_SIZE_OPTIONS, options.coverSize).size,
@@ -206,7 +201,7 @@ function NowPlayingScreen() {
 
       {isSettingsView ? (
         <div className="now-playing-settings" ref={bodyRef}>
-          <NowPlayingSettings accentColor={accentColor} />
+          <NowPlayingSettings />
         </div>
       ) : videoOnly ? (
         <div className="now-playing-body now-playing-body-video" ref={bodyRef}>
