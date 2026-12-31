@@ -4,6 +4,10 @@
   gap: 28px;
 }
 
+.stats-view > .segmented {
+  align-self: flex-start;
+}
+
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));

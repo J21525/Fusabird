@@ -47,6 +47,12 @@ export const getArtistInfo = async (artistId) => {
   return unwrap(data).artistInfo2 ?? {};
 };
 
+// The songs of every album of an artist
+export const getArtistTracks = async (artistId) => {
+  const albums = (await getArtistDetails(artistId))?.album ?? [];
+  return (await Promise.all(albums.map((album) => getAlbumTracks(album.id)))).flat();
+};
+
 // Everything the artist page needs, in parallel
 export const getArtistPage = async (artistId) => {
   const artist = await getArtistDetails(artistId);
@@ -138,6 +144,11 @@ export const setAlbumStarred = async (albumId, isStarred) => {
   await subsonicClient.get(isStarred ? '/star' : '/unstar', { params: { albumId } });
 };
 
+export const setArtistStarred = async (artistId, isStarred) => {
+  const { data } = await subsonicClient.get(isStarred ? '/star' : '/unstar', { params: { artistId } });
+  unwrap(data);
+};
+
 export const unstarSong = async (songId) => {
   await subsonicClient.get('/unstar', { params: { id: songId } });
 };
@@ -183,25 +194,18 @@ export const getPlaylistTracks = async (playlistId) => {
   return playlist?.entry ?? [];
 };
 
-// Creates a playlist, optionally with a first song, and returns it
-export const createPlaylist = async (name, songId) => {
-  const params = { name };
-  if (songId) params.songId = songId;
-  const { data } = await subsonicClient.get('/createPlaylist', { params });
+// Creates an empty playlist and returns it
+export const createPlaylist = async (name) => {
+  const { data } = await subsonicClient.get('/createPlaylist', { params: { name } });
   return unwrap(data).playlist;
 };
 
 export const deletePlaylist = async (playlistId) => {
-  await subsonicClient.get('/deletePlaylist', { params: { id: playlistId } });
+  const { data } = await subsonicClient.get('/deletePlaylist', { params: { id: playlistId } });
+  unwrap(data);
 };
 
-export const addSongToPlaylist = async (playlistId, songId) => {
-  await subsonicClient.get('/updatePlaylist', {
-    params: { playlistId, songIdToAdd: songId },
-  });
-};
-
-// Several songs at once. The ids go in the body because an album may not fit in the address
+// The ids go in the body because an album may not fit in the address
 export const addSongsToPlaylist = async (playlistId, songIds) => {
   const body = new URLSearchParams(songIds.map((id) => ['songIdToAdd', id]));
   const { data } = await subsonicClient.post('/updatePlaylist', body, { params: { playlistId } });

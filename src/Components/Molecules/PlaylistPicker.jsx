@@ -2,13 +2,13 @@ import { useState } from 'react';
 import Text from '../Atoms/generalText.jsx';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { useLibrary } from '../../hooks/useLibrary.js';
-import { addSongsToPlaylist, addSongToPlaylist, createPlaylist, getPlaylists } from '../../services/musicService.js';
+import { addSongsToPlaylist, createPlaylist, getPlaylists } from '../../services/musicService.js';
 import { burst } from '../../utils/particles.js';
 import '../Molecules/PlaylistPicker.css';
 
-// songId, or loadSongIds: async function with the ids of several songs, such as an album.
+// loadSongIds: async function with the ids of the songs to add
 // Mounted only while the menu is open, so rows don't each request the playlists
-function PlaylistPicker({ songId, loadSongIds, onClose }) {
+function PlaylistPicker({ loadSongIds, onClose }) {
   const { playlistsVersion, notifyPlaylistsChanged } = useLibrary();
   const { data: playlists, isLoading } = useRemoteData(getPlaylists, playlistsVersion);
   const [message, setMessage] = useState('');
@@ -23,8 +23,7 @@ function PlaylistPicker({ songId, loadSongIds, onClose }) {
 
   const handleAdd = async (playlist, button) => {
     try {
-      if (loadSongIds) await addSongsToPlaylist(playlist.id, await loadSongIds());
-      else await addSongToPlaylist(playlist.id, songId);
+      await addSongsToPlaylist(playlist.id, await loadSongIds());
       finish(`Added to “${playlist.name}”`, button);
     } catch (error) {
       console.error(error);
@@ -38,9 +37,9 @@ function PlaylistPicker({ songId, loadSongIds, onClose }) {
     if (!name) return;
     const button = event.currentTarget.querySelector('button');
     try {
-      const songIds = loadSongIds ? await loadSongIds() : null;
-      const playlist = await createPlaylist(name, songId);
-      if (songIds) await addSongsToPlaylist(playlist.id, songIds);
+      const songIds = await loadSongIds();
+      const playlist = await createPlaylist(name);
+      await addSongsToPlaylist(playlist.id, songIds);
       finish(`Playlist “${name}” created`, button);
     } catch (error) {
       console.error(error);

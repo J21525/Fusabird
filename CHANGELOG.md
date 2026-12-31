@@ -6,6 +6,34 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.2.0 - 2026-12-30
+
+The menu, the settings and the administration are in groups, and the settings can be searched.
+
+**Menu**
+
+- **User Activity** joins *Library* (your recent activity) and *My statistics*.
+- **Wrapped** has its own entry.
+- The totals of the library are now in *Administration → Library*, only for administrators. The server counts them, so they open sooner in large libraries.
+- The old addresses, `/library` and `/stats`, open the new page.
+
+**Settings**
+
+- The sections are in three groups: *Your account*, *Look* and *Playing*. The keyboard shortcuts have their own section.
+- **Search:** write a word, such as "font", and change the options right there.
+- **Restore this section** puts back its original options, and can be undone. *Data → Restore every setting* does it for all of them.
+
+**Administration**
+
+- Its sections are in groups too: *People*, *Content* and *Server*. Each one has its own address, so reloading the page keeps you in it.
+
+**Options of songs, albums, artists and playlists**
+
+- The four menus have the same options in the same order: play, keep, go to and remove.
+- New: a menu for artists and for playlists, on their cards and pages. In the menu of a song, *Add to favorites*, *Go to album* and *Go to artist*.
+- Artists can be favorites. *Artists → Favorites first* sorts by them.
+- *Delete playlist* is now in the options of the playlist, and only its owner sees it.
+
 ## 3.1.0 - 2026-12-30
 
 Large videos have a new 720p version, the quality changes without stopping the picture, and administrators can see which videos may play badly.

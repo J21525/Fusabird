@@ -2,6 +2,8 @@ import { useParams } from 'react-router-dom';
 import CoverImage from '../Components/Atoms/generalImage.jsx';
 import Text from '../Components/Atoms/generalText.jsx';
 import Button from '../Components/Atoms/generalbutton.jsx';
+import IconButton from '../Components/Atoms/generalIconButton.jsx';
+import ArtistMenu from '../Components/Molecules/ArtistMenu.jsx';
 import DetailHeader from '../Components/Molecules/DetailHeader.jsx';
 import PlaybackActions from '../Components/Molecules/PlaybackActions.jsx';
 import ExternalLinks from '../Components/Molecules/ExternalLinks.jsx';
@@ -10,6 +12,7 @@ import LoadingView from '../Components/Molecules/LoadingView.jsx';
 import TrackList from '../Components/Organisms/TrackList.jsx';
 import CardGrid from '../Components/Organisms/CardGrid.jsx';
 import { useRemoteData } from '../hooks/useRemoteData.js';
+import { useFavorites } from '../hooks/useFavorites.js';
 import { useSongList } from '../hooks/useSongList.js';
 import { usePlayer } from '../hooks/usePlayer.js';
 import { getArtistPage } from '../services/musicService.js';
@@ -24,6 +27,7 @@ function ArtistPage() {
   const { data, isLoading, error } = useRemoteData(getArtistPage, artistId);
   const { playItem } = usePlayer();
   const { toTracks, listPropsFor } = useSongList();
+  const { isArtistFavorite, toggleArtistFavorite } = useFavorites();
 
   if (isLoading) return <LoadingView shape="detail" label="Loading the artist" />;
   if (error || !data?.artist) return <EmptyState message="The artist couldn't be loaded." mood="offline" />;
@@ -32,6 +36,7 @@ function ArtistPage() {
   const releases = artist.album ?? [];
   const albums = releases.filter(isFullAlbum).map(mapAlbumToCard);
   const smallReleases = releases.filter(isSmallRelease).map(mapAlbumToCard);
+  const isFavorite = isArtistFavorite(artist);
   const favoriteSongs = songs.filter((song) => Boolean(song.starred));
 
   const links = buildArtistLinks({
@@ -59,6 +64,15 @@ function ArtistPage() {
         }
       >
         <PlaybackActions tracks={toTracks(songs)} />
+        <div className="album-options">
+          <IconButton
+            icon={isFavorite ? 'heart' : 'heart-outline'}
+            label={isFavorite ? 'Remove the artist from favorites' : 'Add the artist to favorites'}
+            active={isFavorite}
+            onClick={(event) => toggleArtistFavorite(artist, event.currentTarget)}
+          />
+          <ArtistMenu artist={artist} />
+        </div>
       </DetailHeader>
 
       <div className="page-quicklinks">

@@ -20,6 +20,7 @@ function CardGrid({ items, onPlayItem, emptyMessage = 'Nothing to show.' }) {
           subtitlePrefix={item.subtitlePrefix}
           subtitleSuffix={item.subtitleSuffix}
           album={item.album}
+          playlist={item.playlist}
         />
       ))}
     </div>

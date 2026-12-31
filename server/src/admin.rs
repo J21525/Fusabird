@@ -5,7 +5,7 @@ use axum::http::StatusCode;
 use r2d2_sqlite::rusqlite::{Connection, OptionalExtension, params};
 use serde_json::{Value, json};
 
-use crate::{auth, scan};
+use crate::{auth, library, scan};
 
 const MAX_USERNAME: usize = 64;
 const MAX_PASSWORD: usize = 256;
@@ -128,4 +128,43 @@ pub fn library_status(conn: &Connection) -> Result<Value> {
         value
     });
     Ok(json!({ "scanning": scan::is_running(), "counts": counts, "lastScan": last }))
+}
+
+/// Totals and rankings of the whole library, with the same figures for every administrator.
+pub fn library_totals(conn: &Connection) -> Result<Value> {
+    const TOP: usize = 10;
+    let mut totals = conn.query_row(
+        "SELECT count(*), coalesce(sum(song_count), 0), CAST(coalesce(sum(duration), 0) / 60 AS INTEGER),
+                count(DISTINCT artist_id), min(nullif(year, 0)), max(nullif(year, 0))
+         FROM albums WHERE song_count > 0",
+        [],
+        |row| {
+            Ok(json!({
+                "albums": row.get::<_, i64>(0)?, "songs": row.get::<_, i64>(1)?, "minutes": row.get::<_, i64>(2)?,
+                "artists": row.get::<_, i64>(3)?, "oldestYear": row.get::<_, Option<i64>>(4)?,
+                "newestYear": row.get::<_, Option<i64>>(5)?,
+            }))
+        },
+    )?;
+    let genres = library::rows(
+        conn,
+        "SELECT g.genre AS name, count(*) AS songs FROM song_genres g JOIN songs s ON s.id = g.song_id
+         WHERE s.missing = 0 GROUP BY g.genre ORDER BY songs DESC, name",
+        &[],
+    )?;
+    totals["genres"] = json!(genres.len());
+    totals["topGenres"] = genres.into_iter().take(TOP).collect();
+    totals["topArtists"] = Value::Array(library::rows(
+        conn,
+        "SELECT r.id, r.name, sum(b.song_count) AS songs, count(*) AS albums FROM albums b JOIN artists r ON r.id = b.artist_id
+         WHERE b.song_count > 0 GROUP BY r.id ORDER BY songs DESC, r.name COLLATE NOCASE LIMIT ?1",
+        &[&TOP],
+    )?);
+    totals["decades"] = Value::Array(library::rows(
+        conn,
+        "SELECT year / 10 * 10 AS decade, sum(song_count) AS songs FROM albums
+         WHERE song_count > 0 AND year > 0 GROUP BY decade ORDER BY decade",
+        &[],
+    )?);
+    Ok(totals)
 }

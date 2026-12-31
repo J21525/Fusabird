@@ -97,7 +97,7 @@ function AlbumPage() {
             active={isFavorite}
             onClick={(event) => toggleAlbumFavorite(album, event.currentTarget)}
           />
-          <AlbumMenu album={album} isAlbumPage />
+          <AlbumMenu album={album} />
         </div>
       </DetailHeader>
 

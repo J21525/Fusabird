@@ -335,6 +335,10 @@ async fn library_status(State(app): State<App>, headers: HeaderMap) -> Response 
     administer(app, headers, |conn, _, _| Ok(Ok(admin::library_status(conn)?))).await
 }
 
+async fn library_totals(State(app): State<App>, headers: HeaderMap) -> Response {
+    administer(app, headers, |conn, _, _| Ok(Ok(admin::library_totals(conn)?))).await
+}
+
 async fn start_scan(State(app): State<App>, headers: HeaderMap) -> Response {
     let scanner = app.clone();
     administer(app, headers, move |conn, _, _| {
@@ -608,6 +612,7 @@ pub fn router(app: App) -> Router {
         .route("/api/admin/users", get(list_users).post(create_user))
         .route("/api/admin/users/{id}", patch(update_user).delete(delete_user))
         .route("/api/admin/library", get(library_status))
+        .route("/api/admin/library/totals", get(library_totals))
         .route("/api/admin/scan", post(start_scan))
         .route("/api/admin/performance", get(performance_status).patch(update_performance))
         .route("/api/admin/performance/{action}", post(run_maintenance))
@@ -1011,6 +1016,7 @@ mod tests {
             ("PATCH", &leo_path),
             ("DELETE", &leo_path),
             ("GET", "library"),
+            ("GET", "library/totals"),
             ("POST", "scan"),
         ] {
             let body = json!({ "username": "eve", "password": "long enough", "isAdmin": true });
@@ -1056,6 +1062,30 @@ mod tests {
         let status = call(&ana, "POST", "scan", json!({})).await.1;
         assert_eq!(status["counts"], json!({ "songs": 2, "missing": 0, "albums": 1, "videos": 1 }));
         assert!(status["lastScan"]["finishedAt"].is_i64());
+    }
+
+    #[tokio::test]
+    async fn library_totals_leave_out_missing_files() {
+        let server = Fixture::new();
+        let ana = server.login("ana", "correct horse").await.2;
+        let empty = server.api(&ana, "GET", "admin/library/totals", "").await;
+        assert_eq!((empty.0, &empty.1["songs"], &empty.1["oldestYear"]), (200, &json!(0), &Value::Null));
+
+        server.scan();
+        let conn = server.app.pool.get().unwrap();
+        conn.execute("UPDATE albums SET year = 1994", []).unwrap();
+        conn.execute("INSERT INTO song_genres SELECT id, 'Rock' FROM songs", []).unwrap();
+        drop(conn);
+        let totals = server.api(&ana, "GET", "admin/library/totals", "").await.1;
+        assert_eq!((&totals["songs"], &totals["albums"], &totals["genres"]), (&json!(2), &json!(1), &json!(1)));
+        assert_eq!(totals["topGenres"], json!([{ "name": "Rock", "songs": 2 }]));
+        assert_eq!(totals["topArtists"][0]["songs"], 2);
+        assert_eq!(totals["decades"], json!([{ "decade": 1990, "songs": 2 }]));
+
+        fs::remove_file(server.dir.path().join("music/Second.wav")).unwrap();
+        server.scan();
+        let totals = server.api(&ana, "GET", "admin/library/totals", "").await.1;
+        assert_eq!((&totals["songs"], &totals["topGenres"][0]["songs"]), (&json!(1), &json!(1)));
     }
 
     impl Fixture {

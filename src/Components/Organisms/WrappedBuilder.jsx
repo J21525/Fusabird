@@ -46,7 +46,6 @@ function WrappedBuilder() {
 
   return (
     <section className="wrapped-builder">
-      <Text text="Create your Wrapped" variant="section" />
       <Text text="A slideshow of what you listened to in the period you choose: minutes, songs, artists, genres and habits." />
 
       <Text text="Where should the data come from?" variant="song" />

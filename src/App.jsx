@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import Sidebar from './Components/Organisms/Sidebar.jsx';
 import Navbar from './Components/Organisms/Navbar.jsx';
 import PlayerBar from './Components/Organisms/PlayerBar.jsx';
@@ -18,6 +18,7 @@ import './pages/pages.css';
 import './touch.css';
 
 // Route-level code splitting: heavy screens are only fetched when first visited.
+const ActivityPage = lazy(() => import('./pages/ActivityPage.jsx'));
 const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
 const AlbumPage = lazy(() => import('./pages/AlbumPage.jsx'));
 const AlbumsPage = lazy(() => import('./pages/AlbumsPage.jsx'));
@@ -29,9 +30,8 @@ const GenresPage = lazy(() => import('./pages/GenresPage.jsx'));
 const PlaylistPage = lazy(() => import('./pages/PlaylistPage.jsx'));
 const PlaylistsPage = lazy(() => import('./pages/PlaylistsPage.jsx'));
 const SearchPage = lazy(() => import('./pages/SearchPage.jsx'));
-const StatsPage = lazy(() => import('./pages/StatsPage.jsx'));
-const LibraryPage = lazy(() => import('./pages/LibraryPage.jsx'));
 const TracksPage = lazy(() => import('./pages/TracksPage.jsx'));
+const WrappedPage = lazy(() => import('./pages/WrappedPage.jsx'));
 const NowPlayingScreen = lazy(() => import('./Components/Organisms/NowPlayingScreen.jsx'));
 const SettingsDialog = lazy(() => import('./Components/Organisms/SettingsDialog.jsx'));
 const MiniVideo = lazy(() => import('./Components/Organisms/MiniVideo.jsx'));
@@ -119,8 +119,11 @@ function App() {
             <Route path="/playlists" element={<PlaylistsPage />} />
             <Route path="/playlist/:playlistId" element={<PlaylistPage />} />
             <Route path="/search" element={<SearchPage />} />
-            <Route path="/stats" element={<StatsPage />} />
-            <Route path="/library" element={<LibraryPage />} />
+            <Route path="/activity" element={<ActivityPage />} />
+            <Route path="/wrapped" element={<WrappedPage />} />
+            {/* Addresses used until 3.1.0 */}
+            <Route path="/library" element={<Navigate to="/activity" replace />} />
+            <Route path="/stats" element={<Navigate to="/activity?view=statistics" replace />} />
             <Route path="/admin" element={<AdminPage />} />
             </Routes>
           </Suspense>

@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import CoverImage from '../Components/Atoms/generalImage.jsx';
 import Text from '../Components/Atoms/generalText.jsx';
-import Button from '../Components/Atoms/generalbutton.jsx';
 import DetailHeader from '../Components/Molecules/DetailHeader.jsx';
+import PlaylistMenu from '../Components/Molecules/PlaylistMenu.jsx';
 import PlaybackActions from '../Components/Molecules/PlaybackActions.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
 import LoadingView from '../Components/Molecules/LoadingView.jsx';
@@ -12,9 +12,8 @@ import { recordPlaylistPlay } from '../utils/listeningHistory.js';
 import { useRemoteData } from '../hooks/useRemoteData.js';
 import { useLibrary } from '../hooks/useLibrary.js';
 import { useSongList } from '../hooks/useSongList.js';
-import { deletePlaylist, getPlaylistDetails, insertSongInPlaylist, removeSongFromPlaylist } from '../services/musicService.js';
+import { getPlaylistDetails, insertSongInPlaylist, removeSongFromPlaylist } from '../services/musicService.js';
 import { getCoverArtUrl } from '../services/subsonicClient.js';
-import { burst } from '../utils/particles.js';
 import { showNotice } from '../utils/notices.js';
 import { formatDuration } from '../utils/formatTime.js';
 
@@ -23,7 +22,6 @@ const fetchPlaylist = (key) => getPlaylistDetails(key.split('|')[0]);
 
 function PlaylistPage() {
   const { playlistId } = useParams();
-  const navigate = useNavigate();
   const { playlistsVersion, notifyPlaylistsChanged } = useLibrary();
   const { data: playlist, isLoading, error } = useRemoteData(fetchPlaylist, `${playlistId}|${playlistsVersion}`);
   const { toTracks, listPropsFor, playAll } = useSongList();
@@ -54,19 +52,6 @@ function PlaylistPage() {
     }
   };
 
-  const handleDelete = async () => {
-    if (!window.confirm(`Delete the playlist "${playlist.name}"? This can't be undone.`)) return;
-    try {
-      await deletePlaylist(playlistId);
-      burst(document.querySelector('.detail-header'), 'remove');
-      notifyPlaylistsChanged();
-      navigate('/playlists');
-    } catch (err) {
-      console.error(err);
-      setActionError("The playlist couldn't be deleted.");
-    }
-  };
-
   return (
     <section>
       <DetailHeader
@@ -90,7 +75,9 @@ function PlaylistPage() {
         }
       >
         <PlaybackActions tracks={toTracks(songs)} />
-        <Button text="Delete playlist" variant="secondary" icon="trash" onClick={handleDelete} />
+        <div className="album-options">
+          <PlaylistMenu playlist={playlist} />
+        </div>
       </DetailHeader>
 
       {actionError && <EmptyState message={actionError} />}

@@ -5,14 +5,39 @@
 }
 
 .artist-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
   min-width: 0;
+  text-align: center;
+}
+
+.artist-card-cover {
+  width: 100%;
+}
+
+/* Over the link, which covers the card */
+.artist-card-cover .song-card-options {
+  z-index: 1;
+}
+
+.artist-card-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
   color: inherit;
   text-decoration: none;
-  text-align: center;
+}
+
+.artist-card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
 .artist-card .image-frame {
@@ -30,7 +55,11 @@
   text-decoration: underline;
 }
 
-.artist-card:focus-visible {
+.artist-card-link:focus-visible {
+  outline: none;
+}
+
+.artist-card-link:focus-visible::after {
   outline: 2px solid var(--text);
   outline-offset: 4px;
   border-radius: 8px;

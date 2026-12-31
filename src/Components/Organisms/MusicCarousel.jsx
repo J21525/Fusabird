@@ -17,6 +17,7 @@ function MusicCarousel({ title, subtitle, songs, onPlayItem }) {
           subtitlePrefix={item.subtitlePrefix}
           subtitleSuffix={item.subtitleSuffix}
           album={item.album}
+          playlist={item.playlist}
           track={item.track}
           video={item.video}
           previewVideo={item.previewVideo}

@@ -90,13 +90,12 @@ It is one small Rust program in one container. Your music and videos stay yours:
 **Keyboard shortcuts**
 - Play/pause, stop, previous/next, shuffle, repeat, ±10 s, volume, mute, favorite, now playing, lyrics, queue and video. Hovering over a button shows its name and shortcut.
 
-**Statistics**
+**User Activity**
+- *Recent activity*: what you listened to last, by songs, artists and playlists, grouped by day.
 - *My statistics*: plays, listening time, unique songs and artists, rankings, genres and eras.
-- *Library*: totals for the entire library.
-- **Wrapped**: a story-style recap with progress bars, animated counters, a listening personality and a downloadable summary image. Works for any period and with two data sources: your listening history (exact dates, from all your devices) or your play counts.
 
-**Library (recent activity)**
-- Your activity by songs, artists and playlists, grouped by day.
+**Wrapped**
+- A recap of what you listened to: slides with progress bars, animated counters, a listening personality and a downloadable summary image. Works for any period and with two data sources: your listening history (exact dates, from all your devices) or your play counts.
 
 **Accounts and profiles**
 - Administrators create the accounts. Your username is your name across the server, with an optional alias next to it.
@@ -134,17 +133,17 @@ If the server can be reached from the Internet, put it behind a reverse proxy wi
 1. **Sign in** with the account your administrator gave you. You can use several accounts on the same device and optionally set a *quick-access passcode* instead of typing the full password.
 2. **Browse the home feed**: click a cover to play, a title to open the album, or an artist to open their page.
 3. **Open the now-playing screen** by clicking the cover in the player bar. The icons at the bottom right switch the right-hand view (queue, lyrics, video…).
-4. **Customize** from the gear icon: account and profile, appearance, text, styles, playback, video and data.
-5. **Check your statistics** and create your **Wrapped** from *Statistics → Wrapped*.
+4. **Customize** from the gear icon: your account, the look and the playback. The search box finds any option, and *Restore this section* puts back the original ones.
+5. **Check your statistics** in *User Activity*, and create your **Wrapped** from its entry in the menu.
 6. **Refresh data** with the *Reload data* button.
-7. **Keyboard shortcuts**: `Space` play/pause · `N`/`P` next/previous · `S` shuffle · `R` repeat · `X` stop · `←`/`→` ±10 s · `↑`/`↓` volume · `M` mute · `F` favorite · `E` now playing · `L` lyrics · `Q` queue · `V` video/audio only · `Esc` close. The full list is in *Settings → Playback*.
+7. **Keyboard shortcuts**: `Space` play/pause · `N`/`P` next/previous · `S` shuffle · `R` repeat · `X` stop · `←`/`→` ±10 s · `↑`/`↓` volume · `M` mute · `F` favorite · `E` now playing · `L` lyrics · `Q` queue · `V` video/audio only · `Esc` close. The full list is in *Settings → Shortcuts*.
 
 ## Administration
 
 Administrators have an *Administration* entry in the menu:
 
 - **Users:** create and delete users, set their passwords and choose who else is an administrator. This is the only place where accounts are created. A new password signs that user out everywhere. Deleting a user also deletes their profile, plays, favorites and playlists.
-- **Library:** scan on demand, and see which files couldn't be read and how many videos were skipped for not being `.mp4`.
+- **Library:** totals of songs, artists, genres and decades. Scan on demand, and see which files couldn't be read and how many videos were skipped for not being `.mp4`.
 - **Videos:** sync the videos with their songs and choose how they are matched. It applies to everyone.
 - **Performance:** see the memory, load and space in use, limit audio conversions and library scans, delete cached files and optimize the database.
 - **About:** the version that is running, a check for updates, the changes of every version and the credits.
@@ -352,7 +351,7 @@ fusabird/
 │   │   ├── Atoms/          Buttons, icons, images, fields, skeletons…
 │   │   ├── Molecules/      Cards, track rows, bars, pickers…
 │   │   └── Organisms/      Sidebar, player, now-playing screen, settings, Wrapped…
-│   ├── pages/              Home, search, album, artist, playlist, statistics, library, login
+│   ├── pages/              Home, search, album, artist, playlist, user activity, Wrapped, administration, login
 │   ├── context/            Shared state (account, settings, player, data, UI, videos)
 │   ├── hooks/              Reusable hooks (remote data, video sync, visibility…)
 │   ├── plugins/videoSync/  Aligns each video's audio with its song (Web Worker)

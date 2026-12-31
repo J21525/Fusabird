@@ -1,31 +1,16 @@
-import { useLayoutEffect, useRef } from 'react';
-import { prefersLessMotion } from '../../utils/motion.js';
+import { useRef } from 'react';
+import { useSlidingPill } from '../../hooks/useSlidingPill.js';
 import '../Molecules/SegmentedControl.css';
 
 // Button group with a single active option (text size, density...). The highlight slides to the option that is chosen.
 function SegmentedControl({ options, value, onChange, label }) {
   const groupRef = useRef(null);
-  const pressedFromRef = useRef(null); // where the highlight was when an option was pressed
+  const markPosition = useSlidingPill(groupRef, '.segmented-pill', value);
 
   const choose = (nextValue) => {
-    pressedFromRef.current = groupRef.current.querySelector('.segmented-pill')?.getBoundingClientRect() ?? null;
+    markPosition();
     onChange(nextValue);
   };
-
-  useLayoutEffect(() => {
-    const from = pressedFromRef.current;
-    const pill = groupRef.current.querySelector('.segmented-pill');
-    pressedFromRef.current = null;
-    if (!from || !pill || prefersLessMotion()) return;
-    const to = pill.getBoundingClientRect();
-    pill.animate(
-      [
-        { left: `${from.left - to.left}px`, top: `${from.top - to.top}px`, width: `${from.width}px`, height: `${from.height}px` },
-        { left: 0, top: 0, width: `${to.width}px`, height: `${to.height}px` },
-      ],
-      { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-    );
-  }, [value]);
 
   return (
     <div className="segmented" role="radiogroup" aria-label={label} ref={groupRef}>

@@ -1,4 +1,5 @@
 import AlbumMenu from './AlbumMenu.jsx';
+import PlaylistMenu from './PlaylistMenu.jsx';
 import CoverImage from '../Atoms/generalImage.jsx';
 import Text from '../Atoms/generalText.jsx';
 import TextLink from '../Atoms/generalLink.jsx';
@@ -19,6 +20,7 @@ function SongCard({
   video = null,
   previewVideo = false,
   album = null,
+  playlist = null,
 }) {
   // Video sections pass the video and show a frame of it; everywhere else the card only gets the badge.
   const matchedVideo = useVideoFor(track);
@@ -35,9 +37,9 @@ function SongCard({
           onClick={onPlay}
           hasVideo={Boolean(cardVideo) && !(previewVideo && thumbnail)}
         />
-        {album && (
+        {(album || playlist) && (
           <div className="song-card-options">
-            <AlbumMenu album={album} />
+            {album ? <AlbumMenu album={album} /> : <PlaylistMenu playlist={playlist} />}
           </div>
         )}
       </div>

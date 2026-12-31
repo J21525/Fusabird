@@ -20,6 +20,9 @@ function SettingsProvider({ children }) {
   const updateSetting = (key, value) => setSettings((current) => ({ ...current, [key]: value }));
   const resetSettings = () => setSettings({ ...DEFAULT_SETTINGS });
 
+  // Several at once: { key: value }
+  const updateSettings = (changes) => setSettings((current) => ({ ...current, ...changes }));
+
   // Now-playing settings (grouped under settings.nowPlaying)
   const updateNowPlaying = (key, value) =>
     setSettings((current) => ({ ...current, nowPlaying: { ...current.nowPlaying, [key]: value } }));
@@ -47,6 +50,7 @@ function SettingsProvider({ children }) {
       value={{
         settings,
         updateSetting,
+        updateSettings,
         resetSettings,
         updateNowPlaying,
         updateNowPlayingElement,

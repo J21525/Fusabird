@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { getAlbumDetails, getStarredSongs, setAlbumStarred, starSong, unstarSong } from '../services/musicService';
+import { getAlbumDetails, getArtistPage, getArtists, getStarredSongs, setAlbumStarred, setArtistStarred, starSong, unstarSong } from '../services/musicService';
 import { queryClient } from '../services/queryClient.js';
 import { getFunctionId } from '../utils/functionId.js';
 import { dismissNotice, showNotice } from '../utils/notices.js';
@@ -49,6 +49,21 @@ const saveAlbumFavorite = async (album, value) => {
   }
 };
 
+const artistKey = (artist) => `artist:${artist.id}`;
+
+const saveArtistFavorite = async (artist, value) => {
+  setOverride(artistKey(artist), value);
+  try {
+    await setArtistStarred(artist.id, value);
+    queryClient.invalidateQueries({ queryKey: [getFunctionId(getArtists)] });
+    queryClient.invalidateQueries({ queryKey: [getFunctionId(getArtistPage), artist.id] });
+  } catch (error) {
+    console.error('Could not update favorite', error);
+    setOverride(artistKey(artist), !value);
+    showNotice(`“${artist.name}” couldn't be ${value ? 'added to' : 'removed from'} your favorites. Check the connection and try again.`);
+  }
+};
+
 export const useFavorites = () => {
   const current = useSyncExternalStore(subscribe, getSnapshot);
 
@@ -68,5 +83,9 @@ export const useFavorites = () => {
   const toggleAlbumFavorite = (album, button) =>
     toggle(isAlbumFavorite(album), album.name, (value) => saveAlbumFavorite(album, value), button);
 
-  return { isFavorite, toggleFavorite, isAlbumFavorite, toggleAlbumFavorite };
+  const isArtistFavorite = (artist) => current[artistKey(artist)] ?? Boolean(artist.starred);
+  const toggleArtistFavorite = (artist, button) =>
+    toggle(isArtistFavorite(artist), artist.name, (value) => saveArtistFavorite(artist, value), button);
+
+  return { isFavorite, toggleFavorite, isAlbumFavorite, toggleAlbumFavorite, isArtistFavorite, toggleArtistFavorite };
 };

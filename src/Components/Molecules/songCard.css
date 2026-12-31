@@ -34,7 +34,7 @@
   position: relative;
 }
 
-/* Options of the album, over the cover. Always visible on touch screens, which have no hover */
+/* Options of the album, artist or playlist, over the cover. Always visible on touch screens, which have no hover */
 .song-card-options {
   position: absolute;
   right: 8px;
@@ -45,7 +45,8 @@
 }
 
 .song-card-cover:hover .song-card-options,
-.song-card-cover:focus-within .song-card-options {
+.song-card-cover:focus-within .song-card-options,
+.artist-card:hover .song-card-options {
   opacity: 1;
   transform: none;
 }

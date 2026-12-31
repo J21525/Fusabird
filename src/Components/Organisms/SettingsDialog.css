@@ -70,8 +70,95 @@
   padding: 8px 24px 16px;
 }
 
-.dialog-section {
-  padding-top: 16px;
+.settings-dialog {
+  width: min(920px, 100%);
+  height: min(720px, 86vh, 100%); /* the same in every section, so the menu stays in place */
+}
+
+.settings-dialog .dialog-body {
+  padding-block: 20px;
+}
+
+/* The menu stays while the options scroll */
+.settings-dialog .section-menu {
+  position: sticky;
+  top: 0;
+}
+
+.settings-search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 360px;
+  min-width: 0;
+  height: 44px;
+  margin-left: auto;
+  padding: 0 4px 0 14px;
+  border: 1.5px solid var(--control);
+  border-radius: var(--radius-control);
+}
+
+.settings-search:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.settings-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: calc(14px * var(--text-scale));
+}
+
+.settings-search input:focus {
+  outline: none;
+}
+
+.setting-group > .title-song + .setting-block {
+  margin-top: 12px;
+}
+
+.setting-group + .setting-group {
+  margin-top: 32px;
+}
+
+/* Search: headings without any option under them are left out */
+.settings-results .setting-group:not(:has(.setting-row, .setting-block)),
+.settings-result:not(:has(.setting-row, .setting-block)),
+.settings-results:has(.setting-row, .setting-block) .settings-empty {
+  display: none;
+}
+
+.settings-result {
+  margin-bottom: 32px;
+}
+
+.settings-result-title {
+  margin: 0 0 12px;
+  font-family: inherit;
+  font-size: calc(13px * var(--text-scale));
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.settings-empty {
+  margin: 0;
+  font-size: calc(14px * var(--text-scale));
+}
+
+.dialog-restore {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: calc(14px * var(--text-scale));
 }
 
 .dialog-themes {
@@ -79,16 +166,6 @@
   flex-wrap: wrap;
   gap: 8px;
   margin: 12px 0 4px -6px;
-}
-
-.dialog-tabs {
-  flex-shrink: 0;
-  padding: 12px 24px;
-  overflow-x: auto;
-}
-
-.dialog-tabs .segmented {
-  flex-wrap: wrap;
 }
 
 .shortcut-list {
@@ -115,4 +192,27 @@
   background-color: var(--surface-2);
   font-size: calc(12px * var(--text-scale));
   white-space: nowrap;
+}
+
+/* Phones: the search takes its own line */
+@media (max-width: 640px) {
+  .settings-dialog {
+    height: 100%;
+  }
+
+  .settings-dialog .dialog-header {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+
+  .settings-dialog .dialog-body,
+  .settings-dialog .dialog-footer {
+    padding-inline: 16px;
+  }
+
+  .settings-search {
+    flex-basis: 100%;
+    order: 1;
+    max-width: none;
+  }
 }

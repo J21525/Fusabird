@@ -1,34 +1,24 @@
-import OptionsMenu, { MenuAction } from './OptionsMenu.jsx';
-import PlaylistPicker from './PlaylistPicker.jsx';
-import { usePlayer } from '../../hooks/usePlayer.js';
+import OptionsMenu from './OptionsMenu.jsx';
+import MediaActions from './MediaActions.jsx';
+import { useFavorites } from '../../hooks/useFavorites.js';
 import { mapSongToTrack } from '../../utils/mappers.js';
-import { showNotice } from '../../utils/notices.js';
 
 // Mounted only while the menu is open, so rows don't follow every change of the player
 function SongActions({ song, onRemove, onClose }) {
-  const { enqueueNext, enqueueLast } = usePlayer();
-  const act = (enqueue, text) => {
-    enqueue([mapSongToTrack(song)]);
-    showNotice(text);
-    onClose();
-  };
+  const { isFavorite, toggleFavorite } = useFavorites();
   return (
-    <>
-      <MenuAction icon="queue-next" label="Play next" onClick={() => act(enqueueNext, `“${song.title}” plays next.`)} />
-      <MenuAction icon="queue" label="Add to queue" onClick={() => act(enqueueLast, `“${song.title}” is at the end of the queue.`)} />
-      {onRemove && (
-        <MenuAction
-          icon="close"
-          label="Remove from this playlist"
-          onClick={(event) => {
-            onRemove(event.currentTarget.closest('li'));
-            onClose();
-          }}
-        />
-      )}
-      <hr className="menu-divider" />
-      <PlaylistPicker songId={song.id} onClose={onClose} />
-    </>
+    <MediaActions
+      name={song.title}
+      isSingle
+      loadTracks={async () => [mapSongToTrack(song)]}
+      favorite={{ isOn: isFavorite(song), toggle: (icon) => toggleFavorite(song, icon) }}
+      links={[
+        song.albumId && { icon: 'album', label: 'Go to album', to: `/album/${song.albumId}` },
+        song.artistId && { icon: 'artist', label: 'Go to artist', to: `/artist/${song.artistId}` },
+      ].filter(Boolean)}
+      removal={onRemove && { icon: 'close', label: 'Remove from this playlist', run: (button) => onRemove(button.closest('li')) }}
+      onClose={onClose}
+    />
   );
 }
 

@@ -36,6 +36,7 @@ export const createUser = ({ username, password, isAdmin }) => call('post', 'use
 export const updateUser = (id, changes) => call('patch', userPath(id), changes);
 export const deleteUser = (id) => call('delete', userPath(id));
 export const getLibraryStatus = () => call('get', 'library');
+export const getLibraryTotals = () => call('get', 'library/totals');
 export const startScan = () => call('post', 'scan');
 export const getServerInfo = () => call('get', 'about');
 export const getPerformance = () => call('get', 'performance');

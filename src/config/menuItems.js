@@ -15,10 +15,10 @@ export const MENU_GROUPS = [
     id: 'yours',
     title: 'Yours',
     items: [
-      { id: 'library', label: 'Library', to: '/library', icon: 'history' },
+      { id: 'activity', label: 'User Activity', to: '/activity', icon: 'history' },
       { id: 'favorites', label: 'Favorites', to: '/favorites', icon: 'heart' },
-      { id: 'stats', label: 'Statistics', to: '/stats', icon: 'stats' },
       { id: 'playlists', label: 'Playlists', to: '/playlists', icon: 'playlist' },
+      { id: 'wrapped', label: 'Wrapped', to: '/wrapped', icon: 'stats' },
     ],
   },
 ];

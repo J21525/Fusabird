@@ -91,7 +91,7 @@
   margin-bottom: 32px;
 }
 
-/* Favorite and options of an album */
+/* Favorite and options of an album, artist or playlist */
 .album-options {
   display: flex;
   gap: 4px;

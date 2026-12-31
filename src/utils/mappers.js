@@ -65,4 +65,5 @@ export const mapPlaylistToCard = (playlist) => ({
   cover: getCoverArtUrl(playlist.coverArt ?? `pl-${playlist.id}`, 400),
   titleTo: `/playlist/${playlist.id}`,
   subtitle: `Playlist - ${playlist.songCount ?? 0} songs`,
+  playlist: { id: playlist.id, name: playlist.name, owner: playlist.owner, songCount: playlist.songCount },
 });

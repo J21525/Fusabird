@@ -110,6 +110,10 @@
   border-top: 1px solid var(--border);
 }
 
+.options-menu-content > .menu-divider:first-child {
+  display: none;
+}
+
 /* The option above already says it */
 .menu-more .playlist-picker > :first-child {
   display: none;

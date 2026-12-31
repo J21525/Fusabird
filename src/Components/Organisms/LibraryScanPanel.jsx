@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Button from '../Atoms/generalbutton.jsx';
 import Text from '../Atoms/generalText.jsx';
 import StatCard from '../Molecules/StatCard.jsx';
+import LibraryTotals from './LibraryTotals.jsx';
 import { getLibraryStatus, startScan } from '../../services/adminService.js';
 import { useReloadData } from '../../hooks/useReloadData.js';
 import '../Organisms/StatsView.css';
@@ -97,6 +98,8 @@ function LibraryScanPanel() {
           <p className="admin-text">Only .mp4 videos can be played. Convert the others to include them.</p>
         </section>
       )}
+
+      <LibraryTotals scannedAt={lastScan?.finishedAt} />
     </div>
   );
 }

@@ -1,0 +1,101 @@
+/* Depends on the width of the area, not of the window: the menus and the side panel take part of it */
+.section-layout {
+  container-type: inline-size;
+}
+
+.section-layout-body {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.section-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section-menu ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.section-menu-title {
+  margin: 0;
+  padding: 0 12px 6px;
+  font-family: inherit;
+  font-size: calc(13px * var(--text-scale));
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.section-menu-item {
+  position: relative;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: calc(14px * var(--text-scale));
+  text-align: left;
+  cursor: pointer;
+  isolation: isolate; /* keeps the highlight behind the label */
+}
+
+.section-menu-item:hover {
+  background-color: rgb(var(--fg-rgb) / 0.08);
+}
+
+.section-menu-item[aria-current] {
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.section-menu-item:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.section-menu-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-control);
+  background-color: var(--accent);
+}
+
+.section-select {
+  display: none;
+  width: 100%;
+  min-height: 44px;
+}
+
+.section-content {
+  min-width: 0;
+}
+
+@container (max-width: 640px) {
+  .section-layout-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .section-menu {
+    display: none;
+  }
+
+  .section-select {
+    display: block;
+  }
+}
