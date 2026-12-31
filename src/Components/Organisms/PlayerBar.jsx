@@ -147,13 +147,15 @@ function PlayerBar() {
             onClick={() => toggleSidePanel('lyrics')}
           />
         </span>
-        <IconButton
-          icon="queue"
-          label={t('Queue')}
-          shortcut={shortcutOf('queue')}
-          active={sidePanel === 'queue'}
-          onClick={() => toggleSidePanel('queue')}
-        />
+        <span className="player-queue">
+          <IconButton
+            icon="queue"
+            label={t('Queue')}
+            shortcut={shortcutOf('queue')}
+            active={sidePanel === 'queue'}
+            onClick={() => toggleSidePanel('queue')}
+          />
+        </span>
         <span className="player-expand">
           <IconButton
             icon="expand"

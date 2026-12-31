@@ -26,6 +26,11 @@
   :root .pagination-step,
   :root .track-list-sort,
   :root .stats-panel-more,
+  :root .notice-undo,
+  :root .quick-picker-option,
+  :root .music-video-sync-toggle,
+  :root .playlist-picker-list button,
+  :root .playlist-picker-form :is(input, button),
   :root .profile-info-preset {
     min-height: 44px;
   }
@@ -58,8 +63,8 @@
 @media (max-width: 640px) {
   .navbar-reload, /* in the profile menu */
   .navbar-settings, /* in the profile menu */
-  .player-lyrics, /* a view of the now-playing screen */
-  .player-expand /* the cover opens it */ {
+  :root .player-lyrics, /* a view of the now-playing screen */
+  :root .player-expand /* the cover opens it */ {
     display: none;
   }
 

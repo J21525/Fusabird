@@ -12,6 +12,10 @@
   transition: color 0.2s, background-color 0.2s, transform 0.1s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.btn-icon svg {
+  flex-shrink: 0;
+}
+
 .btn-icon:hover:not(:disabled) {
   color: var(--text);
   background-color: rgb(var(--fg-rgb) / 0.1);
@@ -100,6 +104,14 @@
 /* At the left edge, it starts where the button does */
 .sidebar-logo .btn-icon[data-tip]::after {
   left: 0;
+  transform: none;
+}
+
+/* At the right edge, it ends where the button does */
+.player-expand .btn-icon[data-tip]::after,
+.player-queue .btn-icon[data-tip]::after {
+  right: 0;
+  left: auto;
   transform: none;
 }
 

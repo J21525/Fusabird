@@ -54,9 +54,11 @@ function App() {
   const mainRef = useRef(null);
   usePageFocus(mainRef);
   // What the now-playing screen covers can't be reached with the keyboard
-  const { isNowPlayingOpen } = useUi();
+  const { isNowPlayingOpen, sidePanel } = useUi();
   const { currentTrack } = usePlayer();
   const isCovered = isNowPlayingOpen && Boolean(currentTrack);
+  // On small screens the side panel is over the page
+  const isPanelOver = !isDesktop && Boolean(sidePanel && currentTrack);
 
   // The button that was pressed disappears with the menu, so the focus goes to the one that replaces it
   const wasToggledRef = useRef(false);
@@ -102,7 +104,7 @@ function App() {
       <Sidebar isOpen={isSidebarOpen && !isCovered} onToggleSidebar={toggleSidebar} onNavigate={handleNavigate} />
       <div className="sidebar-backdrop" onClick={toggleSidebar} aria-hidden="true" />
 
-      <div className="content-area" inert={isCovered || isDrawerOpen}>
+      <div className="content-area" inert={isCovered || isDrawerOpen || isPanelOver}>
         <Navbar isSidebarOpen={isSidebarOpen} onToggleSidebar={toggleSidebar} />
 
         <main className="main-content" id="content" ref={mainRef} tabIndex={-1}>

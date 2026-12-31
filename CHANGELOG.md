@@ -6,6 +6,16 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.3.1 - 2026-12-30
+
+Now playing on phones, and buttons that fit.
+
+- **Now playing on a phone or a tablet in portrait** shows one thing at a time, over the whole screen: the cover, the queue, the lyrics, the controls... Before, the cover took the screen and the rest was a strip at the bottom. The bar below has the name of the song and the heart, so nothing is there twice.
+- With the phone in landscape, the player bar takes one row, and now playing keeps its two columns.
+- The buttons fit at any width from 320 px. The queue no longer ends behind the player bar, and what is behind an open panel can't be pressed.
+- On touch screens, the options of an album or a playlist are next to its name instead of over the cover.
+- The names of the buttons at the right edge are no longer cut off.
+
 ## 3.3.0 - 2026-12-30
 
 Fusabird is in English and Spanish.

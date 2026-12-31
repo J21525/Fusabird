@@ -71,4 +71,27 @@
     opacity: 1;
     transform: none;
   }
+
+  /* Next to the name, so the whole cover plays */
+  .song-card:has(.song-card-options) {
+    position: relative;
+  }
+
+  .song-card > .song-card-cover {
+    position: static;
+  }
+
+  .song-card > .song-card-cover > .song-card-options {
+    right: -6px;
+    bottom: 0;
+  }
+
+  .song-card > .song-card-cover .options-menu > .btn-icon {
+    background: none;
+    color: var(--text-muted);
+  }
+
+  .song-card:has(.song-card-options) > :not(.song-card-cover) {
+    padding-right: 36px;
+  }
 }

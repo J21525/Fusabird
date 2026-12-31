@@ -25,17 +25,6 @@
   object-fit: contain;
 }
 
-@media (max-width: 1023px) and (orientation: portrait) {
-  .music-video.is-full {
-    flex: none;
-  }
-
-  .music-video.is-full .video-slot {
-    flex: none;
-    aspect-ratio: 16 / 9;
-  }
-}
-
 .music-video-sync-toggle {
   padding: 2px 8px;
   border: none;

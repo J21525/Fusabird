@@ -17,6 +17,7 @@ import { usePlayer } from '../../hooks/usePlayer.js';
 import { usePlayback } from '../../hooks/usePlayback.js';
 import { useUi } from '../../hooks/useUi.js';
 import { useSettings } from '../../hooks/useSettings.js';
+import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { useTabMotion, useTrackMotion } from '../../hooks/useTabMotion.js';
 import { useCoverColor } from '../../hooks/useCoverColor.js';
 import {
@@ -29,41 +30,49 @@ import { getSongCoverUrl } from '../../utils/mappers.js';
 import { plural, t } from '../../i18n/index.js';
 import '../Organisms/NowPlayingScreen.css';
 
-// Right-hand views, in the order of the icons at the bottom
+// Views in the order of the icons at the bottom. title: heading on portrait screens
 const SIDE_VIEWS = [
-  { id: 'queue', icon: 'queue', label: t('Show queue') },
-  { id: 'suggested', icon: 'mix', label: t('Show suggested queue') },
-  { id: 'lyrics', icon: 'lyrics', label: t('Show lyrics') },
-  { id: 'playback', icon: 'tune', label: t('Playback controls') },
-  { id: 'details', icon: 'info', label: t('Full track details') },
-  { id: 'visualizer', icon: 'equalizer', label: t('Audio visualizer') },
+  { id: 'queue', icon: 'queue', label: t('Show queue'), title: t('Queue') },
+  { id: 'suggested', icon: 'mix', label: t('Show suggested queue'), title: t('Suggested queue') },
+  { id: 'lyrics', icon: 'lyrics', label: t('Show lyrics'), title: t('Lyrics') },
+  { id: 'playback', icon: 'tune', label: t('Playback controls'), title: t('Playback controls') },
+  { id: 'details', icon: 'info', label: t('Full track details'), title: t('Track details') },
+  { id: 'visualizer', icon: 'equalizer', label: t('Audio visualizer'), title: t('Visualizer') },
 ];
+
+// Portrait screens have room for one thing at a time, so the cover is another view
+const COVER_VIEW = { id: 'cover', icon: 'music-note', label: t('Show cover'), title: t('Now playing') };
+const COMPACT_QUERY = '(max-width: 1023px) and (orientation: portrait), (max-width: 559px)';
 
 // Only offered when the song has a music video
 const VIDEO_VIEW = { id: 'video', icon: 'video', label: t('Watch the video here') };
 
-const VIEW_ORDER = SIDE_VIEWS.map(({ id }) => ({ value: id }));
+const VIEW_ORDER = [COVER_VIEW, ...SIDE_VIEWS].map(({ id }) => ({ value: id }));
 const MODES = [{ value: 'settings' }, { value: 'video' }, { value: 'song' }];
 
 const findOption = (options, value) => options.find((option) => option.value === value) ?? options[0];
 
 // Now-playing screen: cover and details on the left; lyrics, queue, suggested queue, controls, track details
-// or visualizer on the right. It fills the content area but leaves the player bar visible.
+// or visualizer on the right. On portrait screens (compact) there is one view at a time, and the player bar has the
+// name of the song. It fills the content area but leaves the player bar visible.
 function NowPlayingScreen() {
   const { currentTrack: track, currentIndex } = usePlayer();
   const { currentTime, seekTo } = usePlayback();
   const { isNowPlayingOpen, closeNowPlaying, setWatchingVideo } = useUi();
   const { settings, updateSetting } = useSettings();
-  const [sideView, setSideView] = useState('lyrics');
+  const [sideView, setSideView] = useState(null); // null: the default one
   const [isSettingsView, setIsSettingsView] = useState(false);
+  const isCompact = useMediaQuery(COMPACT_QUERY);
 
   // Matched by folder and file name
   const matchedVideo = useVideoFor(track);
   const videoOn = Boolean(matchedVideo) && settings.musicVideos;
   // In the video view the video takes both columns; otherwise it goes in the left one.
-  const videoOnly = videoOn && sideView === 'video';
+  const videoOnly = videoOn && !isCompact && sideView === 'video';
   const videoInMain = videoOn && !videoOnly;
-  const activeSideView = sideView === 'video' ? 'lyrics' : sideView; // right-hand view while both columns are visible
+  const views = isCompact ? [COVER_VIEW, ...SIDE_VIEWS] : SIDE_VIEWS;
+  const activeSideView = views.some((view) => view.id === sideView) ? sideView : isCompact ? 'cover' : 'lyrics';
+  const showsMain = !isCompact || activeSideView === 'cover';
 
   const bodyRef = useRef(null);
   const mainRef = useRef(null);
@@ -120,7 +129,7 @@ function NowPlayingScreen() {
   ].filter(Boolean);
   // "Show details with video" can hide the title and details while the video is in the left column
   const infoHidden = videoInMain && !settings.videoShowInfo;
-  const hasInfo = !infoHidden && (elements.title || elements.artist || elements.album);
+  const hasInfo = !isCompact && !infoHidden && (elements.title || elements.artist || elements.album);
 
   const selectView = (viewId) => {
     if (viewId === 'video') updateSetting('musicVideos', true);
@@ -138,7 +147,7 @@ function NowPlayingScreen() {
         active={!videoOn}
         onClick={() => {
           updateSetting('musicVideos', false);
-          if (sideView === 'video') setSideView('lyrics');
+          if (sideView === 'video') setSideView(null);
         }}
       />
       <IconButton icon="video" label={t('Watch music video')} shortcut={shortcutOf('video')} active={videoOn} onClick={() => updateSetting('musicVideos', true)} />
@@ -172,7 +181,7 @@ function NowPlayingScreen() {
 
   return (
     <section
-      className={`now-playing background-${options.background}`}
+      className={`now-playing background-${options.background}${isCompact ? ' is-compact' : ''}${showsMain && !isSettingsView ? ' shows-main' : ''}`}
       style={screenStyle}
       aria-label={t('Now playing')}
     >
@@ -182,6 +191,15 @@ function NowPlayingScreen() {
 
       <div className="now-playing-top">
         <IconButton icon="chevron-down" label={t('Close now playing')} shortcut={shortcutOf('close')} onClick={closeNowPlaying} />
+        {isCompact && (
+          <h2 className="now-playing-heading">
+            {isSettingsView
+              ? t('Settings')
+              : activeSideView === 'cover' && options.elements.album && track.album
+                ? track.album
+                : views.find((view) => view.id === activeSideView).title}
+          </h2>
+        )}
         <IconButton
           icon="settings"
           label={t('Now playing settings')}
@@ -208,7 +226,7 @@ function NowPlayingScreen() {
         </div>
       ) : (
         <div className="now-playing-body" ref={bodyRef}>
-          <div className="now-playing-main" ref={mainRef}>
+          {showsMain && <div className="now-playing-main" ref={mainRef}>
             {modeSwitch}
 
             {videoInMain ? (
@@ -260,14 +278,18 @@ function NowPlayingScreen() {
                 ))}
               </ul>
             )}
-          </div>
+          </div>}
 
-          <div className={`now-playing-side view-${activeSideView}`} ref={sideRef}>{renderSideView()}</div>
+          {activeSideView !== 'cover' && (
+            <div className={`now-playing-side view-${activeSideView}`} ref={sideRef}>
+              {renderSideView()}
+            </div>
+          )}
         </div>
       )}
 
       <div className="now-playing-views">
-        {(matchedVideo ? [VIDEO_VIEW, ...SIDE_VIEWS] : SIDE_VIEWS).map((view) => (
+        {(matchedVideo && !isCompact ? [VIDEO_VIEW, ...views] : views).map((view) => (
           <IconButton
             key={view.id}
             icon={view.icon}

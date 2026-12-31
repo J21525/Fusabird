@@ -80,6 +80,12 @@
   gap: 2px;
 }
 
+.player-lyrics,
+.player-queue,
+.player-expand {
+  display: inline-flex;
+}
+
 /* Tablets: info and actions on top, controls and progress below */
 @media (max-width: 1180px) {
   .player-bar {
@@ -106,6 +112,37 @@
     width: 44px;
     height: 44px;
   }
+
+  /* Two lines next to the cover: the album is in the now-playing screen */
+  .player-info-text > :nth-child(3) {
+    display: none;
+  }
+
+  .player-controls .btn-icon.large {
+    margin-inline: 0;
+  }
+}
+
+/* Phones in landscape: one row, to leave the height to the content */
+@media (max-height: 500px) and (min-width: 641px) {
+  .player-bar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 330px) minmax(0, 1fr);
+    grid-template-areas: 'info center actions';
+    column-gap: 12px;
+    padding: 4px 12px;
+  }
+
+  .player-bar .volume-control,
+  .player-bar .player-lyrics,
+  .player-bar .player-expand,
+  .player-info-text > :nth-child(3) {
+    display: none;
+  }
+
+  .player-cover {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 .player-heart {
@@ -115,9 +152,4 @@
 .player-heart .btn-icon.active {
   color: var(--heart);
   background-color: transparent;
-}
-
-.player-lyrics,
-.player-expand {
-  display: inline-flex;
 }

@@ -130,6 +130,12 @@
     transform: none;
   }
 
+  /* Over the page, and ends where the player bar starts */
+  .side-panel {
+    grid-row: 1 / 2;
+    grid-column: 1 / -1;
+  }
+
   .layout-app.sidebar-open .sidebar-backdrop {
     display: block;
     position: fixed;
