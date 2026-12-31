@@ -103,3 +103,89 @@
   align-self: stretch;
   max-width: none;
 }
+
+/* Smart playlists */
+.rule-examples,
+.rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rule-list {
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rule-list .rule {
+  padding-block: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.rule .select {
+  max-width: 100%;
+}
+
+.rule-list .rule > .btn-icon {
+  margin-left: auto;
+}
+
+.rule-input {
+  box-sizing: border-box;
+  width: 180px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1.5px solid var(--control);
+  border-radius: var(--radius-control);
+  background-color: rgb(var(--fg-rgb) / 0.07);
+  color: var(--text);
+  font: inherit;
+  font-size: calc(14px * var(--text-scale));
+}
+
+.rule-input:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.rule-number {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rule-number .rule-input {
+  width: 88px;
+}
+
+.rule-summary {
+  margin: 0;
+}
+
+.rule-preview {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: calc(14px * var(--text-scale));
+  line-height: 1.7;
+}
+
+.rule-preview span {
+  color: var(--text-muted);
+}
+
+/* Suggestions, under the songs of a playlist */
+.playlist-suggestions {
+  margin-top: 32px;
+}
+
+@media (pointer: coarse) {
+  .rule-input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}

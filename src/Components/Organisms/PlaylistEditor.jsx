@@ -30,12 +30,12 @@ const PRIVACY = localized(() => ({
 
 const kindOf = (cover) => (cover.startsWith('#') ? 'color' : cover === 'four' ? 'auto' : cover);
 
-function People({ people, members, isPublic, onChange }) {
+function People({ people, members, isPublic, isSmart, onChange }) {
   if (people.length === 0) return <Text text={t('There is nobody else in this server yet.')} />;
   const options = [
     { value: 'none', label: isPublic ? t('Can listen') : t('No access') },
     ...(isPublic ? [] : [{ value: 'listen', label: t('Can listen') }]),
-    { value: 'add', label: t('Can add songs') },
+    ...(isSmart ? [] : [{ value: 'add', label: t('Can add songs') }]),
   ];
   return (
     <ul className="playlist-people">
@@ -175,9 +175,10 @@ function PlaylistEditor({ playlist, options, onSaved, onClose }) {
       <section className="playlist-form">
         <Text text={t('Who can see it')} variant="song" />
         <SegmentedControl label={t('Who can see it')} options={privacy} value={visibility} onChange={setVisibility} />
-        <Text text={PRIVACY[visibility].hint} />
-        {visibility !== 'private' && sharePlaylists && (
-          <People people={options.people} members={members} isPublic={visibility === 'public'} onChange={setMembers} />
+        <Text text={playlist.isSmart && visibility === 'public' ? t('Everyone with an account in this server can listen to it.') : PRIVACY[visibility].hint} />
+        {playlist.isSmart && visibility !== 'private' && <Text text={t('They hear the songs chosen with your plays and favorites.')} />}
+        {visibility !== 'private' && sharePlaylists && !(playlist.isSmart && visibility === 'public') && (
+          <People people={options.people} members={members} isPublic={visibility === 'public'} isSmart={playlist.isSmart} onChange={setMembers} />
         )}
       </section>
     </Dialog>

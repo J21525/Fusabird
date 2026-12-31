@@ -357,6 +357,14 @@ async fn playlist_candidates(
     .await
 }
 
+async fn playlist_suggestions(State(app): State<App>, UrlPath(id): UrlPath<String>, headers: HeaderMap) -> Response {
+    signed_in(app, headers, move |conn, user, _| playlists::outcome(playlists::suggestions(conn, user, &id))).await
+}
+
+async fn preview_playlist(State(app): State<App>, headers: HeaderMap, Json(body): Json<Value>) -> Response {
+    signed_in(app, headers, move |conn, user, _| playlists::outcome(playlists::preview(conn, user, &body))).await
+}
+
 async fn save_playlist_cover(
     State(app): State<App>,
     UrlPath(id): UrlPath<String>,
@@ -849,6 +857,8 @@ pub fn router(app: App) -> Router {
         .route("/api/playlists/{id}/songs", post(add_to_playlist).put(reorder_playlist))
         .route("/api/playlists/{id}/songs/{index}", delete(remove_from_playlist))
         .route("/api/playlists/{id}/candidates", get(playlist_candidates))
+        .route("/api/playlists/preview", post(preview_playlist))
+        .route("/api/playlists/{id}/suggestions", get(playlist_suggestions))
         .route("/api/playlists/{id}/cover", put(save_playlist_cover))
         .route("/api/admin/playlists", get(playlist_limits).patch(update_playlist_limits))
         .route("/api/videos", get(list_videos))
@@ -1284,6 +1294,96 @@ mod tests {
         assert_eq!(server.api(&ana, "PATCH", &path, json!({ "comment": "" }).to_string()).await.1["comment"], Value::Null);
         assert_eq!(server.api(&ana, "DELETE", &path, "").await.0, 200);
         assert_eq!(server.api(&ana, "GET", &path, "").await.0, 404);
+    }
+
+    #[tokio::test]
+    async fn smart_playlists_follow_their_rules() {
+        let server = Fixture::new();
+        server.scan();
+        let ana = server.login("ana", "correct horse").await.2;
+        let leo = server.login("leo", "battery staple").await.2;
+        let found = server.rest(&ana, "search3?query=").await["searchResult3"]["song"].take();
+        let (first, second) = (found[0]["id"].as_str().unwrap().to_owned(), found[1]["id"].as_str().unwrap().to_owned());
+        let rule = |field: &str, op: &str, value: Value| json!({ "field": field, "op": op, "value": value });
+        let smart = |rules: Vec<Value>, any: bool| json!({ "match": if any { "any" } else { "all" }, "rules": rules, "sort": "title" });
+        let count = async |rules: Value| server.api(&leo, "POST", "playlists/preview", rules.to_string()).await.1["count"].clone();
+
+        server.rest(&leo, &format!("star?id={first}")).await;
+        server.rest(&leo, &format!("scrobble?id={second}&submission=true")).await;
+        let (favorite, played) = (rule("favorite", "yes", Value::Null), rule("plays", "atLeast", json!(1)));
+        assert_eq!(count(smart(vec![favorite.clone(), played.clone()], false)).await, 0);
+        assert_eq!(count(smart(vec![favorite.clone(), played.clone()], true)).await, 2);
+        // Every rule makes a valid query, and together with its opposite covers the library
+        for (field, op, opposite, value) in [
+            ("genre", "is", "isNot", json!("Rock")), ("artist", "is", "isNot", json!("nobody")), ("favorite", "yes", "no", Value::Null),
+            ("video", "yes", "no", Value::Null), ("lastPlayed", "within", "notWithin", json!(7)), ("added", "within", "notWithin", json!(7)),
+            ("plays", "atLeast", "atMost", json!(0.5)), ("duration", "atLeast", "atMost", json!(3)),
+        ] {
+            let either = smart(vec![rule(field, op, value.clone()), rule(field, opposite, value.clone())], true);
+            assert_eq!(count(either).await, 2, "{field}");
+        }
+        for (field, op, value) in [("artist", "contains", json!("a")), ("year", "is", json!(1990)), ("year", "atLeast", json!(1)), ("year", "atMost", json!(3000)), ("plays", "is", json!(0))] {
+            assert_eq!(server.api(&leo, "POST", "playlists/preview", smart(vec![rule(field, op, value)], false).to_string()).await.0, 200, "{field}");
+        }
+        for wrong in [json!({}), smart(vec![], false), smart(vec![rule("genre", "is", json!(""))], false), smart(vec![rule("path", "is", json!("x"))], false), smart(vec![rule("added", "within", json!(0))], false)] {
+            assert_eq!(server.api(&leo, "POST", "playlists", json!({ "name": "Bad", "smart": wrong }).to_string()).await.0, 400);
+        }
+        assert_eq!(server.api(&leo, "GET", "playlists", "").await.1, json!([]));
+
+        // It changes by itself, for every app, and nobody edits its songs
+        let body = json!({ "name": "Mine", "smart": smart(vec![favorite], false) }).to_string();
+        let made = server.api(&leo, "POST", "playlists", body).await.1;
+        assert_eq!((&made["isSmart"], &made["canAdd"], &made["songCount"], &made["smart"]["match"]), (&json!(true), &json!(false), &json!(1), &json!("all")));
+        let path = format!("playlists/{}", made["id"].as_str().unwrap());
+        let id = made["id"].as_str().unwrap();
+        server.rest(&leo, &format!("star?id={second}")).await;
+        assert_eq!(server.rest(&leo, "getPlaylists").await["playlists"]["playlist"][0]["songCount"], 2);
+        server.rest(&leo, &format!("unstar?id={first}")).await;
+        assert_eq!(server.rest(&leo, &format!("getPlaylist?id={id}")).await["playlist"]["entry"][0]["id"], json!(second));
+        let add = json!({ "songs": [first] }).to_string();
+        assert_eq!(server.api(&leo, "POST", &format!("{path}/songs"), add).await, (403, json!({ "error": "smart_playlist" })));
+        assert_eq!(server.rest(&leo, &format!("createPlaylist?playlistId={id}")).await["error"]["code"], 50);
+
+        // Whoever it is shared with hears the songs of its owner, and doesn't see the rules
+        server.api(&leo, "PATCH", &path, json!({ "visibility": "public" }).to_string()).await;
+        let seen = server.api(&ana, "GET", &path, "").await.1;
+        assert_eq!((&seen["entry"][0]["id"], &seen["smart"]), (&json!(second), &Value::Null));
+        // The rules can change, but a playlist made by hand can't become a smart one
+        let never = json!({ "smart": smart(vec![played], false) }).to_string();
+        assert_eq!(server.api(&leo, "PATCH", &path, never.clone()).await.1["songCount"], 1);
+        let normal = server.api(&leo, "POST", "playlists", json!({ "name": "By hand", "songs": [first] }).to_string()).await.1;
+        let normal = format!("playlists/{}", normal["id"].as_str().unwrap());
+        assert_eq!(server.api(&leo, "PATCH", &normal, never).await.0, 409);
+
+        // Suggestions: only what isn't there, and only for whoever can add
+        let ideas = server.api(&leo, "GET", &format!("{normal}/suggestions"), "").await.1;
+        assert!(ideas["songs"].as_array().unwrap().iter().all(|song| song["id"] != json!(first)));
+        assert_eq!(server.api(&ana, "GET", &format!("{normal}/suggestions"), "").await.0, 404);
+    }
+
+    #[test]
+    fn smart_playlists_have_an_end() {
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(
+            "CREATE TABLE songs (id TEXT, title TEXT, artist TEXT, year INTEGER, duration REAL, created_at INTEGER, missing INTEGER DEFAULT 0);
+             CREATE TABLE annotations (user_id TEXT, item_type TEXT, item_id TEXT, play_count INTEGER, last_played INTEGER, starred_at INTEGER);
+             INSERT INTO songs (id, title, artist, year, duration, created_at) VALUES
+               ('a', 'A', 'X', 1990, 60, 1), ('b', 'B', 'X', 1991, 60, 2), ('c', 'C', 'X', 1992, 60, 3), ('d', 'D', 'Y', NULL, 60, 4);",
+        )
+        .unwrap();
+        let find = |extra: Value, most: Option<u64>| {
+            let mut rules = json!({ "match": "all", "rules": [{ "field": "year", "op": "atMost", "value": 2000 }], "sort": "year", "descending": true });
+            for (key, value) in extra.as_object().unwrap() {
+                rules[key] = value.clone();
+            }
+            crate::smart::songs(&conn, "u", "seed", &crate::smart::clean(&rules).unwrap(), most).unwrap().join("")
+        };
+        assert_eq!(find(json!({}), None), "cba");
+        assert_eq!(find(json!({ "songs": 2 }), None), "cb");
+        assert_eq!(find(json!({ "songs": 2 }), Some(1)), "c");
+        assert_eq!(find(json!({ "minutes": 2 }), None), "cb");
+        let random = find(json!({ "sort": "random" }), None);
+        assert_eq!((random.len(), find(json!({ "sort": "random" }), None)), (3, random));
     }
 
     #[tokio::test]

@@ -6,6 +6,8 @@ const MESSAGES = localized(() => ({
   not_allowed: t("Your account can't do that. An administrator can allow it."),
   not_owner: t('Only the owner can change that.'),
   not_your_song: t('You can only remove the songs you added.'),
+  smart_playlist: t('The songs of a smart playlist come from its rules.'),
+  invalid_rules: t("The server didn't accept the rules."),
   too_many_songs: t('That goes over the limit of songs per playlist of this server.'),
   too_many_playlists: t('You reached the limit of playlists of this server.'),
   playlist_not_found: t("That playlist doesn't exist anymore, or it is no longer shared with you."),
@@ -34,7 +36,11 @@ export const getPlaylistTracks = async (id) => (await getPlaylistDetails(id)).en
 // { permissions, limits: { songs, playlists }, people: [{ id, username, alias }], decades }
 export const getPlaylistOptions = () => call('get', '/options');
 
-export const createPlaylist = (name, songs = []) => call('post', '', { name, songs });
+// smart: the rules of a smart playlist (config/smartRules.js), instead of songs
+export const createPlaylist = (name, songs = [], smart = undefined) => call('post', '', { name, songs, smart });
+// { songs (the first ones), count, duration }
+export const previewSmartPlaylist = (smart) => call('post', '/preview', smart);
+export const getPlaylistSuggestions = async (id) => (await call('get', `${pathOf(id)}/suggestions`)).songs;
 export const updatePlaylist = (id, changes) => call('patch', pathOf(id), changes);
 export const savePlaylistCover = (id, blob) => call('put', `${pathOf(id)}/cover`, blob);
 export const deletePlaylist = (id) => call('delete', pathOf(id));

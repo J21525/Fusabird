@@ -3,42 +3,19 @@ import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import Button from '../Atoms/generalbutton.jsx';
 import Icon from '../Atoms/generalIcon.jsx';
 import Input from '../Atoms/generalInput.jsx';
-import LazyImage from '../Atoms/generalLazyImage.jsx';
 import Select from '../Atoms/generalSelect.jsx';
 import Text from '../Atoms/generalText.jsx';
 import Dialog from '../Molecules/Dialog.jsx';
+import SongToAdd from '../Molecules/SongToAdd.jsx';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { getGenres } from '../../services/musicService.js';
 import { addSongsToPlaylist, findSongsToAdd } from '../../services/playlistService.js';
-import { getSongCoverUrl } from '../../utils/mappers.js';
 import { t } from '../../i18n/index.js';
 import '../Molecules/FilterBar.css';
-import '../Molecules/QueueItem.css';
 import '../Molecules/SearchBar.css';
 import './PlaylistDialogs.css';
 
 const TYPING_MS = 250;
-
-// state: undefined, 'busy', 'done' or 'repeated'
-function SongRow({ song, state, onAdd }) {
-  return (
-    <li className="queue-item">
-      <LazyImage className="queue-item-cover" src={getSongCoverUrl(song, 100)} />
-      <div className="queue-item-info">
-        <Text text={song.title} variant="song" />
-        <Text text={state === 'repeated' ? t('Already in the playlist') : song.artist} />
-      </div>
-      {state === 'done' ? (
-        <span className="is-done">
-          <Icon name="check" size={18} />
-          {t('Added')}
-        </span>
-      ) : (
-        <Button text={state === 'repeated' ? t('Add again') : t('Add')} disabled={state === 'busy'} onClick={onAdd} />
-      )}
-    </li>
-  );
-}
 
 // Finds songs of the library and adds them one by one
 function SongPicker({ playlist, decades, onAdded, onClose }) {
@@ -139,7 +116,7 @@ function SongPicker({ playlist, decades, onAdded, onClose }) {
       {query.data && songs.length === 0 && <Text text={t('No songs match these filters. Remove one of them or change the text.')} />}
       <ul className="playlist-rows">
         {songs.map((song) => (
-          <SongRow key={song.id} song={song} state={states[song.id]} onAdd={() => add(song)} />
+          <SongToAdd key={song.id} song={song} state={states[song.id]} onAdd={() => add(song)} />
         ))}
       </ul>
       {query.hasNextPage && (

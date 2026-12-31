@@ -12,6 +12,7 @@ mod performance;
 mod playlists;
 mod profile;
 mod scan;
+mod smart;
 mod subsonic;
 mod videos;
 mod web;

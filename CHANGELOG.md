@@ -6,6 +6,20 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.4.1 - 2026-12-31
+
+Playlists that fill themselves.
+
+- **New smart playlist**, in *Playlists*. It has the songs that follow its rules: genre, artist, year, plays, last played, favorite, date added, with video and duration. They can follow all the rules or any of them.
+- Choose the order, also at random with a new one every day, and a limit of songs or minutes. The songs are shown while you change the rules.
+- **Ready-made examples:** forgotten favorites, new this month and never played.
+- **Save as normal playlist** keeps the songs it has now.
+- They can be private, shared or public. Other people hear the songs chosen with the plays and favorites of the owner.
+- Other Subsonic apps show them too, always up to date, and can't change their songs.
+- **Suggested songs** under your playlists: what is heard close to those songs in your server, and songs of the same artists and genres. Nothing is sent outside, and it never says who heard them.
+
+This version changes the database again. If you come from 3.3.12, both changes are made at once.
+
 ## 3.4.0 - 2026-12-31
 
 Playlists: who can see them, who can add songs, and how they look.

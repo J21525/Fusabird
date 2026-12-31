@@ -5,6 +5,7 @@ import Button from '../Components/Atoms/generalbutton.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
 import CardGrid from '../Components/Organisms/CardGrid.jsx';
 import CollectionBrowser from '../Components/Organisms/CollectionBrowser.jsx';
+import SmartPlaylistEditor from '../Components/Organisms/SmartPlaylistEditor.jsx';
 import { useRemoteData } from '../hooks/useRemoteData.js';
 import { useLibrary } from '../hooks/useLibrary.js';
 import { usePlayer } from '../hooks/usePlayer.js';
@@ -35,6 +36,7 @@ function PlaylistsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const isCreating = canCreate && searchParams.get('new') === '1';
   const [name, setName] = useState('');
+  const [isSmartOpen, setIsSmartOpen] = useState(false);
   const [formError, setFormError] = useState('');
 
   const closeForm = () => {
@@ -62,7 +64,10 @@ function PlaylistsPage() {
       <div className="page-header-row">
         <Text text={t('Playlists')} variant="page" />
         {canCreate && !isCreating && (
-          <Button text={t('New playlist')} variant="primary" icon="plus" onClick={() => setSearchParams({ new: '1' })} />
+          <div className="page-header-actions">
+            <Button text={t('New playlist')} variant="primary" icon="plus" onClick={() => setSearchParams({ new: '1' })} />
+            <Button text={t('New smart playlist')} icon="tune" onClick={() => setIsSmartOpen(true)} />
+          </div>
         )}
       </div>
 
@@ -81,6 +86,17 @@ function PlaylistsPage() {
           <Button text={t('Cancel')} variant="secondary" onClick={closeForm} />
           {formError && <EmptyState message={formError} />}
         </form>
+      )}
+
+      {isSmartOpen && (
+        <SmartPlaylistEditor
+          onClose={() => setIsSmartOpen(false)}
+          onSaved={(created) => {
+            notifyPlaylistsChanged();
+            // In the place of the window, so going back doesn't open it again
+            navigate(`/playlist/${created.id}`, { replace: true });
+          }}
+        />
       )}
 
       <CollectionBrowser

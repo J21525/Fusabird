@@ -18,6 +18,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0005_faster_library.sql"),
     include_str!("../migrations/0006_video_quality.sql"),
     include_str!("../migrations/0007_playlist_control.sql"),
+    include_str!("../migrations/0008_smart_playlists.sql"),
 ];
 
 pub fn open(path: &Path) -> Result<Pool> {

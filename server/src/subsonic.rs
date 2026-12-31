@@ -264,6 +264,7 @@ fn scrobble(conn: &mut Connection, user: &User, params: &Params) -> Result<Value
 }
 
 fn playlist(conn: &Connection, user: &User, id: &str) -> Result<Value, Failure> {
+    playlists::refresh_visible(conn, user, Some(id)).map_err(refused)?;
     let mut playlist = library::playlists(conn, &format!("WHERE p.id = ?2 AND {}", playlists::VISIBLE), &[&user.id, &id])?
         .pop()
         .ok_or_else(|| Failure::not_found("Playlist"))?;
@@ -434,9 +435,11 @@ pub fn dispatch(conn: &mut Connection, user: &User, endpoint: &str, params: &Par
         "unstar" => set_star(conn, user, params, false)?,
         "scrobble" => scrobble(conn, user, params)?,
 
-        "getPlaylists" => json!({ "playlists": { "playlist": library::playlists(
-            conn, &format!("WHERE {} ORDER BY p.name COLLATE NOCASE", playlists::VISIBLE), &[&user.id],
-        )? } }),
+        "getPlaylists" => {
+            playlists::refresh_visible(conn, user, None).map_err(refused)?;
+            let sql = format!("WHERE {} ORDER BY p.name COLLATE NOCASE", playlists::VISIBLE);
+            json!({ "playlists": { "playlist": library::playlists(conn, &sql, &[&user.id])? } })
+        }
         "getPlaylist" => playlist(conn, user, params.require("id")?)?,
         "createPlaylist" => create_playlist(conn, user, params)?,
         "updatePlaylist" => update_playlist(conn, user, params)?,

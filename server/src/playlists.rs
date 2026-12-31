@@ -12,7 +12,7 @@ use crate::{
     admin::{Outcome, Rejection, reject},
     auth::User,
     db::{now_ms, random_hex},
-    library, profile,
+    library, profile, smart,
 };
 
 const MAX_NAME: usize = 200;
@@ -21,6 +21,9 @@ const MAX_COMMENT: usize = 1000;
 const MAX_SONGS: usize = 20_000;
 const MAX_LIMIT: u64 = 100_000;
 const PAGE: i64 = 50;
+const PREVIEW: usize = 6;
+const SUGGESTIONS: usize = 8;
+const SAME_ARTIST: usize = 3;
 
 /// What an administrator can take away from a user.
 pub const PERMISSIONS: [&str; 3] = ["createPlaylists", "sharePlaylists", "publishPlaylists"];
@@ -130,24 +133,37 @@ struct Access {
     owner_id: String,
     is_owner: bool,
     can_add: bool,
+    /// Its songs come from its rules, so nobody adds or removes them.
+    is_smart: bool,
 }
 
 fn access(conn: &Connection, user: &User, id: &str) -> Done<Access> {
     let sql = format!(
-        "SELECT p.user_id, EXISTS (SELECT 1 FROM playlist_members m WHERE m.playlist_id = p.id AND m.user_id = ?1 AND m.can_add)
+        "SELECT p.user_id, EXISTS (SELECT 1 FROM playlist_members m WHERE m.playlist_id = p.id AND m.user_id = ?1 AND m.can_add),
+                p.rules IS NOT NULL
          FROM playlists p WHERE p.id = ?2 AND {VISIBLE}"
     );
-    let found: Option<(String, bool)> =
-        conn.prepare_cached(&sql)?.query_row([&user.id, id], |row| Ok((row.get(0)?, row.get(1)?))).optional()?;
+    let found: Option<(String, bool, bool)> =
+        conn.prepare_cached(&sql)?.query_row([&user.id, id], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?))).optional()?;
     // One that can't be seen looks like one that doesn't exist
-    let Some((owner_id, invited)) = found else { return stop(StatusCode::NOT_FOUND, "playlist_not_found") };
+    let Some((owner_id, invited, is_smart)) = found else { return stop(StatusCode::NOT_FOUND, "playlist_not_found") };
     let is_owner = owner_id == user.id;
-    Ok(Access { owner_id, is_owner, can_add: is_owner || invited })
+    Ok(Access { owner_id, is_owner, can_add: !is_smart && (is_owner || invited), is_smart })
 }
 
 fn owned(conn: &Connection, user: &User, id: &str) -> Done<Access> {
     let access = access(conn, user, id)?;
     if access.is_owner { Ok(access) } else { stop(StatusCode::FORBIDDEN, "not_owner") }
+}
+
+/// Whoever can add songs to it.
+fn open_to(conn: &Connection, user: &User, id: &str) -> Done<Access> {
+    let access = access(conn, user, id)?;
+    match access {
+        Access { can_add: true, .. } => Ok(access),
+        Access { is_smart: true, .. } => stop(StatusCode::FORBIDDEN, "smart_playlist"),
+        _ => stop(StatusCode::FORBIDDEN, "not_owner"),
+    }
 }
 
 /* Songs */
@@ -166,6 +182,37 @@ fn entries(conn: &Connection, id: &str) -> Done<Vec<Entry>> {
         .query_map([id], |row| Ok(Entry { song: row.get(0)?, added_by: row.get(1)?, added_at: row.get(2)? }))?
         .collect::<Result<_, _>>()?;
     Ok(list)
+}
+
+/// Puts in a smart playlist the songs that follow its rules now. Nothing is written if they are the same.
+fn refresh(conn: &Connection, id: &str) -> Done<()> {
+    let sql = "SELECT p.rules, p.user_id, u.is_admin FROM playlists p JOIN users u ON u.id = p.user_id WHERE p.id = ?1";
+    let found: Option<(Option<String>, String, bool)> =
+        conn.prepare_cached(sql)?.query_row([id], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?))).optional()?;
+    let Some((Some(rules), owner_id, is_admin)) = found else { return Ok(()) };
+    let rules = serde_json::from_str(&rules).unwrap_or_default();
+    let most = if is_admin { None } else { limits(conn).map_err(Stop::Broken)?["songs"].as_u64() };
+    let songs = smart::songs(conn, &owner_id, id, &rules, most).map_err(Stop::Broken)?;
+    if entries(conn, id)?.iter().map(|entry| &entry.song).eq(songs.iter()) {
+        return Ok(());
+    }
+    let list: Vec<Entry> = songs.into_iter().map(|song| Entry { song, added_by: None, added_at: None }).collect();
+    let tx = conn.unchecked_transaction()?;
+    write(&tx, id, &list)?;
+    Ok(tx.commit()?)
+}
+
+/// Renews the smart playlists the user can open, or only one. If it fails, the songs of the last time are still there.
+pub fn refresh_visible(conn: &Connection, user: &User, only: Option<&str>) -> Done<()> {
+    let sql = format!("SELECT p.id FROM playlists p WHERE p.rules IS NOT NULL AND (?2 IS NULL OR p.id = ?2) AND {VISIBLE}");
+    let ids: Vec<String> =
+        conn.prepare_cached(&sql)?.query_map(params![user.id, only], |row| row.get(0))?.collect::<Result<_, _>>()?;
+    for id in ids {
+        if let Err(Stop::Broken(error)) = refresh(conn, &id) {
+            tracing::warn!(%error, "could not renew a smart playlist");
+        }
+    }
+    Ok(())
 }
 
 fn touch(conn: &Connection, id: &str) -> Done<()> {
@@ -201,6 +248,7 @@ fn new_entries(conn: &Connection, user: &User, songs: &[String]) -> Done<Vec<Ent
 /// Puts `songs` in the place of the ones there. Those that stay keep who added them and when.
 fn arrange(conn: &Connection, user: &User, id: &str, songs: &[String]) -> Done<()> {
     let access = owned(conn, user, id)?;
+    open_to(conn, user, id)?;
     let before = entries(conn, id)?;
     let mut known: HashMap<&str, Vec<&Entry>> = HashMap::new();
     before.iter().rev().for_each(|entry| known.entry(&entry.song).or_default().push(entry));
@@ -247,10 +295,7 @@ pub fn create(conn: &mut Connection, user: &User, name: &str, songs: &[String]) 
 /// Removes by position and adds at the end, or at `at`. Whoever was invited to add songs can only remove their own.
 pub fn edit(conn: &mut Connection, user: &User, id: &str, remove: &[usize], add: &[String], at: Option<usize>) -> Done<()> {
     let tx = conn.transaction()?;
-    let access = access(&tx, user, id)?;
-    if !access.can_add {
-        return stop(StatusCode::FORBIDDEN, "not_owner");
-    }
+    let access = open_to(&tx, user, id)?;
     let mut list = entries(&tx, id)?;
     let before = list.len();
     let mut remove = remove.to_vec();
@@ -278,8 +323,8 @@ pub fn delete(conn: &Connection, user: &User, id: &str) -> Done<()> {
 
 /* Web client */
 
-fn describe(playlist: &mut Value, user: &User, row: (String, bool, i64, String)) {
-    let (owner_id, invited, members, cover) = row;
+fn describe(playlist: &mut Value, user: &User, row: (String, bool, i64, String, bool)) {
+    let (owner_id, invited, members, cover, is_smart) = row;
     let is_owner = owner_id == user.id;
     let visibility = if playlist["public"] == true {
         "public"
@@ -289,7 +334,8 @@ fn describe(playlist: &mut Value, user: &User, row: (String, bool, i64, String))
         "private"
     };
     playlist["isOwner"] = json!(is_owner);
-    playlist["canAdd"] = json!(is_owner || invited);
+    playlist["canAdd"] = json!(!is_smart && (is_owner || invited));
+    playlist["isSmart"] = json!(is_smart);
     playlist["visibility"] = json!(visibility);
     playlist["isCollaborative"] = json!(members > 0);
     playlist["cover"] = json!(cover);
@@ -299,24 +345,26 @@ fn describe(playlist: &mut Value, user: &User, row: (String, bool, i64, String))
 fn with_details(conn: &Connection, user: &User, mut playlists: Vec<Value>) -> Done<Vec<Value>> {
     let mut query = conn.prepare_cached(
         "SELECT p.user_id, EXISTS (SELECT 1 FROM playlist_members m WHERE m.playlist_id = p.id AND m.user_id = ?1 AND m.can_add),
-                (SELECT count(*) FROM playlist_members m WHERE m.playlist_id = p.id), p.cover
+                (SELECT count(*) FROM playlist_members m WHERE m.playlist_id = p.id), p.cover, p.rules IS NOT NULL
          FROM playlists p WHERE p.id = ?2",
     )?;
     for playlist in &mut playlists {
         let id = playlist["id"].as_str().unwrap_or_default().to_owned();
-        let row = query.query_row([&user.id, &id], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)))?;
+        let row = query.query_row([&user.id, &id], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?)))?;
         describe(playlist, user, row);
     }
     Ok(playlists)
 }
 
 pub fn list(conn: &Connection, user: &User) -> Done<Value> {
+    refresh_visible(conn, user, None)?;
     let found = library::playlists(conn, &format!("WHERE {VISIBLE} ORDER BY p.name COLLATE NOCASE"), &[&user.id])?;
     Ok(Value::Array(with_details(conn, user, found)?))
 }
 
 pub fn read(conn: &Connection, user: &User, id: &str) -> Done<Value> {
     let access = access(conn, user, id)?;
+    refresh_visible(conn, user, Some(id))?;
     let found = library::playlists(conn, "WHERE p.id = ?2 AND ?1 <> ''", &[&user.id, &id])?;
     let Some(mut playlist) = with_details(conn, user, found)?.pop() else {
         return stop(StatusCode::NOT_FOUND, "playlist_not_found");
@@ -336,7 +384,7 @@ pub fn read(conn: &Connection, user: &User, id: &str) -> Done<Value> {
     for (song, added) in songs.iter_mut().zip(added) {
         song["addedAt"] = added["at"].clone();
         song["addedBy"] = added["name"].clone();
-        song["canRemove"] = json!(access.is_owner || (access.can_add && added["username"] == json!(user.username)));
+        song["canRemove"] = json!(access.can_add && (access.is_owner || added["username"] == json!(user.username)));
     }
     playlist["entry"] = songs.into();
     if access.is_owner {
@@ -345,6 +393,8 @@ pub fn read(conn: &Connection, user: &User, id: &str) -> Done<Value> {
             .query_map([id], |row| Ok(json!({ "id": row.get::<_, String>(0)?, "canAdd": row.get::<_, bool>(1)? })))?
             .collect::<Result<Vec<_>, _>>()?;
         playlist["members"] = members.into();
+        let rules: Option<String> = conn.query_row("SELECT rules FROM playlists WHERE id = ?1", [id], |row| row.get(0))?;
+        playlist["smart"] = rules.and_then(|rules| serde_json::from_str(&rules).ok()).unwrap_or_default();
     }
     Ok(playlist)
 }
@@ -404,11 +454,77 @@ pub fn update(conn: &mut Connection, user: &User, id: &str, body: &Value) -> Don
         tx.execute("UPDATE playlists SET cover = ?2 WHERE id = ?1", [id, cover])?;
         tx.execute("DELETE FROM playlist_covers WHERE playlist_id = ?1", [id])?;
     }
+    if body["smart"].is_object() {
+        // One made by hand would lose its songs
+        if !owned(&tx, user, id)?.is_smart {
+            return stop(StatusCode::CONFLICT, "not_smart");
+        }
+        save_rules(&tx, id, &body["smart"])?;
+    }
     if let Some(visibility) = body["visibility"].as_str() {
         share(&tx, user, id, visibility, &body["members"])?;
     }
     touch(&tx, id)?;
     Ok(tx.commit()?)
+}
+
+fn save_rules(conn: &Connection, id: &str, rules: &Value) -> Done<()> {
+    let Some(rules) = smart::clean(rules) else { return stop(StatusCode::BAD_REQUEST, "invalid_rules") };
+    conn.execute("UPDATE playlists SET rules = ?2 WHERE id = ?1", [id, &rules.to_string()])?;
+    Ok(())
+}
+
+/// What the rules would choose now, with the first songs.
+pub fn preview(conn: &Connection, user: &User, rules: &Value) -> Done<Value> {
+    let Some(rules) = smart::clean(rules) else { return stop(StatusCode::BAD_REQUEST, "invalid_rules") };
+    let most = if user.is_admin { None } else { limits(conn).map_err(Stop::Broken)?["songs"].as_u64() };
+    let ids = smart::songs(conn, &user.id, "", &rules, most).map_err(Stop::Broken)?;
+    let mut songs = Vec::new();
+    for id in ids.iter().take(PREVIEW) {
+        songs.extend(library::songs(conn, "WHERE s.id = ?2", &[&user.id, id])?);
+    }
+    let duration: f64 = conn.query_row(
+        "SELECT coalesce(sum(duration), 0.0) FROM songs WHERE id IN (SELECT value FROM json_each(?1))",
+        [json!(ids).to_string()],
+        |row| row.get(0),
+    )?;
+    Ok(json!({ "songs": songs, "count": ids.len(), "duration": duration.round() as i64 }))
+}
+
+/// Songs that go with the ones of a playlist: heard close to them by anybody in this server, or of the same artists and
+/// genres. Only the songs are said, never who heard them.
+pub fn suggestions(conn: &Connection, user: &User, id: &str) -> Done<Value> {
+    open_to(conn, user, id)?;
+    let ranked: Vec<(String, String)> = conn
+        .prepare(
+            "WITH mine AS MATERIALIZED (SELECT DISTINCT song_id FROM playlist_songs WHERE playlist_id = ?1),
+               heard AS MATERIALIZED (SELECT user_id, played_at FROM plays WHERE song_id IN (SELECT song_id FROM mine)
+                         ORDER BY played_at DESC LIMIT 1000),
+               points AS (
+                 SELECT q.song_id, 3.0 AS value FROM heard h
+                 JOIN plays q ON q.user_id = h.user_id AND q.played_at BETWEEN h.played_at - 1800000 AND h.played_at + 1800000
+                 UNION ALL
+                 SELECT s.id, 4.0 FROM songs s
+                 WHERE s.artist_id IN (SELECT t.artist_id FROM songs t WHERE t.id IN (SELECT song_id FROM mine))
+                 UNION ALL
+                 SELECT g.song_id, 2.0 FROM song_genres g
+                 WHERE g.genre IN (SELECT o.genre FROM song_genres o WHERE o.song_id IN (SELECT song_id FROM mine)))
+             SELECT s.id, s.artist_id FROM points p JOIN songs s ON s.id = p.song_id
+             WHERE s.missing = 0 AND s.id NOT IN (SELECT song_id FROM mine)
+             GROUP BY s.id ORDER BY min(sum(p.value), 30) * (0.5 + abs(random() % 1000) / 1000.0) DESC LIMIT 200",
+        )?
+        .query_map([id], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect::<Result<_, _>>()?;
+    let mut by_artist: HashMap<&str, usize> = HashMap::new();
+    let mut songs = Vec::new();
+    for (song, artist) in &ranked {
+        let count = by_artist.entry(artist).or_default();
+        *count += 1;
+        if *count <= SAME_ARTIST && songs.len() < SUGGESTIONS {
+            songs.extend(library::songs(conn, "WHERE s.id = ?2", &[&user.id, song])?);
+        }
+    }
+    Ok(json!({ "songs": songs }))
 }
 
 /// Without the permission, what was already shared can stay or be reduced, but not grow.
@@ -458,7 +574,15 @@ fn ids(list: &Value) -> Done<Vec<String>> {
 }
 
 pub fn create_from(conn: &mut Connection, user: &User, body: &Value) -> Done<Value> {
-    let id = create(conn, user, body["name"].as_str().unwrap_or_default(), &ids(&body["songs"])?)?;
+    let rules = &body["smart"];
+    if rules.is_object() && smart::clean(rules).is_none() {
+        return stop(StatusCode::BAD_REQUEST, "invalid_rules");
+    }
+    let songs = if rules.is_object() { Vec::new() } else { ids(&body["songs"])? };
+    let id = create(conn, user, body["name"].as_str().unwrap_or_default(), &songs)?;
+    if rules.is_object() {
+        save_rules(conn, &id, rules)?;
+    }
     read(conn, user, &id)
 }
 
@@ -466,9 +590,7 @@ pub fn create_from(conn: &mut Connection, user: &User, body: &Value) -> Done<Val
 pub fn add(conn: &mut Connection, user: &User, id: &str, body: &Value) -> Done<Value> {
     let mut songs = ids(&body["songs"])?;
     let choice = body["duplicates"].as_str().unwrap_or("add");
-    if !access(conn, user, id)?.can_add {
-        return stop(StatusCode::FORBIDDEN, "not_owner");
-    }
+    open_to(conn, user, id)?;
     if choice != "add" {
         let mut there: std::collections::HashSet<String> = entries(conn, id)?.into_iter().map(|entry| entry.song).collect();
         let total = songs.len();
@@ -519,9 +641,7 @@ pub struct Search<'a> {
 }
 
 pub fn candidates(conn: &Connection, user: &User, id: &str, search: &Search) -> Done<Value> {
-    if !access(conn, user, id)?.can_add {
-        return stop(StatusCode::FORBIDDEN, "not_owner");
-    }
+    open_to(conn, user, id)?;
     let text = library::fts_query(search.text).unwrap_or_default();
     let mut found = library::songs(
         conn,

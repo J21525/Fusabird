@@ -56,3 +56,8 @@
     padding-block: 12px;
   }
 }
+
+/* It scrolls instead of squeezing its content */
+.page-dialog .dialog-body > * {
+  flex-shrink: 0;
+}
