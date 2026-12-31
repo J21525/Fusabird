@@ -6,6 +6,10 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.4.2 - 2026-12-31
+
+- **Save as playlist**, in the queue: it keeps the songs of the queue, in their order, as a new playlist. It follows the permissions and limits of your account.
+
 ## 3.4.1 - 2026-12-31
 
 Playlists that fill themselves.

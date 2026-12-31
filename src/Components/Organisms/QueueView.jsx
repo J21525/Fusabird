@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import Text from '../Atoms/generalText.jsx';
 import Button from '../Atoms/generalbutton.jsx';
 import QueueItem from '../Molecules/QueueItem.jsx';
+import SaveQueue from '../Molecules/SaveQueue.jsx';
 import { useListDrag } from '../../hooks/useListDrag.js';
 import { usePlayer } from '../../hooks/usePlayer.js';
+import { useRemoteData } from '../../hooks/useRemoteData.js';
+import { getPlaylistOptions } from '../../services/playlistService.js';
 import { burst } from '../../utils/particles.js';
 import { animateList } from '../../utils/motion.js';
 import { scrollElementInContainer } from '../../utils/scrollToElement.js';
@@ -28,6 +31,8 @@ function QueueView() {
   const listRef = useRef(null);
   const activeItemRef = useRef(null);
   const [announcement, setAnnouncement] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const { data: options } = useRemoteData(getPlaylistOptions, null, { staleTime: 0 });
 
   const handleMove = (from, to) => {
     setAnnouncement(t('{name} is now number {position} of {total}.', { name: queue[from].title, position: to + 1, total: queue.length }));
@@ -49,16 +54,23 @@ function QueueView() {
     <div className="queue-view">
       <div className="queue-view-header">
         <Text text={plural(queue.length, '{count} song', '{count} songs')} />
-        <Button
-          text={t('Clear')}
-          variant="secondary"
-          disabled={queue.length <= 1}
-          onClick={() => {
-            burst(scrollRef.current, 'remove');
-            animateList(listRef.current, clearQueue);
-          }}
-        />
+        <div className="queue-view-actions">
+          {options?.permissions.createPlaylists && (
+            <Button text={t('Save as playlist')} icon="playlist-add" disabled={queue.length === 0} expanded={isSaving} onClick={() => setIsSaving((open) => !open)} />
+          )}
+          <Button
+            text={t('Clear')}
+            variant="secondary"
+            disabled={queue.length <= 1}
+            onClick={() => {
+              burst(scrollRef.current, 'remove');
+              animateList(listRef.current, clearQueue);
+            }}
+          />
+        </div>
       </div>
+
+      {isSaving && <SaveQueue songIds={queue.map((track) => track.id)} onClose={() => setIsSaving(false)} />}
 
       <div className="queue-view-scroll" ref={scrollRef}>
         <ul className="panel-list queue-list" ref={listRef}>
