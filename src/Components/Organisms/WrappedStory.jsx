@@ -17,13 +17,13 @@ import {
   summarizeHabits,
   summarizePlays,
 } from '../../utils/statsAggregation.js';
-import { formatDate, locale, plural, t } from '../../i18n/index.js';
+import { formatDate, locale, localized, plural, t } from '../../i18n/index.js';
 import '../Organisms/WrappedStory.css';
 
 const SLIDE_SECONDS = 8;
 const number = (value) => value.toLocaleString(locale);
 // 4 January 2026 was a Sunday
-const WEEKDAY_LABELS = Array.from({ length: 7 }, (_, day) => formatDate(new Date(2026, 0, 4 + day), { weekday: 'narrow' }));
+const WEEKDAY_LABELS = localized(() => Array.from({ length: 7 }, (_, day) => formatDate(new Date(2026, 0, 4 + day), { weekday: 'narrow' })));
 
 // Number that counts up to its value
 function CountUp({ value }) {
@@ -257,11 +257,11 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
   return slides;
 };
 
-const SOURCE_NOTES = {
+const SOURCE_NOTES = localized(() => ({
   'server-approx': t('Approximate: based on the last play date kept by the server (each song counts once).'),
   server: t('Data from your account.'),
   page: t('Data from your listening history.'),
-};
+}));
 
 // Story-style presentation: portrait card with self-advancing progress bars. Tap the left or right side to move,
 // hold to pause.

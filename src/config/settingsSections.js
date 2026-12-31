@@ -1,7 +1,7 @@
-import { t } from '../i18n/index.js';
+import { localized, t } from '../i18n/index.js';
 
 // Sections of the settings dialog, in groups. keys: the settings that “Restore this section” puts back
-export const SETTINGS_GROUPS = [
+export const SETTINGS_GROUPS = localized(() => [
   {
     title: t('Your account'),
     items: [
@@ -33,6 +33,6 @@ export const SETTINGS_GROUPS = [
       { value: 'shortcuts', label: t('Shortcuts'), keys: ['keyboardNavigation'] },
     ],
   },
-];
+]);
 
 export const SETTINGS_SECTIONS = SETTINGS_GROUPS.flatMap((group) => group.items);

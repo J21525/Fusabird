@@ -13,16 +13,16 @@ import {
   LYRICS_FONT_OPTIONS,
   LYRICS_SIZE_OPTIONS,
 } from '../../config/nowPlayingOptions.js';
-import { t } from '../../i18n/index.js';
+import { localized, t } from '../../i18n/index.js';
 import '../Organisms/NowPlayingPanels.css';
 import '../Organisms/NowPlayingSettings.css';
 
-const fontPickerOptions = LYRICS_FONT_OPTIONS.map((font) => ({
+const fontPickerOptions = localized(() => LYRICS_FONT_OPTIONS.map((font) => ({
   value: font.value,
   label: font.label,
   description: 'Aa Bb 123',
   fontFamily: font.stack,
-}));
+})));
 
 // Now-playing settings: lyrics, colors, cover and visible details. Changes apply immediately and are remembered.
 function NowPlayingSettings({ accentColor }) {

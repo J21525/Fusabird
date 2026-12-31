@@ -6,6 +6,13 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.3.8 - 2026-12-31
+
+The language changes without reloading the page.
+
+- **Language of the app:** choosing another one changes the texts at once. The music keeps playing, and the page, the scroll and the open windows stay where they were. Dates, numbers and the titles of the home sections change too.
+- The same happens when an account with another language signs in or out.
+
 ## 3.3.7 - 2026-12-31
 
 Space always plays and pauses.

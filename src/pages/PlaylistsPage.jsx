@@ -11,16 +11,16 @@ import { usePlayer } from '../hooks/usePlayer.js';
 import { createPlaylist, getPlaylists } from '../services/musicService.js';
 import { mapPlaylistToCard } from '../utils/mappers.js';
 import { toTimestamp } from '../utils/sortValues.js';
-import { t } from '../i18n/index.js';
+import { localized, t } from '../i18n/index.js';
 
-const SORT_OPTIONS = {
+const SORT_OPTIONS = localized(() => ({
   name: { label: t('Name'), type: 'text', getValue: (playlist) => playlist.name },
   songCount: { label: t('Songs'), type: 'number', getValue: (playlist) => playlist.songCount },
   duration: { label: t('Duration'), type: 'number', getValue: (playlist) => playlist.duration },
   created: { label: t('Date created'), type: 'number', getValue: (playlist) => toTimestamp(playlist.created) },
   changed: { label: t('Last modified'), type: 'number', getValue: (playlist) => toTimestamp(playlist.changed) },
   owner: { label: t('Owner'), type: 'text', getValue: (playlist) => playlist.owner },
-};
+}));
 const getSearchText = (playlist) => playlist.name;
 
 function PlaylistsPage() {

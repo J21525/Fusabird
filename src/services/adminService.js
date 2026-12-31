@@ -1,11 +1,11 @@
 import { apiClient } from './apiClient.js';
-import { t } from '../i18n/index.js';
+import { localized, t } from '../i18n/index.js';
 
 // Everything here requires an administrator; the server checks it on every request.
 
 const MAINTENANCE_TIMEOUT_MS = 180_000; // a large database takes a while to optimize
 
-const MESSAGES = {
+const MESSAGES = localized(() => ({
   invalid_username: t('Enter a username of up to 64 characters.'),
   invalid_password: t('The password needs between 8 and 256 characters.'),
   username_taken: t('That username is already taken.'),
@@ -20,7 +20,7 @@ const MESSAGES = {
   invalid_performance: t("The server didn't accept that value."),
   scan_running: t('The library is being scanned. Try again when it finishes.'),
   not_admin: t("Your account isn't an administrator anymore."),
-};
+}));
 
 const call = async (method, path, data, params, timeout) => {
   try {

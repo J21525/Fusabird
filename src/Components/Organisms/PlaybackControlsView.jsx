@@ -15,12 +15,12 @@ import {
   SLEEP_TIMER_MINUTES,
   SPEED_OPTIONS,
 } from '../../config/audioOptions.js';
-import { t } from '../../i18n/index.js';
+import { localized, t } from '../../i18n/index.js';
 import '../Organisms/NowPlayingPanels.css';
 import '../Organisms/PlaybackControlsView.css';
 
 const speedOptions = SPEED_OPTIONS.map((speed) => ({ value: speed, label: `${speed}×` }));
-const presetOptions = EQ_PRESETS.map(({ value, label }) => ({ value, label }));
+const presetOptions = localized(() => EQ_PRESETS.map(({ value, label }) => ({ value, label })));
 
 // Playback controls: speed, 10-band equalizer and sleep timer.
 function PlaybackControlsView() {

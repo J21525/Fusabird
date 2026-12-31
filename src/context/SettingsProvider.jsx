@@ -20,7 +20,7 @@ function SettingsProvider({ children }) {
   }, [settings]);
 
   const updateSetting = (key, value) => setSettings((current) => ({ ...current, [key]: value }));
-  // The language stays: changing it reloads the page
+  // The language stays, so the result can be read
   const resetSettings = () => setSettings((current) => ({ ...DEFAULT_SETTINGS, language: current.language }));
 
   // Several at once: { key: value }

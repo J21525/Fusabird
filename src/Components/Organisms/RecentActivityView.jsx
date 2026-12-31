@@ -10,14 +10,14 @@ import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { loadActivity } from '../../services/activityService.js';
 import { getCoverArtUrl } from '../../services/subsonicClient.js';
 import { mapSongToTrack } from '../../utils/mappers.js';
-import { plural, t } from '../../i18n/index.js';
+import { localized, plural, t } from '../../i18n/index.js';
 import '../Organisms/StatsView.css';
 
-const TABS = [
+const TABS = localized(() => [
   { value: 'songs', label: t('Songs') },
   { value: 'artists', label: t('Artists') },
   { value: 'playlists', label: t('Playlists') },
-];
+]);
 
 // What was played last, by songs, artists and playlists
 function RecentActivityView() {

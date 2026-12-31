@@ -38,8 +38,8 @@ import { useHasVault } from '../../hooks/useHasVault.js';
 import { useReloadData } from '../../hooks/useReloadData.js';
 import { locale, t } from '../../i18n/index.js';
 
-const OLED_THEMES = new Intl.ListFormat(locale).format(THEME_OPTIONS.filter((theme) => theme.hasOled).map((theme) => theme.label));
-const THEME_WORDS = [t('theme palette dark light'), ...THEME_OPTIONS.map((theme) => theme.label)].join(' ');
+const listOledThemes = () => new Intl.ListFormat(locale).format(THEME_OPTIONS.filter((theme) => theme.hasOled).map((theme) => theme.label));
+const getThemeWords = () => [t('theme palette dark light'), ...THEME_OPTIONS.map((theme) => theme.label)].join(' ');
 
 function AccountSettings() {
   const { activeProfile, isGuest, signOut, removeVault } = useAuth();
@@ -67,7 +67,7 @@ function AccountSettings() {
       </SettingGroup>
 
       <SettingGroup title={t('Language')}>
-        <SettingRow title={t('Language of the app')} description={t('The page reloads to change it, so the music stops.')}>
+        <SettingRow title={t('Language of the app')} description={t('It changes at once, and the music keeps playing.')}>
           <LanguageSelect value={settings.language} onChange={(value) => updateSetting('language', value)} label={t('Language of the app')} />
         </SettingRow>
       </SettingGroup>
@@ -102,7 +102,7 @@ function AppearanceSettings() {
   return (
     <>
       <SettingGroup title={t('Colors')}>
-        <SettingBlock words={THEME_WORDS}>
+        <SettingBlock words={getThemeWords()}>
           <div className="dialog-themes" role="radiogroup" aria-label={t('Color palette')}>
             {THEME_OPTIONS.map((theme) => (
               <ThemeOption
@@ -121,7 +121,7 @@ function AppearanceSettings() {
           description={
             currentTheme?.hasOled
               ? t('A true black background, which turns those pixels off on OLED screens and has more contrast.')
-              : t('Only for the dark themes: {themes}.', { themes: OLED_THEMES })
+              : t('Only for the dark themes: {themes}.', { themes: listOledThemes() })
           }
         >
           <Toggle

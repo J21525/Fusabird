@@ -1,9 +1,9 @@
 // Turns a full track record, as returned by the server, into readable sections covering all of its data.
 // Anything outside a known group goes to "Other data", so no field is lost if the server adds more later.
 import { formatTime } from './formatTime.js';
-import { locale, t } from '../i18n/index.js';
+import { locale, localized, t } from '../i18n/index.js';
 
-const GROUPS = [
+const GROUPS = localized(() => [
   {
     title: t('General'),
     keys: [
@@ -40,9 +40,9 @@ const GROUPS = [
       'isVideo', 'musicBrainzId',
     ],
   },
-];
+]);
 
-const LABELS = {
+const LABELS = localized(() => ({
   title: t('Title'), artist: t('Artist'), albumArtist: t('Album artist'), album: t('Album'),
   trackNumber: t('Track number'), track: t('Track number'), discNumber: t('Disc'), discSubtitle: t('Disc subtitle'),
   year: t('Year'), date: t('Date'), originalYear: t('Original year'), originalDate: t('Original date'),
@@ -66,7 +66,7 @@ const LABELS = {
   id: t('Track ID'), albumId: t('Album ID'), artistId: t('Artist ID'), albumArtistId: t('Album artist ID'),
   coverArt: t('Cover ID'), parent: t('Parent folder'), mediaType: t('Media type'), type: t('Type'),
   isDir: t('Is folder'), isVideo: t('Is video'), musicBrainzId: 'MusicBrainz',
-};
+}));
 
 const DATE_KEY_PATTERN = /(At|Date|Time|created|changed|played|starred)$/i;
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}T/;

@@ -13,11 +13,11 @@ import { animateList } from '../../utils/motion.js';
 import { mapSongToTrack } from '../../utils/mappers.js';
 import { showNotice } from '../../utils/notices.js';
 import { toTimestamp } from '../../utils/sortValues.js';
-import { t } from '../../i18n/index.js';
+import { localized, t } from '../../i18n/index.js';
 import '../Organisms/TrackList.css';
 
 // Items are { song, originalIndex }, which keeps the original order available after sorting
-const SORT_OPTIONS = {
+const SORT_OPTIONS = localized(() => ({
   title: { label: t('Title'), type: 'text', getValue: (entry) => entry.song.title },
   artist: { label: t('Artist'), type: 'text', getValue: (entry) => entry.song.artist },
   album: { label: t('Album'), type: 'text', getValue: (entry) => entry.song.album },
@@ -42,7 +42,7 @@ const SORT_OPTIONS = {
     type: 'number',
     getValue: (entry) => toTimestamp(entry.song.starredAt ?? entry.song.starred),
   },
-};
+}));
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 

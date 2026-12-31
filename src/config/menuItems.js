@@ -1,7 +1,7 @@
-import { t } from '../i18n/index.js';
+import { localized, t } from '../i18n/index.js';
 
 // Side menu, in groups. A group without a title has no heading.
-export const MENU_GROUPS = [
+export const MENU_GROUPS = localized(() => [
   { id: 'start', items: [{ id: 'home', label: t('Home'), to: '/', icon: 'home' }] },
   {
     id: 'browse',
@@ -23,10 +23,10 @@ export const MENU_GROUPS = [
       { id: 'wrapped', label: t('Wrapped'), to: '/wrapped', icon: 'stats' },
     ],
   },
-];
+]);
 
-export const ADMIN_MENU_GROUP = {
+export const ADMIN_MENU_GROUP = localized(() => ({
   id: 'server',
   title: t('Server'),
   items: [{ id: 'admin', label: t('Administration'), to: '/admin', icon: 'server' }],
-};
+}));

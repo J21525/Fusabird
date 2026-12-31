@@ -22,15 +22,15 @@ import {
 } from '../utils/mappers.js';
 import { isFullAlbum, isSmallRelease } from '../utils/releaseKind.js';
 import { formatTime } from '../utils/formatTime.js';
-import { t } from '../i18n/index.js';
+import { localized, t } from '../i18n/index.js';
 
-const FILTERS = [
+const FILTERS = localized(() => [
   { id: 'songs', label: t('Songs') },
   { id: 'albums', label: t('Albums') },
   { id: 'singles', label: t('Singles and EPs') },
   { id: 'artists', label: t('Artists') },
   { id: 'playlists', label: t('Playlists') },
-];
+]);
 
 const PREVIEW_COUNT = 6; // items shown per type when no filter is active
 

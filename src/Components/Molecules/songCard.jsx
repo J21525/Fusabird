@@ -4,6 +4,7 @@ import CoverImage from '../Atoms/generalImage.jsx';
 import Text from '../Atoms/generalText.jsx';
 import TextLink from '../Atoms/generalLink.jsx';
 import { useVideoFor } from '../../hooks/useVideoLibrary.js';
+import { readText } from '../../i18n/index.js';
 import '../Molecules/songCard.css';
 
 function SongCard({
@@ -54,12 +55,12 @@ function SongCard({
       {/* Artist: links to the artist page */}
       {artist ? (
         <Text>
-          {subtitlePrefix}
+          {readText(subtitlePrefix)}
           <TextLink text={artist.name} to={`/artist/${artist.id}`} />
-          {subtitleSuffix}
+          {readText(subtitleSuffix)}
         </Text>
       ) : (
-        <Text text={subtitle} />
+        <Text text={readText(subtitle)} />
       )}
     </div>
   );

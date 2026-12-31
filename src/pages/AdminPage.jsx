@@ -8,9 +8,9 @@ import PerformancePanel from '../Components/Organisms/PerformancePanel.jsx';
 import UserManager from '../Components/Organisms/UserManager.jsx';
 import VideoAdminPanel from '../Components/Organisms/VideoAdminPanel.jsx';
 import { useAuth } from '../hooks/useAuth.js';
-import { t } from '../i18n/index.js';
+import { localized, t } from '../i18n/index.js';
 
-const GROUPS = [
+const GROUPS = localized(() => [
   { title: t('People'), items: [{ value: 'users', label: t('Users') }] },
   {
     title: t('Content'),
@@ -26,7 +26,7 @@ const GROUPS = [
       { value: 'about', label: t('About') },
     ],
   },
-];
+]);
 
 const PANELS = {
   users: UserManager,

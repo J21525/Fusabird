@@ -40,7 +40,7 @@ export const mapSongToCard = (song) => ({
   artist: song.artistId ? { id: song.artistId, name: song.artist } : null,
   subtitle: song.artist,
   subtitleSuffix: song.playCount
-    ? ` - ${plural(song.playCount, '{count} play', '{count} plays')}`
+    ? () => ` - ${plural(song.playCount, '{count} play', '{count} plays')}`
     : ` - ${song.album}`,
   track: mapSongToTrack(song),
 });
@@ -54,7 +54,7 @@ export const mapAlbumToCard = (album) => ({
   titleTo: `/album/${album.id}`,
   artist: album.artistId ? { id: album.artistId, name: album.artist } : null,
   subtitle: album.artist,
-  subtitlePrefix: `${t('Album')} - `,
+  subtitlePrefix: () => `${t('Album')} - `,
   album: { id: album.id, name: album.name, artistId: album.artistId, starred: album.starred },
 });
 
@@ -65,6 +65,6 @@ export const mapPlaylistToCard = (playlist) => ({
   title: playlist.name,
   cover: getCoverArtUrl(playlist.coverArt ?? `pl-${playlist.id}`, 400),
   titleTo: `/playlist/${playlist.id}`,
-  subtitle: `${t('Playlist')} - ${plural(playlist.songCount ?? 0, '{count} song', '{count} songs')}`,
+  subtitle: () => `${t('Playlist')} - ${plural(playlist.songCount ?? 0, '{count} song', '{count} songs')}`,
   playlist: { id: playlist.id, name: playlist.name, owner: playlist.owner, songCount: playlist.songCount },
 });

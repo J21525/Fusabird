@@ -502,6 +502,7 @@
   "Incorrect username or password.": "Usuario o contraseña incorrectos.",
   "Is folder": "Es carpeta",
   "Is video": "Es video",
+  "It changes at once, and the music keeps playing.": "Cambia al instante y la música sigue sonando.",
   "It couldn't be added. Check the connection and try again.": "No se pudo agregar. Revisa la conexión e inténtalo de nuevo.",
   "It has {count} plays.": {
     "one": "Tiene {count} reproducción.",
@@ -1004,7 +1005,6 @@
   "The Loyalist": "Alma fiel",
   "The new password needs between 8 and 256 characters.": "La contraseña nueva necesita entre 8 y 256 caracteres.",
   "The Nostalgic": "Alma nostálgica",
-  "The page reloads to change it, so the music stops.": "La página se recarga para cambiarlo, así que la música se detiene.",
   "The password can't be longer than {count} characters.": "La contraseña no puede tener más de {count} caracteres.",
   "The password needs between 8 and 256 characters.": "La contraseña necesita entre 8 y 256 caracteres.",
   "The password of {name} was changed.": "Se cambió la contraseña de {name}.",

@@ -11,14 +11,14 @@ import { useUi } from '../../hooks/useUi.js';
 import { useFavorites } from '../../hooks/useFavorites.js';
 import { shortcutOf } from '../../config/shortcuts.js';
 import { useTrackMotion } from '../../hooks/useTabMotion.js';
-import { t } from '../../i18n/index.js';
+import { localized, t } from '../../i18n/index.js';
 import '../Organisms/PlayerBar.css';
 
-const REPEAT_LABELS = {
+const REPEAT_LABELS = localized(() => ({
   off: t('Repeat: off'),
   all: t('Repeat: all'),
   one: t('Repeat: one'),
-};
+}));
 
 // Player bar: the grid's permanent footer rather than an overlay.
 // Left: cover and track info. Center: controls and progress. Right: actions.

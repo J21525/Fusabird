@@ -6,12 +6,12 @@ import { usePlayer } from '../hooks/usePlayer.js';
 import { getAlbumList } from '../services/musicService.js';
 import { mapAlbumToCard } from '../utils/mappers.js';
 import { toTimestamp } from '../utils/sortValues.js';
-import { t } from '../i18n/index.js';
+import { localized, t } from '../i18n/index.js';
 
 const PAGE_SIZE = 500; // maximum allowed by the API per request
 const fetchAlbumsPage = (offset, size) => getAlbumList('alphabeticalByName', size, offset);
 
-const SORT_OPTIONS = {
+const SORT_OPTIONS = localized(() => ({
   name: { label: t('Title'), type: 'text', getValue: (album) => album.name },
   artist: { label: t('Artist'), type: 'text', getValue: (album) => album.artist },
   year: { label: t('Year'), type: 'number', getValue: (album) => album.year },
@@ -22,7 +22,7 @@ const SORT_OPTIONS = {
   created: { label: t('Date added'), type: 'number', getValue: (album) => toTimestamp(album.created) },
   played: { label: t('Last played'), type: 'number', getValue: (album) => toTimestamp(album.played) },
   starred: { label: t('Favorites first'), type: 'number', getValue: (album) => (album.starred ? 1 : 0) },
-};
+}));
 const INITIAL_SORT = { key: 'name', direction: 'asc' };
 const getSearchText = (album) => `${album.name} ${album.artist ?? ''} ${album.genre ?? ''}`;
 

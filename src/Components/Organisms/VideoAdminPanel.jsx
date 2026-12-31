@@ -7,13 +7,13 @@ import VideoSyncPanel from './VideoSyncPanel.jsx';
 import { updateVideos } from '../../services/adminService.js';
 import { refreshVideoIndex } from '../../services/musicVideoService.js';
 import { useVideoLibrary } from '../../hooks/useVideoLibrary.js';
-import { t } from '../../i18n/index.js';
+import { localized, t } from '../../i18n/index.js';
 import '../Organisms/AdminPanels.css';
 
-const MATCHING_OPTIONS = [
+const MATCHING_OPTIONS = localized(() => [
   { value: 'exact', label: t('Exact') },
   { value: 'flexible', label: t('Flexible') },
-];
+]);
 
 // Video options that apply to everyone
 function VideoAdminPanel() {

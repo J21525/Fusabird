@@ -8,10 +8,10 @@ import { refreshVideoIndex } from '../../services/musicVideoService.js';
 import { summarizeVideos } from '../../services/videoSyncStore.js';
 import { formatDuration } from '../../utils/statsAggregation.js';
 import { relativeTime } from '../../utils/timeLabels.js';
-import { locale, t } from '../../i18n/index.js';
+import { locale, localized, t } from '../../i18n/index.js';
 import '../Organisms/VideoSyncPanel.css';
 
-const PHASE_LABELS = { scan: t('Looking for videos'), probe: t('Reading durations and thumbnails'), analyze: t('Analyzing audio'), done: t('Finished') };
+const PHASE_LABELS = localized(() => ({ scan: t('Looking for videos'), probe: t('Reading durations and thumbnails'), analyze: t('Analyzing audio'), done: t('Finished') }));
 
 const number = (value) => value.toLocaleString(locale);
 

@@ -1,15 +1,15 @@
 import { useId, useLayoutEffect, useState } from 'react';
 import Button from '../Atoms/generalbutton.jsx';
 import { useSharedVideo } from '../../hooks/useSharedVideo.js';
-import { t } from '../../i18n/index.js';
+import { localized, t } from '../../i18n/index.js';
 import '../Organisms/VideoSlot.css';
 
-const ERROR_MESSAGES = {
+const ERROR_MESSAGES = localized(() => ({
   1: t('Video loading was cancelled.'),
   2: t('The video download was interrupted (network problem).'),
   3: t("The browser couldn't decode the video: the file is damaged or uses an unsupported codec."),
   4: t("The video couldn't be opened: the format or codec isn't supported (use MP4 with H.264), or the path isn't being served correctly."),
-};
+}));
 
 // Slot for the shared video (see SharedVideoProvider). There is a single <video> element, moved here while this slot
 // is the active one. variant: 'inline' (left column) | 'full' (video view) | 'mini' (mini player).

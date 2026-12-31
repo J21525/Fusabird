@@ -1,9 +1,9 @@
-import { t } from '../i18n/index.js';
+import { localized, t } from '../i18n/index.js';
 
 // Keyboard shortcuts.
 // bindings: keys that trigger the action (event.key in lower case; shift: true when Shift is required).
 // display: key shown in the button tooltip.
-export const SHORTCUTS = {
+export const SHORTCUTS = localized(() => ({
   playPause: { name: t('Play / Pause'), display: t('Space'), bindings: [{ key: ' ' }, { key: 'k' }] },
   stop: { name: t('Stop'), display: 'X', bindings: [{ key: 'x' }] },
   previous: { name: t('Previous track'), display: 'P', bindings: [{ key: 'p' }, { key: 'arrowleft', shift: true }] },
@@ -21,9 +21,9 @@ export const SHORTCUTS = {
   queue: { name: t('Queue'), display: 'Q', bindings: [{ key: 'q' }] },
   video: { name: t('Toggle video / audio only'), display: 'V', bindings: [{ key: 'v' }] },
   close: { name: t('Close now playing'), display: 'Esc', bindings: [{ key: 'escape' }] },
-};
+}));
 
-const KEY_LABELS = { ' ': t('Space'), arrowleft: '←', arrowright: '→', arrowup: '↑', arrowdown: '↓', escape: 'Esc' };
+const KEY_LABELS = localized(() => ({ ' ': t('Space'), arrowleft: '←', arrowright: '→', arrowup: '↑', arrowdown: '↓', escape: 'Esc' }));
 
 // Display text for a binding: "←", "Shift + P", "Space"...
 export const bindingLabel = (binding) =>

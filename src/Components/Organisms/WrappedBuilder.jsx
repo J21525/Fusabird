@@ -4,21 +4,21 @@ import Button from '../Atoms/generalbutton.jsx';
 import TextField from '../Atoms/generalTextField.jsx';
 import SegmentedControl from '../Molecules/SegmentedControl.jsx';
 import { PERIOD_OPTIONS, buildPeriod } from '../../utils/wrappedPeriods.js';
-import { t } from '../../i18n/index.js';
+import { localized, t } from '../../i18n/index.js';
 import '../Organisms/WrappedBuilder.css';
 
 // The story and its animations are only downloaded once a Wrapped is created
 const WrappedStory = lazy(() => import('./WrappedStory.jsx'));
 
-const SOURCE_OPTIONS = [
+const SOURCE_OPTIONS = localized(() => [
   { value: 'page', label: t('Listening history') },
   { value: 'server', label: t('Play counts') },
-];
+]);
 
-const SOURCE_HELP = {
+const SOURCE_HELP = localized(() => ({
   page: t("Uses the date of each play, from all your devices: exact dates, times and habits. It covers what you've played since Fusabird started keeping your history."),
   server: t('Uses the play counts of the server, which include every app you listen from. “All time” is exact; a specific period is approximate (the server only keeps the last play date of each song) and has no listening habits.'),
-};
+}));
 
 const toInputDate = (date) => {
   const month = String(date.getMonth() + 1).padStart(2, '0');

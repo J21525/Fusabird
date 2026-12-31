@@ -1,7 +1,7 @@
 // Built-in wallpapers: original SVG drawings made for this project.
 // Each entry returns its SVG, which becomes a data URL for use as a CSS background.
 
-import { t } from '../i18n/index.js';
+import { localized, t } from '../i18n/index.js';
 
 const svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">${body}</svg>`;
 
@@ -10,7 +10,7 @@ const gradient = (id, stops, angle = 135) =>
     .map(([offset, color]) => `<stop offset="${offset}" stop-color="${color}"/>`)
     .join('')}</linearGradient>`;
 
-export const WALLPAPERS = [
+export const WALLPAPERS = localized(() => [
   {
     id: 'aurora',
     label: t('Aurora'),
@@ -58,6 +58,6 @@ ${Array.from({ length: 22 }, (_, i) => {
         return `<text x="${x}" y="${y}" font-size="${size}" fill="#fff" opacity=".07" font-family="serif">${i % 3 === 0 ? '♫' : i % 3 === 1 ? '♪' : '♬'}</text>`;
       }).join('')}`),
   },
-];
+]);
 
 export const wallpaperToCss = (wallpaper) => `url("data:image/svg+xml;utf8,${encodeURIComponent(wallpaper.svg())}")`;

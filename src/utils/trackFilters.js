@@ -1,5 +1,5 @@
 import { decadeLabel } from '../config/mixCatalog.js';
-import { locale, t } from '../i18n/index.js';
+import { locale, localized, t } from '../i18n/index.js';
 
 export const NO_FILTERS = { favorite: false, unplayed: false, video: false, genre: '', decade: '' };
 
@@ -14,11 +14,11 @@ const TESTS = {
   decade: (song, value) => decadeOf(song) === Number(value),
 };
 
-const CHIPS = [
+const CHIPS = localized(() => [
   { key: 'favorite', label: t('Favorites') },
   { key: 'unplayed', label: t('Not played yet') },
   { key: 'video', label: t('With video') },
-];
+]);
 
 // except: a filter to leave out, to know what choosing another value of it would show
 export const matchesFilters = (song, filters, tools, except) =>

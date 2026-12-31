@@ -23,11 +23,10 @@ export const groupByDay = (items, getTimestamp) => {
   return [...groups.entries()].map(([label, groupItems]) => ({ label, items: groupItems }));
 };
 
-const formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
-
 export const relativeTime = (timestamp) => {
   const seconds = Math.round((timestamp - Date.now()) / 1000);
   const abs = Math.abs(seconds);
+  const formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
   if (abs < 60) return t('just now');
   if (abs < 3600) return formatter.format(Math.round(seconds / 60), 'minute');
   if (abs < 86_400) return formatter.format(Math.round(seconds / 3600), 'hour');

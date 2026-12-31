@@ -4,7 +4,8 @@
 // Each section has:
 //   id    unique identifier
 //   kind  how it is rendered: 'quickPicks' | 'carousel' | 'artists' | 'mixes'
-//   load  async function returning { title, subtitle?, items }. It is defined at module level so its result
+//   load  async function returning { title, subtitle?, items }. The texts of the app are functions, because the result
+//         is kept and the language can change (see readText in i18n). It is defined at module level so its result
 //         can be cached. Sections with no items are not rendered.
 //
 // Order:
@@ -106,8 +107,8 @@ const becauseYouListened = (index) => ({
       : await getAlbumList('random', SECTION_SIZE);
 
     return {
-      title: t('Because you listened to “{name}”', { name: base.name }),
-      subtitle: base.genre ? t('More {genre}', { genre: base.genre }) : undefined,
+      title: () => t('Because you listened to “{name}”', { name: base.name }),
+      subtitle: base.genre ? () => t('More {genre}', { genre: base.genre }) : undefined,
       items: shuffleArray(related.filter((album) => album.id !== base.id))
         .slice(0, SECTION_SIZE)
         .map(mapAlbumToCard),
@@ -124,13 +125,13 @@ const genreSpotlight = (index) => ({
     if (!genre) return EMPTY;
     const albums = await getAlbumList('byGenre', SECTION_SIZE * 3, 0, { genre });
     return {
-      title: t('Best of {genre}', { genre }),
+      title: () => t('Best of {genre}', { genre }),
       items: shuffleArray(albums).slice(0, SECTION_SIZE).map(mapAlbumToCard),
     };
   },
 });
 
-const DISCOVERY_TITLES = [t('Discover something new'), t('Something different'), t('Hidden gems in your library'), t('Surprise me')];
+const DISCOVERY_TITLES = [() => t('Discover something new'), () => t('Something different'), () => t('Hidden gems in your library'), () => t('Surprise me')];
 const discovery = (index) =>
   albumsSection(`discovery-${index}`, DISCOVERY_TITLES[index % DISCOVERY_TITLES.length], () =>
     getAlbumList('random', SECTION_SIZE),
@@ -154,8 +155,8 @@ const genresMixItem = (entry, genreNames, kindLabel) => {
   const picked = shuffleArray(genreNames).slice(0, 4);
   return {
     id: `${kindLabel}-${entry.id}`,
-    title: t('{name} mix', { name: entry.label }),
-    description: `${entry.description} · ${picked.slice(0, 3).join(', ')}`,
+    title: () => t('{name} mix', { name: entry.label }),
+    description: () => `${entry.description} · ${picked.slice(0, 3).join(', ')}`,
     loadSongs: async () => {
       const lists = await Promise.all(picked.map((genre) => getSongsByGenre(genre, 50).catch(() => [])));
       return uniqueById(shuffleArray(lists.flat())).slice(0, 100);
@@ -208,7 +209,7 @@ const similarTo = (index) => ({
       songs = await getSongsByGenre(songGenre(base), 60).catch(() => []);
     }
     return {
-      title: t('Similar to “{name}”', { name: base.title }),
+      title: () => t('Similar to “{name}”', { name: base.title }),
       subtitle: base.artist,
       items: songCards(shuffleArray(songs.filter((song) => song.id !== base.id))),
     };
@@ -232,8 +233,8 @@ const moodSongs = (index) => ({
       shuffleArray(pick.matches).slice(0, 3).map((genre) => getSongsByGenre(genre, 50).catch(() => [])),
     );
     return {
-      title: t('For your mood: {mood}', { mood: pick.mood.label }),
-      subtitle: pick.mood.description,
+      title: () => t('For your mood: {mood}', { mood: pick.mood.label }),
+      subtitle: () => pick.mood.description,
       items: songCards(shuffleArray(uniqueById(lists.flat()))),
     };
   },
@@ -304,10 +305,10 @@ export const FIXED_FEED_SECTIONS = [
       const hasHistory = top.length >= 8;
       const songs = hasHistory ? top.slice(0, 16) : await getRandomSongs(16);
       return {
-        title: t('On repeat'),
+        title: () => t('On repeat'),
         subtitle: hasHistory
-          ? t('Your most played songs')
-          : t('No history yet: random songs from your library'),
+          ? () => t('Your most played songs')
+          : () => t('No history yet: random songs from your library'),
         items: songs.map(mapSongToCard),
       };
     },
@@ -319,11 +320,11 @@ export const FIXED_FEED_SECTIONS = [
       const ranked = rankArtists(await loadTopSongs());
       if (ranked.length >= 4) {
         return {
-          title: t('Most played artists'),
+          title: () => t('Most played artists'),
           items: ranked.slice(0, 12).map((entry) => ({
             id: entry.id,
             artist: { id: entry.id, name: entry.name },
-            subtitle: plural(entry.plays, '{count} play', '{count} plays'),
+            subtitle: () => plural(entry.plays, '{count} play', '{count} plays'),
           })),
         };
       }
@@ -331,7 +332,7 @@ export const FIXED_FEED_SECTIONS = [
       const artists = await getArtists();
       const byAlbums = [...artists].sort((a, b) => (b.albumCount ?? 0) - (a.albumCount ?? 0));
       return {
-        title: t('Featured artists'),
+        title: () => t('Featured artists'),
         items: byAlbums.slice(0, 12).map((artist) => ({ id: artist.id, artist })),
       };
     },
@@ -345,13 +346,13 @@ export const FIXED_FEED_SECTIONS = [
       const lists = await Promise.all(picks.map((genre) => getSongsByGenre(genre, 60).catch(() => [])));
       const songs = uniqueById(shuffleArray(lists.flat())).slice(0, SECTION_SIZE);
       return {
-        title: t('Recommended for you'),
-        subtitle: picks.length > 0 ? t('Based on {names}', { names: picks.join(', ') }) : undefined,
+        title: () => t('Recommended for you'),
+        subtitle: picks.length > 0 ? () => t('Based on {names}', { names: picks.join(', ') }) : undefined,
         items: songs.map(mapSongToCard),
       };
     },
   },
-  albumsSection('newest', t('New releases'), () => getAlbumList('newest', SECTION_SIZE)),
+  albumsSection('newest', () => t('New releases'), () => getAlbumList('newest', SECTION_SIZE)),
 ];
 
 // The rest are shuffled on every load
@@ -360,8 +361,8 @@ export const DYNAMIC_FEED_SECTIONS = [
     id: 'quick-picks',
     kind: 'quickPicks',
     load: async () => ({
-      title: t('Quick picks'),
-      subtitle: t('Random songs from your library'),
+      title: () => t('Quick picks'),
+      subtitle: () => t('Random songs from your library'),
       items: (await getRandomSongs(16)).map(mapSongToCard),
     }),
   },
@@ -382,24 +383,24 @@ export const DYNAMIC_FEED_SECTIONS = [
       const items = [
         {
           id: 'random',
-          title: t('Random mix'),
-          description: t('Random songs from your entire library'),
+          title: () => t('Random mix'),
+          description: () => t('Random songs from your entire library'),
           loadSongs: () => getRandomSongs(60),
         },
       ];
       if (starred.length > 0) {
         items.push({
           id: 'favorites',
-          title: t('Favorites mix'),
-          description: plural(starred.length, '{count} song you marked as a favorite', '{count} songs you marked as favorites'),
+          title: () => t('Favorites mix'),
+          description: () => plural(starred.length, '{count} song you marked as a favorite', '{count} songs you marked as favorites'),
           loadSongs: loadStarredSongs,
         });
       }
       genres.slice(0, 3).forEach((genre) =>
         items.push({
           id: `genre-${genre}`,
-          title: t('{name} mix', { name: genre }),
-          description: t('Best of {genre} in your library', { genre }),
+          title: () => t('{name} mix', { name: genre }),
+          description: () => t('Best of {genre} in your library', { genre }),
           loadSongs: () => getSongsByGenre(genre, 100),
         }),
       );
@@ -408,25 +409,25 @@ export const DYNAMIC_FEED_SECTIONS = [
         .forEach((artist) =>
           items.push({
             id: `artist-${artist.id}`,
-            title: t('{name} mix', { name: artist.name }),
-            description: t('All their music in your library'),
+            title: () => t('{name} mix', { name: artist.name }),
+            description: () => t('All their music in your library'),
             loadSongs: async () => (await getArtistPage(artist.id)).songs,
           }),
         );
 
       return {
-        title: t('Mixes for you'),
-        subtitle: t('Automatic queues: one click to play them shuffled'),
+        title: () => t('Mixes for you'),
+        subtitle: () => t('Automatic queues: one click to play them shuffled'),
         items,
       };
     },
   },
-  videoSection('new-videos', t('New videos'), t('The latest additions to your collection'), (entries) =>
+  videoSection('new-videos', () => t('New videos'), () => t('The latest additions to your collection'), (entries) =>
     [...entries].sort((a, b) => b.mtime - a.mtime).slice(0, VIDEO_SECTION_SIZE),
   ),
-  withVideoSection('popular-videos', t('Popular videos'), t('From what you listen to the most'), loadTopSongs),
-  withVideoSection('favorite-videos', t('Favorites with video'), t('Songs you marked as favorites'), loadStarredSongs),
-  videoSection('random-videos', t('Random videos'), t('Something different from your collection'), (entries) =>
+  withVideoSection('popular-videos', () => t('Popular videos'), () => t('From what you listen to the most'), loadTopSongs),
+  withVideoSection('favorite-videos', () => t('Favorites with video'), () => t('Songs you marked as favorites'), loadStarredSongs),
+  videoSection('random-videos', () => t('Random videos'), () => t('Something different from your collection'), (entries) =>
     shuffleArray(entries).slice(0, VIDEO_SECTION_SIZE),
   ),
   {
@@ -443,7 +444,7 @@ export const DYNAMIC_FEED_SECTIONS = [
       const [artistEntries] = shuffleArray([...byArtist.values()].filter((list) => list.length >= 2));
       if (!artistEntries) return EMPTY;
       const items = await cardsFromEntries(artistEntries.slice(0, VIDEO_SECTION_SIZE));
-      return items.length > 0 ? { title: t('Videos by {name}', { name: artistEntries[0].artist }), subtitle: t('From your collection'), items } : EMPTY;
+      return items.length > 0 ? { title: () => t('Videos by {name}', { name: artistEntries[0].artist }), subtitle: () => t('From your collection'), items } : EMPTY;
     },
   },
   {
@@ -454,13 +455,13 @@ export const DYNAMIC_FEED_SECTIONS = [
       if (week.length >= 3) {
         const minutes = Math.round(week.reduce((total, entry) => total + entry.d, 0) / 60);
         return {
-          title: t('Your weekly recap'),
-          subtitle: plural(week.length, '{count} play · {minutes} min over the last 7 days', '{count} plays · {minutes} min over the last 7 days', { minutes }),
+          title: () => t('Your weekly recap'),
+          subtitle: () => plural(week.length, '{count} play · {minutes} min over the last 7 days', '{count} plays · {minutes} min over the last 7 days', { minutes }),
           items: songCards(rankHistorySongs(week)),
         };
       }
       // No local history: use the latest plays the server knows about
-      return { title: t('Your recent recap'), subtitle: t('The last things you listened to'), items: songCards(await loadRecentlyPlayedSongs()) };
+      return { title: () => t('Your recent recap'), subtitle: () => t('The last things you listened to'), items: songCards(await loadRecentlyPlayedSongs()) };
     },
   },
   {
@@ -469,10 +470,10 @@ export const DYNAMIC_FEED_SECTIONS = [
     load: async () => {
       const month = rankHistorySongs(historySince(30));
       if (month.length >= 5) {
-        return { title: t('Songs of the moment'), subtitle: t('Your most played over the last month'), items: songCards(month) };
+        return { title: () => t('Songs of the moment'), subtitle: () => t('Your most played over the last month'), items: songCards(month) };
       }
       const recent = await loadRecentlyPlayedSongs();
-      return { title: t('Songs of the moment'), subtitle: t('What you listened to recently'), items: songCards(recent) };
+      return { title: () => t('Songs of the moment'), subtitle: () => t('What you listened to recently'), items: songCards(recent) };
     },
   },
   {
@@ -484,16 +485,16 @@ export const DYNAMIC_FEED_SECTIONS = [
       const ranked = rankHistorySongs(matching);
       if (ranked.length < 4) return EMPTY;
       return {
-        title: t('For this time of day'),
-        subtitle: t('What you usually play around {time}', { time: `${String(hour).padStart(2, '0')}:00` }),
+        title: () => t('For this time of day'),
+        subtitle: () => t('What you usually play around {time}', { time: `${String(hour).padStart(2, '0')}:00` }),
         items: songCards(ranked),
       };
     },
   },
   similarTo(0),
   similarTo(1),
-  titleMatchSection('covers-remixes', t('Covers and remixes'), t('Alternate versions of your songs'), ['remix', 'cover', 'version'], /\b(remix|remixed|cover|covers|version|versión|rework|bootleg|mashup)\b|mix\)/i),
-  titleMatchSection('live-performances', t('Live performances'), t('Concerts, sessions and live versions'), ['live', 'en vivo', 'unplugged'], /\b(live|en vivo|unplugged|concert|concierto|sessions?|mtv)\b/i),
+  titleMatchSection('covers-remixes', () => t('Covers and remixes'), () => t('Alternate versions of your songs'), ['remix', 'cover', 'version'], /\b(remix|remixed|cover|covers|version|versión|rework|bootleg|mashup)\b|mix\)/i),
+  titleMatchSection('live-performances', () => t('Live performances'), () => t('Concerts, sessions and live versions'), ['live', 'en vivo', 'unplugged'], /\b(live|en vivo|unplugged|concert|concierto|sessions?|mtv)\b/i),
   moodSongs(0),
   moodSongs(1),
   {
@@ -504,8 +505,8 @@ export const DYNAMIC_FEED_SECTIONS = [
       const years = (await loadYearCounts()).filter(([, count]) => count >= 2).map(([year]) => year);
       const items = shuffleArray(years)
         .slice(0, 5)
-        .map((year) => yearMixItem(year, year, t('{name} mix', { name: String(year) }), t('Random songs from {year}', { year: String(year) })));
-      return { title: t('Random mixes by year'), subtitle: t('A different trip on every reload'), items };
+        .map((year) => yearMixItem(year, year, () => t('{name} mix', { name: String(year) }), () => t('Random songs from {year}', { year: String(year) })));
+      return { title: () => t('Random mixes by year'), subtitle: () => t('A different trip on every reload'), items };
     },
   },
   {
@@ -515,19 +516,19 @@ export const DYNAMIC_FEED_SECTIONS = [
       const decades = new Set((await loadYearCounts()).map(([year]) => Math.floor(year / 10) * 10));
       const items = shuffleArray([...decades])
         .slice(0, 5)
-        .map((decade) => yearMixItem(decade, decade + 9, t('{name} mix', { name: decadeLabel(decade) }), t('What was playing between {from} and {to}', { from: String(decade), to: String(decade + 9) })));
-      return { title: t('Random mixes by decade'), subtitle: t('Every decade, your way'), items };
+        .map((decade) => yearMixItem(decade, decade + 9, () => t('{name} mix', { name: decadeLabel(decade) }), () => t('What was playing between {from} and {to}', { from: String(decade), to: String(decade + 9) })));
+      return { title: () => t('Random mixes by decade'), subtitle: () => t('Every decade, your way'), items };
     },
   },
-  catalogMixes('mood-mixes', t('Mixes by mood'), t('Based on the genres in your library'), MOODS, 'mood'),
-  catalogMixes('region-mixes', t('Mixes by region'), t('Rhythms from around the world'), REGIONS, 'region'),
+  catalogMixes('mood-mixes', () => t('Mixes by mood'), () => t('Based on the genres in your library'), MOODS, 'mood'),
+  catalogMixes('region-mixes', () => t('Mixes by region'), () => t('Rhythms from around the world'), REGIONS, 'region'),
   {
     id: 'rediscover',
     kind: 'carousel',
     load: async () => {
       const starred = await loadStarredSongs().catch(() => []);
       return {
-        title: t('Rediscover your favorites'),
+        title: () => t('Rediscover your favorites'),
         items: shuffleArray(starred).slice(0, SECTION_SIZE).map(mapSongToCard),
       };
     },
@@ -535,7 +536,7 @@ export const DYNAMIC_FEED_SECTIONS = [
   genreSpotlight(0),
   genreSpotlight(1),
   genreSpotlight(2),
-  albumsSection('frequent', t('Most played'), () => getAlbumList('frequent', SECTION_SIZE)),
+  albumsSection('frequent', () => t('Most played'), () => getAlbumList('frequent', SECTION_SIZE)),
   {
     id: 'decade',
     kind: 'carousel',
@@ -550,18 +551,18 @@ export const DYNAMIC_FEED_SECTIONS = [
       const known = counts.size > 0 ? [...counts.keys()] : [1970, 1980, 1990, 2000, 2010];
       const decade = (await loadShuffledDecades(known))[0];
       const albums = await getAlbumList('byYear', SECTION_SIZE, 0, { fromYear: decade, toYear: decade + 9 });
-      return { title: t('Music from the {decade}s', { decade: String(decade) }), items: albums.map(mapAlbumToCard) };
+      return { title: () => t('Music from the {decade}s', { decade: String(decade) }), items: albums.map(mapAlbumToCard) };
     },
   },
   {
     id: 'playlists',
     kind: 'carousel',
     load: async () => ({
-      title: t('Your playlists'),
+      title: () => t('Your playlists'),
       items: shuffleArray(await getPlaylists()).map(mapPlaylistToCard),
     }),
   },
-  albumsSection('recent', t('Recently played'), async () => (await loadRecentAlbums()).slice(0, 12)),
+  albumsSection('recent', () => t('Recently played'), async () => (await loadRecentAlbums()).slice(0, 12)),
   discovery(0),
   discovery(1),
   discovery(2),

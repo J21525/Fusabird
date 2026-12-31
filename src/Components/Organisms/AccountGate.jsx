@@ -27,8 +27,8 @@ function AccountGate({ children }) {
     const history = Promise.race([syncHistory(), new Promise((resolve) => setTimeout(resolve, HISTORY_WAIT_MS))]);
     Promise.all([profile, history])
       .then(followLanguage)
-      .then((isReloading) => {
-        if (isCurrent && !isReloading) setIsReady(true);
+      .then(() => {
+        if (isCurrent) setIsReady(true);
       });
     return () => {
       isCurrent = false;

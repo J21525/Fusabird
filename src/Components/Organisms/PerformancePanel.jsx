@@ -8,7 +8,7 @@ import SettingRow from '../Molecules/SettingRow.jsx';
 import StatCard from '../Molecules/StatCard.jsx';
 import { getPerformance, runMaintenance, updatePerformance } from '../../services/adminService.js';
 import { formatBytes } from '../../utils/formatTime.js';
-import { plural, t } from '../../i18n/index.js';
+import { localized, plural, t } from '../../i18n/index.js';
 import '../Organisms/StatsView.css';
 import '../Organisms/AdminPanels.css';
 
@@ -22,20 +22,20 @@ const describeMinutes = (minutes) => {
   if (minutes % 60 !== 0) return t('every {count} min', { count: minutes });
   return plural(minutes / 60, 'every hour', 'every {count} hours');
 };
-const SCAN_OPTIONS = [
+const SCAN_OPTIONS = localized(() => [
   { value: null, label: t('Default') },
   { value: 15, label: '15 min' },
   { value: 60, label: '1 h' },
   { value: 360, label: '6 h' },
   { value: 1440, label: '24 h' },
   { value: 0, label: t('At startup') },
-];
+]);
 
-const ACTIONS = [
+const ACTIONS = localized(() => [
   { id: 'clear-conversions', button: t('Delete converted songs'), done: t('Converted songs deleted.') },
   { id: 'clear-covers', button: t('Delete resized covers'), done: t('Resized covers deleted.') },
   { id: 'optimize', button: t('Optimize database'), done: t('Database optimized.') },
-];
+]);
 
 const files = ({ files: count }) => plural(count, '{count} file', '{count} files');
 

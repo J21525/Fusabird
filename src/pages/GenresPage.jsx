@@ -3,9 +3,9 @@ import GenreCard from '../Components/Molecules/GenreCard.jsx';
 import CollectionBrowser from '../Components/Organisms/CollectionBrowser.jsx';
 import { useRemoteData } from '../hooks/useRemoteData.js';
 import { getGenres } from '../services/musicService.js';
-import { t } from '../i18n/index.js';
+import { localized, t } from '../i18n/index.js';
 
-const SORT_OPTIONS = {
+const SORT_OPTIONS = localized(() => ({
   value: { label: t('Name'), type: 'text', getValue: (genre) => genre.value },
   songCount: { label: t('Songs'), type: 'number', getValue: (genre) => genre.songCount },
   albumCount: { label: t('Albums'), type: 'number', getValue: (genre) => genre.albumCount },
@@ -15,7 +15,7 @@ const SORT_OPTIONS = {
     getValue: (genre) => (genre.albumCount ? genre.songCount / genre.albumCount : 0),
   },
   length: { label: t('Name length'), type: 'number', getValue: (genre) => genre.value?.length ?? 0 },
-};
+}));
 const INITIAL_SORT = { key: 'songCount', direction: 'desc' };
 const getSearchText = (genre) => genre.value;
 

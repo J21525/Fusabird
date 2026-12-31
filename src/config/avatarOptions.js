@@ -1,9 +1,9 @@
 // Built-in profile pictures (see avatarArt.jsx).
 // Any photo placed in src/assets/avatars/ is also picked up and listed under "Photos" (see that folder's README).
 
-import { t } from '../i18n/index.js';
+import { localized, t } from '../i18n/index.js';
 
-const ILLUSTRATED_GROUPS = [
+const ILLUSTRATED_GROUPS = localized(() => [
   {
     id: 'genres',
     label: t('Music styles'),
@@ -44,7 +44,7 @@ const ILLUSTRATED_GROUPS = [
       { id: 'speaker', label: t('Speaker'), from: '#6366f1', to: '#0f172a' },
     ],
   },
-];
+]);
 
 // Photos in src/assets/avatars/, resolved by Vite at build time
 const photoModules = import.meta.glob('../assets/avatars/*.{jpg,jpeg,png,webp}', {
@@ -62,13 +62,13 @@ const PHOTO_AVATARS = Object.entries(photoModules)
   .map(([path, src]) => ({ id: `photo:${path.split('/').pop()}`, label: toLabel(path), src }))
   .sort((a, b) => a.label.localeCompare(b.label));
 
-export const AVATAR_GROUPS = [
+export const AVATAR_GROUPS = localized(() => [
   ...(PHOTO_AVATARS.length > 0 ? [{ id: 'photos', label: t('Photos'), avatars: PHOTO_AVATARS }] : []),
   ...ILLUSTRATED_GROUPS,
-];
+]);
 
 // Reserved for the guest account; not offered in the picker
-export const GUEST_AVATAR = { id: 'guest', label: t('Guest'), from: '#52525b', to: '#18181b' };
+export const GUEST_AVATAR = localized(() => ({ id: 'guest', label: t('Guest'), from: '#52525b', to: '#18181b' }));
 
 const ALL_AVATARS = [...AVATAR_GROUPS.flatMap((group) => group.avatars), GUEST_AVATAR];
 

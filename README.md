@@ -385,7 +385,7 @@ Browser ──► fusabird ──► /              Web client
 
 - **Server** (`server/`): axum and SQLite. It scans the folders, stores the library and the users' data, and sends files with `Range` support.
 - **Profiles and settings** (`src/services/accountSync.js`): the server has the reference copy. The browser keeps another one so the app starts at once and works through short disconnections; changes are sent shortly after they are made.
-- **Texts** (`src/i18n`): the code has them in English inside `t()`, and each language is a file with the translations. The language loads before the app, and changing it reloads the page.
+- **Texts** (`src/i18n`): the code has them in English inside `t()`, and each language is a file with the translations. The language can change while the app is open: options created when their module loads go inside `localized()`, and `compilerRuntime.js` renews the texts kept by the React compiler.
 - **Remote data** goes through TanStack Query (caching, reloading). Home sections are defined in `src/config/feedSections.js`.
 - **Local database** (`src/services/appDb.js`, IndexedDB): loaded into memory at startup and written in the background. Holds the copy of profiles, settings and photos, plays and the encrypted password.
 - **Listening history**: the server keeps every play with its date, from all of a user's devices and Subsonic apps. The browser keeps a copy of the latest 10,000 and only asks for the new ones (`src/services/historySync.js`). That feeds date-based Wrapped, "For this time of day" and recent activity.

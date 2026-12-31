@@ -29,7 +29,6 @@ const createVideoElement = () => {
   element.disablePictureInPicture = true;
   element.disableRemotePlayback = true;
   element.className = 'shared-video';
-  element.setAttribute('aria-label', t('Music video (muted)'));
   return element;
 };
 
@@ -128,6 +127,10 @@ function SharedVideoProvider({ children }) {
   const { getAudioElement } = usePlayback();
   const [element, setElement] = useState(createVideoElement);
   const videoRef = useRef(element);
+  const label = t('Music video (muted)');
+  useEffect(() => {
+    element.setAttribute('aria-label', label);
+  }, [element, label]);
   const keyRef = useRef(null);
   const urlRef = useRef(null);
   const loadedKeyRef = useRef(null);

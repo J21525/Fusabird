@@ -1,4 +1,4 @@
-import { formatDate, t } from '../i18n/index.js';
+import { formatDate, localized, t } from '../i18n/index.js';
 
 // Selectable Wrapped periods. Each one resolves to { from, to, label } in milliseconds.
 const startOfDay = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
@@ -7,14 +7,14 @@ const endOfDay = (date) => startOfDay(date) + 24 * 60 * 60 * 1000 - 1;
 const formatDay = (timestamp) =>
   formatDate(timestamp, { day: 'numeric', month: 'short', year: 'numeric' });
 
-export const PERIOD_OPTIONS = [
+export const PERIOD_OPTIONS = localized(() => [
   { value: 'all', label: t('All time') },
   { value: 'month', label: t('Last month') },
   { value: 'quarter', label: t('Last 3 months') },
   { value: 'year', label: t('This year') },
   { value: 'lastYear', label: t('Last year') },
   { value: 'custom', label: t('Custom') },
-];
+]);
 
 export const buildPeriod = (value, customFrom, customTo) => {
   const now = new Date();

@@ -4,12 +4,12 @@ import SegmentedControl from '../Components/Molecules/SegmentedControl.jsx';
 import TabPanel from '../Components/Molecules/TabPanel.jsx';
 import RecentActivityView from '../Components/Organisms/RecentActivityView.jsx';
 import UserStatsView from '../Components/Organisms/UserStatsView.jsx';
-import { t } from '../i18n/index.js';
+import { localized, t } from '../i18n/index.js';
 
-const VIEWS = [
+const VIEWS = localized(() => [
   { value: 'recent', label: t('Recent activity') },
   { value: 'statistics', label: t('My statistics') },
-];
+]);
 
 // What the user listened to last, and their statistics. The view is in the address, so it survives a reload
 function ActivityPage() {

@@ -28,24 +28,24 @@ import {
   LYRICS_SIZE_OPTIONS,
 } from '../../config/nowPlayingOptions.js';
 import { getSongCoverUrl } from '../../utils/mappers.js';
-import { plural, t } from '../../i18n/index.js';
+import { localized, plural, t } from '../../i18n/index.js';
 import '../Organisms/NowPlayingScreen.css';
 
 // Views in the order of the icons at the bottom. title: heading on portrait screens
-const SIDE_VIEWS = [
+const SIDE_VIEWS = localized(() => [
   { id: 'queue', icon: 'queue', label: t('Show queue'), title: t('Queue') },
   { id: 'suggested', icon: 'mix', label: t('Show suggested queue'), title: t('Suggested queue') },
   { id: 'lyrics', icon: 'lyrics', label: t('Show lyrics'), title: t('Lyrics') },
   { id: 'playback', icon: 'tune', label: t('Playback controls'), title: t('Playback controls') },
   { id: 'details', icon: 'info', label: t('Full track details'), title: t('Track details') },
   { id: 'visualizer', icon: 'equalizer', label: t('Audio visualizer'), title: t('Visualizer') },
-];
+]);
 
 // In portrait there is one view at a time, so the cover is another one
-const COVER_VIEW = { id: 'cover', icon: 'music-note', label: t('Show cover'), title: t('Now playing') };
+const COVER_VIEW = localized(() => ({ id: 'cover', icon: 'music-note', label: t('Show cover'), title: t('Now playing') }));
 
 // Only offered when the song has a music video
-const VIDEO_VIEW = { id: 'video', icon: 'video', label: t('Watch the video here') };
+const VIDEO_VIEW = localized(() => ({ id: 'video', icon: 'video', label: t('Watch the video here') }));
 
 const VIEW_ORDER = [COVER_VIEW, ...SIDE_VIEWS].map(({ id }) => ({ value: id }));
 const MODES = [{ value: 'settings' }, { value: 'video' }, { value: 'song' }];

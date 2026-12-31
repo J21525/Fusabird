@@ -1,8 +1,6 @@
 import { useMemo, useState } from 'react';
 import { locale } from '../i18n/index.js';
 
-const collator = new Intl.Collator(locale, { sensitivity: 'base', numeric: true });
-
 // Scroll the content back to the top when the page changes
 const scrollMainToTop = () => {
   document.querySelector('.content-area')?.scrollTo({ top: 0, behavior: 'smooth' });
@@ -29,6 +27,7 @@ export const useCollectionView = (
 
     const option = sort ? sortOptions[sort.key] : null;
     if (option) {
+      const collator = new Intl.Collator(locale, { sensitivity: 'base', numeric: true });
       const factor = sort.direction === 'asc' ? 1 : -1;
       result = [...result].sort((a, b) => {
         const valueA = option.getValue(a);

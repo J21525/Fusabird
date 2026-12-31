@@ -5,14 +5,14 @@ import TextField from '../Atoms/generalTextField.jsx';
 import SegmentedControl from '../Molecules/SegmentedControl.jsx';
 import VideoEditor from './VideoEditor.jsx';
 import { needsAttention, videoStatus } from '../../services/videoSyncStore.js';
-import { t } from '../../i18n/index.js';
+import { localized, t } from '../../i18n/index.js';
 
 const PAGE_SIZE = 25;
-const FILTERS = [
+const FILTERS = localized(() => [
   { value: 'attention', label: t('Need attention'), test: needsAttention },
   { value: 'manual', label: t('Manual'), test: (entry) => entry.source === 'manual' },
   { value: 'all', label: t('All'), test: () => true },
-];
+]);
 
 const signed = (value) => `${value > 0 ? '+' : ''}${Math.round(value * 100) / 100} s`;
 const details = (entry) => {
