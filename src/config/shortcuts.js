@@ -1,31 +1,33 @@
+import { t } from '../i18n/index.js';
+
 // Keyboard shortcuts.
 // bindings: keys that trigger the action (event.key in lower case; shift: true when Shift is required).
 // display: key shown in the button tooltip.
 export const SHORTCUTS = {
-  playPause: { name: 'Play / Pause', display: 'Space', bindings: [{ key: ' ' }, { key: 'k' }] },
-  stop: { name: 'Stop', display: 'X', bindings: [{ key: 'x' }] },
-  previous: { name: 'Previous track', display: 'P', bindings: [{ key: 'p' }, { key: 'arrowleft', shift: true }] },
-  next: { name: 'Next track', display: 'N', bindings: [{ key: 'n' }, { key: 'arrowright', shift: true }] },
-  shuffle: { name: 'Shuffle', display: 'S', bindings: [{ key: 's' }] },
-  repeat: { name: 'Repeat', display: 'R', bindings: [{ key: 'r' }] },
-  seekBack: { name: 'Back 10 s', display: '←', bindings: [{ key: 'arrowleft' }, { key: 'j' }] },
-  seekForward: { name: 'Forward 10 s', display: '→', bindings: [{ key: 'arrowright' }, { key: 'l', shift: true }] },
-  volumeUp: { name: 'Volume up', display: '↑', bindings: [{ key: 'arrowup' }] },
-  volumeDown: { name: 'Volume down', display: '↓', bindings: [{ key: 'arrowdown' }] },
-  mute: { name: 'Mute', display: 'M', bindings: [{ key: 'm' }] },
-  favorite: { name: 'Add to favorites', display: 'F', bindings: [{ key: 'f' }] },
-  nowPlaying: { name: 'Now playing screen', display: 'E', bindings: [{ key: 'e' }] },
-  lyrics: { name: 'Lyrics', display: 'L', bindings: [{ key: 'l' }] },
-  queue: { name: 'Queue', display: 'Q', bindings: [{ key: 'q' }] },
-  video: { name: 'Toggle video / audio only', display: 'V', bindings: [{ key: 'v' }] },
-  close: { name: 'Close now playing', display: 'Esc', bindings: [{ key: 'escape' }] },
+  playPause: { name: t('Play / Pause'), display: t('Space'), bindings: [{ key: ' ' }, { key: 'k' }] },
+  stop: { name: t('Stop'), display: 'X', bindings: [{ key: 'x' }] },
+  previous: { name: t('Previous track'), display: 'P', bindings: [{ key: 'p' }, { key: 'arrowleft', shift: true }] },
+  next: { name: t('Next track'), display: 'N', bindings: [{ key: 'n' }, { key: 'arrowright', shift: true }] },
+  shuffle: { name: t('Shuffle'), display: 'S', bindings: [{ key: 's' }] },
+  repeat: { name: t('Repeat'), display: 'R', bindings: [{ key: 'r' }] },
+  seekBack: { name: t('Back 10 s'), display: '←', bindings: [{ key: 'arrowleft' }, { key: 'j' }] },
+  seekForward: { name: t('Forward 10 s'), display: '→', bindings: [{ key: 'arrowright' }, { key: 'l', shift: true }] },
+  volumeUp: { name: t('Volume up'), display: '↑', bindings: [{ key: 'arrowup' }] },
+  volumeDown: { name: t('Volume down'), display: '↓', bindings: [{ key: 'arrowdown' }] },
+  mute: { name: t('Mute'), display: 'M', bindings: [{ key: 'm' }] },
+  favorite: { name: t('Add to favorites'), display: 'F', bindings: [{ key: 'f' }] },
+  nowPlaying: { name: t('Now playing screen'), display: 'E', bindings: [{ key: 'e' }] },
+  lyrics: { name: t('Lyrics'), display: 'L', bindings: [{ key: 'l' }] },
+  queue: { name: t('Queue'), display: 'Q', bindings: [{ key: 'q' }] },
+  video: { name: t('Toggle video / audio only'), display: 'V', bindings: [{ key: 'v' }] },
+  close: { name: t('Close now playing'), display: 'Esc', bindings: [{ key: 'escape' }] },
 };
 
-const KEY_LABELS = { ' ': 'Space', arrowleft: '←', arrowright: '→', arrowup: '↑', arrowdown: '↓', escape: 'Esc' };
+const KEY_LABELS = { ' ': t('Space'), arrowleft: '←', arrowright: '→', arrowup: '↑', arrowdown: '↓', escape: 'Esc' };
 
 // Display text for a binding: "←", "Shift + P", "Space"...
 export const bindingLabel = (binding) =>
-  `${binding.shift ? 'Shift + ' : ''}${KEY_LABELS[binding.key] ?? binding.key.toUpperCase()}`;
+  `${binding.shift ? t('Shift + ') : ''}${KEY_LABELS[binding.key] ?? binding.key.toUpperCase()}`;
 
 export const shortcutOf = (action) => SHORTCUTS[action]?.display;
 

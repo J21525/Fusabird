@@ -1,12 +1,13 @@
 import Icon from '../Atoms/generalIcon.jsx';
 import Select from '../Atoms/generalSelect.jsx';
+import { locale, t } from '../../i18n/index.js';
 import '../Molecules/FilterBar.css';
 
 // Quick filters of a song list. summary: from describeFilters()
 function FilterBar({ filters, summary, onChange, onClear }) {
   const isFiltering = Object.values(filters).some(Boolean);
   return (
-    <div className="filter-bar" role="group" aria-label="Quick filters">
+    <div className="filter-bar" role="group" aria-label={t('Quick filters')}>
       {summary.chips.map(({ key, label, count }) => (
         <button
           key={key}
@@ -18,28 +19,28 @@ function FilterBar({ filters, summary, onChange, onClear }) {
         >
           <Icon name={filters[key] ? 'check' : 'plus'} size={16} />
           {label}
-          <span className="filter-chip-count">{count.toLocaleString('en')}</span>
+          <span className="filter-chip-count">{count.toLocaleString(locale)}</span>
         </button>
       ))}
       {summary.genres.length > 0 && (
         <Select
-          label="Genre"
-          options={[{ value: '', label: 'All genres' }, ...summary.genres]}
+          label={t('Genre')}
+          options={[{ value: '', label: t('All genres') }, ...summary.genres]}
           value={filters.genre}
           onChange={(value) => onChange('genre', value)}
         />
       )}
       {summary.decades.length > 0 && (
         <Select
-          label="Decade"
-          options={[{ value: '', label: 'All decades' }, ...summary.decades]}
+          label={t('Decade')}
+          options={[{ value: '', label: t('All decades') }, ...summary.decades]}
           value={filters.decade}
           onChange={(value) => onChange('decade', value)}
         />
       )}
       {isFiltering && (
         <button type="button" className="filter-clear" onClick={onClear}>
-          Clear filters
+          {t('Clear filters')}
         </button>
       )}
     </div>

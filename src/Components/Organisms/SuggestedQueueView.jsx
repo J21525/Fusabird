@@ -5,6 +5,7 @@ import { usePlayer } from '../../hooks/usePlayer.js';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { loadSuggestedQueue } from '../../services/suggestions.js';
 import { mapSongToTrack } from '../../utils/mappers.js';
+import { t } from '../../i18n/index.js';
 import '../Organisms/NowPlayingPanels.css';
 
 // Queue suggested from the current song. It is display only: the real queue stays untouched until
@@ -22,11 +23,11 @@ function SuggestedQueueView({ track }) {
     <div className="np-panel">
       <div className="np-panel-header">
         <div>
-          <h3 className="np-panel-title">Suggested queue</h3>
-          <Text text={`Based on “${track.title}”`} />
+          <h3 className="np-panel-title">{t('Suggested queue')}</h3>
+          <Text text={t('Based on “{name}”', { name: track.title })} />
         </div>
         <Button
-          text={isFetching ? 'Generating...' : 'Regenerate'}
+          text={isFetching ? t('Generating...') : t('Regenerate')}
           variant="secondary"
           icon="refresh"
           disabled={isFetching}
@@ -34,11 +35,11 @@ function SuggestedQueueView({ track }) {
         />
       </div>
 
-      <Text text="Your current queue doesn't change until you play one of these songs." />
+      <Text text={t("Your current queue doesn't change until you play one of these songs.")} />
 
-      {isLoading && <Text text="Generating suggestions..." />}
-      {error && !data && <Text text="The suggested queue couldn't be generated." />}
-      {data && tracks.length === 0 && <Text text="No suggestions for this song." />}
+      {isLoading && <Text text={t('Generating suggestions...')} />}
+      {error && !data && <Text text={t("The suggested queue couldn't be generated.")} />}
+      {data && tracks.length === 0 && <Text text={t('No suggestions for this song.')} />}
 
       <ul className="panel-list">
         {tracks.map((suggested, index) => (

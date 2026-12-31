@@ -1,8 +1,9 @@
 import SongCard from '../Molecules/songCard.jsx';
 import EmptyState from '../Molecules/EmptyState.jsx';
+import { t } from '../../i18n/index.js';
 
 // Responsive card grid (albums, songs or playlists)
-function CardGrid({ items, onPlayItem, emptyMessage = 'Nothing to show.' }) {
+function CardGrid({ items, onPlayItem, emptyMessage = t('Nothing to show.') }) {
   if (items.length === 0) return <EmptyState message={emptyMessage} />;
 
   return (

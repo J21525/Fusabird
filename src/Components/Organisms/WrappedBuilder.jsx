@@ -4,19 +4,20 @@ import Button from '../Atoms/generalbutton.jsx';
 import TextField from '../Atoms/generalTextField.jsx';
 import SegmentedControl from '../Molecules/SegmentedControl.jsx';
 import { PERIOD_OPTIONS, buildPeriod } from '../../utils/wrappedPeriods.js';
+import { t } from '../../i18n/index.js';
 import '../Organisms/WrappedBuilder.css';
 
 // The story and its animations are only downloaded once a Wrapped is created
 const WrappedStory = lazy(() => import('./WrappedStory.jsx'));
 
 const SOURCE_OPTIONS = [
-  { value: 'page', label: 'Listening history' },
-  { value: 'server', label: 'Play counts' },
+  { value: 'page', label: t('Listening history') },
+  { value: 'server', label: t('Play counts') },
 ];
 
 const SOURCE_HELP = {
-  page: "Uses the date of each play, from all your devices: exact dates, times and habits. It covers what you've played since Fusabird started keeping your history.",
-  server: 'Uses the play counts of the server, which include every app you listen from. “All time” is exact; a specific period is approximate (the server only keeps the last play date of each song) and has no listening habits.',
+  page: t("Uses the date of each play, from all your devices: exact dates, times and habits. It covers what you've played since Fusabird started keeping your history."),
+  server: t('Uses the play counts of the server, which include every app you listen from. “All time” is exact; a specific period is approximate (the server only keeps the last play date of each song) and has no listening habits.'),
 };
 
 const toInputDate = (date) => {
@@ -37,7 +38,7 @@ function WrappedBuilder() {
   const handleCreate = () => {
     const period = buildPeriod(periodValue, customFrom, customTo);
     if (!period) {
-      setError('Check the dates: the start date must be on or before the end date.');
+      setError(t('Check the dates: the start date must be on or before the end date.'));
       return;
     }
     setError('');
@@ -46,25 +47,25 @@ function WrappedBuilder() {
 
   return (
     <section className="wrapped-builder">
-      <Text text="A slideshow of what you listened to in the period you choose: minutes, songs, artists, genres and habits." />
+      <Text text={t('A slideshow of what you listened to in the period you choose: minutes, songs, artists, genres and habits.')} />
 
-      <Text text="Where should the data come from?" variant="song" />
-      <SegmentedControl label="Data source" options={SOURCE_OPTIONS} value={sourceValue} onChange={setSourceValue} />
+      <Text text={t('Where should the data come from?')} variant="song" />
+      <SegmentedControl label={t('Data source')} options={SOURCE_OPTIONS} value={sourceValue} onChange={setSourceValue} />
       <Text text={SOURCE_HELP[sourceValue]} />
 
-      <Text text="Which period?" variant="song" />
-      <SegmentedControl label="Wrapped period" options={PERIOD_OPTIONS} value={periodValue} onChange={setPeriodValue} />
+      <Text text={t('Which period?')} variant="song" />
+      <SegmentedControl label={t('Wrapped period')} options={PERIOD_OPTIONS} value={periodValue} onChange={setPeriodValue} />
 
       {periodValue === 'custom' && (
         <div className="wrapped-builder-dates">
-          <TextField id="wrapped-from" label="From" type="date" value={customFrom} onChange={setCustomFrom} />
-          <TextField id="wrapped-to" label="To" type="date" value={customTo} onChange={setCustomTo} error={error} />
+          <TextField id="wrapped-from" label={t('From')} type="date" value={customFrom} onChange={setCustomFrom} />
+          <TextField id="wrapped-to" label={t('To')} type="date" value={customTo} onChange={setCustomTo} error={error} />
         </div>
       )}
       {periodValue !== 'custom' && error && <p className="wrapped-builder-error">{error}</p>}
 
       <div>
-        <Button text="Create Wrapped" variant="primary" icon="stats" onClick={handleCreate} />
+        <Button text={t('Create Wrapped')} variant="primary" icon="stats" onClick={handleCreate} />
       </div>
 
 

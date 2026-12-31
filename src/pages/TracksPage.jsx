@@ -7,6 +7,7 @@ import TrackList from '../Components/Organisms/TrackList.jsx';
 import { useFullCollection } from '../hooks/useFullCollection.js';
 import { useSongList } from '../hooks/useSongList.js';
 import { getAllSongs } from '../services/musicService.js';
+import { plural, t } from '../i18n/index.js';
 
 const PAGE_SIZE = 500;
 
@@ -17,19 +18,19 @@ function TracksPage() {
   return (
     <section>
       <DetailHeader
-        label="Library"
-        title="Tracks"
+        label={t('Library')}
+        title={t('Tracks')}
         meta={
           <Text
-            text={`${songs.length.toLocaleString('en')} tracks${isLoadingMore ? ' (loading more…)' : ''}`}
+            text={`${plural(songs.length, '{count} track', '{count} tracks')}${isLoadingMore ? ` (${t('loading more…')})` : ''}`}
           />
         }
       >
         <PlaybackActions tracks={toTracks(songs)} />
       </DetailHeader>
 
-      {isLoading && <LoadingView label="Loading the tracks" />}
-      {error && songs.length === 0 && <EmptyState message="The tracks couldn't be loaded." mood="offline" />}
+      {isLoading && <LoadingView label={t('Loading the tracks')} />}
+      {error && songs.length === 0 && <EmptyState message={t("The tracks couldn't be loaded.")} mood="offline" />}
       {!isLoading && (songs.length > 0 || !error) && (
         <TrackList
           songs={songs}
@@ -37,7 +38,7 @@ function TracksPage() {
           showAlbum
           showPlays
           showToolbar
-          emptyMessage="Your library has no tracks yet."
+          emptyMessage={t('Your library has no tracks yet.')}
           {...listPropsFor(songs)}
         />
       )}

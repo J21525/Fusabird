@@ -3,6 +3,7 @@ import ProfileAvatar from '../Atoms/ProfileAvatar.jsx';
 import TextField from '../Atoms/generalTextField.jsx';
 import Button from '../Atoms/generalbutton.jsx';
 import AvatarPicker from './AvatarPicker.jsx';
+import { t } from '../../i18n/index.js';
 import '../Molecules/ProfileFields.css';
 
 // Alias and picture of the profile
@@ -16,7 +17,7 @@ function ProfileFields({ alias, avatarId, customImage, aliasError, onChange, dis
         <div className="profile-fields-name">
           <TextField
             id="profile-alias"
-            label="Alias (optional)"
+            label={t('Alias (optional)')}
             value={alias}
             onChange={(value) => onChange({ alias: value })}
             autoComplete="nickname"
@@ -25,7 +26,7 @@ function ProfileFields({ alias, avatarId, customImage, aliasError, onChange, dis
             disabled={disabled}
           />
           <Button
-            text={isPickerOpen ? 'Hide pictures' : 'Change picture'}
+            text={isPickerOpen ? t('Hide pictures') : t('Change picture')}
             onClick={() => setIsPickerOpen((open) => !open)}
             disabled={disabled}
           />

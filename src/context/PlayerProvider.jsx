@@ -6,6 +6,7 @@ import { shuffleArray } from '../utils/shuffle';
 import { recordPlaylistPlay } from '../utils/listeningHistory.js';
 import { animateList } from '../utils/motion.js';
 import { dismissNotice, showNotice } from '../utils/notices.js';
+import { t } from '../i18n/index.js';
 
 const REPEAT_MODES = ['off', 'all', 'one'];
 
@@ -129,7 +130,7 @@ function PlayerProvider({ children }) {
       setOriginalQueue((original) => (original && originalIndex !== -1 ? insertAt(original, originalIndex, removed) : original));
       if (newQueue.length > 0) setCurrentIndex((current) => (index <= current ? current + 1 : current));
     };
-    showNotice(`“${removed.title}” left the queue.`, { scope: 'queue', onUndo: () => restoreQueue(undo) });
+    showNotice(t('“{name}” left the queue.', { name: removed.title }), { scope: 'queue', onUndo: () => restoreQueue(undo) });
   };
 
   const moveInQueue = (from, to) => {
@@ -150,7 +151,7 @@ function PlayerProvider({ children }) {
       setOriginalQueue(originalQueue);
       setIsShuffled(isShuffled);
     };
-    showNotice('Only the song that is playing stays in the queue.', { scope: 'queue', onUndo: () => restoreQueue(undo) });
+    showNotice(t('Only the song that is playing stays in the queue.'), { scope: 'queue', onUndo: () => restoreQueue(undo) });
     setQueue(currentTrack ? [currentTrack] : []);
     setCurrentIndex(0);
     setOriginalQueue(null);

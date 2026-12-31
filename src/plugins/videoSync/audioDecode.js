@@ -1,9 +1,11 @@
 // Audio download and decoding in the browser (Web Audio API).
 
+import { mark } from '../../i18n/index.js';
+
 // Downloads a file reporting progress. Progress is indeterminate when the size is unknown.
 export const fetchBytes = async (url, { signal, onProgress } = {}) => {
   const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error(`The server responded with ${response.status}`);
+  if (!response.ok) throw new Error(mark("The file couldn't be downloaded."));
   const total = Number(response.headers.get('Content-Length')) || 0;
   if (!response.body?.getReader) return response.arrayBuffer();
 
@@ -29,7 +31,7 @@ export const fetchBytes = async (url, { signal, onProgress } = {}) => {
 // Decodes a file's audio (song or .mp4 video) to mono at 22,050 Hz, which is all the comparison needs
 export const decodeToMono = async (bytes) => {
   const Context = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  if (!Context) throw new Error("This browser can't analyze audio.");
+  if (!Context) throw new Error(mark("This browser can't analyze audio."));
   const buffer = await new Context(1, 1, 22050).decodeAudioData(bytes);
 
   const mono = new Float32Array(buffer.length);

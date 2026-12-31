@@ -7,6 +7,7 @@ import { changePassword } from '../../services/accountService.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { validateNewPassword, validatePassword } from '../../utils/credentialRules.js';
 import { hasVault } from '../../utils/vault.js';
+import { t } from '../../i18n/index.js';
 import '../Organisms/AdminPanels.css';
 
 function ChangePassword() {
@@ -41,7 +42,7 @@ function ChangePassword() {
       if (hadVault) removeVault(activeProfile.accountId);
       toggle(false);
       setStatus({
-        text: `Password changed.${hadVault ? ' Your quick-access passcode was removed: you can create a new one the next time you sign in.' : ''}`,
+        text: [t('Password changed.'), hadVault && t('Your quick-access passcode was removed: you can create a new one the next time you sign in.')].filter(Boolean).join(' '),
         isError: false,
       });
     } catch (caught) {
@@ -52,17 +53,17 @@ function ChangePassword() {
 
   return (
     <>
-      <SettingRow title="Password" description="Changing it signs you out on your other devices. Other music apps will need the new one.">
-        {!isOpen && <Button text="Change password" icon="lock" onClick={() => toggle(true)} />}
+      <SettingRow title={t('Password')} description={t('Changing it signs you out on your other devices. Other music apps will need the new one.')}>
+        {!isOpen && <Button text={t('Change password')} icon="lock" onClick={() => toggle(true)} />}
       </SettingRow>
       {isOpen && (
-        <form className="admin-form password-form" onSubmit={handleSubmit} aria-label="Change password">
-          <PasswordField id="current-password" label="Current password" value={current} onChange={setCurrent} error={errors.current} autoFocus />
-          <PasswordField id="next-password" label="New password" value={next} onChange={setNext} error={errors.next} autoComplete="new-password" />
-          <Text text="Use the eye button to check the new password before saving." />
+        <form className="admin-form password-form" onSubmit={handleSubmit} aria-label={t('Change password')}>
+          <PasswordField id="current-password" label={t('Current password')} value={current} onChange={setCurrent} error={errors.current} autoFocus />
+          <PasswordField id="next-password" label={t('New password')} value={next} onChange={setNext} error={errors.next} autoComplete="new-password" />
+          <Text text={t('Use the eye button to check the new password before saving.')} />
           <div className="admin-actions">
-            <Button text="Save password" variant="primary" submit disabled={isBusy} />
-            <Button text="Cancel" onClick={() => toggle(false)} />
+            <Button text={t('Save password')} variant="primary" submit disabled={isBusy} />
+            <Button text={t('Cancel')} onClick={() => toggle(false)} />
           </div>
         </form>
       )}

@@ -2,6 +2,8 @@
 // { id, title, artist, artistId, album, albumId, genre, year, duration, count, timestamp? }.
 // Works for both server data (count = times played) and this app's history (count = 1).
 
+import { formatDate, t } from '../i18n/index.js';
+
 const topEntries = (map, limit) =>
   [...map.values()].sort((a, b) => b.plays - a.plays || b.seconds - a.seconds).slice(0, limit);
 
@@ -51,7 +53,7 @@ export const summarizePlays = (plays, limit = 10) => {
   };
 };
 
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const weekdayName = (day) => formatDate(new Date(2026, 0, 4 + day), { weekday: 'long' }); // 4 January 2026 was a Sunday
 
 // Time patterns (dated entries only): most active weekday and hour
 export const summarizeHabits = (plays) => {
@@ -70,22 +72,22 @@ export const summarizeHabits = (plays) => {
 
   const topWeekday = byWeekday.indexOf(Math.max(...byWeekday));
   const topHour = byHour.indexOf(Math.max(...byHour));
-  return { byWeekday, byHour, topWeekdayName: WEEKDAYS[topWeekday], topHour, activeDays: days.size };
+  return { byWeekday, byHour, topWeekdayName: weekdayName(topWeekday), topHour, activeDays: days.size };
 };
 
 // Listener profile based on the hour with the most plays
 export const listenerPersonality = (topHour) => {
-  if (topHour >= 5 && topHour < 9) return { name: 'Early Bird', text: 'Your music starts before the sun does.' };
-  if (topHour >= 9 && topHour < 13) return { name: 'Morning Listener', text: 'Your mornings have a soundtrack.' };
-  if (topHour >= 13 && topHour < 18) return { name: 'Afternoon Listener', text: 'Afternoons are your musical moment.' };
-  if (topHour >= 18 && topHour < 23) return { name: 'Evening Listener', text: 'When night falls, you turn up the volume.' };
-  return { name: 'Night Owl', text: 'The small hours belong to you and your songs.' };
+  if (topHour >= 5 && topHour < 9) return { name: t('Early Bird'), text: t('Your music starts before the sun does.') };
+  if (topHour >= 9 && topHour < 13) return { name: t('Morning Listener'), text: t('Your mornings have a soundtrack.') };
+  if (topHour >= 13 && topHour < 18) return { name: t('Afternoon Listener'), text: t('Afternoons are your musical moment.') };
+  if (topHour >= 18 && topHour < 23) return { name: t('Evening Listener'), text: t('When night falls, you turn up the volume.') };
+  return { name: t('Night Owl'), text: t('The small hours belong to you and your songs.') };
 };
 
 export const formatDuration = (minutes) => {
   if (minutes < 60) return `${minutes} min`;
   const hours = Math.floor(minutes / 60);
-  return hours >= 48 ? `${(minutes / 1440).toFixed(1)} days` : `${hours} h ${minutes % 60} min`;
+  return hours >= 48 ? t('{count} days', { count: Math.round(minutes / 144) / 10 }) : `${hours} h ${minutes % 60} min`;
 };
 
 // Listening personality, inferred from how plays are distributed (repeating or exploring), the era of the music
@@ -96,17 +98,17 @@ export const listenerPersona = (summary, habits) => {
   const currentYear = new Date().getFullYear();
 
   if (summary.totalPlays >= 20 && variety >= 0.8) {
-    return { drawing: 'searching', name: 'The Explorer', text: 'You rarely repeat: every play is a discovery.' };
+    return { drawing: 'searching', name: t('The Explorer'), text: t('You rarely repeat: every play is a discovery.') };
   }
   if (summary.totalPlays >= 20 && variety <= 0.35) {
-    return { drawing: 'listening', name: 'The Loyalist', text: 'When you like something, you play it again and again.' };
+    return { drawing: 'listening', name: t('The Loyalist'), text: t('When you like something, you play it again and again.') };
   }
   if (topDecade && topDecade.decade <= currentYear - 25) {
-    return { drawing: 'found', name: 'The Nostalgic', text: 'Your musical heart lives in another era.' };
+    return { drawing: 'found', name: t('The Nostalgic'), text: t('Your musical heart lives in another era.') };
   }
   if (habits) {
     const persona = listenerPersonality(habits.topHour);
     return { drawing: habits.topHour >= 5 && habits.topHour < 18 ? 'hello' : 'sleeping', ...persona };
   }
-  return { drawing: 'party', name: 'The Balanced Listener', text: 'A bit of everything, always with good music.' };
+  return { drawing: 'party', name: t('The Balanced Listener'), text: t('A bit of everything, always with good music.') };
 };

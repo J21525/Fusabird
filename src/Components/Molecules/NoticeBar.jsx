@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { dismissNotice, getNotice, subscribeToNotices } from '../../utils/notices.js';
+import { t } from '../../i18n/index.js';
 import '../Molecules/NoticeBar.css';
 
 const VISIBLE_MS = 4000; // the ring of the Undo button takes the same time (see NoticeBar.css)
@@ -39,7 +40,7 @@ function Notice({ notice }) {
             <circle cx="10" cy="10" r="8" opacity="0.3" />
             <circle className="notice-ring" cx="10" cy="10" r="8" transform="rotate(-90 10 10)" />
           </svg>
-          Undo
+          {t('Undo')}
         </button>
       )}
     </div>

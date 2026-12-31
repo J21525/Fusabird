@@ -22,13 +22,14 @@ import {
 } from '../utils/mappers.js';
 import { isFullAlbum, isSmallRelease } from '../utils/releaseKind.js';
 import { formatTime } from '../utils/formatTime.js';
+import { t } from '../i18n/index.js';
 
 const FILTERS = [
-  { id: 'songs', label: 'Songs' },
-  { id: 'albums', label: 'Albums' },
-  { id: 'singles', label: 'Singles and EPs' },
-  { id: 'artists', label: 'Artists' },
-  { id: 'playlists', label: 'Playlists' },
+  { id: 'songs', label: t('Songs') },
+  { id: 'albums', label: t('Albums') },
+  { id: 'singles', label: t('Singles and EPs') },
+  { id: 'artists', label: t('Artists') },
+  { id: 'playlists', label: t('Playlists') },
 ];
 
 const PREVIEW_COUNT = 6; // items shown per type when no filter is active
@@ -58,15 +59,15 @@ function SearchPage() {
   const { listPropsFor, playAll } = useSongList();
   const searchListProps = listPropsFor(data?.songs ?? []);
 
-  if (!query) return <EmptyState message="Type something in the search bar to find music." mood="searching" />;
-  if (isLoading) return <LoadingView shape="cards" label={`Searching for ${query}`} />;
-  if (error || !data) return <EmptyState message="The search couldn't be completed. Check that your server is on, then try again." mood="offline" />;
+  if (!query) return <EmptyState message={t('Type something in the search bar to find music.')} mood="searching" />;
+  if (isLoading) return <LoadingView shape="cards" label={t('Searching for {query}', { query })} />;
+  if (error || !data) return <EmptyState message={t("The search couldn't be completed. Check that your server is on, then try again.")} mood="offline" />;
 
   const albums = data.albums.filter(isFullAlbum);
   const singles = data.albums.filter(isSmallRelease);
   const total = data.songs.length + data.albums.length + data.artists.length + data.playlists.length;
 
-  if (total === 0) return <EmptyState message={`Nothing in your library matches “${query}”. Check the spelling or try fewer words.`} mood="searching" />;
+  if (total === 0) return <EmptyState message={t('Nothing in your library matches “{query}”. Check the spelling or try fewer words.', { query })} mood="searching" />;
 
   const show = (type) => filter === null || filter === type;
   const limit = (list) => (filter === null ? list.slice(0, PREVIEW_COUNT) : list);
@@ -82,9 +83,9 @@ function SearchPage() {
         <TopResultCard
           cover={getSongCoverUrl(song, 200)}
           title={song.title}
-          subtitle={`Song • ${song.artist} • ${formatTime(song.duration)}`}
+          subtitle={`${t('Song')} • ${song.artist} • ${formatTime(song.duration)}`}
         >
-          <Button text="Play" variant="primary" icon="play" onClick={() => playAll([song])} />
+          <Button text={t('Play')} variant="primary" icon="play" onClick={() => playAll([song])} />
         </TopResultCard>
       );
     }
@@ -94,10 +95,10 @@ function SearchPage() {
         <TopResultCard
           cover={getAlbumCoverUrl(album, 200)}
           title={album.name}
-          subtitle={`Album • ${album.artist}`}
+          subtitle={`${t('Album')} • ${album.artist}`}
         >
-          <Button text="Play" variant="primary" icon="play" onClick={() => playItem(mapAlbumToCard(album))} />
-          <Button text="View album" variant="secondary" onClick={() => navigate(`/album/${album.id}`)} />
+          <Button text={t('Play')} variant="primary" icon="play" onClick={() => playItem(mapAlbumToCard(album))} />
+          <Button text={t('View album')} variant="secondary" onClick={() => navigate(`/album/${album.id}`)} />
         </TopResultCard>
       );
     }
@@ -107,9 +108,9 @@ function SearchPage() {
         cover={getArtistPhotoUrl(artist, 200)}
         coverShape="round"
         title={artist.name}
-        subtitle="Artist"
+        subtitle={t('Artist')}
       >
-        <Button text="View artist" variant="primary" onClick={() => navigate(`/artist/${artist.id}`)} />
+        <Button text={t('View artist')} variant="primary" onClick={() => navigate(`/artist/${artist.id}`)} />
       </TopResultCard>
     );
   };
@@ -117,16 +118,16 @@ function SearchPage() {
   return (
     <section>
       <div className="page-title">
-        <Text text={`Results for "${query}"`} variant="page" />
+        <Text text={t('Results for “{query}”', { query })} variant="page" />
       </div>
 
-      <GenresBar chips={FILTERS} activeId={filter} onSelect={setFilter} ariaLabel="Filter results" />
+      <GenresBar chips={FILTERS} activeId={filter} onSelect={setFilter} wraps ariaLabel={t('Filter results')} />
 
       {top && <div className="search-top">{renderTopResult()}</div>}
 
       {show('songs') && data.songs.length > 0 && (
         <section className="page-section">
-          <Text text="Songs" variant="section" />
+          <Text text={t('Songs')} variant="section" />
           <TrackList
             songs={limit(data.songs)}
             lead="cover"
@@ -141,21 +142,21 @@ function SearchPage() {
 
       {show('albums') && albums.length > 0 && (
         <section className="page-section">
-          <Text text="Albums" variant="section" />
+          <Text text={t('Albums')} variant="section" />
           <CardGrid items={limit(albums).map(mapAlbumToCard)} onPlayItem={playItem} />
         </section>
       )}
 
       {show('singles') && singles.length > 0 && (
         <section className="page-section">
-          <Text text="Singles and EPs" variant="section" />
+          <Text text={t('Singles and EPs')} variant="section" />
           <CardGrid items={limit(singles).map(mapAlbumToCard)} onPlayItem={playItem} />
         </section>
       )}
 
       {show('artists') && data.artists.length > 0 && (
         <section className="page-section">
-          <Text text="Artists" variant="section" />
+          <Text text={t('Artists')} variant="section" />
           <div className="grid-artists">
             {limit(data.artists).map((artist) => (
               <ArtistCard key={artist.id} artist={artist} />
@@ -166,7 +167,7 @@ function SearchPage() {
 
       {show('playlists') && data.playlists.length > 0 && (
         <section className="page-section">
-          <Text text="Playlists" variant="section" />
+          <Text text={t('Playlists')} variant="section" />
           <CardGrid items={limit(data.playlists).map(mapPlaylistToCard)} onPlayItem={playItem} />
         </section>
       )}

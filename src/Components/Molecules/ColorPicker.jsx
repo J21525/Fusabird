@@ -1,12 +1,13 @@
 import Icon from '../Atoms/generalIcon.jsx';
+import { t } from '../../i18n/index.js';
 import '../Molecules/ColorPicker.css';
 
 // Color picker: palette default, presets, or any color through the browser's picker
-function ColorPicker({ value, presets, onChange, themeLabel = 'Palette' }) {
+function ColorPicker({ value, presets, onChange, themeLabel = t('Palette') }) {
   const isCustom = value !== 'theme' && !presets.includes(value);
 
   return (
-    <div className="color-picker" role="radiogroup" aria-label="Color">
+    <div className="color-picker" role="radiogroup" aria-label={t('Color')}>
       <button
         type="button"
         role="radio"
@@ -33,12 +34,12 @@ function ColorPicker({ value, presets, onChange, themeLabel = 'Palette' }) {
         />
       ))}
 
-      <label className={`color-swatch color-swatch-custom${isCustom ? ' is-selected' : ''}`} title="Pick another color">
+      <label className={`color-swatch color-swatch-custom${isCustom ? ' is-selected' : ''}`} title={t('Pick another color')}>
         <input
           type="color"
           value={isCustom ? value : '#3b82f6'}
           onChange={(event) => onChange(event.target.value)}
-          aria-label="Pick another color"
+          aria-label={t('Pick another color')}
         />
       </label>
     </div>

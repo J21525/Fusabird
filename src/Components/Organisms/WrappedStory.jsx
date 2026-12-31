@@ -1,3 +1,4 @@
+import RichText from '../Atoms/RichText.jsx';
 import { useEffect, useRef, useState } from 'react';
 import Button from '../Atoms/generalbutton.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
@@ -9,7 +10,6 @@ import { useDialogFocus } from '../../hooks/useDialogFocus.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { loadWrappedPlays } from '../../services/statsService.js';
 import { getCoverArtUrl } from '../../services/subsonicClient.js';
-import { decadeLabel } from '../../config/mixCatalog.js';
 import { downloadWrappedImage } from '../../utils/wrappedImage.js';
 import {
   formatDuration,
@@ -17,11 +17,13 @@ import {
   summarizeHabits,
   summarizePlays,
 } from '../../utils/statsAggregation.js';
+import { formatDate, locale, plural, t } from '../../i18n/index.js';
 import '../Organisms/WrappedStory.css';
 
 const SLIDE_SECONDS = 8;
-const number = (value) => value.toLocaleString('en');
-const WEEKDAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const number = (value) => value.toLocaleString(locale);
+// 4 January 2026 was a Sunday
+const WEEKDAY_LABELS = Array.from({ length: 7 }, (_, day) => formatDate(new Date(2026, 0, 4 + day), { weekday: 'narrow' }));
 
 // Number that counts up to its value
 function CountUp({ value }) {
@@ -76,8 +78,8 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
       render: () => (
         <>
           <span className="wrapped-kicker">{name}</span>
-          <h2 className="wrapped-title">Your music,<br />{periodLabel}</h2>
-          <p className="wrapped-text">Let's see how it sounded.</p>
+          <h2 className="wrapped-title">{t('Your music,')}<br />{periodLabel}</h2>
+          <p className="wrapped-text">{t("Let's see how it sounded.")}</p>
         </>
       ),
     },
@@ -86,13 +88,13 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
       hue: 200,
       render: () => (
         <>
-          <p className="wrapped-text">You listened to</p>
+          <p className="wrapped-text">{t('You listened to')}</p>
           <p className="wrapped-huge"><CountUp value={summary.minutes} /></p>
-          <p className="wrapped-title small">minutes of music</p>
+          <p className="wrapped-title small">{plural(summary.minutes, 'minute of music', 'minutes of music')}</p>
           <p className="wrapped-text">
-            {formatDuration(summary.minutes)}: like watching {number(movies)} {movies === 1 ? 'movie' : 'movies'} back to back.
+            {plural(movies, '{duration}: like watching {count} movie.', '{duration}: like watching {count} movies back to back.', { duration: formatDuration(summary.minutes) })}
           </p>
-          <p className="wrapped-chip">{number(summary.totalPlays)} plays · {number(summary.uniqueSongs)} unique songs</p>
+          <p className="wrapped-chip">{plural(summary.totalPlays, '{count} play', '{count} plays')} · {plural(summary.uniqueSongs, '{count} unique song', '{count} unique songs')}</p>
         </>
       ),
     },
@@ -104,11 +106,11 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
       hue: 15,
       render: () => (
         <>
-          <p className="wrapped-text">Your number 1 artist was</p>
+          <p className="wrapped-text">{t('Your number 1 artist was')}</p>
           {topArtist.id && <LazyImage className="wrapped-hero-cover round" src={getCoverArtUrl(`ar-${topArtist.id}`, 500)} />}
           <h2 className="wrapped-title">{topArtist.name}</h2>
           <p className="wrapped-text">
-            {number(topArtist.plays)} plays{artistShare > 0 ? ` · ${artistShare}% of your listening time` : ''}
+            {plural(topArtist.plays, '{count} play', '{count} plays')}{artistShare > 0 && ` · ${t('{percent}% of your listening time', { percent: artistShare })}`}
           </p>
         </>
       ),
@@ -118,7 +120,7 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
       hue: 340,
       render: () => (
         <>
-          <h2 className="wrapped-title small">Your top artists</h2>
+          <h2 className="wrapped-title small">{t('Your top artists')}</h2>
           <Reveal
             items={summary.topArtists.slice(0, 5).map((artist) => ({
               key: artist.id ?? artist.name,
@@ -139,10 +141,10 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
       hue: 150,
       render: () => (
         <>
-          <p className="wrapped-text">Your song of the period</p>
+          <p className="wrapped-text">{t('Your song of the period')}</p>
           <LazyImage className="wrapped-hero-cover" src={getCoverArtUrl(`al-${topSong.albumId}`, 500)} />
           <h2 className="wrapped-title small">{topSong.title}</h2>
-          <p className="wrapped-text">{topSong.artist} · {number(topSong.plays)} plays</p>
+          <p className="wrapped-text">{topSong.artist} · {plural(topSong.plays, '{count} play', '{count} plays')}</p>
         </>
       ),
     });
@@ -151,7 +153,7 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
       hue: 255,
       render: () => (
         <>
-          <h2 className="wrapped-title small">Your top songs</h2>
+          <h2 className="wrapped-title small">{t('Your top songs')}</h2>
           <Reveal
             items={summary.topSongs.slice(0, 5).map((song) => ({
               key: song.id,
@@ -172,7 +174,7 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
       hue: 45,
       render: () => (
         <>
-          <p className="wrapped-text">Your favorite genre</p>
+          <p className="wrapped-text">{t('Your favorite genre')}</p>
           <h2 className="wrapped-title">{topGenre.name}</h2>
           <div className="wrapped-bubbles">
             {summary.topGenres.slice(0, 5).map((genre, index) => (
@@ -185,7 +187,7 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
               </span>
             ))}
           </div>
-          {topDecade && <p className="wrapped-text">And your favorite era: the {decadeLabel(topDecade.decade)}.</p>}
+          {topDecade && <p className="wrapped-text">{t('And your favorite era: the {decade}s.', { decade: String(topDecade.decade) })}</p>}
         </>
       ),
     });
@@ -196,7 +198,7 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
     hue: 300,
     render: () => (
       <>
-        <p className="wrapped-text">Your listening personality</p>
+        <p className="wrapped-text">{t('Your listening personality')}</p>
         <img className="wrapped-character" src={`/images/fusa-${persona.drawing}.svg`} alt="" width="200" height="190" />
         <h2 className="wrapped-title">{persona.name}</h2>
         <p className="wrapped-text">{persona.text}</p>
@@ -211,10 +213,10 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
       hue: 225,
       render: () => (
         <>
-          <p className="wrapped-text">You listened to music on</p>
+          <p className="wrapped-text">{t('You listened to music on')}</p>
           <p className="wrapped-huge"><CountUp value={habits.activeDays} /></p>
-          <p className="wrapped-title small">different days</p>
-          <div className="wrapped-weekdays" aria-label="Plays by weekday">
+          <p className="wrapped-title small">{plural(habits.activeDays, 'day', 'different days')}</p>
+          <div className="wrapped-weekdays" aria-label={t('Plays by weekday')}>
             {habits.byWeekday.map((count, day) => (
               <div key={WEEKDAY_LABELS[day] + day} className="wrapped-weekday">
                 <span className="wrapped-weekday-bar" style={{ '--h': `${Math.max(6, (count / maxDay) * 100)}%`, '--i': day }} />
@@ -223,7 +225,7 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
             ))}
           </div>
           <p className="wrapped-text">
-            Favorite day: {habits.topWeekdayName} · peak hour: {String(habits.topHour).padStart(2, '0')}:00
+            {t('Favorite day: {day} · peak hour: {time}', { day: habits.topWeekdayName, time: `${String(habits.topHour).padStart(2, '0')}:00` })}
           </p>
         </>
       ),
@@ -236,17 +238,17 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
     isLast: true,
     render: () => (
       <>
-        <h2 className="wrapped-title small">Your summary</h2>
+        <h2 className="wrapped-title small">{t('Your summary')}</h2>
         <div className="wrapped-summary">
-          <p><strong>{number(summary.minutes)}</strong> minutes · <strong>{number(summary.totalPlays)}</strong> plays</p>
-          {topArtist && <p>Artist: <strong>{topArtist.name}</strong></p>}
-          {topSong && <p>Song: <strong>{topSong.title}</strong></p>}
-          {topGenre && <p>Genre: <strong>{topGenre.name}</strong></p>}
-          <p>Personality: <strong>{persona.name}</strong></p>
+          <p><RichText text={t('{minutes} minutes · {plays} plays')} values={{ minutes: <strong>{number(summary.minutes)}</strong>, plays: <strong>{number(summary.totalPlays)}</strong> }} /></p>
+          {topArtist && <p><RichText text={t('Artist: {name}')} values={{ name: <strong>{topArtist.name}</strong> }} /></p>}
+          {topSong && <p><RichText text={t('Song: {name}')} values={{ name: <strong>{topSong.title}</strong> }} /></p>}
+          {topGenre && <p><RichText text={t('Genre: {name}')} values={{ name: <strong>{topGenre.name}</strong> }} /></p>}
+          <p><RichText text={t('Personality: {name}')} values={{ name: <strong>{persona.name}</strong> }} /></p>
         </div>
         <div className="wrapped-actions">
-          <Button text="Download image" variant="primary" onClick={onDownload} />
-          <Button text={copied ? 'Copied' : 'Copy text'} onClick={onCopy} />
+          <Button text={t('Download image')} variant="primary" onClick={onDownload} />
+          <Button text={copied ? t('Copied') : t('Copy text')} onClick={onCopy} />
         </div>
       </>
     ),
@@ -256,9 +258,9 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
 };
 
 const SOURCE_NOTES = {
-  'server-approx': 'Approximate: based on the last play date kept by the server (each song counts once).',
-  server: 'Data from your account.',
-  page: "Data from your listening history.",
+  'server-approx': t('Approximate: based on the last play date kept by the server (each song counts once).'),
+  server: t('Data from your account.'),
+  page: t('Data from your listening history.'),
 };
 
 // Story-style presentation: portrait card with self-advancing progress bars. Tap the left or right side to move,
@@ -281,7 +283,7 @@ function WrappedStory({ period, onClose }) {
   const progressRef = useRef(0);
   const holdTimerRef = useRef(null);
 
-  const name = activeProfile ? profileName(activeProfile) : 'You';
+  const name = activeProfile ? profileName(activeProfile) : t('You');
   const summary = data ? summarizePlays(data.plays, 10) : null;
   // Times of day are only known with the dated history
   const habits = data?.source === 'page' ? summarizeHabits(data.plays) : null;
@@ -290,12 +292,12 @@ function WrappedStory({ period, onClose }) {
 
   const summaryText = summary
     ? [
-        `Wrapped for ${name} — ${periodLabel}`,
-        `${number(summary.minutes)} minutes · ${number(summary.totalPlays)} plays`,
-        summary.topArtists[0] && `Artist: ${summary.topArtists[0].name}`,
-        summary.topSongs[0] && `Song: ${summary.topSongs[0].title} — ${summary.topSongs[0].artist}`,
-        summary.topGenres[0] && `Genre: ${summary.topGenres[0].name}`,
-        persona && `Personality: ${persona.name}`,
+        t('Wrapped for {name} — {period}', { name, period: periodLabel }),
+        t('{minutes} minutes · {plays} plays', { minutes: summary.minutes, plays: summary.totalPlays }),
+        summary.topArtists[0] && t('Artist: {name}', { name: summary.topArtists[0].name }),
+        summary.topSongs[0] && t('Song: {name}', { name: `${summary.topSongs[0].title} — ${summary.topSongs[0].artist}` }),
+        summary.topGenres[0] && t('Genre: {name}', { name: summary.topGenres[0].name }),
+        persona && t('Personality: {name}', { name: persona.name }),
       ].filter(Boolean).join('\n')
     : '';
 
@@ -380,22 +382,22 @@ function WrappedStory({ period, onClose }) {
   let body;
   if (isLoading) {
     body = (
-      <div className="wrapped-loading" role="status" aria-label="Preparing your Wrapped">
+      <div className="wrapped-loading" role="status" aria-label={t('Preparing your Wrapped')}>
         <Skeleton width={140} height={16} />
         <Skeleton shape="block" width={220} height={90} />
         <Skeleton shape="block" width="80%" height={120} />
       </div>
     );
   } else if (error) {
-    body = <p className="wrapped-text">The Wrapped couldn't be created. Please try again.</p>;
+    body = <p className="wrapped-text">{t("The Wrapped couldn't be created. Please try again.")}</p>;
   } else if (!slide) {
     body = (
       <>
-        <h2 className="wrapped-title small">No plays in this period</h2>
+        <h2 className="wrapped-title small">{t('No plays in this period')}</h2>
         <p className="wrapped-text">
           {period.source === 'page'
-            ? 'Your history starts when you began using Fusabird. Try “All time”, another source, or listen to something and come back later.'
-            : 'There are no plays for your account in this period. Try “All time” or another source.'}
+            ? t('Your history starts when you began using Fusabird. Try “All time”, another source, or listen to something and come back later.')
+            : t('There are no plays for your account in this period. Try “All time” or another source.')}
         </p>
       </>
     );
@@ -404,7 +406,7 @@ function WrappedStory({ period, onClose }) {
   }
 
   return (
-    <div className="wrapped-overlay" role="dialog" aria-modal="true" aria-label="Wrapped" ref={dialogRef} tabIndex={-1}>
+    <div className="wrapped-overlay" role="dialog" aria-modal="true" aria-label={t('Wrapped')} ref={dialogRef} tabIndex={-1}>
       <div className="wrapped-card" style={{ '--wrapped-hue': slide?.hue ?? 270 }}>
         <div className="wrapped-blobs" aria-hidden="true" />
 
@@ -422,11 +424,11 @@ function WrappedStory({ period, onClose }) {
           {slides.length > 1 && (
             <IconButton
               icon={isPaused ? 'play' : 'pause'}
-              label={isPaused ? 'Continue the slides' : 'Pause the slides'}
+              label={isPaused ? t('Continue the slides') : t('Pause the slides')}
               onClick={() => setIsPaused((paused) => !paused)}
             />
           )}
-          <IconButton icon="close" label="Close Wrapped" onClick={onClose} />
+          <IconButton icon="close" label={t('Close Wrapped')} onClick={onClose} />
         </div>
 
         <div className="wrapped-live" aria-live="polite">

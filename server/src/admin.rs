@@ -99,6 +99,33 @@ pub fn delete_user(conn: &Connection, actor: &auth::User, id: &str) -> Outcome {
     Ok(Ok(json!({})))
 }
 
+/// Language of the sign-in screen. Without one, it is the language of each browser.
+pub fn sign_in_options(conn: &Connection) -> Result<Value> {
+    let language: Option<String> =
+        conn.query_row("SELECT value FROM server_settings WHERE key = 'language'", [], |row| row.get(0)).optional()?;
+    Ok(json!({ "language": language }))
+}
+
+pub fn update_sign_in(conn: &Connection, body: &Value) -> Outcome {
+    match &body["language"] {
+        Value::Null => {
+            conn.execute("DELETE FROM server_settings WHERE key = 'language'", [])?;
+        }
+        // The client knows which languages exist and ignores the others
+        Value::String(code)
+            if (2..=20).contains(&code.len()) && code.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-') =>
+        {
+            conn.execute(
+                "INSERT INTO server_settings (key, value) VALUES ('language', ?1)
+                 ON CONFLICT DO UPDATE SET value = excluded.value",
+                [code],
+            )?;
+        }
+        _ => return reject(StatusCode::BAD_REQUEST, "invalid_language"),
+    }
+    Ok(Ok(sign_in_options(conn)?))
+}
+
 pub fn library_status(conn: &Connection) -> Result<Value> {
     let counts = conn.query_row(
         "SELECT (SELECT count(*) FROM songs WHERE missing = 0), (SELECT count(*) FROM songs WHERE missing = 1),

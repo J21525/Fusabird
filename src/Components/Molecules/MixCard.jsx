@@ -1,4 +1,5 @@
 import Icon from '../Atoms/generalIcon.jsx';
+import { t } from '../../i18n/index.js';
 import '../Molecules/MixCard.css';
 
 // Auto-generated queue card. The hue comes from the title, so each mix keeps its own color.
@@ -14,7 +15,7 @@ function MixCard({ title, description, isLoading, onPlay }) {
       style={{ '--mix-hue': hue }}
       onClick={onPlay}
       disabled={isLoading}
-      aria-label={`Play ${title}`}
+      aria-label={t('Play {name}', { name: title })}
     >
       <span className="mix-card-icon">
         <Icon name="mix" size={22} />

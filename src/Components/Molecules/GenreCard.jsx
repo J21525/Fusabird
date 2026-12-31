@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Text from '../Atoms/generalText.jsx';
+import { plural } from '../../i18n/index.js';
 import '../Molecules/GenreCard.css';
 
 // Each genre gets a stable color derived from its name
@@ -17,7 +18,7 @@ function GenreCard({ genre }) {
       style={{ background }}
     >
       <Text text={genre.value} variant="song" />
-      <Text text={`${genre.songCount ?? 0} songs`} />
+      <Text text={plural(genre.songCount ?? 0, '{count} song', '{count} songs')} />
     </Link>
   );
 }

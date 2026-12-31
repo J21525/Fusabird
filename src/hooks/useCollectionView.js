@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
+import { locale } from '../i18n/index.js';
 
-const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
+const collator = new Intl.Collator(locale, { sensitivity: 'base', numeric: true });
 
 // Scroll the content back to the top when the page changes
 const scrollMainToTop = () => {

@@ -5,6 +5,7 @@ import QueueView from './QueueView.jsx';
 import { usePlayer } from '../../hooks/usePlayer.js';
 import { usePlayback } from '../../hooks/usePlayback.js';
 import { useUi } from '../../hooks/useUi.js';
+import { t } from '../../i18n/index.js';
 import '../Organisms/SidePanel.css';
 
 // Side panel with the lyrics or the queue. It is part of the app grid rather than an overlay,
@@ -19,13 +20,13 @@ function SidePanel() {
   const isLyrics = sidePanel === 'lyrics';
 
   return (
-    <aside className="side-panel" aria-label={isLyrics ? 'Lyrics' : 'Queue'}>
+    <aside className="side-panel" aria-label={isLyrics ? t('Lyrics') : t('Queue')}>
       <div className="side-panel-header">
         <div className="side-panel-title">
-          <Text text={isLyrics ? 'Lyrics' : 'Queue'} variant="section" />
+          <Text text={isLyrics ? t('Lyrics') : t('Queue')} variant="section" />
           {isLyrics && <Text text={`${track.title} · ${track.artist}`} />}
         </div>
-        <IconButton icon="close" label="Close panel" onClick={closeSidePanel} />
+        <IconButton icon="close" label={t('Close panel')} onClick={closeSidePanel} />
       </div>
 
       <div className="side-panel-body">

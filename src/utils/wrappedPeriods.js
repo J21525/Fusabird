@@ -1,17 +1,19 @@
+import { formatDate, t } from '../i18n/index.js';
+
 // Selectable Wrapped periods. Each one resolves to { from, to, label } in milliseconds.
 const startOfDay = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 const endOfDay = (date) => startOfDay(date) + 24 * 60 * 60 * 1000 - 1;
 
 const formatDay = (timestamp) =>
-  new Date(timestamp).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' });
+  formatDate(timestamp, { day: 'numeric', month: 'short', year: 'numeric' });
 
 export const PERIOD_OPTIONS = [
-  { value: 'all', label: 'All time' },
-  { value: 'month', label: 'Last month' },
-  { value: 'quarter', label: 'Last 3 months' },
-  { value: 'year', label: 'This year' },
-  { value: 'lastYear', label: 'Last year' },
-  { value: 'custom', label: 'Custom' },
+  { value: 'all', label: t('All time') },
+  { value: 'month', label: t('Last month') },
+  { value: 'quarter', label: t('Last 3 months') },
+  { value: 'year', label: t('This year') },
+  { value: 'lastYear', label: t('Last year') },
+  { value: 'custom', label: t('Custom') },
 ];
 
 export const buildPeriod = (value, customFrom, customTo) => {
@@ -23,15 +25,15 @@ export const buildPeriod = (value, customFrom, customTo) => {
   switch (value) {
     case 'all':
       from = 0;
-      label = 'all time';
+      label = t('all time');
       break;
     case 'month':
       from = startOfDay(new Date(now.getFullYear(), now.getMonth() - 1, now.getDate()));
-      label = 'last month';
+      label = t('last month');
       break;
     case 'quarter':
       from = startOfDay(new Date(now.getFullYear(), now.getMonth() - 3, now.getDate()));
-      label = 'last 3 months';
+      label = t('last 3 months');
       break;
     case 'lastYear':
       from = new Date(now.getFullYear() - 1, 0, 1).getTime();

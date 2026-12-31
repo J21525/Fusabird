@@ -11,12 +11,13 @@ import { useUi } from '../../hooks/useUi.js';
 import { useFavorites } from '../../hooks/useFavorites.js';
 import { shortcutOf } from '../../config/shortcuts.js';
 import { useTrackMotion } from '../../hooks/useTabMotion.js';
+import { t } from '../../i18n/index.js';
 import '../Organisms/PlayerBar.css';
 
 const REPEAT_LABELS = {
-  off: 'Repeat: off',
-  all: 'Repeat: all',
-  one: 'Repeat: one',
+  off: t('Repeat: off'),
+  all: t('Repeat: all'),
+  one: t('Repeat: one'),
 };
 
 // Player bar: the grid's permanent footer rather than an overlay.
@@ -63,7 +64,7 @@ function PlayerBar() {
           type="button"
           className="player-cover-button"
           onClick={isNowPlayingOpen ? closeNowPlaying : openNowPlaying}
-          aria-label={isNowPlayingOpen ? 'Return to the page' : 'Open now playing'}
+          aria-label={isNowPlayingOpen ? t('Return to the page') : t('Open now playing')}
         >
           <img className="player-cover" src={track.coverUrl} alt="" />
         </button>
@@ -86,23 +87,23 @@ function PlayerBar() {
 
       <div className="player-center">
         <div className="player-controls">
-          <IconButton icon="stop" label="Stop" shortcut={shortcutOf('stop')} onClick={stop} />
+          <IconButton icon="stop" label={t('Stop')} shortcut={shortcutOf('stop')} onClick={stop} />
           <IconButton
             icon="shuffle"
-            label={isShuffled ? 'Turn shuffle off' : 'Turn shuffle on'}
+            label={isShuffled ? t('Turn shuffle off') : t('Turn shuffle on')}
             shortcut={shortcutOf('shuffle')}
             active={isShuffled}
             onClick={toggleShuffle}
           />
-          <IconButton icon="previous" label="Previous track" shortcut={shortcutOf('previous')} onClick={previous} />
+          <IconButton icon="previous" label={t('Previous track')} shortcut={shortcutOf('previous')} onClick={previous} />
           <IconButton
             icon={isPlaying ? 'pause' : 'play'}
-            label={isPlaying ? 'Pause' : 'Play'}
+            label={isPlaying ? t('Pause') : t('Play')}
             shortcut={shortcutOf('playPause')}
             onClick={togglePlay}
             large
           />
-          <IconButton icon="next" label="Next track" shortcut={shortcutOf('next')} onClick={playNext} />
+          <IconButton icon="next" label={t('Next track')} shortcut={shortcutOf('next')} onClick={playNext} />
           <IconButton
             icon={repeatMode === 'one' ? 'repeat-one' : 'repeat'}
             label={REPEAT_LABELS[repeatMode]}
@@ -130,7 +131,7 @@ function PlayerBar() {
         <span className="player-heart">
           <IconButton
             icon={favorite ? 'heart' : 'heart-outline'}
-            label={favorite ? 'Remove from favorites' : 'Add to favorites'}
+            label={favorite ? t('Remove from favorites') : t('Add to favorites')}
             shortcut={shortcutOf('favorite')}
             active={favorite}
             onClick={(event) => toggleFavorite(track, event.currentTarget)}
@@ -140,7 +141,7 @@ function PlayerBar() {
         <span className="player-lyrics">
           <IconButton
             icon="lyrics"
-            label="Lyrics"
+            label={t('Lyrics')}
             shortcut={shortcutOf('lyrics')}
             active={sidePanel === 'lyrics'}
             onClick={() => toggleSidePanel('lyrics')}
@@ -148,7 +149,7 @@ function PlayerBar() {
         </span>
         <IconButton
           icon="queue"
-          label="Queue"
+          label={t('Queue')}
           shortcut={shortcutOf('queue')}
           active={sidePanel === 'queue'}
           onClick={() => toggleSidePanel('queue')}
@@ -156,7 +157,7 @@ function PlayerBar() {
         <span className="player-expand">
           <IconButton
             icon="expand"
-            label={isNowPlayingOpen ? 'Close now playing' : 'Now playing screen'}
+            label={isNowPlayingOpen ? t('Close now playing') : t('Now playing screen')}
             shortcut={shortcutOf('nowPlaying')}
             active={isNowPlayingOpen}
             onClick={isNowPlayingOpen ? closeNowPlaying : openNowPlaying}

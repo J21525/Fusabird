@@ -9,6 +9,7 @@ import { useAuth } from '../../hooks/useAuth.js';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { useLibrary } from '../../hooks/useLibrary.js';
 import { getPlaylists } from '../../services/musicService.js';
+import { plural, t } from '../../i18n/index.js';
 import '../Organisms/Sidebar.css';
 
 // onNavigate: called when a destination is picked
@@ -25,15 +26,15 @@ function Sidebar({ isOpen = true, onToggleSidebar, onNavigate }) {
   };
 
   return (
-    <aside className="sidebar" aria-label="Main menu" inert={!isOpen}>
+    <aside className="sidebar" aria-label={t('Main menu')} inert={!isOpen}>
       <div className="sidebar-logo">
-        <IconButton icon="menu" label="Hide menu" onClick={onToggleSidebar} />
+        <IconButton icon="menu" label={t('Hide menu')} onClick={onToggleSidebar} />
         <Link to="/" className="brand" onClick={onNavigate}>
           <BrandMark />
         </Link>
       </div>
 
-      <nav className="menu-groups" aria-label="Sections">
+      <nav className="menu-groups" aria-label={t('Sections')}>
         {groups.map((group) => (
           <div key={group.id}>
             {group.title && (
@@ -53,13 +54,13 @@ function Sidebar({ isOpen = true, onToggleSidebar, onNavigate }) {
       <hr className="sidebar-divider" />
 
       <div className="sidebar-playlists">
-        <Button text="New playlist" variant="secondary" icon="plus" onClick={handleNewPlaylist} />
+        <Button text={t('New playlist')} variant="secondary" icon="plus" onClick={handleNewPlaylist} />
         <ul className="playlist-list">
           {(playlists ?? []).map((playlist) => (
             <PlaylistItem
               key={playlist.id}
               title={playlist.name}
-              subtitle={`${playlist.songCount ?? 0} songs`}
+              subtitle={plural(playlist.songCount ?? 0, '{count} song', '{count} songs')}
               to={`/playlist/${playlist.id}`}
               onNavigate={onNavigate}
             />

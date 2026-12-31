@@ -2,6 +2,7 @@ import Input from '../Atoms/generalInput.jsx';
 import Icon from '../Atoms/generalIcon.jsx';
 import Select from '../Atoms/generalSelect.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
+import { plural, t } from '../../i18n/index.js';
 import '../Molecules/SearchBar.css';
 import '../Molecules/CollectionToolbar.css';
 
@@ -11,7 +12,7 @@ import '../Molecules/CollectionToolbar.css';
 function CollectionToolbar({
   searchText,
   onSearchChange,
-  searchPlaceholder = 'Filter this list',
+  searchPlaceholder = t('Filter this list'),
   sortOptions,
   sort,
   onSortKeyChange,
@@ -19,7 +20,7 @@ function CollectionToolbar({
   filteredCount,
   totalCount,
   isLoadingMore = false,
-  defaultSortLabel = 'Original order',
+  defaultSortLabel = t('Original order'),
   children,
 }) {
   const selectOptions = [
@@ -45,7 +46,7 @@ function CollectionToolbar({
           {searchText && (
             <IconButton
               icon="close"
-              label="Clear filter"
+              label={t('Clear filter')}
               size={18}
               onClick={() => onSearchChange('')}
             />
@@ -57,11 +58,11 @@ function CollectionToolbar({
             options={selectOptions}
             value={sort?.key ?? ''}
             onChange={onSortKeyChange}
-            label="Sort by"
+            label={t('Sort by')}
           />
           <IconButton
             icon={sort?.direction === 'desc' ? 'sort-down' : 'sort-up'}
-            label={sort?.direction === 'desc' ? 'Descending' : 'Ascending'}
+            label={sort?.direction === 'desc' ? t('Descending') : t('Ascending')}
             disabled={!sort}
             onClick={onToggleDirection}
           />
@@ -71,9 +72,9 @@ function CollectionToolbar({
       {children}
 
       <p className="collection-summary" aria-live="polite">
-        {filteredCount.toLocaleString('en')} {filteredCount === 1 ? 'item' : 'items'}
-        {isFiltered && ` (filtered from ${totalCount.toLocaleString('en')})`}
-        {isLoadingMore && ' · loading more…'}
+        {plural(filteredCount, '{count} item', '{count} items')}
+        {isFiltered && ` (${t('filtered from {count}', { count: totalCount })})`}
+        {isLoadingMore && ` · ${t('loading more…')}`}
       </p>
     </div>
   );

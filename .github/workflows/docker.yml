@@ -29,6 +29,18 @@ jobs:
       - run: cargo test --locked
         working-directory: server
 
+  # Every language has to have all the texts
+  texts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run texts
+
   build:
     strategy:
       matrix:
@@ -98,7 +110,7 @@ jobs:
 
   # Joins both processors under the tags people use: 2.0.1, 2.0, 2 and latest
   publish:
-    needs: [test, build]
+    needs: [test, texts, build]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     steps:

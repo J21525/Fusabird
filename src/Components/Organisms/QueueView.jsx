@@ -7,6 +7,7 @@ import { usePlayer } from '../../hooks/usePlayer.js';
 import { burst } from '../../utils/particles.js';
 import { animateList } from '../../utils/motion.js';
 import { scrollElementInContainer } from '../../utils/scrollToElement.js';
+import { plural, t } from '../../i18n/index.js';
 import '../Organisms/QueueView.css';
 
 // Gives each row a key that follows its song when the order changes, even if the song is there more than once
@@ -29,7 +30,7 @@ function QueueView() {
   const [announcement, setAnnouncement] = useState('');
 
   const handleMove = (from, to) => {
-    setAnnouncement(`${queue[from].title} is now number ${to + 1} of ${queue.length}.`);
+    setAnnouncement(t('{name} is now number {position} of {total}.', { name: queue[from].title, position: to + 1, total: queue.length }));
     moveInQueue(from, to);
   };
   const drag = useListDrag(scrollRef, handleMove);
@@ -47,9 +48,9 @@ function QueueView() {
   return (
     <div className="queue-view">
       <div className="queue-view-header">
-        <Text text={`${queue.length} ${queue.length === 1 ? 'song' : 'songs'}`} />
+        <Text text={plural(queue.length, '{count} song', '{count} songs')} />
         <Button
-          text="Clear"
+          text={t('Clear')}
           variant="secondary"
           disabled={queue.length <= 1}
           onClick={() => {

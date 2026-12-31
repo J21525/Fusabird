@@ -4,6 +4,7 @@ import { MenuAction } from './OptionsMenu.jsx';
 import PlaylistPicker from './PlaylistPicker.jsx';
 import { usePlayer } from '../../hooks/usePlayer.js';
 import { showNotice } from '../../utils/notices.js';
+import { t } from '../../i18n/index.js';
 
 // Options of a song, album, artist or playlist. The order is always the same: play, keep, go to, remove.
 // loadTracks: async function with its songs. isSingle: only one, so there is nothing to shuffle.
@@ -22,14 +23,14 @@ function MediaActions({ name, loadTracks, isSingle = false, isEmpty = false, fav
     try {
       const tracks = await loadTracks();
       if (tracks.length === 0) {
-        showNotice(`“${name}” has no songs.`);
+        showNotice(t('“{name}” has no songs.', { name }));
         return;
       }
       apply(tracks);
       if (text) showNotice(text);
     } catch (error) {
       console.error(error);
-      showNotice(`The songs of “${name}” couldn't be loaded. Check the connection and try again.`);
+      showNotice(t("The songs of “{name}” couldn't be loaded. Check the connection and try again.", { name }));
     }
   };
 
@@ -43,22 +44,22 @@ function MediaActions({ name, loadTracks, isSingle = false, isEmpty = false, fav
     <>
       {!isEmpty && (
         <>
-          {!isSingle && <MenuAction icon="shuffle" label="Shuffle" onClick={shuffle} />}
-          <MenuAction icon="queue-next" label="Play next" onClick={() => withTracks(enqueueNext, `“${name}” plays next.`)} />
-          <MenuAction icon="queue" label="Add to queue" onClick={() => withTracks(enqueueLast, `“${name}” is at the end of the queue.`)} />
+          {!isSingle && <MenuAction icon="shuffle" label={t('Shuffle')} onClick={shuffle} />}
+          <MenuAction icon="queue-next" label={t('Play next')} onClick={() => withTracks(enqueueNext, t('“{name}” plays next.', { name }))} />
+          <MenuAction icon="queue" label={t('Add to queue')} onClick={() => withTracks(enqueueLast, t('“{name}” is at the end of the queue.', { name }))} />
           <hr className="menu-divider" />
         </>
       )}
       {favorite && (
         <MenuAction
           icon={favorite.isOn ? 'heart' : 'heart-outline'}
-          label={favorite.isOn ? 'Remove from favorites' : 'Add to favorites'}
+          label={favorite.isOn ? t('Remove from favorites') : t('Add to favorites')}
           onClick={(event) => favorite.toggle(event.currentTarget.querySelector('.icon'))}
         />
       )}
       {!isEmpty && (
         <>
-          <MenuAction icon="playlist-add" label="Add to playlist" expanded={isPicking} onClick={() => setIsPicking((open) => !open)} />
+          <MenuAction icon="playlist-add" label={t('Add to playlist')} expanded={isPicking} onClick={() => setIsPicking((open) => !open)} />
           <div className={`menu-more${isPicking ? ' is-open' : ''}`} inert={!isPicking}>
             <div>
               <PlaylistPicker loadSongIds={async () => (await loadTracks()).map((track) => track.id)} onClose={onClose} />

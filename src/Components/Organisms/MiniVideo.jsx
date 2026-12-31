@@ -6,6 +6,7 @@ import { useSettings } from '../../hooks/useSettings.js';
 import { useUi } from '../../hooks/useUi.js';
 import { useVideoFor } from '../../hooks/useVideoLibrary.js';
 import { dbGet, dbSet } from '../../services/appDb.js';
+import { t } from '../../i18n/index.js';
 import '../Organisms/MiniVideo.css';
 
 const POSITION_KEY = 'mini-video-position';
@@ -77,12 +78,12 @@ function MiniVideo() {
   const style = position ? { left: position.x, top: position.y, right: 'auto', bottom: 'auto' } : undefined;
 
   return (
-    <div className="mini-video" ref={containerRef} style={style} role="region" aria-label="Mini video player">
+    <div className="mini-video" ref={containerRef} style={style} role="region" aria-label={t('Mini video player')}>
       <VideoSlot key={video.key} video={video} poster={track.coverUrl} variant="mini" />
       <button
         type="button"
         className="mini-video-hit"
-        aria-label="Open now playing (drag to move)"
+        aria-label={t('Open now playing (drag to move)')}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -94,8 +95,8 @@ function MiniVideo() {
         }}
       />
       <div className="mini-video-actions">
-        <IconButton icon="open-full" label="Open now playing" size={20} onClick={openNowPlaying} />
-        <IconButton icon="close" label="Close mini video" size={20} onClick={() => setWatchingVideo(false)} />
+        <IconButton icon="open-full" label={t('Open now playing')} size={20} onClick={openNowPlaying} />
+        <IconButton icon="close" label={t('Close mini video')} size={20} onClick={() => setWatchingVideo(false)} />
       </div>
     </div>
   );

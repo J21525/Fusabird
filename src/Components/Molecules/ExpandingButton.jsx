@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from '../Atoms/generalIcon.jsx';
+import { t } from '../../i18n/index.js';
 import '../Molecules/ExpandingButton.css';
 
 // Round button that opens sideways to show more buttons
@@ -11,7 +12,7 @@ function ExpandingButton({ label, actions, disabled = false }) {
       <button
         type="button"
         className="expanding-toggle"
-        aria-label={isOpen ? 'Show fewer options' : label}
+        aria-label={isOpen ? t('Show fewer options') : label}
         aria-expanded={isOpen}
         disabled={disabled}
         onClick={() => setIsOpen((open) => !open)}

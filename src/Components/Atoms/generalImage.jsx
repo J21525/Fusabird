@@ -1,5 +1,6 @@
 import Icon from './generalIcon.jsx';
 import LazyImage from './generalLazyImage.jsx';
+import { t } from '../../i18n/index.js';
 import '../Atoms/generalImage.css'
 
 // variant: album | song | video | mini | icon | large | artist | artist-large
@@ -23,11 +24,11 @@ function CoverImage({ image, alt, variant = 'album', onClick, hasVideo = false }
       onKeyDown={isClickable ? handleKeyDown : undefined}
       role={isClickable ? 'button' : undefined}
       tabIndex={isClickable ? 0 : undefined}
-      aria-label={isClickable ? `Play ${alt}` : undefined}
+      aria-label={isClickable ? t('Play {name}', { name: alt }) : undefined}
     >
       <LazyImage src={image} alt={alt} className="image" />
       {hasVideo && (
-        <span className="video-badge" title="Has a music video" aria-label="Has a music video">
+        <span className="video-badge" title={t('Has a music video')} aria-label={t('Has a music video')}>
           <Icon name="video" size={16} />
         </span>
       )}

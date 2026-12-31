@@ -7,6 +7,7 @@ import { useSettings } from '../../hooks/useSettings.js';
 import { useUi } from '../../hooks/useUi.js';
 import { bannerCss } from '../../utils/banner.js';
 import { profileName } from '../../utils/profileStorage.js';
+import { t } from '../../i18n/index.js';
 import '../Molecules/ProfileMenu.css';
 
 // Top bar profile button: shows who is signed in and gives access to sign-out
@@ -45,7 +46,7 @@ function ProfileMenu() {
         className="profile-menu-button"
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
-        aria-label={`Account: ${profileName(activeProfile)}`}
+        aria-label={t('Account: {name}', { name: profileName(activeProfile) })}
       >
         <ProfileAvatar avatarId={activeProfile.avatarId} customImage={activeProfile.customImage} name="" size={34} />
       </button>
@@ -72,7 +73,7 @@ function ProfileMenu() {
             }}
           >
             <Icon name="settings" size={18} />
-            Settings
+            {t('Settings')}
           </button>
           {settings.useCache && (
             <button
@@ -84,12 +85,12 @@ function ProfileMenu() {
               }}
             >
               <Icon name="refresh" size={18} />
-              Reload data
+              {t('Reload data')}
             </button>
           )}
           <button type="button" className="profile-menu-item" onClick={signOut}>
             <Icon name="logout" size={18} />
-            {isGuest ? 'Leave guest mode' : 'Sign out'}
+            {isGuest ? t('Leave guest mode') : t('Sign out')}
           </button>
         </div>
       )}

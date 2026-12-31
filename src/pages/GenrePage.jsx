@@ -9,6 +9,7 @@ import GenreChips from './GenreChips.jsx';
 import { useRemoteData } from '../hooks/useRemoteData.js';
 import { useSongList } from '../hooks/useSongList.js';
 import { getSongsByGenre } from '../services/musicService.js';
+import { plural, t } from '../i18n/index.js';
 
 function GenrePage() {
   const { genreName } = useParams();
@@ -20,15 +21,15 @@ function GenrePage() {
     <>
       <GenreChips activeGenre={genreName} />
 
-      {isLoading && <LoadingView label="Loading the songs" />}
-      {!isLoading && error && <EmptyState message="The songs in this genre couldn't be loaded." mood="offline" />}
+      {isLoading && <LoadingView label={t('Loading the songs')} />}
+      {!isLoading && error && <EmptyState message={t("The songs in this genre couldn't be loaded.")} mood="offline" />}
 
       {!isLoading && !error && (
         <>
           <DetailHeader
-            label="Genre"
+            label={t('Genre')}
             title={genreName}
-            meta={<Text text={`${songs.length} songs`} />}
+            meta={<Text text={plural(songs.length, '{count} song', '{count} songs')} />}
           >
             <PlaybackActions tracks={toTracks(songs)} />
           </DetailHeader>
@@ -36,7 +37,7 @@ function GenrePage() {
             songs={songs}
             lead="cover"
             showAlbum
-            emptyMessage="There are no songs in this genre."
+            emptyMessage={t('There are no songs in this genre.')}
             {...listPropsFor(songs)}
           />
         </>

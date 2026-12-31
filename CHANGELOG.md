@@ -6,6 +6,21 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.3.0 - 2026-12-30
+
+Fusabird is in English and Spanish.
+
+- **Language:** *Settings → Account → Language of the app*. By default it is the one of the browser. It is kept on the server, so it is the same on every device. The page reloads to change it.
+- **Sign-in screen:** administrators choose its language in *Administration → Users*. By default it is also the one of the browser.
+- Dates, numbers and plurals follow each language.
+- The search of the settings works in the language you use.
+- On phones, the options of the *+* button and the filters of the search go to another line when they don't fit.
+- What stays in English: this list of changes, the log of the server, and the names in your music files.
+
+**To add a language or correct a text**, follow [this guide](src/i18n/README.md). It takes one file and no programming. GitHub checks that every language has all the texts.
+
+The database doesn't change.
+
 ## 3.2.0 - 2026-12-30
 
 The menu, the settings and the administration are in groups, and the settings can be searched.

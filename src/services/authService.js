@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { t } from '../i18n/index.js';
 
 const LOGIN_URL = '/auth/login';
 
@@ -19,7 +20,7 @@ export const requestLogout = (token) =>
 export const requestLogin = async (username, password) => {
   try {
     const { data } = await axios.post(LOGIN_URL, { username, password }, { timeout: 15000 });
-    if (!data?.token) throw new AuthError('invalid_response', 'Unexpected response from the server.');
+    if (!data?.token) throw new AuthError('invalid_response', t('Unexpected response from the server.'));
 
     return {
       username: data.username,
@@ -34,12 +35,12 @@ export const requestLogin = async (username, password) => {
     const status = error.response?.status;
     // Same message for a wrong username or password, so it doesn't reveal which one failed
     if (status === 401 || status === 403) {
-      throw new AuthError('bad_credentials', 'Incorrect username or password.');
+      throw new AuthError('bad_credentials', t('Incorrect username or password.'));
     }
-    if (status === 429) throw new AuthError('rate_limited', 'Too many attempts. Wait a few minutes.');
+    if (status === 429) throw new AuthError('rate_limited', t('Too many attempts. Wait a few minutes.'));
     if (!error.response) {
-      throw new AuthError('network', "Couldn't connect to the server.");
+      throw new AuthError('network', t("Couldn't connect to the server."));
     }
-    throw new AuthError('server', `The server responded with an error (${status}).`);
+    throw new AuthError('server', t('The server responded with an error ({status}).', { status: String(status) }));
   }
 };

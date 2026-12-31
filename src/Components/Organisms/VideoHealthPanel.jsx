@@ -4,18 +4,19 @@ import Button from '../Atoms/generalbutton.jsx';
 import Text from '../Atoms/generalText.jsx';
 import StatCard from '../Molecules/StatCard.jsx';
 import { getVideoHealth } from '../../services/adminService.js';
+import { locale, plural, t } from '../../i18n/index.js';
 import '../Organisms/VideoSyncPanel.css';
 
 const PAGE_SIZE = 10;
 
-const number = (value) => value.toLocaleString('en');
+const number = (value) => value.toLocaleString(locale);
 const PROBLEMS = {
-  unreadable: () => 'The file is damaged or has no video.',
-  codec: ({ codec }) => `Uses ${codec.toUpperCase()} video. Many devices only play H.264 smoothly.`,
-  color: () => 'Uses 10-bit or 4:2:2 color. Some browsers can’t play it.',
-  index: () => 'The index is at the end of the file, so it starts later. This can be repaired without converting.',
-  bitrate: ({ kbps }) => `Needs ${number(Math.round(kbps / 100) / 10)} Mbit/s. That is a lot for Wi-Fi or remote use.`,
-  keyframes: ({ keyframeGap }) => `Up to ${Math.round(keyframeGap)} s between keyframes, so jumps in the song are slow.`,
+  unreadable: () => t('The file is damaged or has no video.'),
+  codec: ({ codec }) => t('Uses {codec} video. Many devices only play H.264 smoothly.', { codec: codec.toUpperCase() }),
+  color: () => t('Uses 10-bit or 4:2:2 color. Some browsers can’t play it.'),
+  index: () => t('The index is at the end of the file, so it starts later. This can be repaired without converting.'),
+  bitrate: ({ kbps }) => t('Needs {speed} Mbit/s. That is a lot for Wi-Fi or remote use.', { speed: Math.round(kbps / 100) / 10 }),
+  keyframes: ({ keyframeGap }) => t('Up to {count} s between keyframes, so jumps in the song are slow.', { count: Math.round(keyframeGap) }),
 };
 
 const format = ({ codec, width, height, fps, kbps }) =>
@@ -32,15 +33,15 @@ function VideoHealthPanel({ entries }) {
 
   return (
     <section className="video-sync-panel">
-      <Text text="Video health" variant="section" />
+      <Text text={t('Video health')} variant="section" />
       <div className="stats-grid">
-        <StatCard label="To review" value={videos ? number(flagged.length) : '—'} hint={videos ? `${number(videos.length)} checked` : undefined} />
-        <StatCard label="With a 720p version" value={having('mediumUrl')} />
-        <StatCard label="With a lite version" value={having('liteUrl')} />
+        <StatCard label={t('To review')} value={videos ? number(flagged.length) : '—'} hint={videos ? plural(videos.length, '{count} checked', '{count} checked||videos') : undefined} />
+        <StatCard label={t('With a 720p version')} value={having('mediumUrl')} />
+        <StatCard label={t('With a lite version')} value={having('liteUrl')} />
       </div>
 
       {error && <p className="admin-status is-error" role="alert">{error.message}</p>}
-      {videos && flagged.length === 0 && <p className="video-sync-message" role="status">No problems found.</p>}
+      {videos && flagged.length === 0 && <p className="video-sync-message" role="status">{t('No problems found.')}</p>}
       {flagged.length > 0 && (
         <ul className="video-list">
           {flagged.slice(0, visibleCount).map((video) => {
@@ -64,11 +65,11 @@ function VideoHealthPanel({ entries }) {
       )}
       <div className="video-sync-actions">
         {flagged.length > visibleCount && (
-          <Button text={`Show more (${flagged.length - visibleCount} left)`} onClick={() => setVisibleCount(visibleCount + PAGE_SIZE)} />
+          <Button text={t('Show more ({count} left)', { count: flagged.length - visibleCount })} onClick={() => setVisibleCount(visibleCount + PAGE_SIZE)} />
         )}
-        <Button text="Refresh" icon="refresh" onClick={() => refetch()} disabled={isFetching} />
+        <Button text={t('Refresh')} icon="refresh" onClick={() => refetch()} disabled={isFetching} />
       </div>
-      <Text text="Each library scan checks the new videos. To repair them or create lighter versions, use the script in tools/video-compressor, and then scan the library." />
+      <Text text={t('Each library scan checks the new videos. To repair them or create lighter versions, use the script in tools/video-compressor, and then scan the library.')} />
     </section>
   );
 }

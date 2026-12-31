@@ -10,6 +10,7 @@ import { SettingSearchContext } from '../../context/SettingSearchContext.js';
 import { useSettings } from '../../hooks/useSettings.js';
 import { useDialogFocus } from '../../hooks/useDialogFocus.js';
 import { useUi } from '../../hooks/useUi.js';
+import { t } from '../../i18n/index.js';
 import '../Organisms/SettingsDialog.css';
 
 const pick = (settings, keys) => Object.fromEntries(keys.map((key) => [key, settings[key]]));
@@ -26,7 +27,7 @@ function SettingsResults({ query }) {
           </SettingSearchContext.Provider>
         </section>
       ))}
-      <p className="settings-empty">No setting has “{query}” in its name or description. Try another word.</p>
+      <p className="settings-empty">{t('No setting has “{query}” in its name or description. Try another word.', { query })}</p>
     </div>
   );
 }
@@ -55,12 +56,12 @@ function RestoreSection({ section }) {
     <div className="dialog-restore">
       {/* The same button in both cases, so the keyboard stays on it */}
       <Button
-        text={canUndo ? 'Undo' : 'Restore this section'}
+        text={canUndo ? t('Undo') : t('Restore this section')}
         variant="secondary"
         disabled={isOriginal && !canUndo}
         onClick={canUndo ? undo : restore}
       />
-      <span role="status">{canUndo ? `${label} has its original options.` : ''}</span>
+      <span role="status">{canUndo ? t('{section} has its original options.', { section: label }) : ''}</span>
     </div>
   );
 }
@@ -97,7 +98,7 @@ function OpenSettings({ sectionId, onSection, onClose }) {
       >
         <div className="dialog-header">
           <h2 id="settings-title" className="title-section">
-            Settings
+            {t('Settings')}
           </h2>
           <div className="settings-search">
             <Icon name="search" size={18} />
@@ -106,14 +107,14 @@ function OpenSettings({ sectionId, onSection, onClose }) {
               type="text"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search settings"
-              aria-label="Search settings"
+              placeholder={t('Search settings')}
+              aria-label={t('Search settings')}
               autoComplete="off"
             />
             {search && (
               <IconButton
                 icon="close"
-                label="Clear search"
+                label={t('Clear search')}
                 size={18}
                 onClick={() => {
                   setSearch('');
@@ -122,14 +123,14 @@ function OpenSettings({ sectionId, onSection, onClose }) {
               />
             )}
           </div>
-          <IconButton icon="close" label="Close settings" onClick={onClose} />
+          <IconButton icon="close" label={t('Close settings')} onClick={onClose} />
         </div>
 
         <div className="dialog-body">
           {query ? (
             <SettingsResults query={query} />
           ) : (
-            <SectionLayout label="Settings sections" groups={SETTINGS_GROUPS} value={sectionId} onChange={onSection}>
+            <SectionLayout label={t('Settings sections')} groups={SETTINGS_GROUPS} value={sectionId} onChange={onSection}>
               <SettingsSection section={sectionId} />
             </SectionLayout>
           )}
@@ -137,7 +138,7 @@ function OpenSettings({ sectionId, onSection, onClose }) {
 
         <div className="dialog-footer">
           {!query && <RestoreSection key={sectionId} section={section} />}
-          <Button text="Done" variant="primary" onClick={onClose} />
+          <Button text={t('Done')} variant="primary" onClick={onClose} />
         </div>
       </div>
     </div>

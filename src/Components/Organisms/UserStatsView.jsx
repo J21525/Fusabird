@@ -9,75 +9,76 @@ import { loadUserStats } from '../../services/statsService.js';
 import { getCoverArtUrl } from '../../services/subsonicClient.js';
 import { decadeLabel } from '../../config/mixCatalog.js';
 import { formatDuration } from '../../utils/statsAggregation.js';
+import { locale, plural, t } from '../../i18n/index.js';
 import '../Organisms/StatsView.css';
 
-const number = (value) => value.toLocaleString('en');
+const number = (value) => value.toLocaleString(locale);
 
 // Statistics for the current account, as counted by the server
 function UserStatsView() {
   const { data: stats, isLoading, error } = useRemoteData(loadUserStats, null);
 
   if (isLoading) return <StatsSkeleton />;
-  if (error || !stats) return <Text text="Your statistics couldn't be loaded." />;
+  if (error || !stats) return <Text text={t("Your statistics couldn't be loaded.")} />;
   if (stats.totalPlays === 0) {
-    return <Text text="There are no plays on your account yet. Listen to something and check back." />;
+    return <Text text={t('There are no plays on your account yet. Listen to something and check back.')} />;
   }
 
   return (
     <div className="stats-view">
       <div className="stats-grid">
-        <StatCard label="Plays" value={number(stats.totalPlays)} />
-        <StatCard label="Listening time" value={formatDuration(stats.minutes)} hint="Estimated: plays × duration" />
-        <StatCard label="Unique songs" value={number(stats.uniqueSongs)} />
-        <StatCard label="Unique artists" value={number(stats.uniqueArtists)} />
-        <StatCard label="Favorites" value={number(stats.starredCount)} />
-        <StatCard label="Playlists" value={number(stats.playlistCount)} />
+        <StatCard label={t('Plays')} value={number(stats.totalPlays)} />
+        <StatCard label={t('Listening time')} value={formatDuration(stats.minutes)} hint={t('Estimated: plays × duration')} />
+        <StatCard label={t('Unique songs')} value={number(stats.uniqueSongs)} />
+        <StatCard label={t('Unique artists')} value={number(stats.uniqueArtists)} />
+        <StatCard label={t('Favorites')} value={number(stats.starredCount)} />
+        <StatCard label={t('Playlists')} value={number(stats.playlistCount)} />
       </div>
 
       <div className="stats-columns">
         <ExpandingPanel
-          title="Most played songs"
+          title={t('Most played songs')}
           items={stats.topSongs.map((song) => ({
             key: song.id,
             title: song.title,
             subtitle: song.artist,
             cover: getCoverArtUrl(`al-${song.albumId}`, 100),
-            valueLabel: `${number(song.plays)} plays`,
+            valueLabel: plural(song.plays, '{count} play', '{count} plays'),
           }))}
         >
           {(items) => <RankedList items={items} />}
         </ExpandingPanel>
 
         <ExpandingPanel
-          title="Most played artists"
+          title={t('Most played artists')}
           items={stats.topArtists.map((artist) => ({
             key: artist.id ?? artist.name,
             title: artist.name,
             cover: artist.id ? getCoverArtUrl(`ar-${artist.id}`, 100) : '',
             to: artist.id ? `/artist/${artist.id}` : undefined,
             round: true,
-            valueLabel: `${number(artist.plays)} plays`,
+            valueLabel: plural(artist.plays, '{count} play', '{count} plays'),
           }))}
         >
           {(items) => <RankedList items={items} />}
         </ExpandingPanel>
 
         <ExpandingPanel
-          title="Most played albums"
+          title={t('Most played albums')}
           items={stats.topAlbums.map((album) => ({
             key: album.id,
             title: album.name,
             subtitle: album.artist,
             cover: getCoverArtUrl(`al-${album.id}`, 100),
             to: `/album/${album.id}`,
-            valueLabel: `${number(album.plays)} plays`,
+            valueLabel: plural(album.plays, '{count} play', '{count} plays'),
           }))}
         >
           {(items) => <RankedList items={items} />}
         </ExpandingPanel>
 
         <ExpandingPanel
-          title="Your top genres"
+          title={t('Your top genres')}
           items={stats.topGenres.map((genre) => ({
             key: genre.name,
             label: genre.name,
@@ -90,7 +91,7 @@ function UserStatsView() {
         </ExpandingPanel>
 
         <ExpandingPanel
-          title="Your top eras"
+          title={t('Your top eras')}
           items={stats.topDecades.map((entry) => ({
             key: entry.decade,
             label: decadeLabel(entry.decade),
@@ -102,9 +103,7 @@ function UserStatsView() {
       </div>
 
       <p className="stats-note">
-        These figures come from the server's play counts for your account. The server also keeps the date of each
-        play, from all your devices ({number(stats.trackedPlays)} available here), which is what makes a Wrapped by
-        date possible.
+        {t("These figures come from the server's play counts for your account. The server also keeps the date of each play, from all your devices ({count} available here), which is what makes a Wrapped by date possible.", { count: stats.trackedPlays })}
       </p>
     </div>
   );

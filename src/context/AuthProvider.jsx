@@ -5,11 +5,13 @@ import { AuthError, requestLogin, requestLogout } from '../services/authService.
 import { pushAccount } from '../services/accountSync.js';
 import { endSession, getAuthState, startSession, subscribeAuth, updateSession } from '../services/authStore.js';
 import { queryClient } from '../services/queryClient.js';
+import { followLanguage } from '../utils/language.js';
 import { getLockRemainingMs, registerFailedAttempt, resetLoginGuard } from '../utils/loginGuard.js';
 import { getAccountId, removeAccountData } from '../utils/accountStorage.js';
 import { readProfiles, saveProfiles } from '../utils/profileStorage.js';
 import { markUnsaved } from '../utils/unsavedChanges.js';
 import { clearVault, openVault, saveToVault } from '../utils/vault.js';
+import { t } from '../i18n/index.js';
 
 const SIGN_OUT_WAIT_MS = 3000;
 
@@ -39,7 +41,7 @@ function AuthProvider({ children }) {
   const signIn = async ({ username, password, remember = false, vaultSecret }) => {
     const lockMs = getLockRemainingMs();
     if (lockMs > 0) {
-      throw new AuthError('locked', `Too many failed attempts. Wait ${Math.ceil(lockMs / 1000)} s.`);
+      throw new AuthError('locked', t('Too many failed attempts. Wait {count} s.', { count: Math.ceil(lockMs / 1000) }));
     }
 
     let result;
@@ -54,7 +56,7 @@ function AuthProvider({ children }) {
     const accountId = getAccountId(result.username);
     const existing = profiles.find((profile) => profile.accountId === accountId);
     if (!existing && profiles.length >= MAX_PROFILES) {
-      throw new AuthError('profile_limit', `You can only save ${MAX_PROFILES} profiles on this device.`);
+      throw new AuthError('profile_limit', t('You can only save {count} profiles on this device.', { count: MAX_PROFILES }));
     }
 
     commitProfiles((current) => {
@@ -74,14 +76,14 @@ function AuthProvider({ children }) {
   // Quick-access sign-in: decrypt the saved password, then sign in as usual
   const signInWithVault = async ({ accountId, secret, remember = false }) => {
     const profile = profiles.find((item) => item.accountId === accountId);
-    if (!profile) throw new AuthError('no_profile', 'This profile no longer exists.');
+    if (!profile) throw new AuthError('no_profile', t('This profile no longer exists.'));
     const password = await openVault(accountId, secret);
     try {
       await signIn({ username: profile.username, password, remember });
     } catch (error) {
       if (error instanceof AuthError && error.code === 'bad_credentials') {
         clearVault(accountId); // the password changed, so the stored copy is useless
-        throw new AuthError('stale_vault', 'The saved password is no longer valid. Enter the new one.');
+        throw new AuthError('stale_vault', t('The saved password is no longer valid. Enter the new one.'));
       }
       throw error;
     }
@@ -91,7 +93,7 @@ function AuthProvider({ children }) {
   const signInAsGuest = async () => {
     const result = await requestLogin(GUEST_CREDENTIALS.username, GUEST_CREDENTIALS.password).catch((error) => {
       if (error instanceof AuthError && error.code === 'bad_credentials') {
-        throw new AuthError('guest_unavailable', "The guest account isn't available on this server.");
+        throw new AuthError('guest_unavailable', t("The guest account isn't available on this server."));
       }
       throw error;
     });
@@ -104,6 +106,7 @@ function AuthProvider({ children }) {
     if (session) requestLogout(session.token);
     queryClient.clear();
     endSession('signed_out');
+    followLanguage();
   };
 
   const patchProfile = (accountId, changes) =>

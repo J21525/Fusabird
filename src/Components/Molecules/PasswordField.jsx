@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import TextField from '../Atoms/generalTextField.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
+import { t } from '../../i18n/index.js';
 
 // Password field with a show/hide toggle
-function PasswordField({ id, label = 'Password', value, onChange, error, disabled, readOnly, autoFocus, autoComplete = 'current-password' }) {
+function PasswordField({ id, label = t('Password'), value, onChange, error, disabled, readOnly, autoFocus, autoComplete = 'current-password' }) {
   const [isVisible, setIsVisible] = useState(false);
   const shown = isVisible && !readOnly;
 
@@ -25,7 +26,7 @@ function PasswordField({ id, label = 'Password', value, onChange, error, disable
       {!readOnly && (
         <IconButton
           icon={shown ? 'eye-off' : 'eye'}
-          label={shown ? 'Hide password' : 'Show password'}
+          label={shown ? t('Hide password') : t('Show password')}
           size={20}
           disabled={disabled}
           onClick={() => setIsVisible((visible) => !visible)}

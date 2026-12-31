@@ -1,10 +1,11 @@
 // Turns a full track record, as returned by the server, into readable sections covering all of its data.
 // Anything outside a known group goes to "Other data", so no field is lost if the server adds more later.
 import { formatTime } from './formatTime.js';
+import { locale, t } from '../i18n/index.js';
 
 const GROUPS = [
   {
-    title: 'General',
+    title: t('General'),
     keys: [
       'title', 'artist', 'albumArtist', 'album', 'trackNumber', 'track', 'discNumber', 'discSubtitle',
       'year', 'date', 'originalYear', 'originalDate', 'releaseYear', 'releaseDate', 'genre', 'genres',
@@ -13,27 +14,27 @@ const GROUPS = [
     ],
   },
   {
-    title: 'Audio',
+    title: t('Audio'),
     keys: [
       'suffix', 'codec', 'contentType', 'bitRate', 'bitDepth', 'sampleRate', 'channels', 'duration',
       'bpm', 'rgAlbumGain', 'rgAlbumPeak', 'rgTrackGain', 'rgTrackPeak', 'transcodedContentType',
     ],
   },
   {
-    title: 'File',
+    title: t('File'),
     keys: [
       'path', 'libraryPath', 'libraryId', 'folderId', 'size', 'hasCoverArt', 'missing', 'birthTime',
       'createdAt', 'created', 'updatedAt', 'changed', 'fullText',
     ],
   },
   {
-    title: 'Statistics',
+    title: t('Statistics'),
     keys: [
       'playCount', 'playDate', 'played', 'rating', 'userRating', 'averageRating', 'starred', 'starredAt',
     ],
   },
   {
-    title: 'Identifiers',
+    title: t('Identifiers'),
     keys: [
       'id', 'albumId', 'artistId', 'albumArtistId', 'coverArt', 'parent', 'mediaType', 'type', 'isDir',
       'isVideo', 'musicBrainzId',
@@ -42,29 +43,29 @@ const GROUPS = [
 ];
 
 const LABELS = {
-  title: 'Title', artist: 'Artist', albumArtist: 'Album artist', album: 'Album',
-  trackNumber: 'Track number', track: 'Track number', discNumber: 'Disc', discSubtitle: 'Disc subtitle',
-  year: 'Year', date: 'Date', originalYear: 'Original year', originalDate: 'Original date',
-  releaseYear: 'Release year', releaseDate: 'Release date', genre: 'Genre', genres: 'Genres',
-  compilation: 'Compilation', comment: 'Comment', explicitStatus: 'Explicit content',
-  sortTitle: 'Title (sort)', sortArtistName: 'Artist (sort)', sortAlbumName: 'Album (sort)',
-  orderTitle: 'Title (index)', orderArtistName: 'Artist (index)', orderAlbumName: 'Album (index)',
-  catalogNum: 'Catalog number', isrc: 'ISRC',
-  suffix: 'Format', codec: 'Codec', contentType: 'Content type', bitRate: 'Bitrate',
-  bitDepth: 'Bit depth', sampleRate: 'Sample rate', channels: 'Channels',
-  duration: 'Duration', bpm: 'BPM', rgAlbumGain: 'Album ReplayGain', rgAlbumPeak: 'Album peak',
-  rgTrackGain: 'Track ReplayGain', rgTrackPeak: 'Track peak',
-  transcodedContentType: 'Transcoded type',
-  path: 'Path', libraryPath: 'Library path', libraryId: 'Library', folderId: 'Folder', size: 'Size',
-  hasCoverArt: 'Has cover', missing: 'File missing', birthTime: 'File creation date',
-  createdAt: 'Added to library', created: 'Added to library', updatedAt: 'Last updated',
-  changed: 'Last modified', fullText: 'Search text',
-  playCount: 'Plays', playDate: 'Last played', played: 'Last played',
-  rating: 'Rating', userRating: 'Your rating', averageRating: 'Average rating',
-  starred: 'Favorite', starredAt: 'Favorited on',
-  id: 'Track ID', albumId: 'Album ID', artistId: 'Artist ID', albumArtistId: 'Album artist ID',
-  coverArt: 'Cover ID', parent: 'Parent folder', mediaType: 'Media type', type: 'Type',
-  isDir: 'Is folder', isVideo: 'Is video', musicBrainzId: 'MusicBrainz',
+  title: t('Title'), artist: t('Artist'), albumArtist: t('Album artist'), album: t('Album'),
+  trackNumber: t('Track number'), track: t('Track number'), discNumber: t('Disc'), discSubtitle: t('Disc subtitle'),
+  year: t('Year'), date: t('Date'), originalYear: t('Original year'), originalDate: t('Original date'),
+  releaseYear: t('Release year'), releaseDate: t('Release date'), genre: t('Genre'), genres: t('Genres'),
+  compilation: t('Compilation'), comment: t('Comment'), explicitStatus: t('Explicit content'),
+  sortTitle: t('Title (sort)'), sortArtistName: t('Artist (sort)'), sortAlbumName: t('Album (sort)'),
+  orderTitle: t('Title (index)'), orderArtistName: t('Artist (index)'), orderAlbumName: t('Album (index)'),
+  catalogNum: t('Catalog number'), isrc: 'ISRC',
+  suffix: t('Format'), codec: t('Codec'), contentType: t('Content type'), bitRate: t('Bitrate'),
+  bitDepth: t('Bit depth'), sampleRate: t('Sample rate'), channels: t('Channels'),
+  duration: t('Duration'), bpm: 'BPM', rgAlbumGain: t('Album ReplayGain'), rgAlbumPeak: t('Album peak'),
+  rgTrackGain: t('Track ReplayGain'), rgTrackPeak: t('Track peak'),
+  transcodedContentType: t('Transcoded type'),
+  path: t('Path'), libraryPath: t('Library path'), libraryId: t('Library'), folderId: t('Folder'), size: t('Size'),
+  hasCoverArt: t('Has cover'), missing: t('File missing'), birthTime: t('File creation date'),
+  createdAt: t('Added to library'), created: t('Added to library'), updatedAt: t('Last updated'),
+  changed: t('Last modified'), fullText: t('Search text'),
+  playCount: t('Plays'), playDate: t('Last played'), played: t('Last played'),
+  rating: t('Rating'), userRating: t('Your rating'), averageRating: t('Average rating'),
+  starred: t('Favorite'), starredAt: t('Favorited on'),
+  id: t('Track ID'), albumId: t('Album ID'), artistId: t('Artist ID'), albumArtistId: t('Album artist ID'),
+  coverArt: t('Cover ID'), parent: t('Parent folder'), mediaType: t('Media type'), type: t('Type'),
+  isDir: t('Is folder'), isVideo: t('Is video'), musicBrainzId: 'MusicBrainz',
 };
 
 const DATE_KEY_PATTERN = /(At|Date|Time|created|changed|played|starred)$/i;
@@ -79,7 +80,7 @@ const formatBytes = (bytes) => {
     value /= 1024;
     unit += 1;
   }
-  return `${value.toLocaleString('en', { maximumFractionDigits: 2 })} ${units[unit]}`;
+  return `${value.toLocaleString(locale, { maximumFractionDigits: 2 })} ${units[unit]}`;
 };
 
 // camelCase → "Camel Case" for fields without a label of their own
@@ -90,27 +91,27 @@ const humanize = (key) => {
 
 const formatScalar = (key, value) => {
   const name = key.split('.').pop();
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (typeof value === 'boolean') return value ? t('Yes') : t('No');
   if (typeof value === 'string' && ISO_DATE_PATTERN.test(value)) {
     const date = new Date(value);
     // The server uses 0001-01-01 for "never", which makes no sense as a date
-    return date.getFullYear() <= 1 ? null : date.toLocaleString('en');
+    return date.getFullYear() <= 1 ? null : date.toLocaleString(locale);
   }
   if (typeof value === 'string' && DATE_KEY_PATTERN.test(name) && !Number.isNaN(Date.parse(value))) {
-    return new Date(value).toLocaleString('en');
+    return new Date(value).toLocaleString(locale);
   }
   if (typeof value !== 'number') return String(value);
 
   switch (name) {
     case 'size': return formatBytes(value);
-    case 'duration': return `${formatTime(value)} (${value.toLocaleString('en', { maximumFractionDigits: 2 })} s)`;
+    case 'duration': return `${formatTime(value)} (${value.toLocaleString(locale, { maximumFractionDigits: 2 })} s)`;
     case 'bitRate': return `${value} kbps`;
     case 'bitDepth': return `${value} bits`;
-    case 'sampleRate': return `${(value / 1000).toLocaleString('en', { maximumFractionDigits: 1 })} kHz`;
+    case 'sampleRate': return `${(value / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })} kHz`;
     case 'rgAlbumGain':
-    case 'rgTrackGain': return `${value.toLocaleString('en', { maximumFractionDigits: 2 })} dB`;
+    case 'rgTrackGain': return `${value.toLocaleString(locale, { maximumFractionDigits: 2 })} dB`;
     case 'bpm': return `${value} BPM`;
-    default: return value.toLocaleString('en', { maximumFractionDigits: 4, useGrouping: false });
+    default: return value.toLocaleString(locale, { maximumFractionDigits: 4, useGrouping: false });
   }
 };
 
@@ -159,7 +160,7 @@ export const buildDetailSections = (song) => {
   });
 
   const others = rows.filter((row) => !assigned.has(row.key));
-  sections.push({ title: 'Other data', rows: others });
+  sections.push({ title: t('Other data'), rows: others });
 
   return sections
     .map((section) => ({

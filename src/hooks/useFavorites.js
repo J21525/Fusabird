@@ -4,6 +4,7 @@ import { queryClient } from '../services/queryClient.js';
 import { getFunctionId } from '../utils/functionId.js';
 import { dismissNotice, showNotice } from '../utils/notices.js';
 import { burst } from '../utils/particles.js';
+import { t } from '../i18n/index.js';
 
 // Favorite changes go to a shared store: marking a song in the player updates its heart in every list.
 let overrides = {};
@@ -20,6 +21,11 @@ const setOverride = (songId, value) => {
   listeners.forEach((listener) => listener());
 };
 
+const favoriteError = (name, value) =>
+  value
+    ? t("“{name}” couldn't be added to your favorites. Check the connection and try again.", { name })
+    : t("“{name}” couldn't be removed from your favorites. Check the connection and try again.", { name });
+
 const saveFavorite = async (song, value) => {
   setOverride(song.id, value);
   try {
@@ -31,7 +37,7 @@ const saveFavorite = async (song, value) => {
   } catch (error) {
     console.error('Could not update favorite', error);
     setOverride(song.id, !value);
-    showNotice(`“${song.title}” couldn't be ${value ? 'added to' : 'removed from'} your favorites. Check the connection and try again.`);
+    showNotice(favoriteError(song.title, value));
   }
 };
 
@@ -45,7 +51,7 @@ const saveAlbumFavorite = async (album, value) => {
   } catch (error) {
     console.error('Could not update favorite', error);
     setOverride(albumKey(album), !value);
-    showNotice(`“${album.name}” couldn't be ${value ? 'added to' : 'removed from'} your favorites. Check the connection and try again.`);
+    showNotice(favoriteError(album.name, value));
   }
 };
 
@@ -60,7 +66,7 @@ const saveArtistFavorite = async (artist, value) => {
   } catch (error) {
     console.error('Could not update favorite', error);
     setOverride(artistKey(artist), !value);
-    showNotice(`“${artist.name}” couldn't be ${value ? 'added to' : 'removed from'} your favorites. Check the connection and try again.`);
+    showNotice(favoriteError(artist.name, value));
   }
 };
 
@@ -72,7 +78,7 @@ export const useFavorites = () => {
   // button: where the particles come out
   const toggle = (isOn, name, save, button) => {
     burst(button, isOn ? 'unfavorite' : 'favorite');
-    if (isOn) showNotice(`“${name}” is no longer a favorite.`, { scope: 'favorites', onUndo: () => save(true) });
+    if (isOn) showNotice(t('“{name}” is no longer a favorite.', { name }), { scope: 'favorites', onUndo: () => save(true) });
     else dismissNotice('favorites');
     return save(!isOn);
   };

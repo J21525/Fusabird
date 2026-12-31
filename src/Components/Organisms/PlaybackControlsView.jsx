@@ -15,6 +15,7 @@ import {
   SLEEP_TIMER_MINUTES,
   SPEED_OPTIONS,
 } from '../../config/audioOptions.js';
+import { t } from '../../i18n/index.js';
 import '../Organisms/NowPlayingPanels.css';
 import '../Organisms/PlaybackControlsView.css';
 
@@ -43,16 +44,16 @@ function PlaybackControlsView() {
   return (
     <div className="np-panel">
       <div className="np-panel-header">
-        <h3 className="np-panel-title">Playback controls</h3>
+        <h3 className="np-panel-title">{t('Playback controls')}</h3>
       </div>
 
       <section className="np-card">
         <h4 className="np-card-title">
-          Speed
+          {t('Speed')}
           <span className="playback-value">{playbackRate.toFixed(2)}×</span>
         </h4>
         <SegmentedControl
-          label="Playback speed"
+          label={t('Playback speed')}
           options={speedOptions}
           value={playbackRate}
           onChange={setPlaybackRate}
@@ -64,21 +65,21 @@ function PlaybackControlsView() {
           max={MAX_SPEED}
           step={0.05}
           value={playbackRate}
-          aria-label="Speed (fine adjustment)"
+          aria-label={t('Speed (fine adjustment)')}
           onChange={(event) => setPlaybackRate(Number(event.target.value))}
         />
-        <Text text="Changes the speed without altering the pitch." />
+        <Text text={t('Changes the speed without altering the pitch.')} />
       </section>
 
       <section className="np-card">
         <h4 className="np-card-title">
-          Equalizer
-          <Toggle checked={eqEnabled} onChange={setEqEnabled} label="Enable equalizer" />
+          {t('Equalizer')}
+          <Toggle checked={eqEnabled} onChange={setEqEnabled} label={t('Enable equalizer')} />
         </h4>
         <QuickPicker
           compact
-          label="Equalizer preset"
-          options={eqPreset === 'custom' ? [...presetOptions, { value: 'custom', label: 'Custom' }] : presetOptions}
+          label={t('Equalizer preset')}
+          options={eqPreset === 'custom' ? [...presetOptions, { value: 'custom', label: t('Custom') }] : presetOptions}
           value={eqPreset}
           onChange={applyEqPreset}
         />
@@ -93,22 +94,22 @@ function PlaybackControlsView() {
                 max={EQ_MAX_GAIN}
                 step={1}
                 value={gain}
-                aria-label={`Band ${EQ_BAND_LABELS[index]} Hz`}
+                aria-label={t('Band {frequency} Hz', { frequency: EQ_BAND_LABELS[index] })}
                 onChange={(event) => setEqGain(index, Number(event.target.value))}
               />
               <span className="eq-band-label">{EQ_BAND_LABELS[index]}</span>
             </label>
           ))}
         </div>
-        <Text text="Values in dB. Moving a band turns the equalizer on." />
+        <Text text={t('Values in dB. Moving a band turns the equalizer on.')} />
       </section>
 
       <section className="np-card">
         <h4 className="np-card-title">
-          Sleep timer
+          {t('Sleep timer')}
           {isSleepTimerActive && (
             <span className="playback-value">
-              {sleepAtTrackEnd ? 'When the song ends' : formatTime(sleepRemainingMs / 1000)}
+              {sleepAtTrackEnd ? t('When the song ends') : formatTime(sleepRemainingMs / 1000)}
             </span>
           )}
         </h4>
@@ -121,12 +122,12 @@ function PlaybackControlsView() {
               onClick={() => startSleepTimer(minutes)}
             />
           ))}
-          <Button text="End of song" variant="secondary" onClick={sleepAtEndOfTrack} />
+          <Button text={t('End of song')} variant="secondary" onClick={sleepAtEndOfTrack} />
         </div>
         {isSleepTimerActive && (
-          <Button text="Cancel timer" icon="close" onClick={cancelSleepTimer} />
+          <Button text={t('Cancel timer')} icon="close" onClick={cancelSleepTimer} />
         )}
-        <Text text="Playback pauses when the timer runs out." />
+        <Text text={t('Playback pauses when the timer runs out.')} />
       </section>
     </div>
   );

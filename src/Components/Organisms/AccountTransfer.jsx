@@ -3,19 +3,25 @@ import Button from '../Atoms/generalbutton.jsx';
 import SettingRow from '../Molecules/SettingRow.jsx';
 import { createBackup, readBackup, restoreBackup } from '../../services/accountBackup.js';
 import { useAuth } from '../../hooks/useAuth.js';
+import { formatDate, plural, t } from '../../i18n/index.js';
 import '../Organisms/AccountTransfer.css';
 
-const plural = (count, word) => `${count.toLocaleString('en')} ${word}${count === 1 ? '' : 's'}`;
-
 const describe = (backup, activeProfile) => {
-  const owner = backup.profile ? `@${backup.profile.username}` : 'an unknown account';
-  const date = backup.createdAt ? `, saved on ${new Date(backup.createdAt).toLocaleDateString('en', { dateStyle: 'long' })}` : '';
-  return `Backup of ${owner}${date}, with ${plural(backup.history.length, 'play')}. It replaces the profile, photos and settings of @${activeProfile.username}, and adds the plays to your history.`;
+  const owner = backup.profile ? `@${backup.profile.username}` : t('an unknown account');
+  return [
+    t('Backup of {owner}.', { owner }),
+    backup.createdAt && t('Saved on {date}.', { date: formatDate(backup.createdAt, { dateStyle: 'long' }) }),
+    plural(backup.history.length, 'It has {count} play.', 'It has {count} plays.'),
+    t('It replaces the profile, photos and settings of {account}, and adds the plays to your history.', { account: `@${activeProfile.username}` }),
+  ].filter(Boolean).join(' ');
 };
 
 const describeResult = ({ plays, missingSongs }) => {
-  const missing = missingSongs > 0 ? ` Not found in this library: ${plural(missingSongs, 'song')}. Their plays still count in your statistics.` : '';
-  return `Restored, with ${plural(plays, 'play')}.${missing} Reload to see the changes.`;
+  return [
+    plural(plays, 'Restored, with {count} play.', 'Restored, with {count} plays.'),
+    missingSongs > 0 && plural(missingSongs, '{count} song is not in this library. Its plays still count in your statistics.', '{count} songs are not in this library. Their plays still count in your statistics.'),
+    t('Reload to see the changes.'),
+  ].filter(Boolean).join(' ');
 };
 
 // Downloads the account's local data and restores it in another browser or address
@@ -35,7 +41,7 @@ function AccountTransfer() {
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch {
-      setError("The file couldn't be created. Try again.");
+      setError(t("The file couldn't be created. Try again."));
     }
   };
 
@@ -59,21 +65,21 @@ function AccountTransfer() {
       setStep({ name: 'done', result: await restoreBackup(backup, activeProfile) });
     } catch {
       setStep({ name: 'ready', backup });
-      setError("The backup couldn't be restored. Check the connection to the server and try again.");
+      setError(t("The backup couldn't be restored. Check the connection to the server and try again."));
     }
   };
 
   return (
     <>
       <SettingRow
-        title="Download my data"
-        description="Saves your listening history, profile, settings and photos to a file. Use it as a backup or to move to another Fusabird server. Passwords aren't included."
+        title={t('Download my data')}
+        description={t("Saves your listening history, profile, settings and photos to a file. Use it as a backup or to move to another Fusabird server. Passwords aren't included.")}
       >
-        <Button text="Download" onClick={handleDownload} />
+        <Button text={t('Download')} onClick={handleDownload} />
       </SettingRow>
-      <SettingRow title="Restore my data" description="Loads a file downloaded from Fusabird into the account you're using now.">
-        <Button text="Choose file" disabled={step.name === 'working' || step.name === 'done'} onClick={() => inputRef.current?.click()} />
-        <input ref={inputRef} type="file" accept="application/json,.json" aria-label="Backup file" hidden onChange={handleFile} />
+      <SettingRow title={t('Restore my data')} description={t("Loads a file downloaded from Fusabird into the account you're using now.")}>
+        <Button text={t('Choose file')} disabled={step.name === 'working' || step.name === 'done'} onClick={() => inputRef.current?.click()} />
+        <input ref={inputRef} type="file" accept="application/json,.json" aria-label={t('Backup file')} hidden onChange={handleFile} />
       </SettingRow>
 
       <div className="account-transfer-status" aria-live="polite">
@@ -81,17 +87,17 @@ function AccountTransfer() {
           <>
             <p>{describe(step.backup, activeProfile)}</p>
             <div className="account-transfer-actions">
-              <Button text="Restore" variant="primary" onClick={handleRestore} />
-              <Button text="Cancel" onClick={() => setStep({ name: 'idle' })} />
+              <Button text={t('Restore')} variant="primary" onClick={handleRestore} />
+              <Button text={t('Cancel')} onClick={() => setStep({ name: 'idle' })} />
             </div>
           </>
         )}
-        {step.name === 'working' && <p>Restoring and matching your plays to this library…</p>}
+        {step.name === 'working' && <p>{t('Restoring and matching your plays to this library…')}</p>}
         {step.name === 'done' && (
           <>
             <p>{describeResult(step.result)}</p>
             <div className="account-transfer-actions">
-              <Button text="Reload" variant="primary" onClick={() => window.location.reload()} />
+              <Button text={t('Reload')} variant="primary" onClick={() => window.location.reload()} />
             </div>
           </>
         )}

@@ -1,3 +1,4 @@
+import RichText from '../Atoms/RichText.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Button from '../Atoms/generalbutton.jsx';
@@ -8,11 +9,11 @@ import { CLIENT_VERSION, CREDITS, REPOSITORY_URL } from '../../config/about.js';
 import { getServerInfo } from '../../services/adminService.js';
 import { getLatestVersion } from '../../services/releaseService.js';
 import { compareVersions, parseChangelog } from '../../utils/changelog.js';
+import { formatDate, t } from '../../i18n/index.js';
 import '../Organisms/StatsView.css';
 import '../Organisms/AdminPanels.css';
 
 const loadChangelog = async () => parseChangelog((await import('../../../CHANGELOG.md?raw')).default);
-const formatDate = (value, options) => new Date(value).toLocaleString('en', options);
 
 // Which version is running, what changed in each one, and credits
 function AboutPanel() {
@@ -29,7 +30,7 @@ function AboutPanel() {
     }
   };
 
-  if (isPending) return <Text text="Loading the version…" />;
+  if (isPending) return <Text text={t('Loading the version…')} />;
   if (error && !server) return <Text text={error.message} />;
 
   const hasUpdate = check.latest !== null && compareVersions(check.latest, server.version) > 0;
@@ -38,48 +39,54 @@ function AboutPanel() {
   return (
     <div className="admin-panel">
       <div className="stats-grid">
-        <StatCard label="Fusabird version" value={server.version} />
-        <StatCard label="Running since" value={formatDate(server.startedAt, { dateStyle: 'medium' })} hint={formatDate(server.startedAt, { timeStyle: 'short' })} />
-        <StatCard label="System" value={server.processor} hint={server.system} />
+        <StatCard label={t('Fusabird version')} value={server.version} />
+        <StatCard label={t('Running since')} value={formatDate(server.startedAt, { dateStyle: 'medium' })} hint={formatDate(server.startedAt, { timeStyle: 'short' })} />
+        <StatCard label={t('System')} value={server.processor} hint={server.system} />
       </div>
 
       {server.version !== CLIENT_VERSION && (
         <p className="admin-status is-error" role="alert">
-          This page is from version {CLIENT_VERSION}. Reload it to use the version of the server.
+          {t('This page is from version {version}. Reload it to use the version of the server.', { version: CLIENT_VERSION })}
         </p>
       )}
 
       <section className="stats-panel">
-        <Text text="Updates" variant="song" />
+        <Text text={t('Updates')} variant="song" />
         <p className="admin-text" aria-live="polite">
-          {check.latest === null && 'Your browser asks GitHub for the latest version when you press the button. Nothing is checked on its own.'}
-          {hasUpdate && `Version ${check.latest} is available. To install it, run this in the folder of your docker-compose.yml:`}
-          {check.latest !== null && !hasUpdate && `You have the latest version (${check.latest}).`}
+          {check.latest === null && t('Your browser asks GitHub for the latest version when you press the button. Nothing is checked on its own.')}
+          {hasUpdate && t('Version {version} is available. To install it, run this in the folder of your docker-compose.yml:', { version: check.latest })}
+          {check.latest !== null && !hasUpdate && t('You have the latest version ({version}).', { version: check.latest })}
         </p>
         {hasUpdate && (
           <>
             <pre className="admin-code">docker compose pull && docker compose up -d</pre>
             <p className="admin-text">
-              The file must say <code>image: ghcr.io/j21525/fusabird:{check.latest.split('.')[0]}</code>. With a full version number, such as <code>:{server.version}</code>, it stays on that version.
+              <RichText
+                text={t('The file must say {image}. With a full version number, such as {version}, it stays on that version.')}
+                values={{
+                  image: <code>image: ghcr.io/j21525/fusabird:{check.latest.split('.')[0]}</code>,
+                  version: <code>:{server.version}</code>,
+                }}
+              />
             </p>
           </>
         )}
         {check.error && <p className="admin-status is-error" role="alert">{check.error}</p>}
         <div className="admin-actions">
-          <Button text={check.busy ? 'Checking…' : 'Check for updates'} icon="refresh" disabled={check.busy} onClick={handleCheck} />
+          <Button text={check.busy ? t('Checking…') : t('Check for updates')} icon="refresh" disabled={check.busy} onClick={handleCheck} />
         </div>
       </section>
 
       {current && (
         <section className="stats-panel">
-          <Text text={`What's new in ${current.version}`} variant="song" />
+          <Text text={t("What's new in {version}", { version: current.version })} variant="song" />
           <ChangelogEntry entry={current} />
         </section>
       )}
 
       {previous.length > 0 && (
         <section className="stats-panel">
-          <Text text="Previous versions" variant="song" />
+          <Text text={t('Previous versions')} variant="song" />
           <div>
             {previous.map((entry) => (
               <details key={entry.version} className="changelog-version">
@@ -94,13 +101,12 @@ function AboutPanel() {
       )}
 
       <section className="stats-panel">
-        <Text text="Credits" variant="song" />
+        <Text text={t('Credits')} variant="song" />
         <p className="admin-text">
-          Fusabird was created by{' '}
-          <a href="https://github.com/J21525" target="_blank" rel="noreferrer">
-            J21525
-          </a>
-          . It is free software with the MIT license, built with:
+          <RichText
+            text={t('Fusabird was created by {author}. It is free software with the MIT license, built with:')}
+            values={{ author: <a href="https://github.com/J21525" target="_blank" rel="noreferrer">J21525</a> }}
+          />
         </p>
         <ul className="admin-credits">
           {CREDITS.map(({ name, role }) => (
@@ -110,10 +116,10 @@ function AboutPanel() {
           ))}
         </ul>
         <p className="admin-text admin-links">
-          <a href={REPOSITORY_URL} target="_blank" rel="noreferrer">Source code</a>
-          <a href={`${REPOSITORY_URL}/releases`} target="_blank" rel="noreferrer">Releases</a>
-          <a href={`${REPOSITORY_URL}/issues`} target="_blank" rel="noreferrer">Report a problem</a>
-          <a href={`${REPOSITORY_URL}/blob/master/LICENSE`} target="_blank" rel="noreferrer">License</a>
+          <a href={REPOSITORY_URL} target="_blank" rel="noreferrer">{t('Source code')}</a>
+          <a href={`${REPOSITORY_URL}/releases`} target="_blank" rel="noreferrer">{t('Releases')}</a>
+          <a href={`${REPOSITORY_URL}/issues`} target="_blank" rel="noreferrer">{t('Report a problem')}</a>
+          <a href={`${REPOSITORY_URL}/blob/master/LICENSE`} target="_blank" rel="noreferrer">{t('License')}</a>
         </p>
       </section>
     </div>

@@ -1,3 +1,5 @@
+import { t } from '../i18n/index.js';
+
 // Automatic sync is applied from this confidence (0 to 1) upwards
 export const SYNC_OK_CONFIDENCE = 0.55;
 
@@ -10,10 +12,10 @@ export const needsAttention = (entry) =>
   entry.songs.length === 0 || (!isManual(entry) && ['low', 'failed'].includes(entry.sync?.status));
 
 export const videoStatus = (entry) => {
-  if (entry.songs.length === 0) return 'No song found';
-  if (isManual(entry)) return 'Manual';
-  if (needsSync(entry)) return 'Pending';
-  return { ok: 'Synced', low: 'Low confidence' }[entry.sync.status] ?? 'Failed';
+  if (entry.songs.length === 0) return t('No song found');
+  if (isManual(entry)) return t('Manual');
+  if (needsSync(entry)) return t('Pending||video');
+  return { ok: t('Synced||video'), low: t('Low confidence') }[entry.sync.status] ?? t('Failed');
 };
 
 // Collection summary for the administration page

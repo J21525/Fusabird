@@ -5,6 +5,7 @@ import { SYNC_OK_CONFIDENCE, needsSync } from '../../services/videoSyncStore.js'
 import { alignInWorker, stopAlignWorker } from './alignClient.js';
 import { decodeToMono, fetchBytes } from './audioDecode.js';
 import { probeVideo } from './videoProbe.js';
+import { mark, t } from '../../i18n/index.js';
 
 // Video sync plugin. Runs only when an administrator asks for it (Administration → Videos):
 //  1. Has the server scan the library, so new, changed and deleted videos are known.
@@ -47,30 +48,30 @@ const analyzeEntry = async (entry, signal, report) => {
   const base = { mtime: entry.mtime };
 
   if (entry.size > MAX_VIDEO_BYTES) {
-    return { ...base, status: 'failed', message: 'The file is larger than 400 MB: re-encode it to 720p.' };
+    return { ...base, status: 'failed', message: mark('The file is larger than 400 MB: re-encode it to 720p.') };
   }
 
   const [songId] = entry.songs;
-  if (!songId) return { ...base, status: 'no-song', message: "The song wasn't found in the library." };
+  if (!songId) return { ...base, status: 'no-song', message: mark("The song wasn't found in the library.") };
 
-  report("Downloading the song's audio…");
+  report(t("Downloading the song's audio…"));
   const songAudio = await decodeToMono(await fetchSongAudio(songId, signal));
   throwIfAborted(signal);
 
-  report('Downloading the video to analyze its audio…');
-  const videoBytes = await fetchBytes(entry.url, { signal, onProgress: (fraction) => report(`Downloading the video… ${Math.round(fraction * 100)} %`) });
+  report(t('Downloading the video to analyze its audio…'));
+  const videoBytes = await fetchBytes(entry.url, { signal, onProgress: (fraction) => report(t('Downloading the video… {percent} %', { percent: Math.round(fraction * 100) })) });
   throwIfAborted(signal);
 
-  report("Decoding the video's audio…");
+  report(t("Decoding the video's audio…"));
   let videoAudio;
   try {
     videoAudio = await decodeToMono(videoBytes);
   } catch {
-    return { ...base, status: 'failed', songId, message: "The browser couldn't decode this video's audio." };
+    return { ...base, status: 'failed', songId, message: mark("The browser couldn't decode this video's audio.") };
   }
   throwIfAborted(signal);
 
-  report('Aligning audio…');
+  report(t('Aligning audio…'));
   const result = await alignInWorker(songAudio, videoAudio);
   const status = result.confidence >= SYNC_OK_CONFIDENCE ? 'ok' : 'low';
   return {
@@ -81,7 +82,7 @@ const analyzeEntry = async (entry, signal, report) => {
     confidence: result.confidence,
     songId,
     duration: videoAudio.duration,
-    message: status === 'ok' ? '' : "Couldn't be aligned reliably: set the delay by hand.",
+    message: status === 'ok' ? '' : mark("Couldn't be aligned reliably: set the delay by hand."),
   };
 };
 
@@ -100,7 +101,7 @@ export const runVideoSync = async ({ mode = 'new', signal, onProgress = () => {}
   throwIfAborted(signal);
 
   /* 1) Catalog */
-  onProgress({ phase: 'scan', message: 'Scanning the library…' });
+  onProgress({ phase: 'scan', message: t('Scanning the library…') });
   const index = await scanLibrary(signal);
 
   /* 2) Duration and thumbnail */
@@ -108,12 +109,12 @@ export const runVideoSync = async ({ mode = 'new', signal, onProgress = () => {}
   let probed = 0;
   await runPool(toProbe, PROBE_CONCURRENCY, async (entry) => {
     throwIfAborted(signal);
-    onProgress({ phase: 'probe', index: probed, total: toProbe.length, item: entry.fileName, message: 'Reading duration and thumbnail…' });
+    onProgress({ phase: 'probe', index: probed, total: toProbe.length, item: entry.fileName, message: t('Reading duration and thumbnail…') });
     const { duration, thumbnail } = await probeVideo(entry.url).catch(() => ({ duration: null, thumbnail: null }));
     if (thumbnail) await saveVideoThumbnail(entry.key, thumbnail);
     await updateVideos({ items: [{ path: entry.key, probe: { duration, mtime: entry.mtime } }] });
     probed += 1;
-    onProgress({ phase: 'probe', index: probed, total: toProbe.length, item: entry.fileName, message: 'Done' });
+    onProgress({ phase: 'probe', index: probed, total: toProbe.length, item: entry.fileName, message: t('Done') });
   });
 
   /* 3) Audio alignment */
@@ -139,10 +140,10 @@ export const runVideoSync = async ({ mode = 'new', signal, onProgress = () => {}
     else if (record.status === 'low') summary.low += 1;
     else if (record.status === 'no-song') summary.noSong += 1;
     else summary.failed += 1;
-    onProgress({ phase: 'analyze', index: position + 1, total: pending.length, item: entry.fileName, message: 'Done' });
+    onProgress({ phase: 'analyze', index: position + 1, total: pending.length, item: entry.fileName, message: t('Done') });
   }
 
-  onProgress({ phase: 'done', message: 'Sync finished' });
+  onProgress({ phase: 'done', message: t('Sync finished') });
   return summary;
 };
 

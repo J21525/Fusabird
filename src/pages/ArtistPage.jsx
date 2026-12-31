@@ -19,6 +19,7 @@ import { getArtistPage } from '../services/musicService.js';
 import { getArtistPhotoUrl, mapAlbumToCard } from '../utils/mappers.js';
 import { isFullAlbum, isSmallRelease } from '../utils/releaseKind.js';
 import { buildArtistLinks } from '../utils/externalLinks.js';
+import { plural, t } from '../i18n/index.js';
 
 const scrollToSection = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
@@ -29,8 +30,8 @@ function ArtistPage() {
   const { toTracks, listPropsFor } = useSongList();
   const { isArtistFavorite, toggleArtistFavorite } = useFavorites();
 
-  if (isLoading) return <LoadingView shape="detail" label="Loading the artist" />;
-  if (error || !data?.artist) return <EmptyState message="The artist couldn't be loaded." mood="offline" />;
+  if (isLoading) return <LoadingView shape="detail" label={t('Loading the artist')} />;
+  if (error || !data?.artist) return <EmptyState message={t("The artist couldn't be loaded.")} mood="offline" />;
 
   const { artist, info, songs } = data;
   const releases = artist.album ?? [];
@@ -55,11 +56,11 @@ function ArtistPage() {
             variant="artist-large"
           />
         }
-        label="Artist"
+        label={t('Artist')}
         title={artist.name}
         meta={
           <Text
-            text={`${releases.length} ${releases.length === 1 ? 'album' : 'albums'} • ${songs.length} tracks`}
+            text={`${plural(releases.length, '{count} album', '{count} albums')} • ${plural(songs.length, '{count} track', '{count} tracks')}`}
           />
         }
       >
@@ -67,7 +68,7 @@ function ArtistPage() {
         <div className="album-options">
           <IconButton
             icon={isFavorite ? 'heart' : 'heart-outline'}
-            label={isFavorite ? 'Remove the artist from favorites' : 'Add the artist to favorites'}
+            label={isFavorite ? t('Remove the artist from favorites') : t('Add the artist to favorites')}
             active={isFavorite}
             onClick={(event) => toggleArtistFavorite(artist, event.currentTarget)}
           />
@@ -76,7 +77,7 @@ function ArtistPage() {
       </DetailHeader>
 
       <div className="page-quicklinks">
-        <Button text="View discography" variant="secondary" onClick={() => scrollToSection('artist-discography')} />
+        <Button text={t('View discography')} variant="secondary" onClick={() => scrollToSection('artist-discography')} />
       </div>
 
       <div className="page-section">
@@ -84,24 +85,24 @@ function ArtistPage() {
       </div>
 
       <section className="page-section">
-        <Text text={`Favorite songs (${favoriteSongs.length})`} variant="section" />
+        <Text text={t('Favorite songs ({count})', { count: favoriteSongs.length })} variant="section" />
         <TrackList
           songs={favoriteSongs}
           lead="cover"
           showAlbum
-          emptyMessage="You haven't added any songs by this artist to your favorites. Press the heart on any track."
+          emptyMessage={t("You haven't added any songs by this artist to your favorites. Press the heart on any track.")}
           {...listPropsFor(favoriteSongs)}
         />
       </section>
 
       <section className="page-section" id="artist-discography">
-        <Text text="Albums" variant="section" />
-        <CardGrid items={albums} onPlayItem={playItem} emptyMessage="This artist has no full albums." />
+        <Text text={t('Albums')} variant="section" />
+        <CardGrid items={albums} onPlayItem={playItem} emptyMessage={t('This artist has no full albums.')} />
       </section>
 
       {smallReleases.length > 0 && (
         <section className="page-section">
-          <Text text="Singles and EPs" variant="section" />
+          <Text text={t('Singles and EPs')} variant="section" />
           <CardGrid items={smallReleases} onPlayItem={playItem} />
         </section>
       )}

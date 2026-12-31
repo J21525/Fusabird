@@ -10,6 +10,7 @@ import { useVideoFor } from '../../hooks/useVideoLibrary.js';
 import { getSongCoverUrl } from '../../utils/mappers.js';
 import { formatTime } from '../../utils/formatTime.js';
 import { burst } from '../../utils/particles.js';
+import { t } from '../../i18n/index.js';
 import '../Molecules/TrackRow.css';
 
 // song: a song as returned by the server
@@ -51,8 +52,8 @@ function TrackRow({
       className={`track-row${isActive ? ' active' : ''}`}
       onClick={handleRowClick}
       onPointerDown={startSwipe}
-      data-swipe-right="Play next"
-      data-swipe-left={isFavorite ? 'Remove from favorites' : 'Favorite'}
+      data-swipe-right={t('Play next')}
+      data-swipe-left={isFavorite ? t('Remove from favorites') : t('Favorite')}
     >
       <div className="track-row-lead">
         {lead === 'cover' ? (
@@ -83,7 +84,7 @@ function TrackRow({
 
       <span className="track-row-cell col-time">
         {video && (
-          <span className="track-row-video" title="Has a music video" aria-label="Has a music video">
+          <span className="track-row-video" title={t('Has a music video')} aria-label={t('Has a music video')}>
             <Icon name="video" size={16} />
           </span>
         )}
@@ -93,7 +94,7 @@ function TrackRow({
       <div className="track-row-heart">
         <IconButton
           icon={isFavorite ? 'heart' : 'heart-outline'}
-          label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+          label={isFavorite ? t('Remove from favorites') : t('Add to favorites')}
           active={isFavorite}
           size={20}
           onClick={(event) => onToggleFavorite(song, event.currentTarget)}
@@ -108,7 +109,7 @@ function TrackRow({
           <span className="track-row-remove">
             <IconButton
               icon="close"
-              label="Remove from playlist"
+              label={t('Remove from playlist')}
               size={20}
               onClick={(event) => remove(event.currentTarget.closest('li'))}
             />

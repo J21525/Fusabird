@@ -1,6 +1,7 @@
 import Select from '../Atoms/generalSelect.jsx';
 import Icon from '../Atoms/generalIcon.jsx';
 import { getPageNumbers } from '../../utils/pagination.js';
+import { t } from '../../i18n/index.js';
 import '../Molecules/Pagination.css';
 
 // Pagination bar: page size, visible range, page numbers and previous/next.
@@ -20,19 +21,19 @@ function Pagination({
   const to = Math.min(page * pageSize, totalItems);
 
   return (
-    <nav className="pagination" aria-label="Pagination">
+    <nav className="pagination" aria-label={t('Pagination')}>
       <div className="pagination-size">
-        <span>Items per page:</span>
+        <span>{t('Items per page:')}</span>
         <Select
           options={pageSizeOptions.map((size) => ({ value: String(size), label: String(size) }))}
           value={String(pageSize)}
           onChange={(value) => onPageSizeChange(Number(value))}
-          label="Items per page"
+          label={t('Items per page')}
         />
       </div>
 
       <span className="pagination-range" aria-live="polite">
-        {from.toLocaleString('en')}-{to.toLocaleString('en')} of {totalItems.toLocaleString('en')}
+        {t('{from}-{to} of {total}', { from, to, total: totalItems })}
       </span>
 
       <div className="pagination-pages">
@@ -43,7 +44,7 @@ function Pagination({
           onClick={() => onPageChange(page - 1)}
         >
           <Icon name="chevron-left" size={18} />
-          Previous
+          {t('Previous')}
         </button>
 
         {getPageNumbers(page, pageCount).map((number) =>
@@ -57,7 +58,7 @@ function Pagination({
               type="button"
               className={`pagination-page${number === page ? ' active' : ''}`}
               aria-current={number === page ? 'page' : undefined}
-              aria-label={`Page ${number}`}
+              aria-label={t('Page {number}', { number })}
               onClick={() => onPageChange(number)}
             >
               {number}
@@ -71,7 +72,7 @@ function Pagination({
           disabled={page >= pageCount}
           onClick={() => onPageChange(page + 1)}
         >
-          Next
+          {t('Next')}
           <Icon name="chevron-right" size={18} />
         </button>
       </div>

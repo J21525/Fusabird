@@ -12,6 +12,7 @@ import { useUi } from './hooks/useUi.js';
 import { useMediaQuery } from './hooks/useMediaQuery.js';
 import StatsSkeleton from './Components/Molecules/StatsSkeleton.jsx';
 import NoticeBar from './Components/Molecules/NoticeBar.jsx';
+import { t } from './i18n/index.js';
 import './layout.css';
 import './swipe.css';
 import './pages/pages.css';
@@ -96,7 +97,7 @@ function App() {
           mainRef.current.focus();
         }}
       >
-        Skip to the content
+        {t('Skip to the content')}
       </a>
       <Sidebar isOpen={isSidebarOpen && !isCovered} onToggleSidebar={toggleSidebar} onNavigate={handleNavigate} />
       <div className="sidebar-backdrop" onClick={toggleSidebar} aria-hidden="true" />

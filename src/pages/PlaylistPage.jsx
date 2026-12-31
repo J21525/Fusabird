@@ -16,6 +16,7 @@ import { getPlaylistDetails, insertSongInPlaylist, removeSongFromPlaylist } from
 import { getCoverArtUrl } from '../services/subsonicClient.js';
 import { showNotice } from '../utils/notices.js';
 import { formatDuration } from '../utils/formatTime.js';
+import { plural, t } from '../i18n/index.js';
 
 // The key combines the id and the playlists version, so it refetches after every change
 const fetchPlaylist = (key) => getPlaylistDetails(key.split('|')[0]);
@@ -29,8 +30,8 @@ function PlaylistPage() {
 
   const songs = playlist?.entry ?? [];
 
-  if (isLoading) return <LoadingView shape="detail" label="Loading the playlist" />;
-  if (error || !playlist) return <EmptyState message="The playlist couldn't be loaded." mood="offline" />;
+  if (isLoading) return <LoadingView shape="detail" label={t('Loading the playlist')} />;
+  if (error || !playlist) return <EmptyState message={t("The playlist couldn't be loaded.")} mood="offline" />;
 
   const handleRemoveSong = async (song, index) => {
     try {
@@ -42,13 +43,13 @@ function PlaylistPage() {
           notifyPlaylistsChanged();
         } catch (err) {
           console.error(err);
-          showNotice(`“${song.title}” couldn't be put back in “${playlist.name}”. Add it again from its song list.`);
+          showNotice(t("“{song}” couldn't be put back in “{playlist}”. Add it again from its song list.", { song: song.title, playlist: playlist.name }));
         }
       };
-      showNotice(`“${song.title}” left “${playlist.name}”.`, { onUndo: putBack });
+      showNotice(t('“{song}” left “{playlist}”.', { song: song.title, playlist: playlist.name }), { onUndo: putBack });
     } catch (err) {
       console.error(err);
-      setActionError("The song couldn't be removed.");
+      setActionError(t("The song couldn't be removed."));
     }
   };
 
@@ -66,11 +67,11 @@ function PlaylistPage() {
             }}
           />
         }
-        label="Playlist"
+        label={t('Playlist')}
         title={playlist.name}
         meta={
           <Text
-            text={`${songs.length} songs${playlist.duration ? ` • ${formatDuration(playlist.duration)}` : ''}`}
+            text={`${plural(songs.length, '{count} song', '{count} songs')}${playlist.duration ? ` • ${formatDuration(playlist.duration)}` : ''}`}
           />
         }
       >
@@ -87,7 +88,7 @@ function PlaylistPage() {
         lead="cover"
         showAlbum
         onRemove={handleRemoveSong}
-        emptyMessage="This playlist is empty. Use the “Add to playlist” button on any song."
+        emptyMessage={t('This playlist is empty. Use the “Add to playlist” button on any song.')}
         {...listPropsFor(songs)}
       />
     </section>

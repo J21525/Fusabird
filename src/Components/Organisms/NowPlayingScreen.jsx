@@ -26,20 +26,21 @@ import {
   LYRICS_SIZE_OPTIONS,
 } from '../../config/nowPlayingOptions.js';
 import { getSongCoverUrl } from '../../utils/mappers.js';
+import { plural, t } from '../../i18n/index.js';
 import '../Organisms/NowPlayingScreen.css';
 
 // Right-hand views, in the order of the icons at the bottom
 const SIDE_VIEWS = [
-  { id: 'queue', icon: 'queue', label: 'Show queue' },
-  { id: 'suggested', icon: 'mix', label: 'Show suggested queue' },
-  { id: 'lyrics', icon: 'lyrics', label: 'Show lyrics' },
-  { id: 'playback', icon: 'tune', label: 'Playback controls' },
-  { id: 'details', icon: 'info', label: 'Full track details' },
-  { id: 'visualizer', icon: 'equalizer', label: 'Audio visualizer' },
+  { id: 'queue', icon: 'queue', label: t('Show queue') },
+  { id: 'suggested', icon: 'mix', label: t('Show suggested queue') },
+  { id: 'lyrics', icon: 'lyrics', label: t('Show lyrics') },
+  { id: 'playback', icon: 'tune', label: t('Playback controls') },
+  { id: 'details', icon: 'info', label: t('Full track details') },
+  { id: 'visualizer', icon: 'equalizer', label: t('Audio visualizer') },
 ];
 
 // Only offered when the song has a music video
-const VIDEO_VIEW = { id: 'video', icon: 'video', label: 'Watch the video here' };
+const VIDEO_VIEW = { id: 'video', icon: 'video', label: t('Watch the video here') };
 
 const VIEW_ORDER = SIDE_VIEWS.map(({ id }) => ({ value: id }));
 const MODES = [{ value: 'settings' }, { value: 'video' }, { value: 'song' }];
@@ -115,7 +116,7 @@ function NowPlayingScreen() {
     elements.format && track.suffix?.toUpperCase(),
     elements.genre && track.genre,
     elements.bitrate && track.bitRate ? `${track.bitRate} kbps` : null,
-    elements.plays && track.playCount != null ? `${track.playCount} plays` : null,
+    elements.plays && track.playCount != null ? plural(track.playCount, '{count} play', '{count} plays') : null,
   ].filter(Boolean);
   // "Show details with video" can hide the title and details while the video is in the left column
   const infoHidden = videoInMain && !settings.videoShowInfo;
@@ -129,10 +130,10 @@ function NowPlayingScreen() {
 
   // Audio only / watch video switch (above the left column, or centered in the video view)
   const modeSwitch = matchedVideo ? (
-    <div className="now-playing-mode" role="group" aria-label="Playback mode">
+    <div className="now-playing-mode" role="group" aria-label={t('Playback mode')}>
       <IconButton
         icon="headphones"
-        label="Audio only"
+        label={t('Audio only')}
         shortcut={shortcutOf('video')}
         active={!videoOn}
         onClick={() => {
@@ -140,7 +141,7 @@ function NowPlayingScreen() {
           if (sideView === 'video') setSideView('lyrics');
         }}
       />
-      <IconButton icon="video" label="Watch music video" shortcut={shortcutOf('video')} active={videoOn} onClick={() => updateSetting('musicVideos', true)} />
+      <IconButton icon="video" label={t('Watch music video')} shortcut={shortcutOf('video')} active={videoOn} onClick={() => updateSetting('musicVideos', true)} />
     </div>
   ) : null;
 
@@ -173,17 +174,17 @@ function NowPlayingScreen() {
     <section
       className={`now-playing background-${options.background}`}
       style={screenStyle}
-      aria-label="Now playing"
+      aria-label={t('Now playing')}
     >
       {/* Backdrop: heavily blurred copy of the cover */}
       {options.background === 'cover' && <img key={track.coverUrl} className="now-playing-backdrop" src={track.coverUrl} alt="" />}
       <div className="now-playing-shade" />
 
       <div className="now-playing-top">
-        <IconButton icon="chevron-down" label="Close now playing" shortcut={shortcutOf('close')} onClick={closeNowPlaying} />
+        <IconButton icon="chevron-down" label={t('Close now playing')} shortcut={shortcutOf('close')} onClick={closeNowPlaying} />
         <IconButton
           icon="settings"
-          label="Now playing settings"
+          label={t('Now playing settings')}
           active={isSettingsView}
           onClick={() => setIsSettingsView((isOpen) => !isOpen)}
         />
@@ -224,7 +225,7 @@ function NowPlayingScreen() {
                 // The small cover, already loaded, shows until the large one arrives
                 style={{ backgroundImage: `url("${track.coverUrl}")` }}
                 src={getSongCoverUrl(track, 800)}
-                alt={`Cover of ${track.album ?? track.title}`}
+                alt={t('Cover of {name}', { name: track.album ?? track.title })}
               />
             )}
 

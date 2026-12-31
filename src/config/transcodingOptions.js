@@ -1,15 +1,17 @@
 // Transcoding: the server converts audio to a lighter format before sending it.
 // It can be limited to certain file types (FLAC and WAV are heavy, for instance; MP3 rarely needs it).
 
+import { t } from '../i18n/index.js';
+
 // "suffixes" are the extensions the server reports for each track
 export const TRANSCODE_FILE_TYPES = [
-  { id: 'flac', label: 'FLAC', note: 'Lossless', suffixes: ['flac'] },
-  { id: 'wav', label: 'WAV / AIFF', note: 'Uncompressed', suffixes: ['wav', 'aiff', 'aif'] },
-  { id: 'alac', label: 'ALAC / M4A', note: 'Apple Lossless or AAC', suffixes: ['m4a', 'alac'] },
+  { id: 'flac', label: 'FLAC', note: t('Lossless'), suffixes: ['flac'] },
+  { id: 'wav', label: 'WAV / AIFF', note: t('Uncompressed'), suffixes: ['wav', 'aiff', 'aif'] },
+  { id: 'alac', label: 'ALAC / M4A', note: t('Apple Lossless or AAC'), suffixes: ['m4a', 'alac'] },
   { id: 'ogg', label: 'OGG / Opus', note: '', suffixes: ['ogg', 'opus', 'oga'] },
-  { id: 'mp3', label: 'MP3', note: 'Already lightweight', suffixes: ['mp3'] },
+  { id: 'mp3', label: 'MP3', note: t('Already lightweight'), suffixes: ['mp3'] },
   { id: 'aac', label: 'AAC / WMA', note: '', suffixes: ['aac', 'wma'] },
-  { id: 'other', label: 'Other formats', note: 'APE, WV, DSD...', suffixes: [] },
+  { id: 'other', label: t('Other formats'), note: 'APE, WV, DSD...', suffixes: [] },
 ];
 
 export const TRANSCODE_FORMATS = [

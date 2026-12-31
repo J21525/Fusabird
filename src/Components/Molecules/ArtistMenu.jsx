@@ -3,6 +3,7 @@ import MediaActions from './MediaActions.jsx';
 import { useFavorites } from '../../hooks/useFavorites.js';
 import { getArtistTracks } from '../../services/musicService.js';
 import { mapSongToTrack } from '../../utils/mappers.js';
+import { t } from '../../i18n/index.js';
 
 // Mounted only while the menu is open
 function ArtistActions({ artist, onClose }) {
@@ -12,7 +13,7 @@ function ArtistActions({ artist, onClose }) {
       name={artist.name}
       loadTracks={async () => (await getArtistTracks(artist.id)).map(mapSongToTrack)}
       favorite={{ isOn: isArtistFavorite(artist), toggle: (icon) => toggleArtistFavorite(artist, icon) }}
-      links={[{ icon: 'artist', label: 'Go to artist', to: `/artist/${artist.id}` }]}
+      links={[{ icon: 'artist', label: t('Go to artist'), to: `/artist/${artist.id}` }]}
       onClose={onClose}
     />
   );
@@ -21,7 +22,7 @@ function ArtistActions({ artist, onClose }) {
 // artist: { id, name, starred }
 function ArtistMenu({ artist }) {
   return (
-    <OptionsMenu label={`Options for ${artist.name}`}>
+    <OptionsMenu label={t('Options for {name}', { name: artist.name })}>
       {(close) => <ArtistActions artist={artist} onClose={close} />}
     </OptionsMenu>
   );

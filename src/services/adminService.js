@@ -1,23 +1,25 @@
 import { apiClient } from './apiClient.js';
+import { t } from '../i18n/index.js';
 
 // Everything here requires an administrator; the server checks it on every request.
 
 const MAINTENANCE_TIMEOUT_MS = 180_000; // a large database takes a while to optimize
 
 const MESSAGES = {
-  invalid_username: 'Enter a username of up to 64 characters.',
-  invalid_password: 'The password needs between 8 and 256 characters.',
-  username_taken: 'That username is already taken.',
-  user_not_found: 'That user no longer exists.',
-  own_account: "You can't delete your own account or change its role.",
-  last_admin: 'There must be at least one administrator.',
-  video_not_found: 'That video is no longer in the library.',
-  invalid_video: "The server didn't accept the video data.",
-  invalid_song: 'That song is no longer in the library.',
-  invalid_image: "The server didn't accept the thumbnail.",
-  invalid_performance: "The server didn't accept that value.",
-  scan_running: 'The library is being scanned. Try again when it finishes.',
-  not_admin: "Your account isn't an administrator anymore.",
+  invalid_username: t('Enter a username of up to 64 characters.'),
+  invalid_password: t('The password needs between 8 and 256 characters.'),
+  username_taken: t('That username is already taken.'),
+  user_not_found: t('That user no longer exists.'),
+  own_account: t("You can't delete your own account or change its role."),
+  last_admin: t('There must be at least one administrator.'),
+  video_not_found: t('That video is no longer in the library.'),
+  invalid_video: t("The server didn't accept the video data."),
+  invalid_song: t('That song is no longer in the library.'),
+  invalid_image: t("The server didn't accept the thumbnail."),
+  invalid_language: t("The server didn't accept that value."),
+  invalid_performance: t("The server didn't accept that value."),
+  scan_running: t('The library is being scanned. Try again when it finishes.'),
+  not_admin: t("Your account isn't an administrator anymore."),
 };
 
 const call = async (method, path, data, params, timeout) => {
@@ -25,11 +27,15 @@ const call = async (method, path, data, params, timeout) => {
     return (await apiClient.request({ method, url: `/admin/${path}`, data, params, timeout })).data;
   } catch (error) {
     const known = MESSAGES[error.response?.data?.error];
-    throw new Error(known ?? (error.response ? 'The server had a problem. Try again.' : "Couldn't connect to the server."), { cause: error });
+    throw new Error(known ?? (error.response ? t('The server had a problem. Try again.') : t("Couldn't connect to the server.")), { cause: error });
   }
 };
 
 const userPath = (id) => `users/${encodeURIComponent(id)}`;
+
+// Language of the sign-in screen, or null for the one of the browser
+export const getSignInOptions = () => call('get', 'sign-in');
+export const updateSignInOptions = (changes) => call('patch', 'sign-in', changes);
 
 export const getUsers = () => call('get', 'users');
 export const createUser = ({ username, password, isAdmin }) => call('post', 'users', { username, password, isAdmin });

@@ -5,6 +5,7 @@ import { usePlayback } from '../../hooks/usePlayback.js';
 import { useSettings } from '../../hooks/useSettings.js';
 import { VISUALIZER_OPTIONS } from '../../config/nowPlayingOptions.js';
 import { VISUALIZER_DRAWERS } from '../../utils/visualizerDrawers.js';
+import { t } from '../../i18n/index.js';
 import '../Organisms/NowPlayingPanels.css';
 import '../Organisms/AudioVisualizerView.css';
 
@@ -93,20 +94,20 @@ function AudioVisualizerView({ color }) {
   return (
     <div className="np-panel visualizer-panel">
       <div className="np-panel-header">
-        <h3 className="np-panel-title">Visualizer</h3>
+        <h3 className="np-panel-title">{t('Visualizer')}</h3>
       </div>
 
       <QuickPicker
-        label="Visualizer style"
+        label={t('Visualizer style')}
         options={VISUALIZER_OPTIONS}
         value={type}
         onChange={(value) => updateNowPlaying('visualizer', value)}
       />
 
       <div className="visualizer-stage">
-        <canvas ref={canvasRef} className="visualizer-canvas" aria-label="Audio visualizer" />
+        <canvas ref={canvasRef} className="visualizer-canvas" aria-label={t('Audio visualizer')} />
         {noSignal && (
-          <Text text="No audio signal detected. If you can hear the music, the server may not allow it to be analyzed." />
+          <Text text={t('No audio signal detected. If you can hear the music, the server may not allow it to be analyzed.')} />
         )}
       </div>
     </div>

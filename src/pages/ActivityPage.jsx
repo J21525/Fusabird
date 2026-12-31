@@ -4,10 +4,11 @@ import SegmentedControl from '../Components/Molecules/SegmentedControl.jsx';
 import TabPanel from '../Components/Molecules/TabPanel.jsx';
 import RecentActivityView from '../Components/Organisms/RecentActivityView.jsx';
 import UserStatsView from '../Components/Organisms/UserStatsView.jsx';
+import { t } from '../i18n/index.js';
 
 const VIEWS = [
-  { value: 'recent', label: 'Recent activity' },
-  { value: 'statistics', label: 'My statistics' },
+  { value: 'recent', label: t('Recent activity') },
+  { value: 'statistics', label: t('My statistics') },
 ];
 
 // What the user listened to last, and their statistics. The view is in the address, so it survives a reload
@@ -19,10 +20,10 @@ function ActivityPage() {
   return (
     <section>
       <div className="page-title">
-        <Text text="User Activity" variant="page" />
+        <Text text={t('User Activity')} variant="page" />
       </div>
       <div className="page-section">
-        <SegmentedControl label="Activity view" options={VIEWS} value={view} onChange={setView} />
+        <SegmentedControl label={t('Activity view')} options={VIEWS} value={view} onChange={setView} />
       </div>
 
       <TabPanel value={view} options={VIEWS}>

@@ -12,6 +12,7 @@ import { updateVideos } from '../../services/adminService.js';
 import { getSong, searchSongs } from '../../services/musicService.js';
 import { refreshVideoIndex } from '../../services/musicVideoService.js';
 import { getStreamUrl } from '../../services/subsonicClient.js';
+import { locale, t } from '../../i18n/index.js';
 
 const MAX_DELAY = 3600;
 const SEARCH_DELAY_MS = 300;
@@ -44,8 +45,8 @@ function VideoEditor({ entry, onClose }) {
   const songId = linkedSong ?? entry.songs[0] ?? null;
   const delayValue = toNumber(delay);
   const rateValue = toNumber(rate);
-  const delayError = Math.abs(delayValue) <= MAX_DELAY ? '' : `Enter a number of seconds between -${MAX_DELAY} and ${MAX_DELAY}.`;
-  const rateError = rateValue >= 0.25 && rateValue <= 4 ? '' : 'Enter a number between 0.25 and 4.';
+  const delayError = Math.abs(delayValue) <= MAX_DELAY ? '' : t('Enter a number of seconds between -{max} and {max}.', { max: MAX_DELAY });
+  const rateError = rateValue >= 0.25 && rateValue <= 4 ? '' : t('Enter a number between 0.25 and 4.');
   const isValid = !delayError && !rateError;
 
   useEffect(() => {
@@ -120,11 +121,11 @@ function VideoEditor({ entry, onClose }) {
   };
 
   const isMatchedByName = !linkedSong;
-  const limits = [entry.onlyAlbum && `the album “${entry.onlyAlbum}”`, entry.onlyYear && `the year ${entry.onlyYear}`].filter(Boolean);
+  const limits = [entry.onlyAlbum && t('the album “{name}”', { name: entry.onlyAlbum }), entry.onlyYear && t('the year {year}', { year: String(entry.onlyYear) })].filter(Boolean);
   const visibleResults = searchText ? results : [];
 
   return (
-    <form className="video-editor" onSubmit={handleSubmit} aria-label={`Edit ${entry.title}`}>
+    <form className="video-editor" onSubmit={handleSubmit} aria-label={t('Edit {name}', { name: entry.title })}>
       <div className="video-editor-preview">
         <video ref={videoRef} src={entry.liteUrl ?? entry.mediumUrl ?? entry.url} poster={entry.thumbnail ?? undefined} muted playsInline preload="metadata" />
         {songId ? (
@@ -133,22 +134,22 @@ function VideoEditor({ entry, onClose }) {
             src={getStreamUrl(songId)}
             controls
             preload="metadata"
-            aria-label="Song for the preview"
+            aria-label={t('Song for the preview')}
             onPlay={() => isPlaying && togglePlay()}
           />
         ) : (
-          <p className="video-sync-message">Choose a song to see the preview.</p>
+          <p className="video-sync-message">{t('Choose a song to see the preview.')}</p>
         )}
       </div>
 
       <div className="video-editor-fields">
         <div>
-          <TextField id="video-song" label="Search for another song" value={query} onChange={setQuery} autoComplete="off" />
+          <TextField id="video-song" label={t('Search for another song')} value={query} onChange={setQuery} autoComplete="off" />
           <p className="video-sync-message">
-            {songId ? `Song: ${song ? songLabel(song) : 'Loading…'} (${isMatchedByName ? 'found by name' : 'chosen by hand'})` : visibleResults.length > 0 && !query.trim() ? 'No song has this name. These are similar:' : 'No song has this name. Search for it here.'}
+            {songId ? `${t('Song: {name}', { name: song ? songLabel(song) : t('Loading…') })} (${isMatchedByName ? t('found by name') : t('chosen by hand')})` : visibleResults.length > 0 && !query.trim() ? t('No song has this name. These are similar:') : t('No song has this name. Search for it here.')}
           </p>
           {visibleResults.length > 0 && (
-            <ul className="video-editor-results" aria-label="Songs found">
+            <ul className="video-editor-results" aria-label={t('Songs found')}>
               {visibleResults.map((found) => (
                 <li key={found.id}>
                   <button type="button" onClick={() => chooseSong(found)}>{songLabel(found)}</button>
@@ -156,22 +157,22 @@ function VideoEditor({ entry, onClose }) {
               ))}
             </ul>
           )}
-          {!isMatchedByName && <Button text="Find the song by name" onClick={() => setLinkedSong(null)} />}
+          {!isMatchedByName && <Button text={t('Find the song by name')} onClick={() => setLinkedSong(null)} />}
           {limits.length > 0 && isMatchedByName && (
             <p className="video-sync-message">
-              Only for songs from {limits.join(' and ')}, as its old file name said.{' '}
+              {t('Only for songs from {limits}, as its old file name said.', { limits: new Intl.ListFormat(locale).format(limits) })}{' '}
               <button type="button" className="video-editor-link" onClick={() => save({ limits: null })} disabled={isSaving}>
-                Remove this limit
+                {t('Remove this limit')}
               </button>
             </p>
           )}
         </div>
 
         <div className="video-editor-timing">
-          <TextField id="video-delay" label="Delay (seconds)" value={delay} onChange={setDelay} error={delayError} autoComplete="off" />
-          <TextField id="video-rate" label="Speed" value={rate} onChange={setRate} error={rateError} autoComplete="off" />
+          <TextField id="video-delay" label={t('Delay (seconds)')} value={delay} onChange={setDelay} error={delayError} autoComplete="off" />
+          <TextField id="video-rate" label={t('Speed')} value={rate} onChange={setRate} error={rateError} autoComplete="off" />
         </div>
-        <div className="video-sync-actions" role="group" aria-label="Change the delay">
+        <div className="video-sync-actions" role="group" aria-label={t('Change the delay')}>
           {SYNC_ADJUST_STEPS.map((step) => (
             <Button
               key={step}
@@ -180,21 +181,21 @@ function VideoEditor({ entry, onClose }) {
             />
           ))}
         </div>
-        <Text text="The delay is the second of the video where the song starts: more moves the video ahead. A negative delay makes the video wait." />
+        <Text text={t('The delay is the second of the video where the song starts: more moves the video ahead. A negative delay makes the video wait.')} />
 
-        <SettingRow title="Loop" description="Repeats the video when it is shorter than the song.">
-          <Toggle checked={loop} onChange={setLoop} label="Loop" />
+        <SettingRow title={t('Loop')} description={t('Repeats the video when it is shorter than the song.')}>
+          <Toggle checked={loop} onChange={setLoop} label={t('Loop')} />
         </SettingRow>
 
         {error && <p className="admin-status is-error" role="alert">{error}</p>}
         <div className="video-sync-actions">
-          <Button text="Save" variant="primary" submit disabled={!isValid || isSaving} />
-          <Button text="Cancel" onClick={onClose} disabled={isSaving} />
+          <Button text={t('Save')} variant="primary" submit disabled={!isValid || isSaving} />
+          <Button text={t('Cancel')} onClick={onClose} disabled={isSaving} />
           {entry.source === 'manual' && (
-            <Button text="Use automatic sync" onClick={() => save({ manual: null })} disabled={isSaving} />
+            <Button text={t('Use automatic sync')} onClick={() => save({ manual: null })} disabled={isSaving} />
           )}
           <a className="video-editor-open" href={entry.url} target="_blank" rel="noreferrer">
-            <Icon name="video" size={16} /> Open the file
+            <Icon name="video" size={16} /> {t('Open the file')}
           </a>
         </div>
       </div>

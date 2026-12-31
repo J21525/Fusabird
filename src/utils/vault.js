@@ -1,5 +1,6 @@
 import { dbDelete, dbGet, dbSet } from '../services/appDb.js';
 import { createGuard } from './loginGuard.js';
+import { t } from '../i18n/index.js';
 
 // Quick-access passcode: stores the account password encrypted in the local database, so the user can sign in
 // with a shorter secret. Optional.
@@ -60,7 +61,7 @@ export const saveToVault = async (accountId, password, secret) => {
 export const openVault = async (accountId, secret) => {
   const lockMs = vaultGuard.getLockRemainingMs();
   if (lockMs > 0) {
-    throw Object.assign(new Error(`Too many attempts. Wait ${Math.ceil(lockMs / 1000)} s.`), { code: 'locked' });
+    throw Object.assign(new Error(t('Too many failed attempts. Wait {count} s.', { count: Math.ceil(lockMs / 1000) })), { code: 'locked' });
   }
   const stored = dbGet(vaultKey(accountId));
   try {
@@ -71,6 +72,6 @@ export const openVault = async (accountId, secret) => {
     return new TextDecoder().decode(plain);
   } catch {
     vaultGuard.registerFailedAttempt();
-    throw Object.assign(new Error('Incorrect quick-access passcode.'), { code: 'bad_secret' });
+    throw Object.assign(new Error(t('Incorrect quick-access passcode.')), { code: 'bad_secret' });
   }
 };

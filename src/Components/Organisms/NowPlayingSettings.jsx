@@ -13,6 +13,7 @@ import {
   LYRICS_FONT_OPTIONS,
   LYRICS_SIZE_OPTIONS,
 } from '../../config/nowPlayingOptions.js';
+import { t } from '../../i18n/index.js';
 import '../Organisms/NowPlayingPanels.css';
 import '../Organisms/NowPlayingSettings.css';
 
@@ -40,39 +41,39 @@ function NowPlayingSettings({ accentColor }) {
   return (
     <div className="np-panel">
       <div className="np-panel-header">
-        <h3 className="np-panel-title">Now playing settings</h3>
-        <Button text="Reset" variant="secondary" icon="refresh" onClick={resetNowPlaying} />
+        <h3 className="np-panel-title">{t('Now playing settings')}</h3>
+        <Button text={t('Reset')} variant="secondary" icon="refresh" onClick={resetNowPlaying} />
       </div>
 
-      <section className="np-card np-settings-preview" aria-label="Lyrics preview">
-        <p style={{ ...previewStyle, opacity: 0.4 }}>An earlier line of the song</p>
-        <p style={{ ...previewStyle, color: accentColor, fontWeight: 800 }}>This is how the current line looks</p>
-        <p style={{ ...previewStyle, opacity: 0.4 }}>And the line that comes next</p>
+      <section className="np-card np-settings-preview" aria-label={t('Lyrics preview')}>
+        <p style={{ ...previewStyle, opacity: 0.4 }}>{t('An earlier line of the song')}</p>
+        <p style={{ ...previewStyle, color: accentColor, fontWeight: 800 }}>{t('This is how the current line looks')}</p>
+        <p style={{ ...previewStyle, opacity: 0.4 }}>{t('And the line that comes next')}</p>
       </section>
 
       <section className="np-card">
-        <h4 className="np-card-title">Lyrics</h4>
+        <h4 className="np-card-title">{t('Lyrics')}</h4>
         <div className="np-settings-block">
-          <span className="np-settings-label">Font</span>
+          <span className="np-settings-label">{t('Font')}</span>
           <QuickPicker
             compact
-            label="Lyrics font"
+            label={t('Lyrics font')}
             options={fontPickerOptions}
             value={options.lyricsFont}
             onChange={(value) => updateNowPlaying('lyricsFont', value)}
           />
         </div>
-        <SettingRow title="Size" description="Size of the lyrics text.">
+        <SettingRow title={t('Size')} description={t('Size of the lyrics text.')}>
           <SegmentedControl
-            label="Lyrics size"
+            label={t('Lyrics size')}
             options={LYRICS_SIZE_OPTIONS}
             value={options.lyricsSize}
             onChange={(value) => updateNowPlaying('lyricsSize', value)}
           />
         </SettingRow>
-        <SettingRow title="Alignment">
+        <SettingRow title={t('Alignment')}>
           <SegmentedControl
-            label="Lyrics alignment"
+            label={t('Lyrics alignment')}
             options={LYRICS_ALIGN_OPTIONS}
             value={options.lyricsAlign}
             onChange={(value) => updateNowPlaying('lyricsAlign', value)}
@@ -81,10 +82,10 @@ function NowPlayingSettings({ accentColor }) {
       </section>
 
       <section className="np-card">
-        <h4 className="np-card-title">Colors</h4>
+        <h4 className="np-card-title">{t('Colors')}</h4>
         <div className="np-settings-block">
-          <span className="np-settings-label">Accent color</span>
-          <div className="np-swatches" role="radiogroup" aria-label="Accent color">
+          <span className="np-settings-label">{t('Accent color')}</span>
+          <div className="np-swatches" role="radiogroup" aria-label={t('Accent color')}>
             {ACCENT_OPTIONS.map((option) => (
               <button
                 key={option.value}
@@ -99,11 +100,11 @@ function NowPlayingSettings({ accentColor }) {
               />
             ))}
           </div>
-          <span className="np-hint">Used for the current lyrics line and the visualizer.</span>
+          <span className="np-hint">{t('Used for the current lyrics line and the visualizer.')}</span>
         </div>
-        <SettingRow title="Background" description="What sits behind the cover and lyrics.">
+        <SettingRow title={t('Background')} description={t('What sits behind the cover and lyrics.')}>
           <SegmentedControl
-            label="Background"
+            label={t('Background')}
             options={BACKGROUND_OPTIONS}
             value={options.background}
             onChange={(value) => updateNowPlaying('background', value)}
@@ -112,10 +113,10 @@ function NowPlayingSettings({ accentColor }) {
       </section>
 
       <section className="np-card">
-        <h4 className="np-card-title">Cover</h4>
-        <SettingRow title="Cover size">
+        <h4 className="np-card-title">{t('Cover')}</h4>
+        <SettingRow title={t('Cover size')}>
           <SegmentedControl
-            label="Cover size"
+            label={t('Cover size')}
             options={COVER_SIZE_OPTIONS}
             value={options.coverSize}
             onChange={(value) => updateNowPlaying('coverSize', value)}
@@ -124,13 +125,13 @@ function NowPlayingSettings({ accentColor }) {
       </section>
 
       <section className="np-card">
-        <h4 className="np-card-title">Details below the cover</h4>
+        <h4 className="np-card-title">{t('Details below the cover')}</h4>
         {ELEMENT_OPTIONS.map((element) => (
           <SettingRow key={element.id} title={element.label}>
             <Toggle
               checked={options.elements[element.id]}
               onChange={(visible) => updateNowPlayingElement(element.id, visible)}
-              label={`Show ${element.label}`}
+              label={t('Show {name}', { name: element.label })}
             />
           </SettingRow>
         ))}

@@ -13,31 +13,32 @@ import { animateList } from '../../utils/motion.js';
 import { mapSongToTrack } from '../../utils/mappers.js';
 import { showNotice } from '../../utils/notices.js';
 import { toTimestamp } from '../../utils/sortValues.js';
+import { t } from '../../i18n/index.js';
 import '../Organisms/TrackList.css';
 
 // Items are { song, originalIndex }, which keeps the original order available after sorting
 const SORT_OPTIONS = {
-  title: { label: 'Title', type: 'text', getValue: (entry) => entry.song.title },
-  artist: { label: 'Artist', type: 'text', getValue: (entry) => entry.song.artist },
-  album: { label: 'Album', type: 'text', getValue: (entry) => entry.song.album },
-  duration: { label: 'Duration', type: 'number', getValue: (entry) => entry.song.duration },
-  plays: { label: 'Plays', type: 'number', getValue: (entry) => entry.song.playCount ?? 0 },
-  year: { label: 'Year', type: 'number', getValue: (entry) => entry.song.year ?? 0 },
-  genre: { label: 'Genre', type: 'text', getValue: (entry) => entry.song.genre },
-  bitRate: { label: 'Quality (kbps)', type: 'number', getValue: (entry) => entry.song.bitRate ?? 0 },
-  format: { label: 'Format', type: 'text', getValue: (entry) => entry.song.suffix },
+  title: { label: t('Title'), type: 'text', getValue: (entry) => entry.song.title },
+  artist: { label: t('Artist'), type: 'text', getValue: (entry) => entry.song.artist },
+  album: { label: t('Album'), type: 'text', getValue: (entry) => entry.song.album },
+  duration: { label: t('Duration'), type: 'number', getValue: (entry) => entry.song.duration },
+  plays: { label: t('Plays'), type: 'number', getValue: (entry) => entry.song.playCount ?? 0 },
+  year: { label: t('Year'), type: 'number', getValue: (entry) => entry.song.year ?? 0 },
+  genre: { label: t('Genre'), type: 'text', getValue: (entry) => entry.song.genre },
+  bitRate: { label: t('Quality (kbps)'), type: 'number', getValue: (entry) => entry.song.bitRate ?? 0 },
+  format: { label: t('Format'), type: 'text', getValue: (entry) => entry.song.suffix },
   added: {
-    label: 'Date added',
+    label: t('Date added'),
     type: 'number',
     getValue: (entry) => toTimestamp(entry.song.created ?? entry.song.createdAt),
   },
   lastPlayed: {
-    label: 'Last played',
+    label: t('Last played'),
     type: 'number',
     getValue: (entry) => toTimestamp(entry.song.playDate ?? entry.song.played),
   },
   starred: {
-    label: 'Date favorited',
+    label: t('Date favorited'),
     type: 'number',
     getValue: (entry) => toTimestamp(entry.song.starredAt ?? entry.song.starred),
   },
@@ -56,7 +57,7 @@ function SortHeader({ label, sortKey, sort, onSort, className }) {
       type="button"
       className={`track-list-sort${isActive ? ' active' : ''}${className ? ` ${className}` : ''}`}
       onClick={() => onSort(sortKey)}
-      aria-label={`Sort by ${label}`}
+      aria-label={t('Sort by {field}', { field: label })}
     >
       {label}
       {isActive && <Icon name={sort.direction === 'asc' ? 'sort-up' : 'sort-down'} size={16} />}
@@ -79,7 +80,7 @@ function TrackList({
   onToggleFavorite,
   onPlaySong,
   onRemove,
-  emptyMessage = 'No songs to show.',
+  emptyMessage = t('No songs to show.'),
 }) {
   const entries = useMemo(() => songs.map((song, originalIndex) => ({ song, originalIndex })), [songs]);
   const [filters, setFilters] = useState(NO_FILTERS);
@@ -107,7 +108,7 @@ function TrackList({
   const { enqueueNext } = usePlayer();
   const playNext = (song) => {
     enqueueNext([mapSongToTrack(song)]);
-    showNotice(`“${song.title}” plays next.`);
+    showNotice(t('“{name}” plays next.', { name: song.title }));
   };
 
   const rowsRef = useRef(null);
@@ -145,7 +146,7 @@ function TrackList({
         <CollectionToolbar
           searchText={view.searchText}
           onSearchChange={view.setSearchText}
-          searchPlaceholder="Filter by title, artist, album or genre"
+          searchPlaceholder={t('Filter by title, artist, album or genre')}
           sortOptions={SORT_OPTIONS}
           sort={view.sort}
           onSortKeyChange={setSortKey}
@@ -164,20 +165,20 @@ function TrackList({
 
       <div className="track-list-header">
         <span className="track-list-head-lead">{lead === 'number' ? '#' : ''}</span>
-        <SortHeader label="Title" sortKey="title" sort={view.sort} onSort={cycleSort} />
+        <SortHeader label={t('Title')} sortKey="title" sort={view.sort} onSort={cycleSort} />
         {showAlbum && (
-          <SortHeader label="Album" sortKey="album" sort={view.sort} onSort={cycleSort} className="col-album" />
+          <SortHeader label={t('Album')} sortKey="album" sort={view.sort} onSort={cycleSort} className="col-album" />
         )}
-        <SortHeader label="Time" sortKey="duration" sort={view.sort} onSort={cycleSort} className="col-time" />
+        <SortHeader label={t('Time')} sortKey="duration" sort={view.sort} onSort={cycleSort} className="col-time" />
         <span />
         {showPlays && (
-          <SortHeader label="Plays" sortKey="plays" sort={view.sort} onSort={cycleSort} className="col-plays" />
+          <SortHeader label={t('Plays')} sortKey="plays" sort={view.sort} onSort={cycleSort} className="col-plays" />
         )}
         <span />
       </div>
 
       {view.filteredCount === 0 ? (
-        <EmptyState message="No songs match these filters. Remove one of them or change the text." />
+        <EmptyState message={t('No songs match these filters. Remove one of them or change the text.')} />
       ) : (
         <ul className="track-list-body" ref={rowsRef}>
           {view.pageItems.map((entry, index) => (

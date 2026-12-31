@@ -2,6 +2,7 @@ import Text from '../Atoms/generalText.jsx';
 import Button from '../Atoms/generalbutton.jsx';
 import Toggle from '../Atoms/generalToggle.jsx';
 import SettingGroup, { SettingBlock } from '../Molecules/SettingGroup.jsx';
+import LanguageSelect from '../Molecules/LanguageSelect.jsx';
 import SettingRow from '../Molecules/SettingRow.jsx';
 import SegmentedControl from '../Molecules/SegmentedControl.jsx';
 import ThemeOption from '../Molecules/ThemeOption.jsx';
@@ -35,49 +36,57 @@ import { useSettings } from '../../hooks/useSettings.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useHasVault } from '../../hooks/useHasVault.js';
 import { useReloadData } from '../../hooks/useReloadData.js';
+import { locale, t } from '../../i18n/index.js';
 
-const OLED_THEMES = new Intl.ListFormat('en').format(THEME_OPTIONS.filter((theme) => theme.hasOled).map((theme) => theme.label));
-const THEME_WORDS = `theme palette dark light ${THEME_OPTIONS.map((theme) => theme.label).join(' ')}`;
+const OLED_THEMES = new Intl.ListFormat(locale).format(THEME_OPTIONS.filter((theme) => theme.hasOled).map((theme) => theme.label));
+const THEME_WORDS = [t('theme palette dark light'), ...THEME_OPTIONS.map((theme) => theme.label)].join(' ');
 
 function AccountSettings() {
   const { activeProfile, isGuest, signOut, removeVault } = useAuth();
+  const { settings, updateSetting } = useSettings();
   const hasPasscode = useHasVault(activeProfile?.accountId);
   return (
     <>
-      <SettingGroup title="Session">
+      <SettingGroup title={t('Session')}>
         <SettingRow
-          title={activeProfile ? profileName(activeProfile) : 'Account'}
+          title={activeProfile ? profileName(activeProfile) : t('Account')}
           description={
             isGuest
-              ? 'Guest session. It is shared by everyone who visits, so its settings only stay in this browser.'
-              : 'Your profile, settings and photos are kept on the server, so you will find them on every device.'
+              ? t('Guest session. It is shared by everyone who visits, so its settings only stay in this browser.')
+              : t('Your profile, settings and photos are kept on the server, so you will find them on every device.')
           }
         >
-          <Button text="Sign out" variant="secondary" icon="logout" onClick={signOut} />
+          <Button text={t('Sign out')} variant="secondary" icon="logout" onClick={signOut} />
         </SettingRow>
         {!isGuest && <ChangePassword />}
         {!isGuest && hasPasscode && (
-          <SettingRow title="Quick-access passcode" description="Your password is stored encrypted on this device.">
-            <Button text="Remove" variant="secondary" icon="lock" onClick={() => removeVault(activeProfile.accountId)} />
+          <SettingRow title={t('Quick-access passcode')} description={t('Your password is stored encrypted on this device.')}>
+            <Button text={t('Remove')} variant="secondary" icon="lock" onClick={() => removeVault(activeProfile.accountId)} />
           </SettingRow>
         )}
       </SettingGroup>
 
+      <SettingGroup title={t('Language')}>
+        <SettingRow title={t('Language of the app')} description={t('The page reloads to change it, so the music stops.')}>
+          <LanguageSelect value={settings.language} onChange={(value) => updateSetting('language', value)} label={t('Language of the app')} />
+        </SettingRow>
+      </SettingGroup>
+
       {!isGuest && (
-        <SettingGroup title="Profile information">
-          <SettingBlock words="alias picture avatar banner bio color">
+        <SettingGroup title={t('Profile information')}>
+          <SettingBlock words={t('alias picture avatar banner bio color')}>
             <ProfileInfoEditor key={activeProfile.accountId} />
           </SettingBlock>
         </SettingGroup>
       )}
 
-      <SettingGroup title="Where it is kept">
-        <SettingBlock words="server browser database copy storage">
+      <SettingGroup title={t('Where it is kept')}>
+        <SettingBlock words={t('server browser database copy storage')}>
           <Text
             text={
               isAppDbPersistent()
-                ? 'Your profile and listening history are on the server. This browser keeps a copy in its local database.'
-                : "Your profile and listening history are on the server. This browser doesn't allow local databases, so its copy is saved in basic mode."
+                ? t('Your profile and listening history are on the server. This browser keeps a copy in its local database.')
+                : t("Your profile and listening history are on the server. This browser doesn't allow local databases, so its copy is saved in basic mode.")
             }
           />
         </SettingBlock>
@@ -92,9 +101,9 @@ function AppearanceSettings() {
   const currentTheme = THEME_OPTIONS.find((theme) => theme.value === settings.theme);
   return (
     <>
-      <SettingGroup title="Colors">
+      <SettingGroup title={t('Colors')}>
         <SettingBlock words={THEME_WORDS}>
-          <div className="dialog-themes" role="radiogroup" aria-label="Color palette">
+          <div className="dialog-themes" role="radiogroup" aria-label={t('Color palette')}>
             {THEME_OPTIONS.map((theme) => (
               <ThemeOption
                 key={theme.value}
@@ -108,32 +117,32 @@ function AppearanceSettings() {
         </SettingBlock>
 
         <SettingRow
-          title="OLED black"
+          title={t('OLED black')}
           description={
             currentTheme?.hasOled
-              ? 'A true black background, which turns those pixels off on OLED screens and has more contrast.'
-              : `Only for the dark themes: ${OLED_THEMES}.`
+              ? t('A true black background, which turns those pixels off on OLED screens and has more contrast.')
+              : t('Only for the dark themes: {themes}.', { themes: OLED_THEMES })
           }
         >
           <Toggle
-            label="OLED black"
+            label={t('OLED black')}
             checked={settings.oled && Boolean(currentTheme?.hasOled)}
             disabled={!currentTheme?.hasOled}
             onChange={(value, event) => changeThemeFrom(event.currentTarget, () => updateSetting('oled', value))}
           />
         </SettingRow>
 
-        <SettingRow title="Accent color" description="Buttons, progress bars and highlights.">
+        <SettingRow title={t('Accent color')} description={t('Buttons, progress bars and highlights.')}>
           <ColorPicker value={settings.accent} presets={ACCENT_PRESETS} onChange={(value) => updateSetting('accent', value)} />
         </SettingRow>
 
-        <SettingRow title="Background color" description="Light backgrounds switch the text to dark automatically.">
+        <SettingRow title={t('Background color')} description={t('Light backgrounds switch the text to dark automatically.')}>
           <ColorPicker value={settings.bgColor} presets={BACKGROUND_PRESETS} onChange={(value) => updateSetting('bgColor', value)} />
         </SettingRow>
       </SettingGroup>
 
-      <SettingGroup title="Wallpaper">
-        <SettingBlock words="background image picture photo">
+      <SettingGroup title={t('Wallpaper')}>
+        <SettingBlock words={t('background image picture photo')}>
           <WallpaperPicker
             accountId={activeProfile.accountId}
             value={settings.wallpaper}
@@ -145,15 +154,15 @@ function AppearanceSettings() {
         </SettingBlock>
       </SettingGroup>
 
-      <SettingGroup title="Sizes">
-        <SettingRow title="Text size" description="Applies to the whole app.">
-          <SegmentedControl label="Text size" options={TEXT_SIZE_OPTIONS} value={settings.textSize} onChange={(value) => updateSetting('textSize', value)} />
+      <SettingGroup title={t('Sizes')}>
+        <SettingRow title={t('Text size')} description={t('Applies to the whole app.')}>
+          <SegmentedControl label={t('Text size')} options={TEXT_SIZE_OPTIONS} value={settings.textSize} onChange={(value) => updateSetting('textSize', value)} />
         </SettingRow>
-        <SettingRow title="List size" description="Height of rows and their covers.">
-          <SegmentedControl label="List size" options={DENSITY_OPTIONS} value={settings.density} onChange={(value) => updateSetting('density', value)} />
+        <SettingRow title={t('List size')} description={t('Height of rows and their covers.')}>
+          <SegmentedControl label={t('List size')} options={DENSITY_OPTIONS} value={settings.density} onChange={(value) => updateSetting('density', value)} />
         </SettingRow>
-        <SettingRow title="Card size" description="Albums, artists and carousels.">
-          <SegmentedControl label="Card size" options={CARD_SIZE_OPTIONS} value={settings.cardSize} onChange={(value) => updateSetting('cardSize', value)} />
+        <SettingRow title={t('Card size')} description={t('Albums, artists and carousels.')}>
+          <SegmentedControl label={t('Card size')} options={CARD_SIZE_OPTIONS} value={settings.cardSize} onChange={(value) => updateSetting('cardSize', value)} />
         </SettingRow>
       </SettingGroup>
     </>
@@ -164,18 +173,18 @@ function TextSettings() {
   const { settings, updateSetting } = useSettings();
   return (
     <>
-      <SettingGroup title="Fonts by area">
-        <SettingRow title="General text" description="Menus, lists and most of the interface.">
-          <ChoiceSelect label="General font" options={FONT_OPTIONS} value={settings.fontBody} onChange={(value) => updateSetting('fontBody', value)} />
+      <SettingGroup title={t('Fonts by area')}>
+        <SettingRow title={t('General text')} description={t('Menus, lists and most of the interface.')}>
+          <ChoiceSelect label={t('General font')} options={FONT_OPTIONS} value={settings.fontBody} onChange={(value) => updateSetting('fontBody', value)} />
         </SettingRow>
-        <SettingRow title="Headings" description="Section headings and the now-playing title.">
-          <ChoiceSelect label="Heading font" options={FONT_OPTIONS} value={settings.fontHeading} onChange={(value) => updateSetting('fontHeading', value)} />
+        <SettingRow title={t('Headings')} description={t('Section headings and the now-playing title.')}>
+          <ChoiceSelect label={t('Heading font')} options={FONT_OPTIONS} value={settings.fontHeading} onChange={(value) => updateSetting('fontHeading', value)} />
         </SettingRow>
-        <SettingRow title="Player bar" description="Song name and controls.">
-          <ChoiceSelect label="Player bar font" options={FONT_OPTIONS} value={settings.fontPlayer} onChange={(value) => updateSetting('fontPlayer', value)} />
+        <SettingRow title={t('Player bar')} description={t('Song name and controls.')}>
+          <ChoiceSelect label={t('Player bar font')} options={FONT_OPTIONS} value={settings.fontPlayer} onChange={(value) => updateSetting('fontPlayer', value)} />
         </SettingRow>
-        <SettingRow title="Lyrics" description="Synced song lyrics.">
-          <ChoiceSelect label="Lyrics font" options={FONT_OPTIONS} value={settings.fontLyrics} onChange={(value) => updateSetting('fontLyrics', value)} />
+        <SettingRow title={t('Lyrics')} description={t('Synced song lyrics.')}>
+          <ChoiceSelect label={t('Lyrics font')} options={FONT_OPTIONS} value={settings.fontLyrics} onChange={(value) => updateSetting('fontLyrics', value)} />
         </SettingRow>
       </SettingGroup>
     </>
@@ -186,21 +195,21 @@ function StyleSettings() {
   const { settings, updateSetting } = useSettings();
   return (
     <>
-      <SettingGroup title="Styles">
-        <SettingRow title="Player bar" description="Shape and look of the bottom bar.">
-          <ChoiceSelect label="Player bar style" options={PLAYER_STYLE_OPTIONS} value={settings.playerStyle} onChange={(value) => updateSetting('playerStyle', value)} />
+      <SettingGroup title={t('Styles')}>
+        <SettingRow title={t('Player bar')} description={t('Shape and look of the bottom bar.')}>
+          <ChoiceSelect label={t('Player bar style')} options={PLAYER_STYLE_OPTIONS} value={settings.playerStyle} onChange={(value) => updateSetting('playerStyle', value)} />
         </SettingRow>
-        <SettingRow title="Song lists" description="How rows are drawn.">
-          <ChoiceSelect label="List style" options={LIST_STYLE_OPTIONS} value={settings.listStyle} onChange={(value) => updateSetting('listStyle', value)} />
+        <SettingRow title={t('Song lists')} description={t('How rows are drawn.')}>
+          <ChoiceSelect label={t('List style')} options={LIST_STYLE_OPTIONS} value={settings.listStyle} onChange={(value) => updateSetting('listStyle', value)} />
         </SettingRow>
-        <SettingRow title="Cover shape" description="Songs, queue and album cards.">
-          <SegmentedControl label="Cover shape" options={COVER_SHAPE_OPTIONS} value={settings.coverShape} onChange={(value) => updateSetting('coverShape', value)} />
+        <SettingRow title={t('Cover shape')} description={t('Songs, queue and album cards.')}>
+          <SegmentedControl label={t('Cover shape')} options={COVER_SHAPE_OPTIONS} value={settings.coverShape} onChange={(value) => updateSetting('coverShape', value)} />
         </SettingRow>
-        <SettingRow title="Panel corners" description="Dialogs, cards and panels.">
-          <SegmentedControl label="Corners" options={RADIUS_OPTIONS} value={settings.radius} onChange={(value) => updateSetting('radius', value)} />
+        <SettingRow title={t('Panel corners')} description={t('Dialogs, cards and panels.')}>
+          <SegmentedControl label={t('Corners')} options={RADIUS_OPTIONS} value={settings.radius} onChange={(value) => updateSetting('radius', value)} />
         </SettingRow>
-        <SettingRow title="Animations" description="Reducing them helps on slower devices or if motion makes you dizzy.">
-          <SegmentedControl label="Animations" options={MOTION_OPTIONS} value={settings.motion} onChange={(value) => updateSetting('motion', value)} />
+        <SettingRow title={t('Animations')} description={t('Reducing them helps on slower devices or if motion makes you dizzy.')}>
+          <SegmentedControl label={t('Animations')} options={MOTION_OPTIONS} value={settings.motion} onChange={(value) => updateSetting('motion', value)} />
         </SettingRow>
       </SettingGroup>
     </>
@@ -211,49 +220,49 @@ function PlaybackSettings() {
   const { settings, updateSetting, updateTranscoding, updateTranscodingType } = useSettings();
   return (
     <>
-      <SettingGroup title="Queue">
-        <SettingRow title="Autoplay" description="When the queue ends, continue with random songs from your library.">
-          <Toggle label="Autoplay" checked={settings.autoQueue} onChange={(value) => updateSetting('autoQueue', value)} />
+      <SettingGroup title={t('Queue')}>
+        <SettingRow title={t('Autoplay')} description={t('When the queue ends, continue with random songs from your library.')}>
+          <Toggle label={t('Autoplay')} checked={settings.autoQueue} onChange={(value) => updateSetting('autoQueue', value)} />
         </SettingRow>
       </SettingGroup>
 
-      <SettingGroup title="Transcoding">
+      <SettingGroup title={t('Transcoding')}>
         <SettingRow
-          title="Transcode audio"
-          description="The server converts music to a lighter format before sending it: less data in exchange for some quality. Applies from the next song."
+          title={t('Transcode audio')}
+          description={t('The server converts music to a lighter format before sending it: less data in exchange for some quality. Applies from the next song.')}
         >
-          <Toggle label="Transcode audio" checked={settings.transcoding.enabled} onChange={(value) => updateTranscoding('enabled', value)} />
+          <Toggle label={t('Transcode audio')} checked={settings.transcoding.enabled} onChange={(value) => updateTranscoding('enabled', value)} />
         </SettingRow>
 
         {settings.transcoding.enabled && (
           <>
-            <SettingRow title="Output format" description="Opus sounds better at lower bitrates, but not every browser can play it.">
-              <SegmentedControl label="Output format" options={TRANSCODE_FORMATS} value={settings.transcoding.format} onChange={(value) => updateTranscoding('format', value)} />
+            <SettingRow title={t('Output format')} description={t('Opus sounds better at lower bitrates, but not every browser can play it.')}>
+              <SegmentedControl label={t('Output format')} options={TRANSCODE_FORMATS} value={settings.transcoding.format} onChange={(value) => updateTranscoding('format', value)} />
             </SettingRow>
-            <SettingRow title="Maximum quality" description="Higher bitrate = better quality and more data.">
+            <SettingRow title={t('Maximum quality')} description={t('Higher bitrate = better quality and more data.')}>
               <ChoiceSelect
-                label="Maximum quality"
+                label={t('Maximum quality')}
                 options={TRANSCODE_BITRATES}
                 value={settings.transcoding.maxBitRate}
                 onChange={(value) => updateTranscoding('maxBitRate', Number(value))}
               />
             </SettingRow>
 
-            <SettingBlock words="file types format">
-              <Text text="Only apply to these file types (others are sent as is)" />
+            <SettingBlock words={t('file types format')}>
+              <Text text={t('Only apply to these file types (others are sent as is)')} />
             </SettingBlock>
             {TRANSCODE_FILE_TYPES.map((type) => (
               <SettingRow key={type.id} title={type.label} description={type.note}>
                 <Toggle
-                  label={`Transcode ${type.label}`}
+                  label={t('Transcode {format}', { format: type.label })}
                   checked={Boolean(settings.transcoding.types[type.id])}
                   onChange={(value) => updateTranscodingType(type.id, value)}
                 />
               </SettingRow>
             ))}
 
-            <SettingRow title="Respect data saver" description="If the browser asks to save data, everything is transcoded regardless of file type.">
-              <Toggle label="Respect data saver" checked={settings.transcoding.respectDataSaver} onChange={(value) => updateTranscoding('respectDataSaver', value)} />
+            <SettingRow title={t('Respect data saver')} description={t('If the browser asks to save data, everything is transcoded regardless of file type.')}>
+              <Toggle label={t('Respect data saver')} checked={settings.transcoding.respectDataSaver} onChange={(value) => updateTranscoding('respectDataSaver', value)} />
             </SettingRow>
           </>
         )}
@@ -266,48 +275,48 @@ function VideoSettings() {
   const { settings, updateSetting } = useSettings();
   return (
     <>
-      <SettingGroup title="Music videos">
+      <SettingGroup title={t('Music videos')}>
         <SettingRow
-          title="Show music videos"
-          description="If the MusicVideos folder has a video for the song, it replaces the cover (muted: the audio is still the song's). Turn it off to just listen."
+          title={t('Show music videos')}
+          description={t("If the MusicVideos folder has a video for the song, it replaces the cover (muted: the audio is still the song's). Turn it off to just listen.")}
         >
-          <Toggle label="Show music videos" checked={settings.musicVideos} onChange={(value) => updateSetting('musicVideos', value)} />
+          <Toggle label={t('Show music videos')} checked={settings.musicVideos} onChange={(value) => updateSetting('musicVideos', value)} />
         </SettingRow>
         <SettingRow
-          title="Video size"
-          description="Size in the left column of the now-playing screen. For a larger picture, use the video icon in the view bar."
+          title={t('Video size')}
+          description={t('Size in the left column of the now-playing screen. For a larger picture, use the video icon in the view bar.')}
         >
-          <SegmentedControl label="Video size" options={VIDEO_SIZE_OPTIONS} value={settings.videoSize} onChange={(value) => updateSetting('videoSize', value)} />
+          <SegmentedControl label={t('Video size')} options={VIDEO_SIZE_OPTIONS} value={settings.videoSize} onChange={(value) => updateSetting('videoSize', value)} />
         </SettingRow>
-        <SettingRow title="Show details with video" description="Keeps the title, artist and song details below the video.">
-          <Toggle label="Show details with video" checked={settings.videoShowInfo} onChange={(value) => updateSetting('videoShowInfo', value)} />
+        <SettingRow title={t('Show details with video')} description={t('Keeps the title, artist and song details below the video.')}>
+          <Toggle label={t('Show details with video')} checked={settings.videoShowInfo} onChange={(value) => updateSetting('videoShowInfo', value)} />
         </SettingRow>
       </SettingGroup>
 
-      <SettingGroup title="Quality and data">
+      <SettingGroup title={t('Quality and data')}>
         <SettingRow
-          title="Video quality"
-          description="Automatic chooses by view, screen and connection: the lightest version in the mini player and left column, and the original or 720p in the large view. Data saver always uses the lightest one. Videos without lighter versions use the original."
+          title={t('Video quality')}
+          description={t('Automatic chooses by view, screen and connection: the lightest version in the mini player and left column, and the original or 720p in the large view. Data saver always uses the lightest one. Videos without lighter versions use the original.')}
         >
-          <SegmentedControl label="Video quality" options={VIDEO_QUALITY_OPTIONS} value={settings.videoQuality} onChange={(value) => updateSetting('videoQuality', value)} />
+          <SegmentedControl label={t('Video quality')} options={VIDEO_QUALITY_OPTIONS} value={settings.videoQuality} onChange={(value) => updateSetting('videoQuality', value)} />
         </SettingRow>
       </SettingGroup>
 
-      <SettingGroup title="Slow connections">
+      <SettingGroup title={t('Slow connections')}>
         <SettingRow
-          title="Video loading"
-          description="Automatic: on a slow connection or with data saver on, the video isn't downloaded until you press “Load video”. Manual: never loads on its own."
+          title={t('Video loading')}
+          description={t("Automatic: on a slow connection or with data saver on, the video isn't downloaded until you press “Load video”. Manual: never loads on its own.")}
         >
-          <SegmentedControl label="Video loading" options={VIDEO_LOAD_OPTIONS} value={settings.videoLoadMode} onChange={(value) => updateSetting('videoLoadMode', value)} />
+          <SegmentedControl label={t('Video loading')} options={VIDEO_LOAD_OPTIONS} value={settings.videoLoadMode} onChange={(value) => updateSetting('videoLoadMode', value)} />
         </SettingRow>
-        <SettingRow title="Audio waits for video" description="If the video is still loading, the music pauses (12 s at most) until it can play smoothly.">
-          <Toggle label="Audio waits for video" checked={settings.audioWaitsVideo} onChange={(value) => updateSetting('audioWaitsVideo', value)} />
+        <SettingRow title={t('Audio waits for video')} description={t('If the video is still loading, the music pauses (12 s at most) until it can play smoothly.')}>
+          <Toggle label={t('Audio waits for video')} checked={settings.audioWaitsVideo} onChange={(value) => updateSetting('audioWaitsVideo', value)} />
         </SettingRow>
-        <SettingRow title="Video waits for audio" description="If the music is loading, the video stops and resumes along with it.">
-          <Toggle label="Video waits for audio" checked={settings.videoWaitsAudio} onChange={(value) => updateSetting('videoWaitsAudio', value)} />
+        <SettingRow title={t('Video waits for audio')} description={t('If the music is loading, the video stops and resumes along with it.')}>
+          <Toggle label={t('Video waits for audio')} checked={settings.videoWaitsAudio} onChange={(value) => updateSetting('videoWaitsAudio', value)} />
         </SettingRow>
-        <SettingBlock words="connection pause retry lighter version">
-          <Text text="If the connection can't keep up with a video, a lighter version is used when there is one, except with Original. Otherwise the video pauses so it doesn't affect the audio, and you can retry it at any time." />
+        <SettingBlock words={t('connection pause retry lighter version')}>
+          <Text text={t("If the connection can't keep up with a video, a lighter version is used when there is one, except with Original. Otherwise the video pauses so it doesn't affect the audio, and you can retry it at any time.")} />
         </SettingBlock>
       </SettingGroup>
     </>
@@ -316,9 +325,9 @@ function VideoSettings() {
 
 function ShortcutSettings() {
   return (
-    <SettingGroup title="Keyboard shortcuts">
-      <SettingBlock words={`keys ${Object.values(SHORTCUTS).map((shortcut) => shortcut.name).join(' ')}`}>
-        <Text text="Available everywhere except while typing in a field. Hover over a button to see its shortcut." />
+    <SettingGroup title={t('Keyboard shortcuts')}>
+      <SettingBlock words={[t('keys'), ...Object.values(SHORTCUTS).map((shortcut) => shortcut.name)].join(' ')}>
+        <Text text={t('Available everywhere except while typing in a field. Hover over a button to see its shortcut.')} />
         <ul className="shortcut-list">
           {Object.values(SHORTCUTS).map((shortcut) => (
             <li key={shortcut.name}>
@@ -336,32 +345,32 @@ function DataSettings() {
   const { settings, updateSetting, resetSettings } = useSettings();
   const { clearStoredData } = useReloadData();
   const restoreAll = () => {
-    if (window.confirm('Restore every setting to its original option?')) resetSettings();
+    if (window.confirm(t('Restore every setting to its original option?'))) resetSettings();
   };
   return (
     <>
-      <SettingGroup title="Downloaded data">
+      <SettingGroup title={t('Downloaded data')}>
         <SettingRow
-          title="Use cached data"
-          description="Reuses what has already been downloaded and only updates with “Reload data” or a page refresh. When off, every screen requests its data again."
+          title={t('Use cached data')}
+          description={t('Reuses what has already been downloaded and only updates with “Reload data” or a page refresh. When off, every screen requests its data again.')}
         >
-          <Toggle label="Use cached data" checked={settings.useCache} onChange={(value) => updateSetting('useCache', value)} />
+          <Toggle label={t('Use cached data')} checked={settings.useCache} onChange={(value) => updateSetting('useCache', value)} />
         </SettingRow>
-        <SettingRow title="Stored data" description="Discards cached data and requests what you're currently viewing again.">
-          <Button text="Clear and reload" variant="secondary" icon="refresh" onClick={clearStoredData} />
+        <SettingRow title={t('Stored data')} description={t("Discards cached data and requests what you're currently viewing again.")}>
+          <Button text={t('Clear and reload')} variant="secondary" icon="refresh" onClick={clearStoredData} />
         </SettingRow>
       </SettingGroup>
 
-      <SettingGroup title="Backup">
+      <SettingGroup title={t('Backup')}>
         <AccountTransfer />
       </SettingGroup>
 
-      <SettingGroup title="Original settings">
+      <SettingGroup title={t('Original settings')}>
         <SettingRow
-          title="Restore every setting"
-          description="Puts back the original options of all the sections, and of the now-playing screen. Your profile, photos and history stay."
+          title={t('Restore every setting')}
+          description={t('Puts back the original options of all the sections, and of the now-playing screen. Your profile, photos and history stay.')}
         >
-          <Button text="Restore all" variant="secondary" icon="refresh" onClick={restoreAll} />
+          <Button text={t('Restore all')} variant="secondary" icon="refresh" onClick={restoreAll} />
         </SettingRow>
       </SettingGroup>
     </>

@@ -6,6 +6,7 @@ import ProfileMenu from '../Molecules/ProfileMenu.jsx';
 import { useSettings } from '../../hooks/useSettings.js';
 import { useUi } from '../../hooks/useUi.js';
 import { useReloadData } from '../../hooks/useReloadData.js';
+import { t } from '../../i18n/index.js';
 import '../Organisms/Navbar.css';
 
 function Navbar({ isSidebarOpen, onToggleSidebar }) {
@@ -40,7 +41,7 @@ function Navbar({ isSidebarOpen, onToggleSidebar }) {
   return (
     <header className="top-navbar">
       {!isSidebarOpen && (
-        <IconButton icon="menu" label="Show menu" onClick={onToggleSidebar} />
+        <IconButton icon="menu" label={t('Show menu')} onClick={onToggleSidebar} />
       )}
       <SearchBar value={query} onChange={handleChange} onSubmit={handleSubmit} />
 
@@ -48,11 +49,11 @@ function Navbar({ isSidebarOpen, onToggleSidebar }) {
         {/* Only useful when there is cached data to refresh */}
         {settings.useCache && (
           <span className="navbar-reload">
-            <IconButton icon="refresh" label="Reload data" spinning={isReloading} onClick={reload} />
+            <IconButton icon="refresh" label={t('Reload data')} spinning={isReloading} onClick={reload} />
           </span>
         )}
         <span className="navbar-settings">
-          <IconButton icon="settings" label="Settings" onClick={openSettings} />
+          <IconButton icon="settings" label={t('Settings')} onClick={openSettings} />
         </span>
         <ProfileMenu />
       </div>

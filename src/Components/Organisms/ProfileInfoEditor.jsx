@@ -10,6 +10,7 @@ import { WALLPAPERS } from '../../config/wallpapers.js';
 import { validateAlias } from '../../utils/credentialRules.js';
 import { imageFileToBlob } from '../../utils/profileStorage.js';
 import { ACCENT_PRESETS } from '../../config/settingsOptions.js';
+import { t } from '../../i18n/index.js';
 import '../Organisms/ProfileInfoEditor.css';
 
 // Edits the profile: alias, picture, banner, bio and color. The server keeps it, so it is the same on every device.
@@ -57,7 +58,7 @@ function ProfileInfoEditor() {
       color: color === 'theme' ? null : color,
       bannerImageId: bannerId,
     });
-    setMessage('Profile saved.');
+    setMessage(t('Profile saved.'));
   };
 
   return (
@@ -67,20 +68,20 @@ function ProfileInfoEditor() {
         style={bannerImage ? { backgroundImage: bannerImage } : { backgroundColor: color === 'theme' ? undefined : color }}
       >
         <div className="profile-info-banner-actions">
-          <Button text="Upload my photo" onClick={() => bannerInputRef.current?.click()} />
-          {bannerImage && <Button text="Remove" onClick={removeBanner} />}
+          <Button text={t('Upload my photo')} onClick={() => bannerInputRef.current?.click()} />
+          {bannerImage && <Button text={t('Remove')} onClick={removeBanner} />}
         </div>
         <input ref={bannerInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={handleBanner} />
       </div>
 
-      <div className="profile-info-presets" role="radiogroup" aria-label="Built-in banners">
+      <div className="profile-info-presets" role="radiogroup" aria-label={t('Built-in banners')}>
         {WALLPAPERS.map((wallpaper) => (
           <button
             key={wallpaper.id}
             type="button"
             role="radio"
             aria-checked={bannerId === `builtin:${wallpaper.id}`}
-            aria-label={`Banner ${wallpaper.label}`}
+            aria-label={t('Banner {name}', { name: wallpaper.label })}
             title={wallpaper.label}
             className={`profile-info-preset${bannerId === `builtin:${wallpaper.id}` ? ' is-selected' : ''}`}
             style={{ backgroundImage: bannerCss(`builtin:${wallpaper.id}`) }}
@@ -97,15 +98,15 @@ function ProfileInfoEditor() {
         onChange={(changes) => setLook((current) => ({ ...current, ...changes }))}
       />
 
-      <TextField id="profile-bio" label="Bio (optional)" value={bio} onChange={setBio} maxLength={120} autoComplete="off" />
+      <TextField id="profile-bio" label={t('Bio (optional)')} value={bio} onChange={setBio} maxLength={120} autoComplete="off" />
 
       <div className="profile-info-color">
-        <span className="text-field-label">Profile color</span>
-        <ColorPicker value={color} presets={ACCENT_PRESETS} onChange={setColor} themeLabel="No color" />
+        <span className="text-field-label">{t('Profile color')}</span>
+        <ColorPicker value={color} presets={ACCENT_PRESETS} onChange={setColor} themeLabel={t('No color')} />
       </div>
 
       <div className="profile-info-actions">
-        <Button text="Save profile" variant="primary" icon="check" onClick={handleSave} />
+        <Button text={t('Save profile')} variant="primary" icon="check" onClick={handleSave} />
         {message && <span className="profile-info-message" role="status">{message}</span>}
       </div>
     </div>

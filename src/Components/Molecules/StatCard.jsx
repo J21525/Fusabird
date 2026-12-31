@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { prefersLessMotion } from '../../utils/motion.js';
+import { locale } from '../../i18n/index.js';
 import '../Molecules/StatCard.css';
 
 const COUNT_MS = 700;
@@ -30,7 +31,7 @@ function Counter({ target, text }) {
 
   return (
     <>
-      <span aria-hidden="true">{shown === target ? text : shown.toLocaleString('en')}</span>
+      <span aria-hidden="true">{shown === target ? text : shown.toLocaleString(locale)}</span>
       <span className="visually-hidden">{text}</span>
     </>
   );

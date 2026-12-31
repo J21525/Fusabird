@@ -2,6 +2,7 @@ import Text from '../Atoms/generalText.jsx';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { getSongDetails } from '../../services/musicService.js';
 import { buildDetailSections } from '../../utils/songDetails.js';
+import { plural, t } from '../../i18n/index.js';
 import '../Organisms/NowPlayingPanels.css';
 import '../Organisms/TrackDetailsView.css';
 
@@ -15,13 +16,13 @@ function TrackDetailsView({ track }) {
     <div className="np-panel">
       <div className="np-panel-header">
         <div>
-          <h3 className="np-panel-title">Track details</h3>
-          {song && <Text text={`${totalFields} fields stored on the server`} />}
+          <h3 className="np-panel-title">{t('Track details')}</h3>
+          {song && <Text text={plural(totalFields, '{count} field stored on the server', '{count} fields stored on the server')} />}
         </div>
       </div>
 
-      {isLoading && <Text text="Loading details..." />}
-      {error && !song && <Text text="The track details couldn't be loaded." />}
+      {isLoading && <Text text={t('Loading details...')} />}
+      {error && !song && <Text text={t("The track details couldn't be loaded.")} />}
 
       {sections.map((section) => (
         <section key={section.title} className="np-card">

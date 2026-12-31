@@ -1,3 +1,5 @@
+import { formatDate, locale, t } from '../i18n/index.js';
+
 const DAY_MS = 86_400_000;
 
 const startOfDay = (timestamp) => {
@@ -11,24 +13,24 @@ export const groupByDay = (items, getTimestamp) => {
   const groups = new Map();
   items.forEach((item) => {
     const day = startOfDay(getTimestamp(item));
-    let label = 'Earlier';
-    if (day >= today) label = 'Today';
-    else if (day >= today - DAY_MS) label = 'Yesterday';
-    else if (day >= today - 7 * DAY_MS) label = 'This week';
-    else if (day >= today - 30 * DAY_MS) label = 'This month';
+    let label = t('Earlier');
+    if (day >= today) label = t('Today');
+    else if (day >= today - DAY_MS) label = t('Yesterday');
+    else if (day >= today - 7 * DAY_MS) label = t('This week');
+    else if (day >= today - 30 * DAY_MS) label = t('This month');
     groups.set(label, [...(groups.get(label) ?? []), item]);
   });
   return [...groups.entries()].map(([label, groupItems]) => ({ label, items: groupItems }));
 };
 
-const formatter = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+const formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
 
 export const relativeTime = (timestamp) => {
   const seconds = Math.round((timestamp - Date.now()) / 1000);
   const abs = Math.abs(seconds);
-  if (abs < 60) return 'just now';
+  if (abs < 60) return t('just now');
   if (abs < 3600) return formatter.format(Math.round(seconds / 60), 'minute');
   if (abs < 86_400) return formatter.format(Math.round(seconds / 3600), 'hour');
   if (abs < 30 * 86_400) return formatter.format(Math.round(seconds / 86_400), 'day');
-  return new Date(timestamp).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' });
+  return formatDate(timestamp, { day: 'numeric', month: 'short', year: 'numeric' });
 };

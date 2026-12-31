@@ -3,6 +3,7 @@ import ProfileAvatar from '../Atoms/ProfileAvatar.jsx';
 import Button from '../Atoms/generalbutton.jsx';
 import { AVATAR_GROUPS } from '../../config/avatarOptions.js';
 import { imageFileToAvatar } from '../../utils/profileStorage.js';
+import { t } from '../../i18n/index.js';
 import '../Molecules/AvatarPicker.css';
 
 // Avatar picker: grouped illustrations or an uploaded photo
@@ -51,7 +52,7 @@ function AvatarPicker({ avatarId, customImage, onChange }) {
 
       <div className="avatar-picker-upload">
         {customImage && <ProfileAvatar customImage={customImage} name="Your photo" size={56} />}
-        <Button text={customImage ? 'Change photo' : 'Use my own photo'} onClick={() => fileInputRef.current?.click()} />
+        <Button text={customImage ? t('Change photo') : t('Use my own photo')} onClick={() => fileInputRef.current?.click()} />
         <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={handleFile} />
         {uploadError && (
           <p className="avatar-picker-error" role="alert">

@@ -12,6 +12,7 @@ import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { usePlayer } from '../../hooks/usePlayer.js';
 import { useSettings } from '../../hooks/useSettings.js';
 import { useReloadData } from '../../hooks/useReloadData.js';
+import { t } from '../../i18n/index.js';
 import '../Organisms/HomeFeed.css';
 
 // The four fixed sections render upfront; the rest are added while scrolling
@@ -54,10 +55,10 @@ function HomeFeed() {
 
       {!hasMore && (
         <div className="home-feed-end">
-          <Text text="You've reached the end of your recommendations." />
+          <Text text={t("You've reached the end of your recommendations.")} />
           {settings.useCache && (
             <Button
-              text={isReloading ? 'Reloading...' : 'Reload recommendations'}
+              text={isReloading ? t('Reloading...') : t('Reload recommendations')}
               variant="secondary"
               icon="refresh"
               disabled={isReloading}

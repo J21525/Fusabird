@@ -1,4 +1,5 @@
 import Skeleton from '../Atoms/generalSkeleton.jsx';
+import { t } from '../../i18n/index.js';
 import './LoadingView.css';
 
 const CARDS = Array.from({ length: 12 }, (_, index) => index);
@@ -32,7 +33,7 @@ const Rows = () => (
 
 // Placeholder with the shape of what is loading, so the content doesn't jump when it arrives.
 // shape: cards | rows | detail (cover, title and songs)
-function LoadingView({ shape = 'rows', label = 'Loading' }) {
+function LoadingView({ shape = 'rows', label = t('Loading') }) {
   return (
     <div className="loading-view" role="status" aria-label={label}>
       {shape === 'detail' && (

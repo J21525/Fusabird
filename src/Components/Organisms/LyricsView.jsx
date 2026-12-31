@@ -3,6 +3,7 @@ import Text from '../Atoms/generalText.jsx';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { getLyrics } from '../../services/musicService';
 import { scrollElementInContainer } from '../../utils/scrollToElement.js';
+import { t } from '../../i18n/index.js';
 import '../Organisms/LyricsView.css';
 
 // Lyrics. Synced lyrics highlight and center the current line; clicking a line seeks to it (onSeek takes seconds).
@@ -21,8 +22,8 @@ function LyricsView({ trackId, currentTime, onSeek, variant = 'panel' }) {
     scrollElementInContainer(scrollRef.current, activeLineRef.current);
   }, [activeIndex]);
 
-  if (isLoading) return <Text text="Looking for lyrics..." />;
-  if (!lyrics) return <Text text="No lyrics available for this song." />;
+  if (isLoading) return <Text text={t('Looking for lyrics...')} />;
+  if (!lyrics) return <Text text={t('No lyrics available for this song.')} />;
 
   // Lines fade with their distance from the current one
   const lineOpacity = (index) => {

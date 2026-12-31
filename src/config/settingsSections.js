@@ -1,34 +1,36 @@
+import { t } from '../i18n/index.js';
+
 // Sections of the settings dialog, in groups. keys: the settings that “Restore this section” puts back
 export const SETTINGS_GROUPS = [
   {
-    title: 'Your account',
+    title: t('Your account'),
     items: [
-      { value: 'account', label: 'Account' },
-      { value: 'data', label: 'Data', keys: ['useCache'] },
+      { value: 'account', label: t('Account') },
+      { value: 'data', label: t('Data'), keys: ['useCache'] },
     ],
   },
   {
-    title: 'Look',
+    title: t('Look'),
     items: [
       {
         value: 'appearance',
-        label: 'Appearance',
+        label: t('Appearance'),
         keys: ['theme', 'oled', 'accent', 'bgColor', 'wallpaper', 'textSize', 'density', 'cardSize'],
       },
-      { value: 'text', label: 'Text', keys: ['fontBody', 'fontHeading', 'fontPlayer', 'fontLyrics'] },
-      { value: 'styles', label: 'Styles', keys: ['playerStyle', 'listStyle', 'coverShape', 'radius', 'motion'] },
+      { value: 'text', label: t('Text'), keys: ['fontBody', 'fontHeading', 'fontPlayer', 'fontLyrics'] },
+      { value: 'styles', label: t('Styles'), keys: ['playerStyle', 'listStyle', 'coverShape', 'radius', 'motion'] },
     ],
   },
   {
-    title: 'Playing',
+    title: t('Playing'),
     items: [
-      { value: 'playback', label: 'Playback', keys: ['autoQueue', 'transcoding'] },
+      { value: 'playback', label: t('Playback'), keys: ['autoQueue', 'transcoding'] },
       {
         value: 'video',
-        label: 'Video',
+        label: t('Video'),
         keys: ['musicVideos', 'videoSize', 'videoShowInfo', 'videoQuality', 'videoLoadMode', 'audioWaitsVideo', 'videoWaitsAudio'],
       },
-      { value: 'shortcuts', label: 'Shortcuts' },
+      { value: 'shortcuts', label: t('Shortcuts') },
     ],
   },
 ];

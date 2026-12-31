@@ -1,6 +1,7 @@
 import { DEFAULT_AVATAR_ID } from '../config/authConfig.js';
 import { isValidAvatarId } from '../config/avatarOptions.js';
 import { dbGet, dbSet } from '../services/appDb.js';
+import { t } from '../i18n/index.js';
 
 // Copy of the profiles (alias, picture, banner) of the accounts used on this device, for the sign-in screen.
 // Presentation data only: never passwords or tokens.
@@ -39,11 +40,11 @@ export const saveProfiles = (profiles) => dbSet(PROFILES_KEY, profiles);
 export const imageFileToAvatar = (file) =>
   new Promise((resolve, reject) => {
     if (!file || !/^image\/(png|jpe?g|webp|gif)$/.test(file.type)) {
-      reject(new Error('Choose a PNG, JPG, WEBP or GIF image.'));
+      reject(new Error(t('Choose a PNG, JPG, WEBP or GIF image.')));
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      reject(new Error("The image can't be larger than 5 MB."));
+      reject(new Error(t("The image can't be larger than 5 MB.")));
       return;
     }
 
@@ -63,7 +64,7 @@ export const imageFileToAvatar = (file) =>
     };
     image.onerror = () => {
       URL.revokeObjectURL(objectUrl);
-      reject(new Error("The image couldn't be read."));
+      reject(new Error(t("The image couldn't be read.")));
     };
     image.src = objectUrl;
   });
@@ -72,11 +73,11 @@ export const imageFileToAvatar = (file) =>
 export const imageFileToBlob = (file, maxSide = 1600) =>
   new Promise((resolve, reject) => {
     if (!file || !/^image\/(png|jpe?g|webp|gif)$/.test(file.type)) {
-      reject(new Error('Choose a PNG, JPG, WEBP or GIF image.'));
+      reject(new Error(t('Choose a PNG, JPG, WEBP or GIF image.')));
       return;
     }
     if (file.size > 12 * 1024 * 1024) {
-      reject(new Error("The image can't be larger than 12 MB."));
+      reject(new Error(t("The image can't be larger than 12 MB.")));
       return;
     }
     const objectUrl = URL.createObjectURL(file);
@@ -88,14 +89,14 @@ export const imageFileToBlob = (file, maxSide = 1600) =>
       canvas.height = Math.round(image.height * scale);
       canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(objectUrl);
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The image couldn't be processed."))), 'image/jpeg', 0.82);
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error(t("The image couldn't be processed.")))), 'image/jpeg', 0.82);
     };
     image.onerror = () => {
       URL.revokeObjectURL(objectUrl);
-      reject(new Error("The image couldn't be read."));
+      reject(new Error(t("The image couldn't be read.")));
     };
     image.src = objectUrl;
   });
 
 // The username identifies people across the server. The alias is only shown next to it.
-export const profileName = (profile) => (profile.isGuest ? 'Guest' : profile.username);
+export const profileName = (profile) => (profile.isGuest ? t('Guest') : profile.username);

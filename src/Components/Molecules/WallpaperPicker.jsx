@@ -4,6 +4,7 @@ import { WALLPAPERS, wallpaperToCss } from '../../config/wallpapers.js';
 import { deleteAccountImage, saveAccountImage } from '../../services/accountSync.js';
 import { getImageUrl } from '../../services/appDb.js';
 import { imageFileToBlob } from '../../utils/profileStorage.js';
+import { t } from '../../i18n/index.js';
 import '../Molecules/WallpaperPicker.css';
 
 // Wallpaper picker: none, a built-in drawing, or an uploaded photo
@@ -32,7 +33,7 @@ function WallpaperPicker({ accountId, value, onChange }) {
 
   return (
     <div className="wallpaper-picker">
-      <div className="wallpaper-grid" role="radiogroup" aria-label="Wallpaper" data-manual>
+      <div className="wallpaper-grid" role="radiogroup" aria-label={t('Wallpaper')} data-manual>
         <button
           type="button"
           role="radio"
@@ -40,7 +41,7 @@ function WallpaperPicker({ accountId, value, onChange }) {
           className={`wallpaper-option wallpaper-none${value === 'none' ? ' is-selected' : ''}`}
           onClick={() => onChange('none')}
         >
-          None
+          {t('None')}
         </button>
         {WALLPAPERS.map((wallpaper) => (
           <button
@@ -60,8 +61,8 @@ function WallpaperPicker({ accountId, value, onChange }) {
             type="button"
             role="radio"
             aria-checked={value === 'custom'}
-            aria-label="My photo"
-            title="My photo"
+            aria-label={t('My photo')}
+            title={t('My photo')}
             className={`wallpaper-option${value === 'custom' ? ' is-selected' : ''}`}
             style={{ backgroundImage: `url("${customUrl}")` }}
             onClick={() => onChange('custom')}
@@ -69,8 +70,8 @@ function WallpaperPicker({ accountId, value, onChange }) {
         )}
       </div>
       <div className="wallpaper-actions">
-        <Button text={customUrl ? 'Change my photo' : 'Use my own photo'} onClick={() => fileInputRef.current?.click()} />
-        {customUrl && <Button text="Remove my photo" onClick={removeCustom} />}
+        <Button text={customUrl ? t('Change my photo') : t('Use my own photo')} onClick={() => fileInputRef.current?.click()} />
+        {customUrl && <Button text={t('Remove my photo')} onClick={removeCustom} />}
         <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={handleFile} />
       </div>
       {error && (

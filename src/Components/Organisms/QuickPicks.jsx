@@ -1,12 +1,13 @@
 import Shelf from './Shelf.jsx';
 import Button from '../Atoms/generalbutton.jsx';
 import QuickPickItem from '../Molecules/QuickPickItem.jsx';
+import { t } from '../../i18n/index.js';
 import '../Organisms/QuickPicks.css';
 
 // Quick picks: songs in columns of four rows, playable with one click.
 // songs: song cards (mapSongToCard)
 function QuickPicks({
-  title = 'Quick picks',
+  title = t('Quick picks'),
   subtitle,
   songs = [],
   onPlayItem,
@@ -19,7 +20,7 @@ function QuickPicks({
       trackClassName="quick-picks-grid"
       actions={
         <Button
-          text="Play all"
+          text={t('Play all')}
           variant="secondary"
           onClick={() => onPlayAll?.(songs)}
         />

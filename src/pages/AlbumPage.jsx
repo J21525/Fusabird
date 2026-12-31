@@ -18,6 +18,7 @@ import { getAlbumDetails } from '../services/musicService.js';
 import { getAlbumCoverUrl } from '../utils/mappers.js';
 import { formatBytes, formatDuration } from '../utils/formatTime.js';
 import { buildAlbumLinks } from '../utils/externalLinks.js';
+import { plural, t } from '../i18n/index.js';
 
 // The server returns genres in different shapes depending on the version; normalize them
 const readGenres = (album) => {
@@ -33,8 +34,8 @@ function AlbumPage() {
 
   const { isAlbumFavorite, toggleAlbumFavorite } = useFavorites();
 
-  if (isLoading) return <LoadingView shape="detail" label="Loading the album" />;
-  if (error || !album) return <EmptyState message="The album couldn't be loaded." mood="offline" />;
+  if (isLoading) return <LoadingView shape="detail" label={t('Loading the album')} />;
+  if (error || !album) return <EmptyState message={t("The album couldn't be loaded.")} mood="offline" />;
 
   const isFavorite = isAlbumFavorite(album);
   const songs = album.song ?? [];
@@ -43,10 +44,10 @@ function AlbumPage() {
 
   const details = [
     album.year,
-    `${songs.length} tracks`,
+    plural(songs.length, '{count} track', '{count} tracks'),
     formatDuration(album.duration),
     totalSize > 0 && formatBytes(totalSize),
-    `${totalPlays} plays`,
+    plural(totalPlays, '{count} play', '{count} plays'),
   ]
     .filter(Boolean)
     .join(' • ');
@@ -74,7 +75,7 @@ function AlbumPage() {
             onClick={() => playAll(songs)}
           />
         }
-        label="Album"
+        label={t('Album')}
         title={album.name}
         meta={
           <>
@@ -93,7 +94,7 @@ function AlbumPage() {
         <div className="album-options">
           <IconButton
             icon={isFavorite ? 'heart' : 'heart-outline'}
-            label={isFavorite ? 'Remove the album from favorites' : 'Add the album to favorites'}
+            label={isFavorite ? t('Remove the album from favorites') : t('Add the album to favorites')}
             active={isFavorite}
             onClick={(event) => toggleAlbumFavorite(album, event.currentTarget)}
           />
@@ -106,8 +107,8 @@ function AlbumPage() {
           <TrackList songs={songs} lead="number" showPlays {...listPropsFor(songs)} />
         </div>
         <aside className="detail-aside">
-          <TagList title="Genres" items={genres} />
-          <TagList title="Record label" items={labels} />
+          <TagList title={t('Genres')} items={genres} />
+          <TagList title={t('Record label')} items={labels} />
           <ExternalLinks links={links} />
         </aside>
       </div>

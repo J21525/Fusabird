@@ -5,19 +5,20 @@ import TextField from '../Atoms/generalTextField.jsx';
 import SegmentedControl from '../Molecules/SegmentedControl.jsx';
 import VideoEditor from './VideoEditor.jsx';
 import { needsAttention, videoStatus } from '../../services/videoSyncStore.js';
+import { t } from '../../i18n/index.js';
 
 const PAGE_SIZE = 25;
 const FILTERS = [
-  { value: 'attention', label: 'Need attention', test: needsAttention },
-  { value: 'manual', label: 'Manual', test: (entry) => entry.source === 'manual' },
-  { value: 'all', label: 'All', test: () => true },
+  { value: 'attention', label: t('Need attention'), test: needsAttention },
+  { value: 'manual', label: t('Manual'), test: (entry) => entry.source === 'manual' },
+  { value: 'all', label: t('All'), test: () => true },
 ];
 
 const signed = (value) => `${value > 0 ? '+' : ''}${Math.round(value * 100) / 100} s`;
 const details = (entry) => {
   const timing = entry.source === 'none' && entry.adjust === 0 ? null : signed(entry.offset + entry.adjust);
-  const speed = entry.rate === 1 ? null : `speed ${Math.round(entry.rate * 1000) / 1000}`;
-  return [timing, speed, entry.loop && 'loop', needsAttention(entry) && entry.sync?.message].filter(Boolean).join(' · ');
+  const speed = entry.rate === 1 ? null : t('speed {rate}', { rate: Math.round(entry.rate * 1000) / 1000 });
+  return [timing, speed, entry.loop && t('loop'), needsAttention(entry) && entry.sync?.message && t(entry.sync.message)].filter(Boolean).join(' · ');
 };
 
 // Every video, to change its song, delay, speed and loop
@@ -39,14 +40,14 @@ function VideoList({ entries }) {
 
   return (
     <section className="video-sync-panel">
-      <Text text="Sync of each video" variant="section" />
+      <Text text={t('Sync of each video')} variant="section" />
       <div className="video-list-tools">
-        <SegmentedControl label="Videos to show" options={FILTERS} value={filter} onChange={showFrom(setFilter)} />
-        <TextField id="video-search" label="Search" value={query} onChange={showFrom(setQuery)} autoComplete="off" />
+        <SegmentedControl label={t('Videos to show')} options={FILTERS} value={filter} onChange={showFrom(setFilter)} />
+        <TextField id="video-search" label={t('Search')} value={query} onChange={showFrom(setQuery)} autoComplete="off" />
       </div>
 
       {matching.length === 0 ? (
-        <p className="video-sync-message" role="status">{filter === 'attention' && !text ? 'All the videos are fine.' : 'No videos found.'}</p>
+        <p className="video-sync-message" role="status">{filter === 'attention' && !text ? t('All the videos are fine.') : t('No videos found.')}</p>
       ) : (
         <ul className="video-list">
           {matching.slice(0, visibleCount).map((entry) => (
@@ -60,7 +61,7 @@ function VideoList({ entries }) {
                     {[videoStatus(entry), details(entry)].filter(Boolean).join(' · ')}
                   </small>
                 </div>
-                {openKey !== entry.key && <Button text="Edit" onClick={() => setOpenKey(entry.key)} />}
+                {openKey !== entry.key && <Button text={t('Edit')} onClick={() => setOpenKey(entry.key)} />}
               </div>
               {openKey === entry.key && <VideoEditor entry={entry} onClose={() => setOpenKey(null)} />}
             </li>
@@ -69,7 +70,7 @@ function VideoList({ entries }) {
       )}
       {matching.length > visibleCount && (
         <div className="video-sync-actions">
-          <Button text={`Show more (${matching.length - visibleCount} left)`} onClick={() => setVisibleCount(visibleCount + PAGE_SIZE)} />
+          <Button text={t('Show more ({count} left)', { count: matching.length - visibleCount })} onClick={() => setVisibleCount(visibleCount + PAGE_SIZE)} />
         </div>
       )}
     </section>

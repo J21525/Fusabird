@@ -3,7 +3,9 @@ import LoadingBird from '../Molecules/LoadingBird.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useHistorySync } from '../../hooks/useHistorySync.js';
 import { pullAccount } from '../../services/accountSync.js';
+import { followLanguage } from '../../utils/language.js';
 import { syncHistory } from '../../services/historySync.js';
+import { t } from '../../i18n/index.js';
 import '../../pages/LoginPage.css';
 
 const HISTORY_WAIT_MS = 3000; // past this, the app opens and the plays arrive later
@@ -24,8 +26,9 @@ function AccountGate({ children }) {
       .catch((error) => console.error("The profile couldn't be loaded from the server", error));
     const history = Promise.race([syncHistory(), new Promise((resolve) => setTimeout(resolve, HISTORY_WAIT_MS))]);
     Promise.all([profile, history])
-      .finally(() => {
-        if (isCurrent) setIsReady(true);
+      .then(followLanguage)
+      .then((isReloading) => {
+        if (isCurrent && !isReloading) setIsReady(true);
       });
     return () => {
       isCurrent = false;
@@ -38,7 +41,7 @@ function AccountGate({ children }) {
   return (
     <div className="login-page">
       <main className="login-main">
-        <LoadingBird message="Opening your library" canReload />
+        <LoadingBird message={t('Opening your library')} canReload />
       </main>
     </div>
   );

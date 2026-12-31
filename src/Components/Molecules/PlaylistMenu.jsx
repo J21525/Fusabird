@@ -8,6 +8,7 @@ import { recordPlaylistPlay } from '../../utils/listeningHistory.js';
 import { mapSongToTrack } from '../../utils/mappers.js';
 import { showNotice } from '../../utils/notices.js';
 import { burst } from '../../utils/particles.js';
+import { t } from '../../i18n/index.js';
 
 // Mounted only while the menu is open
 function PlaylistActions({ playlist, onClose }) {
@@ -21,7 +22,7 @@ function PlaylistActions({ playlist, onClose }) {
 
   const remove = async (button) => {
     const card = button.closest('.song-card, .detail-header');
-    if (!window.confirm(`Delete the playlist "${playlist.name}"? This can't be undone.`)) return;
+    if (!window.confirm(t('Delete the playlist “{name}”? This can\'t be undone.', { name: playlist.name }))) return;
     try {
       await deletePlaylist(playlist.id);
       burst(card, 'remove');
@@ -29,7 +30,7 @@ function PlaylistActions({ playlist, onClose }) {
       if (pathname === path) navigate('/playlists');
     } catch (error) {
       console.error(error);
-      showNotice(`“${playlist.name}” couldn't be deleted. Check the connection and try again.`);
+      showNotice(t("“{name}” couldn't be deleted. Check the connection and try again.", { name: playlist.name }));
     }
   };
 
@@ -38,8 +39,8 @@ function PlaylistActions({ playlist, onClose }) {
       name={playlist.name}
       isEmpty={playlist.songCount === 0}
       loadTracks={async () => (await getPlaylistTracks(playlist.id)).map(mapSongToTrack)}
-      links={[{ icon: 'playlist', label: 'Go to playlist', to: path }]}
-      removal={isOwner && { icon: 'trash', label: 'Delete playlist', run: remove }}
+      links={[{ icon: 'playlist', label: t('Go to playlist'), to: path }]}
+      removal={isOwner && { icon: 'trash', label: t('Delete playlist'), run: remove }}
       onStart={() => recordPlaylistPlay(playlist)}
       onClose={onClose}
     />
@@ -49,7 +50,7 @@ function PlaylistActions({ playlist, onClose }) {
 // playlist: { id, name, owner, songCount }
 function PlaylistMenu({ playlist }) {
   return (
-    <OptionsMenu label={`Options for ${playlist.name}`}>
+    <OptionsMenu label={t('Options for {name}', { name: playlist.name })}>
       {(close) => <PlaylistActions playlist={playlist} onClose={close} />}
     </OptionsMenu>
   );

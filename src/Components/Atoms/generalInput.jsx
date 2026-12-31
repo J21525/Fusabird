@@ -1,4 +1,6 @@
-function Input({ placeholder = 'Type here...', type = 'text', value, onChange, label }) {
+import { t } from '../../i18n/index.js';
+
+function Input({ placeholder = t('Type here...'), type = 'text', value, onChange, label }) {
   return (
     <input
       type={type}

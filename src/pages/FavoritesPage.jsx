@@ -7,6 +7,7 @@ import TrackList from '../Components/Organisms/TrackList.jsx';
 import { useRemoteData } from '../hooks/useRemoteData.js';
 import { useSongList } from '../hooks/useSongList.js';
 import { getStarredSongs } from '../services/musicService.js';
+import { plural, t } from '../i18n/index.js';
 
 function FavoritesPage() {
   const { data, isLoading, error } = useRemoteData(getStarredSongs, null);
@@ -16,22 +17,22 @@ function FavoritesPage() {
   return (
     <section>
       <DetailHeader
-        label="Library"
-        title="Favorite songs"
-        meta={<Text text={`${songs.length} songs`} />}
+        label={t('Library')}
+        title={t('Favorite songs')}
+        meta={<Text text={plural(songs.length, '{count} song', '{count} songs')} />}
       >
         <PlaybackActions tracks={toTracks(songs)} />
       </DetailHeader>
 
-      {isLoading && <LoadingView label="Loading your favorites" />}
-      {error && <EmptyState message="Your favorites couldn't be loaded." mood="offline" />}
+      {isLoading && <LoadingView label={t('Loading your favorites')} />}
+      {error && <EmptyState message={t("Your favorites couldn't be loaded.")} mood="offline" />}
       {!isLoading && !error && (
         <TrackList
           songs={songs}
           lead="cover"
           showAlbum
           showPlays
-          emptyMessage="You have no favorites yet. Press the heart on any song to save it here."
+          emptyMessage={t('You have no favorites yet. Press the heart on any song to save it here.')}
           {...listPropsFor(songs)}
         />
       )}

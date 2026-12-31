@@ -7,6 +7,7 @@ import {
   readStoredSettings,
   saveSettings,
 } from '../utils/settingsStorage.js';
+import { followLanguage } from '../utils/language.js';
 
 // Holds the user's settings, applies them to the page (themes, sizes) and persists them
 function SettingsProvider({ children }) {
@@ -15,10 +16,12 @@ function SettingsProvider({ children }) {
   useEffect(() => {
     applySettingsToDocument(settings);
     saveSettings(settings);
+    followLanguage();
   }, [settings]);
 
   const updateSetting = (key, value) => setSettings((current) => ({ ...current, [key]: value }));
-  const resetSettings = () => setSettings({ ...DEFAULT_SETTINGS });
+  // The language stays: changing it reloads the page
+  const resetSettings = () => setSettings((current) => ({ ...DEFAULT_SETTINGS, language: current.language }));
 
   // Several at once: { key: value }
   const updateSettings = (changes) => setSettings((current) => ({ ...current, ...changes }));

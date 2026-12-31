@@ -1,10 +1,11 @@
 import { apiClient } from './apiClient.js';
+import { t } from '../i18n/index.js';
 
 const MESSAGES = {
-  wrong_password: 'The current password is incorrect.',
-  invalid_password: 'The new password needs between 8 and 256 characters.',
-  guest_account: 'Only an administrator can change the password of the guest account.',
-  rate_limited: 'Too many attempts. Wait 30 seconds and try again.',
+  wrong_password: t('The current password is incorrect.'),
+  invalid_password: t('The new password needs between 8 and 256 characters.'),
+  guest_account: t('Only an administrator can change the password of the guest account.'),
+  rate_limited: t('Too many attempts. Wait 30 seconds and try again.'),
 };
 
 // Closes the account's other sessions; this one stays open.
@@ -13,6 +14,6 @@ export const changePassword = async (currentPassword, newPassword) => {
     await apiClient.post('/password', { currentPassword, newPassword });
   } catch (error) {
     const known = MESSAGES[error.response?.data?.error];
-    throw new Error(known ?? (error.response ? 'The server had a problem. Try again.' : "Couldn't connect to the server."), { cause: error });
+    throw new Error(known ?? (error.response ? t('The server had a problem. Try again.') : t("Couldn't connect to the server.")), { cause: error });
   }
 };

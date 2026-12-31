@@ -8,21 +8,22 @@ import PerformancePanel from '../Components/Organisms/PerformancePanel.jsx';
 import UserManager from '../Components/Organisms/UserManager.jsx';
 import VideoAdminPanel from '../Components/Organisms/VideoAdminPanel.jsx';
 import { useAuth } from '../hooks/useAuth.js';
+import { t } from '../i18n/index.js';
 
 const GROUPS = [
-  { title: 'People', items: [{ value: 'users', label: 'Users' }] },
+  { title: t('People'), items: [{ value: 'users', label: t('Users') }] },
   {
-    title: 'Content',
+    title: t('Content'),
     items: [
-      { value: 'library', label: 'Library' },
-      { value: 'videos', label: 'Videos' },
+      { value: 'library', label: t('Library') },
+      { value: 'videos', label: t('Videos') },
     ],
   },
   {
-    title: 'Server',
+    title: t('Server'),
     items: [
-      { value: 'performance', label: 'Performance' },
-      { value: 'about', label: 'About' },
+      { value: 'performance', label: t('Performance') },
+      { value: 'about', label: t('About') },
     ],
   },
 ];
@@ -44,15 +45,15 @@ function AdminPage() {
   const section = Object.hasOwn(PANELS, asked) ? asked : 'users';
   const Panel = PANELS[section];
 
-  if (!isServerAdmin) return <EmptyState message="Only administrators can open this page." />;
+  if (!isServerAdmin) return <EmptyState message={t('Only administrators can open this page.')} />;
 
   return (
     <section>
       <div className="page-title">
-        <Text text="Administration" variant="page" />
+        <Text text={t('Administration')} variant="page" />
       </div>
       <SectionLayout
-        label="Administration sections"
+        label={t('Administration sections')}
         groups={GROUPS}
         value={section}
         onChange={(next) => setSearchParams({ section: next }, { replace: true })}

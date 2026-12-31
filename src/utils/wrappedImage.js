@@ -1,4 +1,5 @@
 import { formatDuration } from './statsAggregation.js';
+import { locale, t } from '../i18n/index.js';
 
 const loadImage = (src) =>
   new Promise((resolve) => {
@@ -31,7 +32,7 @@ export const downloadWrappedImage = async ({ name, periodLabel, summary, persona
   ctx.fillStyle = '#ffffff';
   ctx.textBaseline = 'alphabetic';
   ctx.font = `800 64px ${font}`;
-  ctx.fillText('My Wrapped', 80, 160);
+  ctx.fillText(t('My Wrapped'), 80, 160);
   ctx.font = `500 38px ${font}`;
   ctx.fillText(`${name} · ${periodLabel}`, 80, 220);
 
@@ -51,15 +52,15 @@ export const downloadWrappedImage = async ({ name, periodLabel, summary, persona
     y += 28;
   };
 
-  section('Artists', summary.topArtists.map((artist) => artist.name));
-  section('Songs', summary.topSongs.map((song) => song.title));
-  section('Genres', summary.topGenres.map((genre) => genre.name));
+  section(t('Artists'), summary.topArtists.map((artist) => artist.name));
+  section(t('Songs'), summary.topSongs.map((song) => song.title));
+  section(t('Genres'), summary.topGenres.map((genre) => genre.name));
 
   ctx.fillStyle = '#ffffff';
   ctx.font = `800 110px ${font}`;
-  ctx.fillText(summary.minutes.toLocaleString('en'), 110, 1560);
+  ctx.fillText(summary.minutes.toLocaleString(locale), 110, 1560);
   ctx.font = `500 40px ${font}`;
-  ctx.fillText(`minutes · ${formatDuration(summary.minutes)}`, 110, 1620);
+  ctx.fillText(`${t('minutes')} · ${formatDuration(summary.minutes)}`, 110, 1620);
   ctx.font = `600 44px ${font}`;
   ctx.fillText(persona.name, 110, 1700);
   if (character) {

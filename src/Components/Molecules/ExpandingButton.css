@@ -75,3 +75,18 @@
   min-width: 0;
   overflow: hidden;
 }
+
+/* On a phone, long texts go one under the other */
+@media (max-width: 480px) {
+  .expanding.is-open {
+    border-radius: 22px;
+  }
+
+  .expanding-content {
+    transition: opacity 0.18s;
+  }
+
+  .expanding.is-open .expanding-content > div {
+    flex-wrap: wrap;
+  }
+}

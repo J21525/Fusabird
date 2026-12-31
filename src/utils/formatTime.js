@@ -1,3 +1,5 @@
+import { formatNumber } from '../i18n/index.js';
+
 // 215 -> "3:35"
 export const formatTime = (seconds) => {
   const safe = Number.isFinite(seconds) ? Math.floor(seconds) : 0;
@@ -16,6 +18,6 @@ export const formatDuration = (seconds) => {
 // 364000000 -> "347.1 MiB"
 export const formatBytes = (bytes) => {
   const mebibytes = (Number(bytes) || 0) / 1048576;
-  if (mebibytes >= 1024) return `${(mebibytes / 1024).toFixed(2)} GiB`;
-  return `${mebibytes.toFixed(1)} MiB`;
+  if (mebibytes >= 1024) return `${formatNumber(mebibytes / 1024, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} GiB`;
+  return `${formatNumber(mebibytes, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MiB`;
 };

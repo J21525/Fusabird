@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import Text from '../Atoms/generalText.jsx';
 import Icon from '../Atoms/generalIcon.jsx';
+import { t } from '../../i18n/index.js';
 import '../Organisms/MusicCarousel.css';
 
 // Horizontal shelf with a title, scroll buttons and a slot for extra actions.
@@ -21,10 +22,10 @@ function Shelf({ title, subtitle, actions, trackClassName = 'carousel-track', ch
         </div>
         <div className="carousel-controls">
           {actions}
-          <button type="button" className="btn-carousel" onClick={() => scroll(-1)} aria-label="Previous">
+          <button type="button" className="btn-carousel" onClick={() => scroll(-1)} aria-label={t('Previous')}>
             <Icon name="chevron-left" size={20} />
           </button>
-          <button type="button" className="btn-carousel" onClick={() => scroll(1)} aria-label="Next">
+          <button type="button" className="btn-carousel" onClick={() => scroll(1)} aria-label={t('Next')}>
             <Icon name="chevron-right" size={20} />
           </button>
         </div>

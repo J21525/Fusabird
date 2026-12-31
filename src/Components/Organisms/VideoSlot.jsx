@@ -1,13 +1,14 @@
 import { useId, useLayoutEffect, useState } from 'react';
 import Button from '../Atoms/generalbutton.jsx';
 import { useSharedVideo } from '../../hooks/useSharedVideo.js';
+import { t } from '../../i18n/index.js';
 import '../Organisms/VideoSlot.css';
 
 const ERROR_MESSAGES = {
-  1: 'Video loading was cancelled.',
-  2: 'The video download was interrupted (network problem).',
-  3: "The browser couldn't decode the video: the file is damaged or uses an unsupported codec.",
-  4: "The video couldn't be opened: the format or codec isn't supported (use MP4 with H.264), or the path isn't being served correctly.",
+  1: t('Video loading was cancelled.'),
+  2: t('The video download was interrupted (network problem).'),
+  3: t("The browser couldn't decode the video: the file is damaged or uses an unsupported codec."),
+  4: t("The video couldn't be opened: the format or codec isn't supported (use MP4 with H.264), or the path isn't being served correctly."),
 };
 
 // Slot for the shared video (see SharedVideoProvider). There is a single <video> element, moved here while this slot
@@ -35,8 +36,8 @@ function VideoSlot({ video, poster, variant = 'inline', className = '' }) {
           {image && <img className="video-slot-poster" src={image} alt="" />}
           <div className="video-slot-message">
             <p>{ERROR_MESSAGES[errorCode] ?? ERROR_MESSAGES[4]}</p>
-            <small className="video-slot-detail">Error {errorCode} · {video.url}</small>
-            <Button text="Retry" variant="primary" onClick={retry} />
+            <small className="video-slot-detail">{t('Error')} {errorCode} · {video.url}</small>
+            <Button text={t('Retry')} variant="primary" onClick={retry} />
           </div>
         </div>
       )}
@@ -47,17 +48,17 @@ function VideoSlot({ video, poster, variant = 'inline', className = '' }) {
           <div className="video-slot-message">
             <p>
               {suspended
-                ? 'The connection is slow: the video was paused to keep the audio playing.'
-                : "Video available. It isn't loaded automatically to save data."}
+                ? t('The connection is slow: the video was paused to keep the audio playing.')
+                : t("Video available. It isn't loaded automatically to save data.")}
             </p>
-            <Button text={suspended ? 'Retry video' : 'Load video'} variant="primary" icon="video" onClick={retry} />
+            <Button text={suspended ? t('Retry video') : t('Load video')} variant="primary" icon="video" onClick={retry} />
           </div>
         </div>
       )}
 
       {isActive && holding && (
         <div className="video-slot-hold" role="status">
-          Loading video…
+          {t('Loading video…')}
         </div>
       )}
     </div>

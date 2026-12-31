@@ -1,4 +1,5 @@
 import { decadeLabel } from '../config/mixCatalog.js';
+import { locale, t } from '../i18n/index.js';
 
 export const NO_FILTERS = { favorite: false, unplayed: false, video: false, genre: '', decade: '' };
 
@@ -14,9 +15,9 @@ const TESTS = {
 };
 
 const CHIPS = [
-  { key: 'favorite', label: 'Favorites' },
-  { key: 'unplayed', label: 'Not played yet' },
-  { key: 'video', label: 'With video' },
+  { key: 'favorite', label: t('Favorites') },
+  { key: 'unplayed', label: t('Not played yet') },
+  { key: 'video', label: t('With video') },
 ];
 
 // except: a filter to leave out, to know what choosing another value of it would show
@@ -39,7 +40,7 @@ export const describeFilters = (songs, filters, tools) => {
     const all = [...countBy(songs, getValue).keys()].sort(compare);
     if (all.length < 2) return [];
     const counts = countBy(others(key), getValue);
-    return all.map((value) => ({ value: String(value), label: `${getLabel(value)} (${(counts.get(value) ?? 0).toLocaleString('en')})` }));
+    return all.map((value) => ({ value: String(value), label: `${getLabel(value)} (${(counts.get(value) ?? 0).toLocaleString(locale)})` }));
   };
   return {
     chips: CHIPS.filter(({ key }) => key !== 'video' || filters.video || songs.some((song) => TESTS.video(song, true, tools))).map(

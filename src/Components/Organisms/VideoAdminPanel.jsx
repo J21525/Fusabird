@@ -7,11 +7,12 @@ import VideoSyncPanel from './VideoSyncPanel.jsx';
 import { updateVideos } from '../../services/adminService.js';
 import { refreshVideoIndex } from '../../services/musicVideoService.js';
 import { useVideoLibrary } from '../../hooks/useVideoLibrary.js';
+import { t } from '../../i18n/index.js';
 import '../Organisms/AdminPanels.css';
 
 const MATCHING_OPTIONS = [
-  { value: 'exact', label: 'Exact' },
-  { value: 'flexible', label: 'Flexible' },
+  { value: 'exact', label: t('Exact') },
+  { value: 'flexible', label: t('Flexible') },
 ];
 
 // Video options that apply to everyone
@@ -35,10 +36,10 @@ function VideoAdminPanel() {
       {index?.size > 0 && <VideoList entries={index.entries} />}
       {index?.size > 0 && <VideoHealthPanel entries={index.entries} />}
       <SettingRow
-        title="Video matching"
-        description="Exact: artist and title must be the same as the song's (including parentheses, “Remastered”, “Take”...) and the album must match the folder. Flexible: ignores those details to find more videos. It applies to every user."
+        title={t('Video matching')}
+        description={t("Exact: artist and title must be the same as the song's (including parentheses, “Remastered”, “Take”...) and the album must match the folder. Flexible: ignores those details to find more videos. It applies to every user.")}
       >
-        <SegmentedControl label="Video matching" options={MATCHING_OPTIONS} value={index?.matching ?? 'exact'} onChange={handleMatching} />
+        <SegmentedControl label={t('Video matching')} options={MATCHING_OPTIONS} value={index?.matching ?? 'exact'} onChange={handleMatching} />
       </SettingRow>
       {error && <p className="admin-status is-error" role="alert">{error}</p>}
     </div>

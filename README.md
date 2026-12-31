@@ -102,6 +102,9 @@ It is one small Rust program in one container. Your music and videos stay yours:
 - Alias, picture, banner, bio, color, settings and wallpaper are kept on the server, so they are the same on every device.
 - Guest mode, and quick sign-in with the accounts used on each device.
 
+**Languages**
+- English and Spanish. Each user chooses theirs, and administrators the one of the sign-in screen. [Add another or correct a text](src/i18n/README.md) without programming.
+
 **Customization**
 - Themes (Graphite by default, plus Off White, Cobalt, Neon, Butter and Coral), true black for OLED screens, accent and background colors, wallpapers (built-in SVGs or your own photo), fonts per area (general, headings, player bar, lyrics), player bar and list styles, cover shape, corners, text/list/card sizes, animations and more.
 
@@ -142,7 +145,7 @@ If the server can be reached from the Internet, put it behind a reverse proxy wi
 
 Administrators have an *Administration* entry in the menu:
 
-- **Users:** create and delete users, set their passwords and choose who else is an administrator. This is the only place where accounts are created. A new password signs that user out everywhere. Deleting a user also deletes their profile, plays, favorites and playlists.
+- **Users:** create and delete users, set their passwords and choose who else is an administrator. This is the only place where accounts are created. A new password signs that user out everywhere. Deleting a user also deletes their profile, plays, favorites and playlists. The language of the sign-in screen is here too.
 - **Library:** totals of songs, artists, genres and decades. Scan on demand, and see which files couldn't be read and how many videos were skipped for not being `.mp4`.
 - **Videos:** sync the videos with their songs and choose how they are matched. It applies to everyone.
 - **Performance:** see the memory, load and space in use, limit audio conversions and library scans, delete cached files and optimize the database.
@@ -342,6 +345,7 @@ Set `FUSABIRD_URL` to develop the client against another server. Tests: `cargo t
 fusabird/
 ├── MusicVideos/            Music videos (Artist/Album/Video.mp4, optionally Video.medium.mp4 and Video.lite.mp4)
 ├── tools/
+│   ├── check-texts.mjs     Checks that every language has all the texts (npm run texts)
 │   └── video-compressor/   Standalone tool: creates lighter versions of the videos (ffmpeg)
 ├── server/                 Server (Rust)
 │   ├── migrations/         Database schema (SQLite)
@@ -356,6 +360,7 @@ fusabird/
 │   ├── hooks/              Reusable hooks (remote data, video sync, visibility…)
 │   ├── plugins/videoSync/  Aligns each video's audio with its song (Web Worker)
 │   ├── services/           Server clients, account sync, local database (appDb) and caches
+│   ├── i18n/               Texts of each language, and the guide to add one
 │   ├── utils/              Pure logic (video matching, statistics, history, security)
 │   ├── config/             Catalogs and options (home sections, settings, avatars, wallpapers…)
 │   └── assets/avatars/     Your own profile photos (picked up automatically)
@@ -380,6 +385,7 @@ Browser ──► fusabird ──► /              Web client
 
 - **Server** (`server/`): axum and SQLite. It scans the folders, stores the library and the users' data, and sends files with `Range` support.
 - **Profiles and settings** (`src/services/accountSync.js`): the server has the reference copy. The browser keeps another one so the app starts at once and works through short disconnections; changes are sent shortly after they are made.
+- **Texts** (`src/i18n`): the code has them in English inside `t()`, and each language is a file with the translations. The language loads before the app, and changing it reloads the page.
 - **Remote data** goes through TanStack Query (caching, reloading). Home sections are defined in `src/config/feedSections.js`.
 - **Local database** (`src/services/appDb.js`, IndexedDB): loaded into memory at startup and written in the background. Holds the copy of profiles, settings and photos, plays and the encrypted password.
 - **Listening history**: the server keeps every play with its date, from all of a user's devices and Subsonic apps. The browser keeps a copy of the latest 10,000 and only asks for the new ones (`src/services/historySync.js`). That feeds date-based Wrapped, "For this time of day" and recent activity.

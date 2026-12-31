@@ -1,6 +1,7 @@
 import { shortcutOf } from '../../config/shortcuts.js';
 import IconButton from '../Atoms/generalIconButton.jsx';
 import Slider from '../Atoms/generalSlider.jsx';
+import { t } from '../../i18n/index.js';
 import '../Molecules/VolumeControl.css';
 
 // The volume panel opens upward on hover or keyboard focus.
@@ -27,7 +28,7 @@ function VolumeControl({ volume, isMuted, onVolumeChange, onToggleMute }) {
             min={0}
             max={1}
             step={0.01}
-            label="Volume"
+            label={t('Volume')}
             valueText={`${percentage}%`}
             onChange={onVolumeChange}
           />
@@ -35,7 +36,7 @@ function VolumeControl({ volume, isMuted, onVolumeChange, onToggleMute }) {
       </div>
       <IconButton
         icon={icon}
-        label={isMuted ? 'Unmute' : 'Mute'}
+        label={isMuted ? t('Unmute') : t('Mute')}
         shortcut={shortcutOf('mute')}
         onClick={onToggleMute}
       />

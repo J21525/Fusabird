@@ -93,3 +93,13 @@
     display: none;
   }
 }
+
+/* Near the right edge of a narrow window, the tooltip ends where the button does */
+@media (max-width: 768px) {
+  .track-row-heart .btn-icon[data-tip]::after,
+  .track-row-actions .btn-icon[data-tip]::after {
+    right: 0;
+    left: auto;
+    transform: none;
+  }
+}

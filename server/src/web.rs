@@ -363,6 +363,22 @@ async fn run_maintenance(State(app): State<App>, UrlPath(action): UrlPath<String
     administer(app, headers, move |conn, _, _| performance::run(conn, &server.config, &server.limits, &action)).await
 }
 
+/// Open to everyone: the sign-in screen needs it before there is a session.
+async fn sign_in_options(State(app): State<App>) -> Response {
+    match app.db(|conn, _| admin::sign_in_options(conn)).await {
+        Ok(Ok(options)) => Json(options).into_response(),
+        Ok(Err(error)) | Err(error) => internal(error),
+    }
+}
+
+async fn read_sign_in(State(app): State<App>, headers: HeaderMap) -> Response {
+    administer(app, headers, |conn, _, _| Ok(Ok(admin::sign_in_options(conn)?))).await
+}
+
+async fn update_sign_in(State(app): State<App>, headers: HeaderMap, Json(body): Json<Value>) -> Response {
+    administer(app, headers, move |conn, _, _| admin::update_sign_in(conn, &body)).await
+}
+
 async fn about(State(app): State<App>, headers: HeaderMap) -> Response {
     let started_at = app.limits.started_at;
     administer(app, headers, move |_, _, _| {
@@ -599,6 +615,7 @@ pub fn router(app: App) -> Router {
         .route("/health", get(|| async { "ok" }))
         .route("/auth/login", post(login))
         .route("/auth/logout", post(logout))
+        .route("/auth/options", get(sign_in_options))
         .route("/api/song", get(native_songs))
         .route("/api/song/{id}", get(native_song))
         .route("/api/password", post(change_password))
@@ -616,6 +633,7 @@ pub fn router(app: App) -> Router {
         .route("/api/admin/scan", post(start_scan))
         .route("/api/admin/performance", get(performance_status).patch(update_performance))
         .route("/api/admin/performance/{action}", post(run_maintenance))
+        .route("/api/admin/sign-in", get(read_sign_in).patch(update_sign_in))
         .route("/api/admin/about", get(about))
         .route("/rest/{endpoint}", any(rest))
         .route("/music-videos/", get(videos_root))
@@ -1017,6 +1035,8 @@ mod tests {
             ("DELETE", &leo_path),
             ("GET", "library"),
             ("GET", "library/totals"),
+            ("GET", "sign-in"),
+            ("PATCH", "sign-in"),
             ("POST", "scan"),
         ] {
             let body = json!({ "username": "eve", "password": "long enough", "isAdmin": true });
@@ -1062,6 +1082,27 @@ mod tests {
         let status = call(&ana, "POST", "scan", json!({})).await.1;
         assert_eq!(status["counts"], json!({ "songs": 2, "missing": 0, "albums": 1, "videos": 1 }));
         assert!(status["lastScan"]["finishedAt"].is_i64());
+    }
+
+    #[tokio::test]
+    async fn the_sign_in_language_is_public_and_only_administrators_change_it() {
+        let server = Fixture::new();
+        let ana = server.login("ana", "correct horse").await.2;
+        let public = async || {
+            let (status, _, body) = server.send(Request::builder().uri("/auth/options"), Body::empty()).await;
+            (status.as_u16(), serde_json::from_slice::<Value>(&body).unwrap())
+        };
+        assert_eq!(public().await, (200, json!({ "language": null })));
+        for code in ["es", "pt-BR"] {
+            let body = json!({ "language": code });
+            assert_eq!(server.api(&ana, "PATCH", "admin/sign-in", body.to_string()).await, (200, body.clone()));
+            assert_eq!(public().await.1, body);
+        }
+        for wrong in [json!({ "language": "<b>" }), json!({ "language": 1 }), json!({ "language": "" })] {
+            assert_eq!(server.api(&ana, "PATCH", "admin/sign-in", wrong.to_string()).await.0, 400, "{wrong}");
+        }
+        server.api(&ana, "PATCH", "admin/sign-in", r#"{"language":null}"#).await;
+        assert_eq!(public().await.1, json!({ "language": null }));
     }
 
     #[tokio::test]

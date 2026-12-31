@@ -3,13 +3,14 @@ import ArtistMenu from './ArtistMenu.jsx';
 import CoverImage from '../Atoms/generalImage.jsx';
 import Text from '../Atoms/generalText.jsx';
 import { getArtistPhotoUrl } from '../../utils/mappers.js';
+import { plural } from '../../i18n/index.js';
 import '../Molecules/songCard.css';
 import '../Molecules/ArtistCard.css';
 
 // The link covers the whole card, and the options are over it
 function ArtistCard({ artist, subtitle }) {
   const albumCount = artist.albumCount ?? 0;
-  const detail = subtitle ?? `${albumCount} ${albumCount === 1 ? 'album' : 'albums'}`;
+  const detail = subtitle ?? plural(albumCount, '{count} album', '{count} albums');
 
   return (
     <div className="artist-card">

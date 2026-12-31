@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Hummingbird from '../Atoms/Hummingbird.jsx';
 import Button from '../Atoms/generalbutton.jsx';
+import { t } from '../../i18n/index.js';
 import './LoadingBird.css';
 
 const SLOW_MS = 3500; // before the server is given up on (see PULL_TIMEOUT_MS in accountSync.js)
@@ -19,8 +20,8 @@ function LoadingBird({ message, canReload = false }) {
     <div className="loading-bird" role="status" aria-live="polite">
       <Hummingbird size={148} />
       <p className="loading-bird-title">{message}</p>
-      {isSlow && <p className="loading-bird-note">Your server is taking longer than usual to answer.</p>}
-      {isSlow && canReload && <Button text="Reload the page" icon="refresh" onClick={() => window.location.reload()} />}
+      {isSlow && <p className="loading-bird-note">{t('Your server is taking longer than usual to answer.')}</p>}
+      {isSlow && canReload && <Button text={t('Reload the page')} icon="refresh" onClick={() => window.location.reload()} />}
     </div>
   );
 }

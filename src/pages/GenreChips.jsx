@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import GenresBar from '../Components/Molecules/GenresBar.jsx';
 import { useRemoteData } from '../hooks/useRemoteData.js';
 import { getGenres } from '../services/musicService.js';
+import { t } from '../i18n/index.js';
 
 const MAX_CHIPS = 24; // the genres with the most songs
 
@@ -20,7 +21,7 @@ function GenreChips({ activeGenre = null }) {
     <GenresBar
       chips={chips}
       activeId={activeGenre}
-      ariaLabel="Genres"
+      ariaLabel={t('Genres')}
       onSelect={(genre) => navigate(genre ? `/genre/${encodeURIComponent(genre)}` : '/')}
     />
   );

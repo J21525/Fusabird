@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import Button from '../Atoms/generalbutton.jsx';
+import { t } from '../../i18n/index.js';
 import '../Atoms/generalText.css';
 import './ErrorBoundary.css';
 
@@ -26,10 +27,10 @@ class ErrorBoundary extends Component {
     return (
       <div className="error-screen" role="alert">
         <img src="/images/fusa-offline.svg" alt="" width="150" height="150" />
-        <h1 className="title-section">The app stopped because of an error</h1>
-        <p>Your music and your data are safe. Reload the page to continue.</p>
+        <h1 className="title-section">{t('The app stopped because of an error')}</h1>
+        <p>{t('Your music and your data are safe. Reload the page to continue.')}</p>
         <pre>{String(error?.message ?? error)}</pre>
-        <Button text="Reload the page" variant="primary" icon="refresh" onClick={() => window.location.reload()} />
+        <Button text={t('Reload the page')} variant="primary" icon="refresh" onClick={() => window.location.reload()} />
       </div>
     );
   }

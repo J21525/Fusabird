@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Icon from '../Atoms/generalIcon.jsx';
 import { prefersLessMotion } from '../../utils/motion.js';
+import { t } from '../../i18n/index.js';
 
 const SHORT = 5;
 
@@ -35,7 +36,7 @@ function ExpandingPanel({ title, items, children }) {
       </div>
       {rest > 0 && (
         <button type="button" className="stats-panel-more" aria-expanded={isOpen} aria-controls={`${id}-body`} onClick={toggle}>
-          {isOpen ? 'Show fewer' : `Show ${rest} more`}
+          {isOpen ? t('Show fewer') : t('Show {count} more', { count: rest })}
           <span className="visually-hidden">: {title}</span>
           <Icon name="chevron-down" size={18} />
         </button>

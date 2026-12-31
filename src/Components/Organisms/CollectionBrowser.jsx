@@ -3,6 +3,7 @@ import EmptyState from '../Molecules/EmptyState.jsx';
 import LoadingView from '../Molecules/LoadingView.jsx';
 import Pagination from '../Molecules/Pagination.jsx';
 import { useCollectionView } from '../../hooks/useCollectionView.js';
+import { t } from '../../i18n/index.js';
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [12, 24, 48, 96];
 
@@ -17,7 +18,7 @@ function CollectionBrowser({
   isLoading,
   isLoadingMore,
   error,
-  emptyMessage = 'Nothing to show.',
+  emptyMessage = t('Nothing to show.'),
   pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
   renderItems,
 }) {
@@ -29,7 +30,7 @@ function CollectionBrowser({
   });
 
   if (isLoading) return <LoadingView shape="cards" />;
-  if (error && items.length === 0) return <EmptyState message="The list couldn't be loaded. Check that your server is on." mood="offline" />;
+  if (error && items.length === 0) return <EmptyState message={t("The list couldn't be loaded. Check that your server is on.")} mood="offline" />;
   if (items.length === 0 && !isLoadingMore) return <EmptyState message={emptyMessage} mood="empty" />;
 
   return (
@@ -48,7 +49,7 @@ function CollectionBrowser({
       />
 
       {view.filteredCount === 0 ? (
-        <EmptyState message="No items match the filter." />
+        <EmptyState message={t('No items match the filter.')} />
       ) : (
         renderItems(view.pageItems)
       )}

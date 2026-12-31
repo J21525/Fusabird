@@ -1,23 +1,54 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Button from '../Atoms/generalbutton.jsx';
 import Text from '../Atoms/generalText.jsx';
 import TextField from '../Atoms/generalTextField.jsx';
 import Toggle from '../Atoms/generalToggle.jsx';
+import LanguageSelect from '../Molecules/LanguageSelect.jsx';
 import PasswordField from '../Molecules/PasswordField.jsx';
-import { createUser, deleteUser, getUsers, updateUser } from '../../services/adminService.js';
+import SettingRow from '../Molecules/SettingRow.jsx';
+import { createUser, deleteUser, getSignInOptions, getUsers, updateSignInOptions, updateUser } from '../../services/adminService.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { getAccountId } from '../../utils/accountStorage.js';
 import { validateNewPassword, validateUsername } from '../../utils/credentialRules.js';
+import { formatDate, plural, t } from '../../i18n/index.js';
 import '../Organisms/AdminPanels.css';
+import '../Organisms/StatsView.css';
 
-const formatDate = (time) => new Date(time).toLocaleDateString('en', { dateStyle: 'medium' });
+const OPTIONS_KEY = ['admin', 'sign-in'];
 
 const describe = ({ plays, lastPlayed, hasPassword }) => {
-  if (!hasPassword) return "Can't sign in yet: set a password for this account.";
-  if (!plays) return 'No plays yet';
-  return `${plays.toLocaleString('en')} play${plays === 1 ? '' : 's'}${lastPlayed ? `, the latest on ${formatDate(lastPlayed)}` : ''}`;
+  if (!hasPassword) return t("Can't sign in yet: set a password for this account.");
+  if (!plays) return t('No plays yet');
+  if (!lastPlayed) return plural(plays, '{count} play', '{count} plays');
+  return plural(plays, '{count} play, on {date}', '{count} plays, the latest on {date}', { date: formatDate(lastPlayed, { dateStyle: 'medium' }) });
 };
+
+// The language of an account is in its own settings
+function SignInLanguage() {
+  const queryClient = useQueryClient();
+  const [error, setError] = useState('');
+  const { data } = useQuery({ queryKey: OPTIONS_KEY, queryFn: getSignInOptions, staleTime: 0 });
+  if (!data) return null;
+
+  const handleChange = async (value) => {
+    setError('');
+    try {
+      queryClient.setQueryData(OPTIONS_KEY, await updateSignInOptions({ language: value === 'auto' ? null : value }));
+    } catch (caught) {
+      setError(caught.message);
+    }
+  };
+
+  return (
+    <section className="stats-panel">
+      <SettingRow title={t('Language of the sign-in screen')} description={t('Each user chooses the language of their account in its settings.')}>
+        <LanguageSelect value={data.language} onChange={handleChange} label={t('Language of the sign-in screen')} />
+      </SettingRow>
+      {error && <p className="admin-status is-error" role="alert">{error}</p>}
+    </section>
+  );
+}
 
 function NewUserForm({ onSubmit, onCancel, isBusy }) {
   const [username, setUsername] = useState('');
@@ -33,16 +64,16 @@ function NewUserForm({ onSubmit, onCancel, isBusy }) {
   };
 
   return (
-    <form className="stats-panel admin-form" onSubmit={handleSubmit} aria-label="New user">
-      <TextField id="new-username" label="Username" value={username} onChange={setUsername} error={errors.username} autoComplete="off" maxLength={64} autoFocus />
+    <form className="stats-panel admin-form" onSubmit={handleSubmit} aria-label={t('New user')}>
+      <TextField id="new-username" label={t('Username')} value={username} onChange={setUsername} error={errors.username} autoComplete="off" maxLength={64} autoFocus />
       <PasswordField id="new-password" value={password} onChange={setPassword} error={errors.password} autoComplete="new-password" />
       <div className="admin-form-toggle">
-        <Text text="Administrator: can manage users and scan the library" />
-        <Toggle label="Administrator" checked={isAdmin} onChange={setIsAdmin} />
+        <Text text={t('Administrator: can manage users and scan the library')} />
+        <Toggle label={t('Administrator')} checked={isAdmin} onChange={setIsAdmin} />
       </div>
       <div className="admin-actions">
-        <Button text="Create user" variant="primary" submit disabled={isBusy} />
-        <Button text="Cancel" onClick={onCancel} />
+        <Button text={t('Create user')} variant="primary" submit disabled={isBusy} />
+        <Button text={t('Cancel')} onClick={onCancel} />
       </div>
     </form>
   );
@@ -60,12 +91,12 @@ function PasswordForm({ user, isSelf, onSubmit, onCancel, isBusy }) {
   };
 
   return (
-    <form className="admin-form" onSubmit={handleSubmit} aria-label={`New password for ${user.username}`}>
-      <PasswordField id="user-password" label="New password" value={password} onChange={setPassword} error={error} autoComplete="new-password" autoFocus />
-      <Text text={isSelf ? 'Your other devices will be signed out.' : 'Every device using this account will be signed out.'} />
+    <form className="admin-form" onSubmit={handleSubmit} aria-label={t('New password for {name}', { name: user.username })}>
+      <PasswordField id="user-password" label={t('New password')} value={password} onChange={setPassword} error={error} autoComplete="new-password" autoFocus />
+      <Text text={isSelf ? t('Your other devices will be signed out.') : t('Every device using this account will be signed out.')} />
       <div className="admin-actions">
-        <Button text="Save password" variant="primary" submit disabled={isBusy} />
-        <Button text="Cancel" onClick={onCancel} />
+        <Button text={t('Save password')} variant="primary" submit disabled={isBusy} />
+        <Button text={t('Cancel')} onClick={onCancel} />
       </div>
     </form>
   );
@@ -103,16 +134,16 @@ function UserManager() {
     run(
       () => updateUser(user.id, { isAdmin: !user.isAdmin }),
       user.isAdmin
-        ? `${user.username} is no longer an administrator.`
-        : `${user.username} is now an administrator. They will see this page the next time they sign in.`,
+        ? t('{name} is no longer an administrator.', { name: user.username })
+        : t('{name} is now an administrator. They will see this page the next time they sign in.', { name: user.username }),
     );
 
   const handleDelete = (user) => {
-    if (!window.confirm(`Delete "${user.username}" with their plays, favorites and playlists? This can't be undone.`)) return;
-    run(() => deleteUser(user.id), `${user.username} was deleted.`);
+    if (!window.confirm(t("Delete “{name}” with their plays, favorites and playlists? This can't be undone.", { name: user.username }))) return;
+    run(() => deleteUser(user.id), t('{name} was deleted.', { name: user.username }));
   };
 
-  if (isPending) return <Text text="Loading users…" />;
+  if (isPending) return <Text text={t('Loading users…')} />;
   if (error) return <Text text={error.message} />;
 
   return (
@@ -121,11 +152,11 @@ function UserManager() {
         <NewUserForm
           isBusy={isBusy}
           onCancel={() => showForm(null)}
-          onSubmit={(user) => run(() => createUser(user), `${user.username} can now sign in.`)}
+          onSubmit={(user) => run(() => createUser(user), t('{name} can now sign in.', { name: user.username }))}
         />
       ) : (
         <div>
-          <Button text="New user" variant="primary" icon="plus" onClick={() => showForm('new')} />
+          <Button text={t('New user')} variant="primary" icon="plus" onClick={() => showForm('new')} />
         </div>
       )}
 
@@ -143,17 +174,17 @@ function UserManager() {
                   <span className="admin-user-name">
                     {user.username}
                     {user.alias && <span className="admin-user-alias">{user.alias}</span>}
-                    {isSelf && <span className="admin-tag">You</span>}
-                    {user.isAdmin && <span className="admin-tag">Administrator</span>}
+                    {isSelf && <span className="admin-tag">{t('You')}</span>}
+                    {user.isAdmin && <span className="admin-tag">{t('Administrator')}</span>}
                   </span>
                   <Text text={describe(user)} />
                 </div>
                 <div className="admin-actions">
-                  <Button text="Set password" disabled={isBusy} onClick={() => showForm(user.id)} />
+                  <Button text={t('Set password')} disabled={isBusy} onClick={() => showForm(user.id)} />
                   {!isSelf && (
                     <>
-                      <Button text={user.isAdmin ? 'Remove administrator' : 'Make administrator'} disabled={isBusy} onClick={() => handleRole(user)} />
-                      <Button text="Delete" icon="trash" disabled={isBusy} onClick={() => handleDelete(user)} />
+                      <Button text={user.isAdmin ? t('Remove administrator') : t('Make administrator')} disabled={isBusy} onClick={() => handleRole(user)} />
+                      <Button text={t('Delete')} icon="trash" disabled={isBusy} onClick={() => handleDelete(user)} />
                     </>
                   )}
                 </div>
@@ -164,13 +195,15 @@ function UserManager() {
                   isSelf={isSelf}
                   isBusy={isBusy}
                   onCancel={() => showForm(null)}
-                  onSubmit={(password) => run(() => updateUser(user.id, { password }), `The password of ${user.username} was changed.`)}
+                  onSubmit={(password) => run(() => updateUser(user.id, { password }), t('The password of {name} was changed.', { name: user.username }))}
                 />
               )}
             </li>
           );
         })}
       </ul>
+
+      <SignInLanguage />
     </div>
   );
 }

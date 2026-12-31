@@ -11,14 +11,15 @@ import { usePlayer } from '../hooks/usePlayer.js';
 import { createPlaylist, getPlaylists } from '../services/musicService.js';
 import { mapPlaylistToCard } from '../utils/mappers.js';
 import { toTimestamp } from '../utils/sortValues.js';
+import { t } from '../i18n/index.js';
 
 const SORT_OPTIONS = {
-  name: { label: 'Name', type: 'text', getValue: (playlist) => playlist.name },
-  songCount: { label: 'Songs', type: 'number', getValue: (playlist) => playlist.songCount },
-  duration: { label: 'Duration', type: 'number', getValue: (playlist) => playlist.duration },
-  created: { label: 'Date created', type: 'number', getValue: (playlist) => toTimestamp(playlist.created) },
-  changed: { label: 'Last modified', type: 'number', getValue: (playlist) => toTimestamp(playlist.changed) },
-  owner: { label: 'Owner', type: 'text', getValue: (playlist) => playlist.owner },
+  name: { label: t('Name'), type: 'text', getValue: (playlist) => playlist.name },
+  songCount: { label: t('Songs'), type: 'number', getValue: (playlist) => playlist.songCount },
+  duration: { label: t('Duration'), type: 'number', getValue: (playlist) => playlist.duration },
+  created: { label: t('Date created'), type: 'number', getValue: (playlist) => toTimestamp(playlist.created) },
+  changed: { label: t('Last modified'), type: 'number', getValue: (playlist) => toTimestamp(playlist.changed) },
+  owner: { label: t('Owner'), type: 'text', getValue: (playlist) => playlist.owner },
 };
 const getSearchText = (playlist) => playlist.name;
 
@@ -51,16 +52,16 @@ function PlaylistsPage() {
       else closeForm();
     } catch (err) {
       console.error(err);
-      setFormError("The playlist couldn't be created. Please try again.");
+      setFormError(t("The playlist couldn't be created. Please try again."));
     }
   };
 
   return (
     <section>
       <div className="page-header-row">
-        <Text text="Playlists" variant="page" />
+        <Text text={t('Playlists')} variant="page" />
         {!isCreating && (
-          <Button text="New playlist" variant="primary" icon="plus" onClick={() => setSearchParams({ new: '1' })} />
+          <Button text={t('New playlist')} variant="primary" icon="plus" onClick={() => setSearchParams({ new: '1' })} />
         )}
       </div>
 
@@ -70,12 +71,12 @@ function PlaylistsPage() {
             type="text"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Playlist name"
-            aria-label="Playlist name"
+            placeholder={t('Playlist name')}
+            aria-label={t('Playlist name')}
             autoFocus
           />
-          <Button text="Create" variant="primary" disabled={!name.trim()} onClick={handleCreate} />
-          <Button text="Cancel" variant="secondary" onClick={closeForm} />
+          <Button text={t('Create')} variant="primary" disabled={!name.trim()} onClick={handleCreate} />
+          <Button text={t('Cancel')} variant="secondary" onClick={closeForm} />
           {formError && <EmptyState message={formError} />}
         </form>
       )}
@@ -84,10 +85,10 @@ function PlaylistsPage() {
         items={playlists ?? []}
         sortOptions={SORT_OPTIONS}
         getSearchText={getSearchText}
-        searchPlaceholder="Filter by name"
+        searchPlaceholder={t('Filter by name')}
         isLoading={isLoading}
         error={error}
-        emptyMessage="You have no playlists yet. Create the first one with the “New playlist” button."
+        emptyMessage={t('You have no playlists yet. Create the first one with the “New playlist” button.')}
         renderItems={(visiblePlaylists) => (
           <CardGrid items={visiblePlaylists.map(mapPlaylistToCard)} onPlayItem={playItem} />
         )}

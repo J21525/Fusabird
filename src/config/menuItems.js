@@ -1,30 +1,32 @@
+import { t } from '../i18n/index.js';
+
 // Side menu, in groups. A group without a title has no heading.
 export const MENU_GROUPS = [
-  { id: 'start', items: [{ id: 'home', label: 'Home', to: '/', icon: 'home' }] },
+  { id: 'start', items: [{ id: 'home', label: t('Home'), to: '/', icon: 'home' }] },
   {
     id: 'browse',
-    title: 'Browse',
+    title: t('Browse'),
     items: [
-      { id: 'albums', label: 'Albums', to: '/albums', icon: 'album' },
-      { id: 'tracks', label: 'Tracks', to: '/tracks', icon: 'music-note' },
-      { id: 'artists', label: 'Artists', to: '/artists', icon: 'artist' },
-      { id: 'genres', label: 'Genres', to: '/genres', icon: 'genre' },
+      { id: 'albums', label: t('Albums'), to: '/albums', icon: 'album' },
+      { id: 'tracks', label: t('Tracks'), to: '/tracks', icon: 'music-note' },
+      { id: 'artists', label: t('Artists'), to: '/artists', icon: 'artist' },
+      { id: 'genres', label: t('Genres'), to: '/genres', icon: 'genre' },
     ],
   },
   {
     id: 'yours',
-    title: 'Yours',
+    title: t('Yours'),
     items: [
-      { id: 'activity', label: 'User Activity', to: '/activity', icon: 'history' },
-      { id: 'favorites', label: 'Favorites', to: '/favorites', icon: 'heart' },
-      { id: 'playlists', label: 'Playlists', to: '/playlists', icon: 'playlist' },
-      { id: 'wrapped', label: 'Wrapped', to: '/wrapped', icon: 'stats' },
+      { id: 'activity', label: t('User Activity'), to: '/activity', icon: 'history' },
+      { id: 'favorites', label: t('Favorites'), to: '/favorites', icon: 'heart' },
+      { id: 'playlists', label: t('Playlists'), to: '/playlists', icon: 'playlist' },
+      { id: 'wrapped', label: t('Wrapped'), to: '/wrapped', icon: 'stats' },
     ],
   },
 ];
 
 export const ADMIN_MENU_GROUP = {
   id: 'server',
-  title: 'Server',
-  items: [{ id: 'admin', label: 'Administration', to: '/admin', icon: 'server' }],
+  title: t('Server'),
+  items: [{ id: 'admin', label: t('Administration'), to: '/admin', icon: 'server' }],
 };

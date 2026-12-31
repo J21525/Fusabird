@@ -4,6 +4,7 @@ import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { useLibrary } from '../../hooks/useLibrary.js';
 import { addSongsToPlaylist, createPlaylist, getPlaylists } from '../../services/musicService.js';
 import { burst } from '../../utils/particles.js';
+import { t } from '../../i18n/index.js';
 import '../Molecules/PlaylistPicker.css';
 
 // loadSongIds: async function with the ids of the songs to add
@@ -24,10 +25,10 @@ function PlaylistPicker({ loadSongIds, onClose }) {
   const handleAdd = async (playlist, button) => {
     try {
       await addSongsToPlaylist(playlist.id, await loadSongIds());
-      finish(`Added to “${playlist.name}”`, button);
+      finish(t('Added to “{name}”', { name: playlist.name }), button);
     } catch (error) {
       console.error(error);
-      setMessage("It couldn't be added. Check the connection and try again.");
+      setMessage(t("It couldn't be added. Check the connection and try again."));
     }
   };
 
@@ -40,22 +41,22 @@ function PlaylistPicker({ loadSongIds, onClose }) {
       const songIds = await loadSongIds();
       const playlist = await createPlaylist(name);
       await addSongsToPlaylist(playlist.id, songIds);
-      finish(`Playlist “${name}” created`, button);
+      finish(t('Playlist “{name}” created', { name }), button);
     } catch (error) {
       console.error(error);
-      setMessage("The playlist couldn't be created.");
+      setMessage(t("The playlist couldn't be created."));
     }
   };
 
   return (
     <div className="playlist-picker">
-      <Text text="Add to playlist" variant="label" />
+      <Text text={t('Add to playlist')} variant="label" />
 
       {message ? (
         <p className="playlist-picker-message">{message}</p>
       ) : (
         <>
-          {isLoading && <p className="playlist-picker-message">Loading playlists...</p>}
+          {isLoading && <p className="playlist-picker-message">{t('Loading playlists...')}</p>}
           <ul className="playlist-picker-list">
             {(playlists ?? []).map((playlist) => (
               <li key={playlist.id}>
@@ -70,11 +71,11 @@ function PlaylistPicker({ loadSongIds, onClose }) {
               type="text"
               value={newName}
               onChange={(event) => setNewName(event.target.value)}
-              placeholder="New playlist..."
-              aria-label="New playlist name"
+              placeholder={t('New playlist...')}
+              aria-label={t('New playlist name')}
             />
             <button type="submit" disabled={!newName.trim()}>
-              Create
+              {t('Create')}
             </button>
           </form>
         </>

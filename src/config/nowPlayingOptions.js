@@ -1,5 +1,7 @@
 // Now-playing screen options (fonts, colors, sizes, visible details...).
 
+import { t } from '../i18n/index.js';
+
 export const DEFAULT_NOW_PLAYING = {
   lyricsFont: 'default',
   lyricsSize: 'md',
@@ -23,66 +25,66 @@ export const DEFAULT_NOW_PLAYING = {
 
 // System fonts only: nothing to download, and they work offline
 export const LYRICS_FONT_OPTIONS = [
-  { value: 'default', label: 'Default', stack: 'inherit' },
-  { value: 'serif', label: 'Serif', stack: "Georgia, 'Times New Roman', serif" },
-  { value: 'mono', label: 'Monospace', stack: "ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" },
-  { value: 'rounded', label: 'Rounded', stack: "ui-rounded, 'Nunito', 'Trebuchet MS', 'Segoe UI', sans-serif" },
-  { value: 'handwritten', label: 'Handwritten', stack: "'Segoe Script', 'Bradley Hand', 'Brush Script MT', cursive" },
+  { value: 'default', label: t('Default'), stack: 'inherit' },
+  { value: 'serif', label: t('Serif'), stack: "Georgia, 'Times New Roman', serif" },
+  { value: 'mono', label: t('Monospace'), stack: "ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" },
+  { value: 'rounded', label: t('Rounded'), stack: "ui-rounded, 'Nunito', 'Trebuchet MS', 'Segoe UI', sans-serif" },
+  { value: 'handwritten', label: t('Handwritten'), stack: "'Segoe Script', 'Bradley Hand', 'Brush Script MT', cursive" },
 ];
 
 export const LYRICS_SIZE_OPTIONS = [
-  { value: 'sm', label: 'Small', scale: 0.8 },
-  { value: 'md', label: 'Medium', scale: 1 },
-  { value: 'lg', label: 'Large', scale: 1.25 },
-  { value: 'xl', label: 'Extra large', scale: 1.5 },
+  { value: 'sm', label: t('Small'), scale: 0.8 },
+  { value: 'md', label: t('Medium'), scale: 1 },
+  { value: 'lg', label: t('Large'), scale: 1.25 },
+  { value: 'xl', label: t('Extra large'), scale: 1.5 },
 ];
 
 export const LYRICS_ALIGN_OPTIONS = [
-  { value: 'left', label: 'Left' },
-  { value: 'center', label: 'Center' },
-  { value: 'right', label: 'Right' },
+  { value: 'left', label: t('Left') },
+  { value: 'center', label: t('Center') },
+  { value: 'right', label: t('Right') },
 ];
 
 // color: null means "take it from the current song's cover"
 export const ACCENT_OPTIONS = [
-  { value: 'white', label: 'White', color: '#ffffff' },
-  { value: 'amber', label: 'Amber', color: '#ffc857' },
-  { value: 'mint', label: 'Mint', color: '#6fdc97' },
-  { value: 'sky', label: 'Sky', color: '#8fb0ff' },
-  { value: 'rose', label: 'Pink', color: '#ff8fa3' },
-  { value: 'violet', label: 'Violet', color: '#c3a6ff' },
-  { value: 'cover', label: 'Match cover', color: null },
+  { value: 'white', label: t('White'), color: '#ffffff' },
+  { value: 'amber', label: t('Amber'), color: '#ffc857' },
+  { value: 'mint', label: t('Mint'), color: '#6fdc97' },
+  { value: 'sky', label: t('Sky'), color: '#8fb0ff' },
+  { value: 'rose', label: t('Pink'), color: '#ff8fa3' },
+  { value: 'violet', label: t('Violet'), color: '#c3a6ff' },
+  { value: 'cover', label: t('Match cover'), color: null },
 ];
 
 export const BACKGROUND_OPTIONS = [
-  { value: 'cover', label: 'Blurred cover' },
-  { value: 'gradient', label: 'Gradient' },
-  { value: 'black', label: 'Black' },
+  { value: 'cover', label: t('Blurred cover') },
+  { value: 'gradient', label: t('Gradient') },
+  { value: 'black', label: t('Black') },
 ];
 
 export const COVER_SIZE_OPTIONS = [
-  { value: 'sm', label: 'Small', size: '36vh' },
-  { value: 'md', label: 'Medium', size: '52vh' },
-  { value: 'lg', label: 'Large', size: '64vh' },
+  { value: 'sm', label: t('Small'), size: '36vh' },
+  { value: 'md', label: t('Medium'), size: '52vh' },
+  { value: 'lg', label: t('Large'), size: '64vh' },
 ];
 
 export const ELEMENT_OPTIONS = [
-  { id: 'title', label: 'Title' },
-  { id: 'artist', label: 'Artist' },
-  { id: 'album', label: 'Album' },
-  { id: 'year', label: 'Year' },
-  { id: 'format', label: 'File type (FLAC, MP3…)' },
-  { id: 'genre', label: 'Genre' },
-  { id: 'bitrate', label: 'Quality (kbps)' },
-  { id: 'plays', label: 'Plays' },
+  { id: 'title', label: t('Title') },
+  { id: 'artist', label: t('Artist') },
+  { id: 'album', label: t('Album') },
+  { id: 'year', label: t('Year') },
+  { id: 'format', label: t('File type (FLAC, MP3…)') },
+  { id: 'genre', label: t('Genre') },
+  { id: 'bitrate', label: t('Quality (kbps)') },
+  { id: 'plays', label: t('Plays') },
 ];
 
 // Audio visualizer styles
 export const VISUALIZER_OPTIONS = [
-  { value: 'bars', label: 'Bars', description: 'Classic equalizer' },
-  { value: 'mirror', label: 'Mirror', description: 'Symmetric bars' },
-  { value: 'wave', label: 'Wave', description: 'Live waveform' },
-  { value: 'radial', label: 'Radial', description: 'Bars in a circle' },
-  { value: 'area', label: 'Spectrum', description: 'Smoothed area' },
-  { value: 'dots', label: 'Dots', description: 'Light matrix' },
+  { value: 'bars', label: t('Bars'), description: t('Classic equalizer') },
+  { value: 'mirror', label: t('Mirror'), description: t('Symmetric bars') },
+  { value: 'wave', label: t('Wave'), description: t('Live waveform') },
+  { value: 'radial', label: t('Radial'), description: t('Bars in a circle') },
+  { value: 'area', label: t('Spectrum'), description: t('Smoothed area') },
+  { value: 'dots', label: t('Dots'), description: t('Light matrix') },
 ];

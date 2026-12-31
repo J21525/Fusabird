@@ -8,6 +8,7 @@ import { dbFlush, dbGet, dbSet, getImageUrl, saveImage } from './appDb.js';
 import { getAllSongs } from './musicService.js';
 import { pushAccount } from './accountSync.js';
 import { syncHistory } from './historySync.js';
+import { t } from '../i18n/index.js';
 
 // Copy of an account's data as a JSON file: a backup, and the way to move it to another server.
 // Tokens and the encrypted password are never included. Data that can be produced again (covers, thumbnails, video catalog and analysis) is left out.
@@ -86,15 +87,15 @@ const cleanActivity = (list) =>
 const cleanImage = (value) => (typeof value === 'string' && IMAGE_PATTERN.test(value) ? value : null);
 
 export const readBackup = async (file) => {
-  if (file.size > MAX_FILE_BYTES) throw new Error('The file is too large to be a Fusabird backup.');
+  if (file.size > MAX_FILE_BYTES) throw new Error(t('The file is too large to be a Fusabird backup.'));
   let data;
   try {
     data = JSON.parse(await file.text());
   } catch {
-    throw new Error("The file couldn't be read. Choose one downloaded from Fusabird.");
+    throw new Error(t("The file couldn't be read. Choose one downloaded from Fusabird."));
   }
-  if (!isObject(data) || ![FORMAT, OLD_FORMAT].includes(data.format)) throw new Error('This is not a Fusabird backup.');
-  if (data.version !== VERSION) throw new Error('This backup comes from a newer version of Fusabird. Update this one first.');
+  if (!isObject(data) || ![FORMAT, OLD_FORMAT].includes(data.format)) throw new Error(t('This is not a Fusabird backup.'));
+  if (data.version !== VERSION) throw new Error(t('This backup comes from a newer version of Fusabird. Update this one first.'));
   return {
     createdAt: Date.parse(data.createdAt) || null,
     profile: sanitizeProfile(data.profile),

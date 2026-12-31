@@ -1,8 +1,9 @@
 import Text from '../Atoms/generalText.jsx';
 import Icon from '../Atoms/generalIcon.jsx';
+import { t } from '../../i18n/index.js';
 import '../Molecules/ExternalLinks.css';
 
-function ExternalLinks({ links, title = 'External links' }) {
+function ExternalLinks({ links, title = t('External links') }) {
   if (!links || links.length === 0) return null;
 
   return (

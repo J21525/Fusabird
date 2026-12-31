@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import LazyImage from '../Atoms/generalLazyImage.jsx';
+import { t } from '../../i18n/index.js';
 import '../Molecules/RankedList.css';
 
 // Numbered list with covers: most played songs, artists or albums.
 // items: [{ key, title, subtitle?, cover?, to?, valueLabel, round? }]
-function RankedList({ items, emptyText = 'No data yet.' }) {
+function RankedList({ items, emptyText = t('No data yet.') }) {
   if (items.length === 0) return <p className="ranked-list-empty">{emptyText}</p>;
 
   return (

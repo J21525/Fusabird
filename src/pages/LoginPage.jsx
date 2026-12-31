@@ -5,6 +5,7 @@ import ProfileEditor from '../Components/Organisms/ProfileEditor.jsx';
 import ProfileSelector from '../Components/Organisms/ProfileSelector.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { isConnectionInsecure } from '../utils/credentialRules.js';
+import { t } from '../i18n/index.js';
 import '../pages/LoginPage.css';
 
 // Sign-in screen. Views: select | existing | new | guest | edit
@@ -32,7 +33,7 @@ function LoginPage() {
     try {
       await action(); // on success, AppShell replaces this screen with the app
     } catch (caught) {
-      setError(caught?.message ?? 'Sign-in failed.');
+      setError(caught?.message ?? t('Sign-in failed.'));
       setIsSubmitting(false);
     }
   };
@@ -51,12 +52,12 @@ function LoginPage() {
       <main className="login-main">
         {isConnectionInsecure() && (
           <p className="login-banner login-banner-warning" role="alert">
-            Warning: this connection isn't encrypted (HTTP), so your password could be visible on the network. Use HTTPS whenever possible.
+            {t("Warning: this connection isn't encrypted (HTTP), so your password could be visible on the network. Use HTTPS whenever possible.")}
           </p>
         )}
         {endReason === 'expired' && currentName === 'select' && (
           <p className="login-banner" role="status">
-            Your session expired or was rejected by the server. Please sign in again.
+            {t('Your session expired or was rejected by the server. Please sign in again.')}
           </p>
         )}
 

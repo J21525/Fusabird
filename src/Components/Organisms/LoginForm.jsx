@@ -10,6 +10,7 @@ import { GUEST_CREDENTIALS } from '../../config/authConfig.js';
 import { validatePassword, validateUsername } from '../../utils/credentialRules.js';
 import { useHasVault } from '../../hooks/useHasVault.js';
 import { MIN_VAULT_SECRET_LENGTH, isVaultAvailable } from '../../utils/vault.js';
+import { t } from '../../i18n/index.js';
 import '../Organisms/LoginForm.css';
 
 // Sign-in form with three modes:
@@ -41,7 +42,7 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
     }
 
     if (isQuickLogin) {
-      const secretError = vaultSecret ? '' : 'Enter your quick-access passcode.';
+      const secretError = vaultSecret ? '' : t('Enter your quick-access passcode.');
       setErrors({ vaultSecret: secretError });
       if (secretError) return;
       const secret = vaultSecret;
@@ -53,7 +54,7 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
     const nextErrors = {
       vaultSecret:
         saveVault && vaultSecret.length < MIN_VAULT_SECRET_LENGTH
-          ? `The quick-access passcode needs at least ${MIN_VAULT_SECRET_LENGTH} characters.`
+          ? t('The quick-access passcode needs at least {count} characters.', { count: MIN_VAULT_SECRET_LENGTH })
           : '',
       username: isExisting ? '' : validateUsername(username),
       password: validatePassword(password),
@@ -76,7 +77,7 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
   if (isSubmitting) {
     return (
       <div className="login-form login-form-loading">
-        <LoadingBird message={isGuest ? 'Signing in as guest' : 'Signing in'} />
+        <LoadingBird message={isGuest ? t('Signing in as guest') : t('Signing in')} />
       </div>
     );
   }
@@ -84,9 +85,9 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
   return (
     <form className="login-form" onSubmit={handleSubmit} noValidate>
       <div className="login-form-header">
-        <IconButton icon="chevron-left" label="Back to accounts" onClick={onBack} />
+        <IconButton icon="chevron-left" label={t('Back to accounts')} onClick={onBack} />
         <Text
-          text={isGuest ? 'Continue as guest' : isExisting ? `Hi, ${profile.username}` : 'Sign in'}
+          text={isGuest ? t('Continue as guest') : isExisting ? `Hi, ${profile.username}` : t('Sign in')}
           variant="section"
         />
       </div>
@@ -94,19 +95,19 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
       {isExisting && (
         <div className="login-form-profile">
           <ProfileAvatar avatarId={profile.avatarId} customImage={profile.customImage} name="" size={72} />
-          <Text text="Enter your password to continue." />
+          <Text text={t('Enter your password to continue.')} />
         </div>
       )}
 
       {isGuest && (
-        <Text text="The guest credentials are prefilled and can't be changed." />
+        <Text text={t("The guest credentials are prefilled and can't be changed.")} />
       )}
 
-      {mode === 'new' && <Text text="Accounts are created by the server's administrator. Ask them if you don't have one." />}
+      {mode === 'new' && <Text text={t("Accounts are created by the server's administrator. Ask them if you don't have one.")} />}
 
       <TextField
         id="login-username"
-        label="Username"
+        label={t('Username')}
         name="username"
         autoComplete="username"
         value={isGuest ? GUEST_CREDENTIALS.username : isExisting ? profile.username : username}
@@ -121,14 +122,14 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
         <>
           <PasswordField
             id="login-quick-secret"
-            label="Quick-access passcode"
+            label={t('Quick-access passcode')}
             value={vaultSecret}
             onChange={setVaultSecret}
             error={errors.vaultSecret}
             autoFocus
           />
           <button type="button" className="login-form-link" onClick={() => setUsePassword(true)}>
-            Use my password
+            {t('Use my password')}
           </button>
         </>
       ) : (
@@ -146,12 +147,12 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
         <>
           <label className="login-form-remember">
             <input type="checkbox" checked={saveVault} onChange={(event) => setSaveVault(event.target.checked)} />
-            <span>Save my password encrypted with a quick-access passcode</span>
+            <span>{t('Save my password encrypted with a quick-access passcode')}</span>
           </label>
           {saveVault && (
             <PasswordField
               id="login-vault-secret"
-              label={`Quick-access passcode (at least ${MIN_VAULT_SECRET_LENGTH} characters)`}
+              label={t('Quick-access passcode (at least {count} characters)', { count: MIN_VAULT_SECRET_LENGTH })}
               value={vaultSecret}
               onChange={setVaultSecret}
               error={errors.vaultSecret}
@@ -163,7 +164,7 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
       {!isGuest && (
         <label className="login-form-remember">
           <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
-          <span>Keep me signed in on this device</span>
+          <span>{t('Keep me signed in on this device')}</span>
         </label>
       )}
 
@@ -173,7 +174,7 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
         </p>
       )}
 
-      <Button submit variant="primary" text={isGuest ? 'Continue as guest' : 'Sign in'} icon="lock" />
+      <Button submit variant="primary" text={isGuest ? t('Continue as guest') : t('Sign in')} icon="lock" />
     </form>
   );
 }

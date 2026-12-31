@@ -1,4 +1,5 @@
 import { getCoverArtUrl } from '../services/subsonicClient';
+import { plural, t } from '../i18n/index.js';
 
 // Songs use their album's cover ("al-" is the server's album prefix)
 export const getSongCoverUrl = (song, size) => getCoverArtUrl(`al-${song.albumId}`, size);
@@ -39,7 +40,7 @@ export const mapSongToCard = (song) => ({
   artist: song.artistId ? { id: song.artistId, name: song.artist } : null,
   subtitle: song.artist,
   subtitleSuffix: song.playCount
-    ? ` - ${song.playCount} plays`
+    ? ` - ${plural(song.playCount, '{count} play', '{count} plays')}`
     : ` - ${song.album}`,
   track: mapSongToTrack(song),
 });
@@ -53,7 +54,7 @@ export const mapAlbumToCard = (album) => ({
   titleTo: `/album/${album.id}`,
   artist: album.artistId ? { id: album.artistId, name: album.artist } : null,
   subtitle: album.artist,
-  subtitlePrefix: 'Album - ',
+  subtitlePrefix: `${t('Album')} - `,
   album: { id: album.id, name: album.name, artistId: album.artistId, starred: album.starred },
 });
 
@@ -64,6 +65,6 @@ export const mapPlaylistToCard = (playlist) => ({
   title: playlist.name,
   cover: getCoverArtUrl(playlist.coverArt ?? `pl-${playlist.id}`, 400),
   titleTo: `/playlist/${playlist.id}`,
-  subtitle: `Playlist - ${playlist.songCount ?? 0} songs`,
+  subtitle: `${t('Playlist')} - ${plural(playlist.songCount ?? 0, '{count} song', '{count} songs')}`,
   playlist: { id: playlist.id, name: playlist.name, owner: playlist.owner, songCount: playlist.songCount },
 });

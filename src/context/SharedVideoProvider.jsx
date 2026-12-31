@@ -6,6 +6,7 @@ import { useVideoSync } from '../hooks/useVideoSync.js';
 import { updateVideos } from '../services/adminService.js';
 import { refreshVideoIndex } from '../services/musicVideoService.js';
 import { isSlowConnection } from '../utils/connection.js';
+import { t } from '../i18n/index.js';
 
 const NETWORK_RETRY_DELAYS_MS = [1000, 3000, 8000];
 const MEDIA_ERR_NETWORK = 2;
@@ -28,7 +29,7 @@ const createVideoElement = () => {
   element.disablePictureInPicture = true;
   element.disableRemotePlayback = true;
   element.className = 'shared-video';
-  element.setAttribute('aria-label', 'Music video (muted)');
+  element.setAttribute('aria-label', t('Music video (muted)'));
   return element;
 };
 
