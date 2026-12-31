@@ -88,7 +88,7 @@ It is one small Rust program in one container. Your music and videos stay yours:
 - Cards show a frame of the video, prepared in advance, without downloading the video.
 
 **Keyboard shortcuts**
-- Play/pause, stop, previous/next, shuffle, repeat, ±10 s, volume, mute, favorite, now playing, lyrics, queue and video. Hovering over a button shows its name and shortcut.
+- Play/pause, previous/next, shuffle, repeat, ±10 s, volume, mute, favorite, now playing, lyrics, queue and video. Hovering over a button shows its name and shortcut.
 
 **User Activity**
 - *Recent activity*: what you listened to last, by songs, artists and playlists, grouped by day.
@@ -139,7 +139,7 @@ If the server can be reached from the Internet, put it behind a reverse proxy wi
 4. **Customize** from the gear icon: your account, the look and the playback. The search box finds any option, and *Restore this section* puts back the original ones. *Personalization* moves the sections of the pages (such as the menu of the settings) above, below, left or right, and its *Advanced options* choose it page by page.
 5. **Check your statistics** in *User Activity*, and create your **Wrapped** from its entry in the menu.
 6. **Refresh data** with the *Reload data* button.
-7. **Keyboard shortcuts**: `Space` play/pause · `N`/`P` next/previous · `S` shuffle · `R` repeat · `X` stop · `←`/`→` ±10 s · `↑`/`↓` volume · `M` mute · `F` favorite · `E` now playing · `L` lyrics · `Q` queue · `V` video/audio only · `Esc` close. The full list is in *Settings → Shortcuts*. `Tab` only moves inside forms and windows, unless *Move around with the keyboard* is on there.
+7. **Keyboard shortcuts**: `Space` play/pause · `N`/`P` next/previous · `S` shuffle · `R` repeat · `←`/`→` ±10 s · `↑`/`↓` volume · `M` mute · `F` favorite · `E` now playing · `L` lyrics · `Q` queue · `V` video/audio only · `Esc` close. The full list is in *Settings → Shortcuts*. `Tab` only moves inside forms and windows, unless *Move around with the keyboard* is on there.
 
 ## Administration
 

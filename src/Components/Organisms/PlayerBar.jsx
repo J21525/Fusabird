@@ -42,7 +42,6 @@ function PlayerBar() {
     isMuted,
     seekTo,
     togglePlay,
-    stop,
     previous,
     changeVolume,
     toggleMute,
@@ -105,7 +104,6 @@ function PlayerBar() {
 
       <div className="player-center">
         <div className="player-controls">
-          <IconButton icon="stop" label={t('Stop')} shortcut={shortcutOf('stop')} onClick={stop} />
           <IconButton
             icon="shuffle"
             label={isShuffled ? t('Turn shuffle off') : t('Turn shuffle on')}

@@ -6,6 +6,10 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.3.12 - 2026-12-31
+
+- **No more stop button** in the player bar, nor its `X` shortcut. Pause does the same, and *Previous track* goes back to the start of the song.
+
 ## 3.3.11 - 2026-12-31
 
 Only administrators download and restore the data of an account.

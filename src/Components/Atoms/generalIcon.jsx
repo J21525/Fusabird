@@ -7,7 +7,6 @@ const ICON_PATHS = {
   // Both have two four-sided halves, so one can turn into the other (see generalIcon.css)
   play: 'M8 5L13.6 8.56L13.6 15.44L8 19ZM13.5 8.5L19 12L19 12L13.5 15.5Z',
   pause: 'M6 5L10 5L10 19L6 19ZM14 5L18 5L18 19L14 19Z',
-  stop: 'M6 6h12v12H6z',
   previous: 'M6 6h2v12H6zm3.5 6l8.5 6V6z',
   next: 'M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z',
   shuffle:

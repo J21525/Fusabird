@@ -5,7 +5,6 @@ import { localized, t } from '../i18n/index.js';
 // display: key shown in the button tooltip.
 export const SHORTCUTS = localized(() => ({
   playPause: { name: t('Play / Pause'), display: t('Space'), bindings: [{ key: ' ' }, { key: 'k' }] },
-  stop: { name: t('Stop'), display: 'X', bindings: [{ key: 'x' }] },
   previous: { name: t('Previous track'), display: 'P', bindings: [{ key: 'p' }, { key: 'arrowleft', shift: true }] },
   next: { name: t('Next track'), display: 'N', bindings: [{ key: 'n' }, { key: 'arrowright', shift: true }] },
   shuffle: { name: t('Shuffle'), display: 'S', bindings: [{ key: 's' }] },

@@ -17,7 +17,7 @@ const needsTab = (target) => Boolean(document.querySelector('[aria-modal="true"]
 // Global playback shortcuts. The now-playing screen handles Escape.
 export const useShortcuts = () => {
   const { currentTrack, playNext, toggleShuffle, cycleRepeatMode } = usePlayer();
-  const { togglePlay, stop, previous, seekTo, volume, changeVolume, toggleMute, getAudioElement } = usePlayback();
+  const { togglePlay, previous, seekTo, volume, changeVolume, toggleMute, getAudioElement } = usePlayback();
   const { isNowPlayingOpen, openNowPlaying, closeNowPlaying, toggleSidePanel } = useUi();
   const { toggleFavorite } = useFavorites();
   const { settings, updateSetting } = useSettings();
@@ -31,7 +31,6 @@ export const useShortcuts = () => {
     };
     handlersRef.current = {
       playPause: togglePlay,
-      stop,
       previous,
       next: playNext,
       shuffle: toggleShuffle,

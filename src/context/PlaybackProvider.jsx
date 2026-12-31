@@ -120,11 +120,6 @@ function PlaybackProvider({ children }) {
     else audio.pause();
   };
 
-  const stop = () => {
-    audioRef.current?.pause();
-    seekTo(0);
-  };
-
   // Past the first 3 seconds, "previous" restarts the song
   const previous = () => {
     if (audioRef.current && audioRef.current.currentTime > 3) seekTo(0);
@@ -305,7 +300,6 @@ function PlaybackProvider({ children }) {
     isMuted,
     seekTo,
     togglePlay,
-    stop,
     previous,
     changeVolume,
     toggleMute,
