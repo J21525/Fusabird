@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 import Text from '../Components/Atoms/generalText.jsx';
+import SectionFrame from '../Components/Molecules/SectionFrame.jsx';
 import SegmentedControl from '../Components/Molecules/SegmentedControl.jsx';
 import TabPanel from '../Components/Molecules/TabPanel.jsx';
 import RecentActivityView from '../Components/Organisms/RecentActivityView.jsx';
@@ -22,13 +23,11 @@ function ActivityPage() {
       <div className="page-title">
         <Text text={t('User Activity')} variant="page" />
       </div>
-      <div className="page-section">
-        <SegmentedControl label={t('Activity view')} options={VIEWS} value={view} onChange={setView} />
-      </div>
-
-      <TabPanel value={view} options={VIEWS}>
-        {view === 'recent' ? <RecentActivityView /> : <UserStatsView />}
-      </TabPanel>
+      <SectionFrame page="activity" menu={<SegmentedControl label={t('Activity view')} options={VIEWS} value={view} onChange={setView} />}>
+        <TabPanel value={view} options={VIEWS}>
+          {view === 'recent' ? <RecentActivityView /> : <UserStatsView />}
+        </TabPanel>
+      </SectionFrame>
     </section>
   );
 }

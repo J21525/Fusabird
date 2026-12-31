@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import Text from '../Components/Atoms/generalText.jsx';
 import Button from '../Components/Atoms/generalbutton.jsx';
 import GenresBar from '../Components/Molecules/GenresBar.jsx';
+import SectionFrame from '../Components/Molecules/SectionFrame.jsx';
 import TopResultCard from '../Components/Molecules/TopResultCard.jsx';
 import ArtistCard from '../Components/Molecules/ArtistCard.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
@@ -121,57 +122,59 @@ function SearchPage() {
         <Text text={t('Results for “{query}”', { query })} variant="page" />
       </div>
 
-      <GenresBar chips={FILTERS} activeId={filter} onSelect={setFilter} wraps ariaLabel={t('Filter results')} />
+      <SectionFrame
+        page="search"
+        menu={<GenresBar chips={FILTERS} activeId={filter} onSelect={setFilter} wraps ariaLabel={t('Filter results')} />}
+      >
+        {top && <div className="search-top">{renderTopResult()}</div>}
 
-      {top && <div className="search-top">{renderTopResult()}</div>}
+        {show('songs') && data.songs.length > 0 && (
+          <section className="page-section">
+            <Text text={t('Songs')} variant="section" />
+            <TrackList
+              songs={limit(data.songs)}
+              lead="cover"
+              showAlbum
+              showToolbar={false}
+              {...searchListProps}
+              // The queue is built from every result, even though only some are shown here
+              onPlaySong={(index) => searchListProps.onPlaySong(index)}
+            />
+          </section>
+        )}
 
-      {show('songs') && data.songs.length > 0 && (
-        <section className="page-section">
-          <Text text={t('Songs')} variant="section" />
-          <TrackList
-            songs={limit(data.songs)}
-            lead="cover"
-            showAlbum
-            showToolbar={false}
-            {...searchListProps}
-            // The queue is built from every result, even though only some are shown here
-            onPlaySong={(index) => searchListProps.onPlaySong(index)}
-          />
-        </section>
-      )}
+        {show('albums') && albums.length > 0 && (
+          <section className="page-section">
+            <Text text={t('Albums')} variant="section" />
+            <CardGrid items={limit(albums).map(mapAlbumToCard)} onPlayItem={playItem} />
+          </section>
+        )}
 
-      {show('albums') && albums.length > 0 && (
-        <section className="page-section">
-          <Text text={t('Albums')} variant="section" />
-          <CardGrid items={limit(albums).map(mapAlbumToCard)} onPlayItem={playItem} />
-        </section>
-      )}
+        {show('singles') && singles.length > 0 && (
+          <section className="page-section">
+            <Text text={t('Singles and EPs')} variant="section" />
+            <CardGrid items={limit(singles).map(mapAlbumToCard)} onPlayItem={playItem} />
+          </section>
+        )}
 
-      {show('singles') && singles.length > 0 && (
-        <section className="page-section">
-          <Text text={t('Singles and EPs')} variant="section" />
-          <CardGrid items={limit(singles).map(mapAlbumToCard)} onPlayItem={playItem} />
-        </section>
-      )}
+        {show('artists') && data.artists.length > 0 && (
+          <section className="page-section">
+            <Text text={t('Artists')} variant="section" />
+            <div className="grid-artists">
+              {limit(data.artists).map((artist) => (
+                <ArtistCard key={artist.id} artist={artist} />
+              ))}
+            </div>
+          </section>
+        )}
 
-      {show('artists') && data.artists.length > 0 && (
-        <section className="page-section">
-          <Text text={t('Artists')} variant="section" />
-          <div className="grid-artists">
-            {limit(data.artists).map((artist) => (
-              <ArtistCard key={artist.id} artist={artist} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {show('playlists') && data.playlists.length > 0 && (
-        <section className="page-section">
-          <Text text={t('Playlists')} variant="section" />
-          <CardGrid items={limit(data.playlists).map(mapPlaylistToCard)} onPlayItem={playItem} />
-        </section>
-      )}
-
+        {show('playlists') && data.playlists.length > 0 && (
+          <section className="page-section">
+            <Text text={t('Playlists')} variant="section" />
+            <CardGrid items={limit(data.playlists).map(mapPlaylistToCard)} onPlayItem={playItem} />
+          </section>
+        )}
+      </SectionFrame>
     </section>
   );
 }

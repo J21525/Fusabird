@@ -6,6 +6,15 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.3.10 - 2026-12-31
+
+Choose where the sections of the pages go.
+
+- **Settings → Personalization** is new. It puts the sections above, below, on the left or on the right: the menus of the settings, User Activity, Wrapped, Administration and search, the genres of the home page, the details of albums and the views of now playing.
+- **Advanced options** choose a different position for each page.
+- With *Original*, every page stays as it was. On narrow screens there is no room at the sides, so left and right go above.
+- The period of Wrapped is now at the top of its page, like the sections of the others.
+
 ## 3.3.9 - 2026-12-31
 
 Now playing and the settings of the app go together.

@@ -20,6 +20,7 @@ export const SETTINGS_GROUPS = localized(() => [
         label: t('Appearance'),
         keys: ['theme', 'oled', 'accent', 'bgColor', 'wallpaper', 'textSize', 'density', 'cardSize'],
       },
+      { value: 'layout', label: t('Personalization'), keys: ['sectionPlace', 'sectionsByPage', 'pagePlaces'] },
       { value: 'text', label: t('Text'), keys: ['fontBody', 'fontHeading', 'fontPlayer', 'fontLyrics'] },
       { value: 'styles', label: t('Styles'), keys: ['playerStyle', 'listStyle', 'coverShape', 'radius', 'motion'] },
     ],

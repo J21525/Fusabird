@@ -16,6 +16,7 @@ import { VIDEO_SIZE_OPTIONS } from '../../config/musicVideos.js';
 import { usePlayer } from '../../hooks/usePlayer.js';
 import { usePlayback } from '../../hooks/usePlayback.js';
 import { useUi } from '../../hooks/useUi.js';
+import { useSectionPlace } from '../../hooks/useSectionPlace.js';
 import { useSettings } from '../../hooks/useSettings.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { useTabMotion, useTrackMotion } from '../../hooks/useTabMotion.js';
@@ -64,6 +65,8 @@ function NowPlayingScreen() {
   const sideView = isSettingsView ? lastView : nowPlayingView;
   if (!isSettingsView && lastView !== nowPlayingView) setLastView(nowPlayingView);
   const isCompact = useMediaQuery(COMPACT_QUERY);
+  const chosenPlace = useSectionPlace('nowPlaying');
+  const place = isCompact && ['left', 'right'].includes(chosenPlace) ? 'top' : chosenPlace; // no room at the sides
 
   // Matched by folder and file name
   const matchedVideo = useVideoFor(track);
@@ -172,7 +175,7 @@ function NowPlayingScreen() {
 
   return (
     <section
-      className={`now-playing background-${options.background}${isCompact ? ' is-compact' : ''}${showsMain && !isSettingsView ? ' shows-main' : ''}`}
+      className={`now-playing views-${place} background-${options.background}${isCompact ? ' is-compact' : ''}${showsMain && !isSettingsView ? ' shows-main' : ''}`}
       style={screenStyle}
       aria-label={t('Now playing')}
     >

@@ -130,7 +130,7 @@ function OpenSettings({ sectionId, onSection, onClose }) {
           {query ? (
             <SettingsResults query={query} />
           ) : (
-            <SectionLayout label={t('Settings sections')} groups={SETTINGS_GROUPS} value={sectionId} onChange={onSection}>
+            <SectionLayout page="settings" label={t('Settings sections')} groups={SETTINGS_GROUPS} value={sectionId} onChange={onSection}>
               <SettingsSection section={sectionId} />
             </SectionLayout>
           )}

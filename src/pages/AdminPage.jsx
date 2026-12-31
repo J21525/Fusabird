@@ -53,6 +53,7 @@ function AdminPage() {
         <Text text={t('Administration')} variant="page" />
       </div>
       <SectionLayout
+        page="admin"
         label={t('Administration sections')}
         groups={GROUPS}
         value={section}

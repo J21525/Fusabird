@@ -37,6 +37,20 @@
   }
 }
 
+/* The aside goes where the user wants its sections (see sectionPlaces.js) */
+.detail-layout:is(.at-top, .at-bottom) > * {
+  grid-column: 1 / -1;
+}
+
+.detail-layout:is(.at-top, .at-bottom) > .detail-aside {
+  flex-flow: row wrap;
+  gap: 24px 48px;
+}
+
+.detail-layout:is(.at-top, .at-left) > .detail-aside {
+  order: -1;
+}
+
 .load-more {
   display: flex;
   justify-content: center;

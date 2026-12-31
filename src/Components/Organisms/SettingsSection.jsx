@@ -27,6 +27,7 @@ import {
   TEXT_SIZE_OPTIONS,
   THEME_OPTIONS,
 } from '../../config/settingsOptions.js';
+import { PLACE_OPTIONS, SECTION_PAGES } from '../../config/sectionPlaces.js';
 import { VIDEO_LOAD_OPTIONS, VIDEO_QUALITY_OPTIONS, VIDEO_SIZE_OPTIONS } from '../../config/musicVideos.js';
 import { SHORTCUTS, bindingLabel } from '../../config/shortcuts.js';
 import { TRANSCODE_BITRATES, TRANSCODE_FILE_TYPES, TRANSCODE_FORMATS } from '../../config/transcodingOptions.js';
@@ -167,6 +168,37 @@ function AppearanceSettings() {
         </SettingRow>
       </SettingGroup>
     </>
+  );
+}
+
+function LayoutSettings() {
+  const { isServerAdmin } = useAuth();
+  const { settings, updateSetting } = useSettings();
+  const pageOptions = [{ value: 'general', label: t('Same as the rest') }, ...PLACE_OPTIONS];
+  const choose = (pageId, place) => updateSetting('pagePlaces', { ...settings.pagePlaces, [pageId]: place });
+  return (
+    <SettingGroup title={t('Sections of the pages')}>
+      <SettingRow
+        title={t('Position of the sections')}
+        description={t('Where the menu of each page goes, such as this one or the one of User Activity. On narrow screens there is no room at the sides, so it goes above or below.')}
+      >
+        <SegmentedControl label={t('Position of the sections')} options={PLACE_OPTIONS} value={settings.sectionPlace} onChange={(value) => updateSetting('sectionPlace', value)} />
+      </SettingRow>
+      <SettingRow title={t('Advanced options')} description={t('Choose a different position for each page.')}>
+        <Toggle label={t('Advanced options')} checked={settings.sectionsByPage} onChange={(value) => updateSetting('sectionsByPage', value)} />
+      </SettingRow>
+      {settings.sectionsByPage &&
+        SECTION_PAGES.filter((page) => isServerAdmin || !page.isAdminOnly).map((page) => (
+          <SettingRow key={page.id} title={page.label} description={page.description}>
+            <ChoiceSelect
+              label={t('Position of the sections in {page}', { page: page.label })}
+              options={pageOptions}
+              value={settings.pagePlaces[page.id] ?? 'general'}
+              onChange={(place) => choose(page.id, place)}
+            />
+          </SettingRow>
+        ))}
+    </SettingGroup>
   );
 }
 
@@ -389,6 +421,7 @@ const PANELS = {
   account: AccountSettings,
   data: DataSettings,
   appearance: AppearanceSettings,
+  layout: LayoutSettings,
   text: TextSettings,
   styles: StyleSettings,
   nowPlaying: NowPlayingOptions,

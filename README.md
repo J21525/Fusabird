@@ -136,7 +136,7 @@ If the server can be reached from the Internet, put it behind a reverse proxy wi
 1. **Sign in** with the account your administrator gave you. You can use several accounts on the same device and optionally set a *quick-access passcode* instead of typing the full password.
 2. **Browse the home feed**: click a cover to play, a title to open the album, or an artist to open their page.
 3. **Open the now-playing screen** by clicking the cover in the player bar. The icons at the bottom right switch the right-hand view (queue, lyrics, video…).
-4. **Customize** from the gear icon: your account, the look and the playback. The search box finds any option, and *Restore this section* puts back the original ones.
+4. **Customize** from the gear icon: your account, the look and the playback. The search box finds any option, and *Restore this section* puts back the original ones. *Personalization* moves the sections of the pages (such as the menu of the settings) above, below, left or right, and its *Advanced options* choose it page by page.
 5. **Check your statistics** in *User Activity*, and create your **Wrapped** from its entry in the menu.
 6. **Refresh data** with the *Reload data* button.
 7. **Keyboard shortcuts**: `Space` play/pause · `N`/`P` next/previous · `S` shuffle · `R` repeat · `X` stop · `←`/`→` ±10 s · `↑`/`↓` volume · `M` mute · `F` favorite · `E` now playing · `L` lyrics · `Q` queue · `V` video/audio only · `Esc` close. The full list is in *Settings → Shortcuts*. `Tab` only moves inside forms and windows, unless *Move around with the keyboard* is on there.

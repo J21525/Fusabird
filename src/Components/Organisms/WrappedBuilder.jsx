@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import Text from '../Atoms/generalText.jsx';
 import Button from '../Atoms/generalbutton.jsx';
 import TextField from '../Atoms/generalTextField.jsx';
+import SectionFrame from '../Molecules/SectionFrame.jsx';
 import SegmentedControl from '../Molecules/SegmentedControl.jsx';
 import { PERIOD_OPTIONS, buildPeriod } from '../../utils/wrappedPeriods.js';
 import { localized, t } from '../../i18n/index.js';
@@ -46,35 +47,38 @@ function WrappedBuilder() {
   };
 
   return (
-    <section className="wrapped-builder">
-      <Text text={t('A slideshow of what you listened to in the period you choose: minutes, songs, artists, genres and habits.')} />
+    <>
+      <SectionFrame
+        page="wrapped"
+        menu={<SegmentedControl label={t('Wrapped period')} options={PERIOD_OPTIONS} value={periodValue} onChange={setPeriodValue} />}
+      >
+        <section className="wrapped-builder">
+          <Text text={t('A slideshow of what you listened to in the period you choose: minutes, songs, artists, genres and habits.')} />
 
-      <Text text={t('Where should the data come from?')} variant="song" />
-      <SegmentedControl label={t('Data source')} options={SOURCE_OPTIONS} value={sourceValue} onChange={setSourceValue} />
-      <Text text={SOURCE_HELP[sourceValue]} />
+          <Text text={t('Where should the data come from?')} variant="song" />
+          <SegmentedControl label={t('Data source')} options={SOURCE_OPTIONS} value={sourceValue} onChange={setSourceValue} />
+          <Text text={SOURCE_HELP[sourceValue]} />
 
-      <Text text={t('Which period?')} variant="song" />
-      <SegmentedControl label={t('Wrapped period')} options={PERIOD_OPTIONS} value={periodValue} onChange={setPeriodValue} />
+          {periodValue === 'custom' && (
+            <div className="wrapped-builder-dates">
+              <TextField id="wrapped-from" label={t('From')} type="date" value={customFrom} onChange={setCustomFrom} />
+              <TextField id="wrapped-to" label={t('To')} type="date" value={customTo} onChange={setCustomTo} error={error} />
+            </div>
+          )}
+          {periodValue !== 'custom' && error && <p className="wrapped-builder-error">{error}</p>}
 
-      {periodValue === 'custom' && (
-        <div className="wrapped-builder-dates">
-          <TextField id="wrapped-from" label={t('From')} type="date" value={customFrom} onChange={setCustomFrom} />
-          <TextField id="wrapped-to" label={t('To')} type="date" value={customTo} onChange={setCustomTo} error={error} />
-        </div>
-      )}
-      {periodValue !== 'custom' && error && <p className="wrapped-builder-error">{error}</p>}
-
-      <div>
-        <Button text={t('Create Wrapped')} variant="primary" icon="stats" onClick={handleCreate} />
-      </div>
-
+          <div>
+            <Button text={t('Create Wrapped')} variant="primary" icon="stats" onClick={handleCreate} />
+          </div>
+        </section>
+      </SectionFrame>
 
       {activePeriod && (
         <Suspense fallback={null}>
           <WrappedStory period={activePeriod} onClose={() => setActivePeriod(null)} />
         </Suspense>
       )}
-    </section>
+    </>
   );
 }
 

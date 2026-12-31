@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom';
 import Text from '../Components/Atoms/generalText.jsx';
 import DetailHeader from '../Components/Molecules/DetailHeader.jsx';
+import SectionFrame from '../Components/Molecules/SectionFrame.jsx';
 import PlaybackActions from '../Components/Molecules/PlaybackActions.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
 import LoadingView from '../Components/Molecules/LoadingView.jsx';
@@ -18,9 +19,7 @@ function GenrePage() {
   const songs = data ?? [];
 
   return (
-    <>
-      <GenreChips activeGenre={genreName} />
-
+    <SectionFrame page="home" menu={<GenreChips activeGenre={genreName} />}>
       {isLoading && <LoadingView label={t('Loading the songs')} />}
       {!isLoading && error && <EmptyState message={t("The songs in this genre couldn't be loaded.")} mood="offline" />}
 
@@ -42,7 +41,7 @@ function GenrePage() {
           />
         </>
       )}
-    </>
+    </SectionFrame>
   );
 }
 

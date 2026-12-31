@@ -37,6 +37,9 @@ export const DEFAULT_SETTINGS = {
   coverShape: 'rounded',
   radius: 'normal',
   motion: 'full',
+  sectionPlace: 'original', // 'original' (the one of each page) | 'top' | 'bottom' | 'left' | 'right'
+  sectionsByPage: false, // each page can have its own place, in pagePlaces
+  pagePlaces: {}, // { id of SECTION_PAGES: place }
   keyboardNavigation: false, // Tab moves between buttons and Space presses them, instead of only playing and pausing
 };
 

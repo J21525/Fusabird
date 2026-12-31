@@ -362,6 +362,61 @@
   }
 }
 
+/* The buttons of the views, where the user wants them. In a short window they stay in their row */
+@media (min-height: 501px) {
+  .now-playing.views-top .now-playing-top {
+    order: -2;
+  }
+
+  .now-playing.views-top .now-playing-views {
+    order: -1;
+    justify-content: center;
+    padding-block: 4px;
+  }
+
+  .now-playing:is(.views-left, .views-right) {
+    display: grid;
+    grid-template: 'top top' auto 'views body' minmax(0, 1fr) / auto minmax(0, 1fr);
+  }
+
+  .now-playing.views-right {
+    grid-template: 'top top' auto 'body views' minmax(0, 1fr) / minmax(0, 1fr) auto;
+  }
+
+  .now-playing:is(.views-left, .views-right) .now-playing-top {
+    grid-area: top;
+  }
+
+  .now-playing:is(.views-left, .views-right) :is(.now-playing-body, .now-playing-settings) {
+    grid-area: body;
+  }
+
+  .now-playing:is(.views-left, .views-right) .now-playing-views {
+    grid-area: views;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8px 12px;
+  }
+
+  /* The name of each button goes to the side that has room */
+  .now-playing.views-top .now-playing-views .btn-icon[data-tip]::after {
+    top: calc(100% + 6px);
+    bottom: auto;
+  }
+
+  .now-playing:is(.views-left, .views-right) .now-playing-views .btn-icon[data-tip]::after {
+    top: 50%;
+    bottom: auto;
+    left: calc(100% + 6px);
+    transform: translateY(-50%);
+  }
+
+  .now-playing.views-right .now-playing-views .btn-icon[data-tip]::after {
+    right: calc(100% + 6px);
+    left: auto;
+  }
+}
+
 /* Mode switch above the left column: audio only / watch video */
 .now-playing-mode {
   display: flex;

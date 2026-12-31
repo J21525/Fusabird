@@ -13,6 +13,7 @@ import LoadingView from '../Components/Molecules/LoadingView.jsx';
 import TrackList from '../Components/Organisms/TrackList.jsx';
 import { useRemoteData } from '../hooks/useRemoteData.js';
 import { useFavorites } from '../hooks/useFavorites.js';
+import { useSectionPlace } from '../hooks/useSectionPlace.js';
 import { useSongList } from '../hooks/useSongList.js';
 import { getAlbumDetails } from '../services/musicService.js';
 import { getAlbumCoverUrl } from '../utils/mappers.js';
@@ -32,6 +33,7 @@ function AlbumPage() {
   const { data: album, isLoading, error } = useRemoteData(getAlbumDetails, albumId);
   const { toTracks, listPropsFor, playAll } = useSongList();
 
+  const asidePlace = useSectionPlace('album');
   const { isAlbumFavorite, toggleAlbumFavorite } = useFavorites();
 
   if (isLoading) return <LoadingView shape="detail" label={t('Loading the album')} />;
@@ -102,7 +104,7 @@ function AlbumPage() {
         </div>
       </DetailHeader>
 
-      <div className="detail-layout">
+      <div className={`detail-layout at-${asidePlace}`}>
         <div className="detail-main">
           <TrackList songs={songs} lead="number" showPlays {...listPropsFor(songs)} />
         </div>
