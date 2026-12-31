@@ -6,6 +6,14 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.3.7 - 2026-12-31
+
+Space always plays and pauses.
+
+- **Space** plays or pauses anywhere, unless you are writing. Before, the browser used it to press the last button you had clicked, so the music didn't stop. It works with the settings open too.
+- **Tab** no longer moves between the buttons of the page. It still works in forms and in windows such as the settings.
+- If you move around with the keyboard, turn it on again in *Settings → Shortcuts → Move around with the keyboard*.
+
 ## 3.3.6 - 2026-12-31
 
 Menus that close by pressing anywhere else.

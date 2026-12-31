@@ -139,7 +139,7 @@ If the server can be reached from the Internet, put it behind a reverse proxy wi
 4. **Customize** from the gear icon: your account, the look and the playback. The search box finds any option, and *Restore this section* puts back the original ones.
 5. **Check your statistics** in *User Activity*, and create your **Wrapped** from its entry in the menu.
 6. **Refresh data** with the *Reload data* button.
-7. **Keyboard shortcuts**: `Space` play/pause · `N`/`P` next/previous · `S` shuffle · `R` repeat · `X` stop · `←`/`→` ±10 s · `↑`/`↓` volume · `M` mute · `F` favorite · `E` now playing · `L` lyrics · `Q` queue · `V` video/audio only · `Esc` close. The full list is in *Settings → Shortcuts*.
+7. **Keyboard shortcuts**: `Space` play/pause · `N`/`P` next/previous · `S` shuffle · `R` repeat · `X` stop · `←`/`→` ±10 s · `↑`/`↓` volume · `M` mute · `F` favorite · `E` now playing · `L` lyrics · `Q` queue · `V` video/audio only · `Esc` close. The full list is in *Settings → Shortcuts*. `Tab` only moves inside forms and windows, unless *Move around with the keyboard* is on there.
 
 ## Administration
 

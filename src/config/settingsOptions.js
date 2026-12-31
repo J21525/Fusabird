@@ -37,6 +37,7 @@ export const DEFAULT_SETTINGS = {
   coverShape: 'rounded',
   radius: 'normal',
   motion: 'full',
+  keyboardNavigation: false, // Tab moves between buttons and Space presses them, instead of only playing and pausing
 };
 
 // "colors" is only used for the swatch in the settings dialog

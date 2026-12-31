@@ -40,6 +40,13 @@ export const findShortcutAction = (event) => {
   return entry ? entry[0] : null;
 };
 
+const NOT_TEXT = /^(button|checkbox|color|file|radio|range|reset|submit)$/;
+
+// Where Space writes a space
+export const isTextField = (target) =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable || target.tagName === 'TEXTAREA' || (target.tagName === 'INPUT' && !NOT_TEXT.test(target.type)));
+
 // Shortcuts must not fire while typing in a field
 export const isTypingTarget = (target) =>
   target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));

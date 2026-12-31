@@ -324,8 +324,15 @@ function VideoSettings() {
 }
 
 function ShortcutSettings() {
+  const { settings, updateSetting } = useSettings();
   return (
     <SettingGroup title={t('Keyboard shortcuts')}>
+      <SettingRow
+        title={t('Move around with the keyboard')}
+        description={t('Tab goes from button to button, and Space presses the chosen one. When off, Space always plays or pauses, and Tab only works in forms and windows like this one.')}
+      >
+        <Toggle label={t('Move around with the keyboard')} checked={settings.keyboardNavigation} onChange={(value) => updateSetting('keyboardNavigation', value)} />
+      </SettingRow>
       <SettingBlock words={[t('keys'), ...Object.values(SHORTCUTS).map((shortcut) => shortcut.name)].join(' ')}>
         <Text text={t('Available everywhere except while typing in a field. Hover over a button to see its shortcut.')} />
         <ul className="shortcut-list">

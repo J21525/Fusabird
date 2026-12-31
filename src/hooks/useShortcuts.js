@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { findShortcutAction, isTypingTarget } from '../config/shortcuts.js';
+import { findShortcutAction, isTextField, isTypingTarget } from '../config/shortcuts.js';
 import { useFavorites } from './useFavorites.js';
 import { usePlayback } from './usePlayback.js';
 import { usePlayer } from './usePlayer.js';
@@ -10,6 +10,9 @@ const SEEK_SECONDS = 10;
 const VOLUME_STEP = 0.05;
 // Keys that repeat while held down
 const REPEATABLE = new Set(['seekBack', 'seekForward', 'volumeUp', 'volumeDown']);
+
+// Tab still goes from field to field in a form, and from option to option in a dialog
+const needsTab = (target) => Boolean(document.querySelector('[aria-modal="true"]') || (target instanceof Element && target.closest('form')));
 
 // Global playback shortcuts. The now-playing screen handles Escape.
 export const useShortcuts = () => {
@@ -45,6 +48,27 @@ export const useShortcuts = () => {
       queue: () => toggleSidePanel('queue'),
     };
   });
+
+  // The browser presses the last button that was clicked with Space, and moves that choice with Tab. Here Space only plays
+  // and pauses, whatever was clicked before. It goes first, so nothing on the page gets the key.
+  const { keyboardNavigation } = settings;
+  useEffect(() => {
+    if (keyboardNavigation) return undefined;
+    const handleKey = (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const isSpace = event.key === ' ' && !isTextField(event.target);
+      if (!isSpace && !(event.key === 'Tab' && !needsTab(event.target))) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (isSpace && event.type === 'keydown' && !event.repeat && !event.shiftKey) handlersRef.current.playPause();
+    };
+    window.addEventListener('keydown', handleKey, true);
+    window.addEventListener('keyup', handleKey, true); // some browsers press the button when the key goes up
+    return () => {
+      window.removeEventListener('keydown', handleKey, true);
+      window.removeEventListener('keyup', handleKey, true);
+    };
+  }, [keyboardNavigation]);
 
   useEffect(() => {
     const handleKeyDown = (event) => {

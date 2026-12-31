@@ -30,7 +30,7 @@ export const SETTINGS_GROUPS = [
         label: t('Video'),
         keys: ['musicVideos', 'videoSize', 'videoShowInfo', 'videoQuality', 'videoLoadMode', 'audioWaitsVideo', 'videoWaitsAudio'],
       },
-      { value: 'shortcuts', label: t('Shortcuts') },
+      { value: 'shortcuts', label: t('Shortcuts'), keys: ['keyboardNavigation'] },
     ],
   },
 ];
