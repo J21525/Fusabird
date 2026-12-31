@@ -134,7 +134,6 @@
 
   .player-bar .volume-control,
   .player-bar .player-lyrics,
-  .player-bar .player-expand,
   .player-info-text > :nth-child(3) {
     display: none;
   }

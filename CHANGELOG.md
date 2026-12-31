@@ -6,6 +6,13 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.3.5 - 2026-12-31
+
+The full-screen button on phones.
+
+- **The player bar on a phone** has the button that opens now playing, next to the queue. Before, only the cover did it, and nothing said so. The cover still works.
+- On narrow phones, *Add to playlist* for the song that is playing is in now playing, where the queue button leaves its place free. This keeps the room for the name of the song.
+
 ## 3.3.4 - 2026-12-30
 
 The player bar across the whole window, elastic scrolling and the alias.

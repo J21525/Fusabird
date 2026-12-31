@@ -63,8 +63,7 @@
 @media (max-width: 640px) {
   .navbar-reload, /* in the profile menu */
   .navbar-settings, /* in the profile menu */
-  :root .player-lyrics, /* a view of the now-playing screen */
-  :root .player-expand /* the cover opens it */ {
+  :root .player-lyrics /* a view of the now-playing screen */ {
     display: none;
   }
 
@@ -72,5 +71,12 @@
     justify-content: space-between;
     width: 100%;
     max-width: 360px;
+  }
+}
+
+/* Four buttons leave no room for the name of the song: adding it to a playlist is in the now-playing screen */
+@media (max-width: 480px), (max-width: 780px) and (max-height: 500px) {
+  .layout-app:not(:has(> .now-playing)) .player-actions > .options-menu {
+    display: none;
   }
 }
