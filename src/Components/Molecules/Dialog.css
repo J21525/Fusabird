@@ -1,0 +1,58 @@
+.page-dialog .dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-block: 20px;
+}
+
+.page-dialog .dialog-header .title-section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.page-dialog .text-secondary {
+  white-space: normal;
+}
+
+.dialog-error {
+  flex: 1;
+  margin: 0;
+  color: var(--danger);
+  font-size: calc(14px * var(--text-scale));
+}
+
+@media (max-width: 640px) {
+  .page-dialog .dialog-header,
+  .page-dialog .dialog-body,
+  .page-dialog .dialog-footer {
+    padding-inline: 16px;
+  }
+
+  .page-dialog .dialog-footer {
+    flex-wrap: wrap;
+  }
+
+  .page-dialog .dialog-error {
+    flex-basis: 100%;
+  }
+}
+
+/* Phones in landscape: the height goes to the content */
+@media (max-height: 480px) {
+  .dialog-backdrop:has(> .page-dialog) {
+    padding: 8px;
+  }
+
+  .page-dialog {
+    max-height: 100%;
+  }
+
+  .page-dialog .dialog-header,
+  .page-dialog .dialog-footer {
+    padding-block: 6px;
+  }
+
+  .page-dialog .dialog-body {
+    padding-block: 12px;
+  }
+}

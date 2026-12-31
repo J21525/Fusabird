@@ -14,7 +14,7 @@ import { t } from '../../i18n/index.js';
 import '../Molecules/TrackRow.css';
 
 // song: a song as returned by the server
-// lead: 'number' (track number) or 'cover'
+// lead: 'number' (track number) or 'cover'. note: a short text under the artist
 function TrackRow({
   song,
   index,
@@ -27,6 +27,7 @@ function TrackRow({
   onToggleFavorite,
   onRemove,
   onPlayNext,
+  note,
 }) {
   // Clicking the row plays it, unless the click landed on a link or button
   const video = useVideoFor(song);
@@ -74,6 +75,7 @@ function TrackRow({
             song.artist
           )}
         </Text>
+        {note && <Text text={note} />}
       </div>
 
       {showAlbum && (

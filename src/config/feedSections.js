@@ -15,11 +15,11 @@
 //
 // To add a section, append it to either list.
 
+import { getPlaylists } from '../services/playlistService.js';
 import {
   getAlbumList,
   getArtistPage,
   getArtists,
-  getPlaylists,
   getRandomSongs,
   getSimilarSongs,
   getSong,

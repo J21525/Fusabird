@@ -4,6 +4,7 @@ import EmptyState from '../Molecules/EmptyState.jsx';
 import CollectionToolbar from '../Molecules/CollectionToolbar.jsx';
 import FilterBar from '../Molecules/FilterBar.jsx';
 import Pagination from '../Molecules/Pagination.jsx';
+import Button from '../Atoms/generalbutton.jsx';
 import Icon from '../Atoms/generalIcon.jsx';
 import { usePlayer } from '../../hooks/usePlayer.js';
 import { useCollectionView } from '../../hooks/useCollectionView.js';
@@ -67,7 +68,9 @@ function SortHeader({ label, sortKey, sort, onSort, className }) {
 
 // Song list with filtering, column sorting and pagination.
 // onPlaySong(index, orderedSongs): the queue is built from the songs as displayed (filtered and sorted).
-// onRemove(song, originalIndex): index in the original list (for playlists).
+// onRemove(song, originalIndex): index in the original list (for playlists). canRemove(song): for some of them only.
+// noteOf(song): a short text under the artist. extraSorts: more sort options (a stable object).
+// onKeepOrder(orderedSongs): offers to save the order of the list.
 function TrackList({
   songs,
   lead = 'number',
@@ -80,6 +83,10 @@ function TrackList({
   onToggleFavorite,
   onPlaySong,
   onRemove,
+  canRemove,
+  noteOf,
+  extraSorts,
+  onKeepOrder,
   emptyMessage = t('No songs to show.'),
 }) {
   const entries = useMemo(() => songs.map((song, originalIndex) => ({ song, originalIndex })), [songs]);
@@ -95,8 +102,9 @@ function TrackList({
     () => (showToolbar ? describeFilters(songs, filters, tools) : null),
     [showToolbar, songs, filters, tools],
   );
+  const sortOptions = useMemo(() => ({ ...SORT_OPTIONS, ...extraSorts }), [extraSorts]);
   const view = useCollectionView(listed, {
-    sortOptions: SORT_OPTIONS,
+    sortOptions,
     getSearchText,
     defaultPageSize: 50,
   });
@@ -147,7 +155,7 @@ function TrackList({
           searchText={view.searchText}
           onSearchChange={view.setSearchText}
           searchPlaceholder={t('Filter by title, artist, album or genre')}
-          sortOptions={SORT_OPTIONS}
+          sortOptions={sortOptions}
           sort={view.sort}
           onSortKeyChange={setSortKey}
           onToggleDirection={toggleDirection}
@@ -160,6 +168,11 @@ function TrackList({
             onChange={(key, value) => changeFilters({ ...filters, [key]: value })}
             onClear={() => changeFilters(NO_FILTERS)}
           />
+          {onKeepOrder && view.sort && view.filteredCount === songs.length && (
+            <div>
+              <Button text={t('Keep this order')} onClick={() => onKeepOrder(orderedSongs)} />
+            </div>
+          )}
         </CollectionToolbar>
       )}
 
@@ -194,7 +207,8 @@ function TrackList({
               onPlay={() => onPlaySong(view.pageStart + index, orderedSongs)}
               onToggleFavorite={onToggleFavorite}
               onPlayNext={playNext}
-              onRemove={onRemove ? () => onRemove(entry.song, entry.originalIndex) : undefined}
+              note={noteOf?.(entry.song)}
+              onRemove={onRemove && (canRemove?.(entry.song) ?? true) ? () => onRemove(entry.song, entry.originalIndex) : undefined}
             />
           ))}
         </ul>

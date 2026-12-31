@@ -5,7 +5,7 @@ use axum::http::StatusCode;
 use r2d2_sqlite::rusqlite::{Connection, OptionalExtension, params};
 use serde_json::{Value, json};
 
-use crate::{auth, library, scan};
+use crate::{auth, library, playlists, scan};
 
 const MAX_USERNAME: usize = 64;
 const MAX_PASSWORD: usize = 256;
@@ -40,8 +40,17 @@ pub fn list_users(conn: &Connection) -> Result<Value> {
                 "lastPlayed": row.get::<_, Option<i64>>(7)?,
             }))
         })?
-        .collect::<Result<_, _>>()?;
-    Ok(Value::Array(users))
+        .collect::<Result<Vec<_>, _>>()?;
+    with_permissions(conn, users).map(Value::Array)
+}
+
+fn with_permissions(conn: &Connection, mut users: Vec<Value>) -> Result<Vec<Value>> {
+    for listed in &mut users {
+        let text = |name: &str| listed[name].as_str().unwrap_or_default().to_owned();
+        let user = auth::User { id: text("id"), username: text("username"), is_admin: listed["isAdmin"] == true };
+        listed["permissions"] = playlists::permissions(conn, &user)?;
+    }
+    Ok(users)
 }
 
 pub fn find_user(conn: &Connection, id: &str) -> Result<Option<auth::User>> {
@@ -86,6 +95,7 @@ pub fn update_user(conn: &mut Connection, actor: &auth::User, token: &str, id: &
             return reject(StatusCode::CONFLICT, "last_admin");
         }
     }
+    playlists::set_permissions(conn, id, &body["permissions"])?;
     if let Some(password) = password {
         auth::change_password(conn, &username, password, Some(token))?;
     }

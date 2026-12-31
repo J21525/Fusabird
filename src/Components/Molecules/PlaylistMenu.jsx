@@ -3,7 +3,7 @@ import OptionsMenu from './OptionsMenu.jsx';
 import MediaActions from './MediaActions.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useLibrary } from '../../hooks/useLibrary.js';
-import { deletePlaylist, getPlaylistTracks } from '../../services/musicService.js';
+import { deletePlaylist, getPlaylistTracks } from '../../services/playlistService.js';
 import { recordPlaylistPlay } from '../../utils/listeningHistory.js';
 import { mapSongToTrack } from '../../utils/mappers.js';
 import { showNotice } from '../../utils/notices.js';

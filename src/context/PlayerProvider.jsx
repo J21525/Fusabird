@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PlayerContext } from './PlayerContext.js';
-import { getAlbumTracks, getPlaylistTracks } from '../services/musicService';
+import { getAlbumTracks } from '../services/musicService';
+import { getPlaylistTracks } from '../services/playlistService.js';
 import { mapSongToTrack } from '../utils/mappers';
 import { shuffleArray } from '../utils/shuffle';
 import { recordPlaylistPlay } from '../utils/listeningHistory.js';

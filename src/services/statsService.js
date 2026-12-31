@@ -1,5 +1,6 @@
 import { apiClient } from './apiClient.js';
-import { getPlaylists, getStarredSongs } from './musicService.js';
+import { getStarredSongs } from './musicService.js';
+import { getPlaylists } from './playlistService.js';
 import { readHistory, historyToPlays } from '../utils/listeningHistory.js';
 import { summarizePlays } from '../utils/statsAggregation.js';
 

@@ -9,6 +9,7 @@ mod matching;
 mod media;
 mod navidrome;
 mod performance;
+mod playlists;
 mod profile;
 mod scan;
 mod subsonic;

@@ -1,0 +1,105 @@
+.playlist-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.playlist-form > .text-field {
+  align-self: stretch;
+}
+
+.playlist-form textarea {
+  resize: vertical;
+  font-family: inherit;
+}
+
+.playlist-image {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.playlist-image-preview {
+  width: 88px;
+  height: 88px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.playlist-file {
+  position: relative;
+  overflow: hidden;
+}
+
+.playlist-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.playlist-file:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.playlist-people {
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.playlist-people li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.playlist-person {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.playlist-person-login {
+  margin-left: 8px;
+  color: var(--text-muted);
+  font-size: calc(13px * var(--text-scale));
+}
+
+.playlist-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.playlist-rows .queue-item {
+  cursor: default;
+}
+
+.playlist-rows .text-secondary {
+  white-space: nowrap;
+}
+
+.playlist-rows .btn-secondary {
+  flex-shrink: 0;
+}
+
+.playlist-rows .is-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: calc(14px * var(--text-scale));
+}
+
+.playlist-form > .collection-search {
+  box-sizing: border-box;
+  flex: none;
+  align-self: stretch;
+  max-width: none;
+}

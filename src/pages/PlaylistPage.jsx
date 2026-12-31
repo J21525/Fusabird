@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import Button from '../Components/Atoms/generalbutton.jsx';
 import CoverImage from '../Components/Atoms/generalImage.jsx';
 import Text from '../Components/Atoms/generalText.jsx';
 import DetailHeader from '../Components/Molecules/DetailHeader.jsx';
@@ -7,24 +8,47 @@ import PlaylistMenu from '../Components/Molecules/PlaylistMenu.jsx';
 import PlaybackActions from '../Components/Molecules/PlaybackActions.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
 import LoadingView from '../Components/Molecules/LoadingView.jsx';
+import PlaylistEditor from '../Components/Organisms/PlaylistEditor.jsx';
+import PlaylistOrder from '../Components/Organisms/PlaylistOrder.jsx';
+import SongPicker from '../Components/Organisms/SongPicker.jsx';
 import TrackList from '../Components/Organisms/TrackList.jsx';
 import { recordPlaylistPlay } from '../utils/listeningHistory.js';
 import { useRemoteData } from '../hooks/useRemoteData.js';
 import { useLibrary } from '../hooks/useLibrary.js';
 import { useSongList } from '../hooks/useSongList.js';
-import { getPlaylistDetails, insertSongInPlaylist, removeSongFromPlaylist } from '../services/musicService.js';
+import {
+  getPlaylistDetails,
+  getPlaylistOptions,
+  insertSongInPlaylist,
+  removeSongFromPlaylist,
+  savePlaylistOrder,
+} from '../services/playlistService.js';
 import { getCoverArtUrl } from '../services/subsonicClient.js';
 import { showNotice } from '../utils/notices.js';
 import { formatDuration } from '../utils/formatTime.js';
-import { plural, t } from '../i18n/index.js';
+import { localized, plural, t } from '../i18n/index.js';
 
 // The key combines the id and the playlists version, so it refetches after every change
 const fetchPlaylist = (key) => getPlaylistDetails(key.split('|')[0]);
 
+// While a change arrives, the same playlist stays on screen
+const REFRESH = {
+  staleTime: 0,
+  placeholderData: (previous, query) => previous && query?.queryKey[1].split('|')[0] === previous.id ? previous : undefined,
+};
+
+const PLAYLIST_SORTS = localized(() => ({
+  addedHere: { label: t('Date added to the playlist'), type: 'number', getValue: (entry) => entry.song.addedAt ?? 0 },
+}));
+
+const PRIVACY = localized(() => ({ private: t('Private playlist'), shared: t('Shared playlist'), public: t('Public playlist') }));
+
 function PlaylistPage() {
   const { playlistId } = useParams();
   const { playlistsVersion, notifyPlaylistsChanged } = useLibrary();
-  const { data: playlist, isLoading, error } = useRemoteData(fetchPlaylist, `${playlistId}|${playlistsVersion}`);
+  const { data: playlist, isLoading, error } = useRemoteData(fetchPlaylist, `${playlistId}|${playlistsVersion}`, REFRESH);
+  const { data: options } = useRemoteData(getPlaylistOptions, null, { staleTime: 0 });
+  const [openDialog, setOpenDialog] = useState(null); // 'edit', 'songs' or 'order'
   const { toTracks, listPropsFor, playAll } = useSongList();
   const [actionError, setActionError] = useState('');
 
@@ -35,7 +59,7 @@ function PlaylistPage() {
 
   const handleRemoveSong = async (song, index) => {
     try {
-      await removeSongFromPlaylist(playlistId, index);
+      await removeSongFromPlaylist(playlistId, index, song.id);
       notifyPlaylistsChanged();
       const putBack = async () => {
         try {
@@ -48,10 +72,23 @@ function PlaylistPage() {
       };
       showNotice(t('“{song}” left “{playlist}”.', { song: song.title, playlist: playlist.name }), { onUndo: putBack });
     } catch (err) {
-      console.error(err);
-      setActionError(t("The song couldn't be removed."));
+      setActionError(err.message);
+      notifyPlaylistsChanged();
     }
   };
+
+  const keepOrder = async (ordered) => {
+    try {
+      await savePlaylistOrder(playlistId, ordered.map((song) => song.id));
+      showNotice(t('The new order was saved.'));
+    } catch (err) {
+      showNotice(err.message);
+    }
+    notifyPlaylistsChanged();
+  };
+
+  const showsPeople = playlist.isCollaborative || songs.some((song) => song.addedBy && song.addedBy !== songs[0].addedBy);
+  const closeDialog = () => setOpenDialog(null);
 
   return (
     <section>
@@ -67,15 +104,21 @@ function PlaylistPage() {
             }}
           />
         }
-        label={t('Playlist')}
+        label={PRIVACY[playlist.visibility]}
         title={playlist.name}
         meta={
+          <>
+          {playlist.comment && <p className="playlist-comment">{playlist.comment}</p>}
           <Text
-            text={`${plural(songs.length, '{count} song', '{count} songs')}${playlist.duration ? ` • ${formatDuration(playlist.duration)}` : ''}`}
+            text={`${playlist.isOwner ? '' : `${t('By {name}', { name: playlist.owner })} • `}${plural(songs.length, '{count} song', '{count} songs')}${playlist.duration ? ` • ${formatDuration(playlist.duration)}` : ''}`}
           />
+          </>
         }
       >
         <PlaybackActions tracks={toTracks(songs)} />
+        {playlist.canAdd && options && <Button text={t('Add songs')} icon="playlist-add" onClick={() => setOpenDialog('songs')} />}
+        {playlist.isOwner && options && <Button text={t('Edit')} icon="edit" onClick={() => setOpenDialog('edit')} />}
+        {playlist.isOwner && songs.length > 1 && <Button text={t('Change order')} icon="grip" onClick={() => setOpenDialog('order')} />}
         <div className="album-options">
           <PlaylistMenu playlist={playlist} />
         </div>
@@ -87,10 +130,18 @@ function PlaylistPage() {
         songs={songs}
         lead="cover"
         showAlbum
-        onRemove={handleRemoveSong}
-        emptyMessage={t('This playlist is empty. Use the “Add to playlist” button on any song.')}
+        onRemove={playlist.canAdd ? handleRemoveSong : undefined}
+        canRemove={(song) => song.canRemove}
+        noteOf={(song) => (showsPeople && song.addedBy ? t('Added by {name}', { name: song.addedBy }) : undefined)}
+        extraSorts={PLAYLIST_SORTS}
+        onKeepOrder={playlist.isOwner ? keepOrder : undefined}
+        emptyMessage={playlist.canAdd ? t('This playlist is empty. Use “Add songs”, or “Add to playlist” in the options of any song.') : t('This playlist is empty.')}
         {...listPropsFor(songs)}
       />
+
+      {openDialog === 'edit' && <PlaylistEditor playlist={playlist} options={options} onSaved={notifyPlaylistsChanged} onClose={closeDialog} />}
+      {openDialog === 'order' && <PlaylistOrder playlist={playlist} onSaved={notifyPlaylistsChanged} onClose={closeDialog} />}
+      {openDialog === 'songs' && <SongPicker playlist={playlist} decades={options.decades} onAdded={notifyPlaylistsChanged} onClose={closeDialog} />}
     </section>
   );
 }

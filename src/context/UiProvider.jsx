@@ -16,16 +16,20 @@ function UiProvider({ children }) {
   // Whether a video was on when the now-playing screen was minimized (decides if the mini player appears)
   const [isWatchingVideo, setWatchingVideo] = useState(false);
 
+  // A window opened by a page (Dialog.jsx): the function that closes it
+  const [dialogClose, setDialogClose] = useState(null);
+
   const closeNowPlaying = () => runTransition('screen', () => setIsNowPlayingOpen(false));
 
   // On small screens the side panel is over the page too
   const isSmall = useMediaQuery('(max-width: 1023px)');
   const isPortrait = useMediaQuery(COMPACT_QUERY);
   const hasTrack = Boolean(usePlayer().currentTrack); // without a song neither of them is shown
-  useBackToClose(isSettingsOpen || (hasTrack && (isNowPlayingOpen || (isSmall && sidePanel !== null))), () => {
+  useBackToClose(isSettingsOpen || dialogClose !== null || (hasTrack && (isNowPlayingOpen || (isSmall && sidePanel !== null))), () => {
     if (isNowPlayingOpen) closeNowPlaying();
     if (isSmall) setSidePanel(null);
     setIsSettingsOpen(false);
+    dialogClose?.();
   });
 
   const openNowPlaying = () =>
@@ -51,6 +55,7 @@ function UiProvider({ children }) {
     setNowPlayingView,
     isWatchingVideo,
     setWatchingVideo,
+    setDialogClose,
     isSettingsOpen,
     openSettings: () => setIsSettingsOpen(true),
     closeSettings: () => setIsSettingsOpen(false),

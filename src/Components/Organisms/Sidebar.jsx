@@ -8,7 +8,7 @@ import { ADMIN_MENU_GROUP, MENU_GROUPS } from '../../config/menuItems.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { useLibrary } from '../../hooks/useLibrary.js';
-import { getPlaylists } from '../../services/musicService.js';
+import { getPlaylists } from '../../services/playlistService.js';
 import { plural, t } from '../../i18n/index.js';
 import '../Organisms/Sidebar.css';
 

@@ -1,5 +1,6 @@
 import { subsonicClient } from './subsonicClient';
 import { apiClient } from './apiClient';
+import { getPlaylists } from './playlistService.js';
 
 // Every Subsonic response is wrapped in "subsonic-response"
 const unwrap = (data) => {
@@ -175,63 +176,6 @@ export const getSongsByGenre = async (genre, count = 500) => {
     params: { genre, count },
   });
   return unwrap(data).songsByGenre?.song ?? [];
-};
-
-/* Playlists */
-
-export const getPlaylists = async () => {
-  const { data } = await subsonicClient.get('/getPlaylists');
-  return unwrap(data).playlists?.playlist ?? [];
-};
-
-export const getPlaylistDetails = async (playlistId) => {
-  const { data } = await subsonicClient.get('/getPlaylist', { params: { id: playlistId } });
-  return unwrap(data).playlist; // includes playlist.entry[]
-};
-
-export const getPlaylistTracks = async (playlistId) => {
-  const playlist = await getPlaylistDetails(playlistId);
-  return playlist?.entry ?? [];
-};
-
-// Creates an empty playlist and returns it
-export const createPlaylist = async (name) => {
-  const { data } = await subsonicClient.get('/createPlaylist', { params: { name } });
-  return unwrap(data).playlist;
-};
-
-export const deletePlaylist = async (playlistId) => {
-  const { data } = await subsonicClient.get('/deletePlaylist', { params: { id: playlistId } });
-  unwrap(data);
-};
-
-// The ids go in the body because an album may not fit in the address
-export const addSongsToPlaylist = async (playlistId, songIds) => {
-  const body = new URLSearchParams(songIds.map((id) => ['songIdToAdd', id]));
-  const { data } = await subsonicClient.post('/updatePlaylist', body, { params: { playlistId } });
-  unwrap(data);
-};
-
-export const removeSongFromPlaylist = async (playlistId, songIndex) => {
-  await subsonicClient.get('/updatePlaylist', {
-    params: { playlistId, songIndexToRemove: songIndex },
-  });
-};
-
-// Replaces every song of the playlist. The ids go in the body because a long playlist doesn't fit in the address
-const replacePlaylistSongs = async (playlistId, songIds) => {
-  const body = new URLSearchParams(songIds.map((id) => ['songId', id]));
-  const { data } = await subsonicClient.post('/createPlaylist', body, { params: { playlistId } });
-  unwrap(data);
-};
-
-// Puts a song back in its place. The playlist is read again so newer changes aren't lost.
-export const insertSongInPlaylist = async (playlistId, songId, index) => {
-  const playlist = await getPlaylistDetails(playlistId);
-  if (!playlist) throw new Error('The playlist could not be read');
-  const songIds = (playlist.entry ?? []).map((song) => song.id);
-  songIds.splice(index, 0, songId);
-  await replacePlaylistSongs(playlistId, songIds);
 };
 
 /* Search */

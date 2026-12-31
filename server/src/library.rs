@@ -44,7 +44,7 @@ const ARTIST: &str = concat!(
 );
 
 const PLAYLIST: &str = concat!(
-    "SELECT p.id, p.name, p.comment, p.public, u.username AS owner, 'pl-' || p.id AS coverArt,
+    "SELECT p.id, p.name, p.comment, p.public, u.username AS owner, 'pl-' || p.id || '_' || p.updated_at AS coverArt,
         (SELECT count(*) FROM playlist_songs i WHERE i.playlist_id = p.id) AS songCount,
         (SELECT CAST(coalesce(sum(s.duration), 0) AS INTEGER) FROM playlist_songs i JOIN songs s ON s.id = i.song_id
          WHERE i.playlist_id = p.id) AS duration, ",

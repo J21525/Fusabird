@@ -65,6 +65,6 @@ export const mapPlaylistToCard = (playlist) => ({
   title: playlist.name,
   cover: getCoverArtUrl(playlist.coverArt ?? `pl-${playlist.id}`, 400),
   titleTo: `/playlist/${playlist.id}`,
-  subtitle: () => `${t('Playlist')} - ${plural(playlist.songCount ?? 0, '{count} song', '{count} songs')}`,
+  subtitle: () => `${playlist.isOwner === false ? t('By {name}', { name: playlist.owner }) : t('Playlist')} - ${plural(playlist.songCount ?? 0, '{count} song', '{count} songs')}`,
   playlist: { id: playlist.id, name: playlist.name, owner: playlist.owner, songCount: playlist.songCount },
 });

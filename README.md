@@ -76,6 +76,11 @@ It is one small Rust program in one container. Your music and videos stay yours:
 - List and card images are lazy-loaded and backed by a **local cover cache**: each cover is downloaded once, even across sign-outs and reloads.
 - Heavy screens are loaded on demand for a faster startup.
 
+**Playlists**
+- Private, shared with the people you choose, or public in the server. Each person can only listen, or also add songs, and the list shows who added each one.
+- *Add songs* finds them by text, genre, decade or favorites, and hides the ones that are already there. You are asked before repeating a song.
+- A cover with 1, 4 or 9 album covers, a color or your own image. Order the songs by hand, or keep the order of any column.
+
 **Now-playing screen**
 - Adapts to desktop, tablet, and phones in portrait or landscape. Cover or video and details on the left; queue, suggested queue, lyrics, controls, track details, visualizer and **video** on the right.
 - Floating mini video in the bottom right corner when minimized.
@@ -145,9 +150,10 @@ If the server can be reached from the Internet, put it behind a reverse proxy wi
 
 Administrators have an *Administration* entry in the menu:
 
-- **Users:** create and delete users, set their passwords and choose who else is an administrator. This is the only place where accounts are created. A new password signs that user out everywhere. Deleting a user also deletes their profile, plays, favorites and playlists. *Data* downloads everything of an account to a file (history, profile, settings and photos) and restores it, here or in another Fusabird server: only administrators can do it. The language of the sign-in screen is here too.
+- **Users:** create and delete users, set their passwords and choose who else is an administrator. This is the only place where accounts are created. A new password signs that user out everywhere. Deleting a user also deletes their profile, plays, favorites and playlists. *Data* downloads everything of an account to a file (history, profile, settings and photos) and restores it, here or in another Fusabird server: only administrators can do it. *Permissions* sets who can create playlists, share them or make them public. The language of the sign-in screen is here too.
 - **Library:** totals of songs, artists, genres and decades. Scan on demand, and see which files couldn't be read and how many videos were skipped for not being `.mp4`.
 - **Videos:** sync the videos with their songs and choose how they are matched. It applies to everyone.
+- **Playlists:** limit the songs per playlist and the playlists per user.
 - **Performance:** see the memory, load and space in use, limit audio conversions and library scans, delete cached files and optimize the database.
 - **About:** the version that is running, a check for updates, the changes of every version and the credits.
 
@@ -313,7 +319,7 @@ When a version changes the database, the previous one is kept in the same volume
 | Several users, each with their own profile, dated plays, favorites and playlists on all their devices | Artist biographies and photos from the Internet |
 | `.mp4` music videos, only for signed-in users | |
 
-**Other Subsonic apps** can connect to `http://<server>:5068`. Passwords are stored as Argon2 hashes, so the app must send the password itself ("legacy" or "plain text" authentication in most apps), which requires HTTPS outside your home network.
+**Other Subsonic apps** can connect to `http://<server>:5068`. Passwords are stored as Argon2 hashes, so the app must send the password itself ("legacy" or "plain text" authentication in most apps), which requires HTTPS outside your home network. They follow the same rules for playlists: one shared with you appears as not public.
 
 The image already sets the folders, so `docker-compose.yml` only shows the options worth changing. When running the program without Docker:
 

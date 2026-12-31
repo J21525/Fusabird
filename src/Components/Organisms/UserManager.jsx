@@ -8,6 +8,7 @@ import LanguageSelect from '../Molecules/LanguageSelect.jsx';
 import PasswordField from '../Molecules/PasswordField.jsx';
 import SettingRow from '../Molecules/SettingRow.jsx';
 import UserData from './UserData.jsx';
+import UserPermissions from './UserPermissions.jsx';
 import { createUser, deleteUser, getSignInOptions, getUsers, updateSignInOptions, updateUser } from '../../services/adminService.js';
 import { GUEST_PROFILE } from '../../config/authConfig.js';
 import { useAuth } from '../../hooks/useAuth.js';
@@ -107,7 +108,7 @@ function PasswordForm({ user, isSelf, onSubmit, onCancel, isBusy }) {
 function UserManager() {
   const { activeProfile } = useAuth();
   const { data: users, error, isPending, refetch } = useQuery({ queryKey: ['admin', 'users'], queryFn: getUsers, staleTime: 0 });
-  const [openForm, setOpenForm] = useState(null); // 'new' | { id, name: 'password' | 'data' }
+  const [openForm, setOpenForm] = useState(null); // 'new' | { id, name: 'password' | 'permissions' | 'data' }
   const [isBusy, setIsBusy] = useState(false);
   const [status, setStatus] = useState({ text: '', isError: false });
 
@@ -130,6 +131,19 @@ function UserManager() {
     await refetch();
     setIsBusy(false);
     setStatus(result);
+  };
+
+  // The panel stays open: there are several to change
+  const handlePermissions = async (user, permissions) => {
+    setIsBusy(true);
+    setStatus({ text: '', isError: false });
+    try {
+      await updateUser(user.id, { permissions });
+    } catch (caught) {
+      setStatus({ text: caught.message, isError: true });
+    }
+    await refetch();
+    setIsBusy(false);
   };
 
   const handleRole = (user) =>
@@ -185,6 +199,9 @@ function UserManager() {
                 </div>
                 <div className="admin-actions">
                   <Button text={t('Set password')} disabled={isBusy} onClick={() => showForm({ id: user.id, name: 'password' })} />
+                  {!user.isAdmin && (
+                    <Button text={t('Permissions')} disabled={isBusy} expanded={isOpen('permissions')} onClick={() => showForm(isOpen('permissions') ? null : { id: user.id, name: 'permissions' })} />
+                  )}
                   {accountId !== GUEST_PROFILE.accountId && (
                     <Button text={t('Data')} disabled={isBusy} expanded={isOpen('data')} onClick={() => showForm(isOpen('data') ? null : { id: user.id, name: 'data' })} />
                   )}
@@ -196,6 +213,14 @@ function UserManager() {
                   )}
                 </div>
               </div>
+              {isOpen('permissions') && !user.isAdmin && (
+                <UserPermissions
+                  user={user}
+                  isGuest={accountId === GUEST_PROFILE.accountId}
+                  isBusy={isBusy}
+                  onChange={(permissions) => handlePermissions(user, permissions)}
+                />
+              )}
               {isOpen('data') && <UserData user={user} isSelf={isSelf} onRestored={refetch} />}
               {isOpen('password') && (
                 <PasswordForm

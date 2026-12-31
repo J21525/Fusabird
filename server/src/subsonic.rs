@@ -11,9 +11,12 @@ use r2d2_sqlite::rusqlite::{Connection, OptionalExtension, ToSql, params};
 use serde_json::{Value, json};
 
 use crate::{
+    admin::Rejection,
     auth::User,
-    db::{now_ms, random_hex},
-    library, scan,
+    db::now_ms,
+    library,
+    playlists::{self, Stop},
+    scan,
 };
 
 pub const API_VERSION: &str = "1.16.1";
@@ -261,7 +264,7 @@ fn scrobble(conn: &mut Connection, user: &User, params: &Params) -> Result<Value
 }
 
 fn playlist(conn: &Connection, user: &User, id: &str) -> Result<Value, Failure> {
-    let mut playlist = library::playlists(conn, "WHERE p.id = ?2 AND (p.user_id = ?1 OR p.public)", &[&user.id, &id])?
+    let mut playlist = library::playlists(conn, &format!("WHERE p.id = ?2 AND {}", playlists::VISIBLE), &[&user.id, &id])?
         .pop()
         .ok_or_else(|| Failure::not_found("Playlist"))?;
     // Missing songs are included: removals are by position, so hiding them would shift the indexes.
@@ -274,72 +277,57 @@ fn playlist(conn: &Connection, user: &User, id: &str) -> Result<Value, Failure> 
     Ok(json!({ "playlist": playlist }))
 }
 
-fn owned_playlist(conn: &Connection, user: &User, id: &str) -> Result<(), Failure> {
-    let owner: Option<String> =
-        conn.query_row("SELECT user_id FROM playlists WHERE id = ?1", [id], |row| row.get(0)).optional()?;
-    match owner {
-        Some(owner) if owner == user.id => Ok(()),
-        Some(_) => Err(Failure::new(50, "Only the owner can change this playlist")),
-        None => Err(Failure::not_found("Playlist")),
+/// The rules are the ones of the web client. These apps only need to know what kind of refusal it was.
+fn refused(stop: Stop) -> Failure {
+    match stop {
+        Stop::Rejected(Rejection(StatusCode::NOT_FOUND, _)) => Failure::not_found("Playlist"),
+        Stop::Rejected(Rejection(StatusCode::FORBIDDEN, _)) => Failure::new(50, "You can't make this change to playlists"),
+        Stop::Rejected(Rejection(_, "too_many_songs")) => Failure::new(0, "The playlist reached the limit of songs"),
+        Stop::Rejected(Rejection(_, "too_many_playlists")) => Failure::new(0, "You reached the limit of playlists"),
+        Stop::Rejected(Rejection(_, code)) => Failure::new(0, code),
+        Stop::Broken(error) => {
+            tracing::error!(%error, "request failed");
+            Failure::new(0, "Internal server error")
+        }
     }
 }
 
-fn write_playlist_songs(conn: &Connection, id: &str, songs: &[String]) -> Result<(), Failure> {
-    conn.execute("DELETE FROM playlist_songs WHERE playlist_id = ?1", [id])?;
-    for (position, song) in songs.iter().enumerate() {
-        conn.prepare_cached(
-            "INSERT INTO playlist_songs (playlist_id, position, song_id) SELECT ?1, ?2, id FROM songs WHERE id = ?3",
-        )?
-        .execute(params![id, position as i64, song])?;
-    }
-    conn.execute("UPDATE playlists SET updated_at = ?2 WHERE id = ?1", params![id, now_ms()])?;
-    Ok(())
+fn texts(params: &Params, name: &str) -> Vec<String> {
+    params.all(name).into_iter().map(str::to_owned).collect()
 }
 
 fn create_playlist(conn: &mut Connection, user: &User, params: &Params) -> Result<Value, Failure> {
-    let songs: Vec<String> = params.all("songId").into_iter().map(str::to_owned).collect();
-    let tx = conn.transaction()?;
+    let songs = texts(params, "songId");
     let id = match params.get("playlistId") {
         Some(id) => {
-            owned_playlist(&tx, user, id)?;
+            playlists::replace(conn, user, id, &songs).map_err(refused)?;
             id.to_owned()
         }
-        None => {
-            let id = random_hex::<11>();
-            tx.execute(
-                "INSERT INTO playlists (id, user_id, name, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?4)",
-                params![id, user.id, params.require("name")?, now_ms()],
-            )?;
-            id
-        }
+        None => playlists::create(conn, user, params.require("name")?, &songs).map_err(refused)?,
     };
-    write_playlist_songs(&tx, &id, &songs)?;
-    let created = playlist(&tx, user, &id)?;
-    tx.commit()?;
-    Ok(created)
+    playlist(conn, user, &id)
 }
 
 fn update_playlist(conn: &mut Connection, user: &User, params: &Params) -> Result<Value, Failure> {
     let id = params.require("playlistId")?;
-    let tx = conn.transaction()?;
-    owned_playlist(&tx, user, id)?;
-    tx.execute(
-        "UPDATE playlists SET name = coalesce(?2, name), comment = coalesce(?3, comment), public = coalesce(?4, public) WHERE id = ?1",
-        params![id, params.get("name"), params.get("comment"), params.get("public").map(|value| value == "true")],
-    )?;
-    let mut songs: Vec<String> = tx
-        .prepare("SELECT song_id FROM playlist_songs WHERE playlist_id = ?1 ORDER BY position")?
-        .query_map([id], |row| row.get(0))?
-        .collect::<Result<_, _>>()?;
-    let mut remove: Vec<usize> = params.all("songIndexToRemove").iter().filter_map(|index| index.parse().ok()).collect();
-    remove.sort_unstable();
-    remove.dedup();
-    for index in remove.into_iter().rev().filter(|index| *index < songs.len()).collect::<Vec<_>>() {
-        songs.remove(index);
+    let mut changes = json!({});
+    for name in ["name", "comment"] {
+        if let Some(text) = params.get(name) {
+            changes[name] = json!(text);
+        }
     }
-    songs.extend(params.all("songIdToAdd").into_iter().map(str::to_owned));
-    write_playlist_songs(&tx, id, &songs)?;
-    tx.commit()?;
+    // "false" doesn't take away the people it is shared with, which these apps don't know about
+    if let Some(public) = params.get("public") {
+        changes["visibility"] = json!(if public == "true" { "public" } else { "shared" });
+    }
+    if changes.as_object().is_some_and(|changes| !changes.is_empty()) {
+        playlists::update(conn, user, id, &changes).map_err(refused)?;
+    }
+    let remove: Vec<usize> = params.all("songIndexToRemove").iter().filter_map(|index| index.parse().ok()).collect();
+    let add = texts(params, "songIdToAdd");
+    if !remove.is_empty() || !add.is_empty() {
+        playlists::edit(conn, user, id, &remove, &add, None).map_err(refused)?;
+    }
     Ok(json!({}))
 }
 
@@ -447,15 +435,14 @@ pub fn dispatch(conn: &mut Connection, user: &User, endpoint: &str, params: &Par
         "scrobble" => scrobble(conn, user, params)?,
 
         "getPlaylists" => json!({ "playlists": { "playlist": library::playlists(
-            conn, "WHERE p.user_id = ?1 OR p.public ORDER BY p.name COLLATE NOCASE", &[&user.id],
+            conn, &format!("WHERE {} ORDER BY p.name COLLATE NOCASE", playlists::VISIBLE), &[&user.id],
         )? } }),
         "getPlaylist" => playlist(conn, user, params.require("id")?)?,
         "createPlaylist" => create_playlist(conn, user, params)?,
         "updatePlaylist" => update_playlist(conn, user, params)?,
         "deletePlaylist" => {
             let id = params.require("id")?;
-            owned_playlist(conn, user, id)?;
-            conn.execute("DELETE FROM playlists WHERE id = ?1", [id])?;
+            playlists::delete(conn, user, id).map_err(refused)?;
             json!({})
         }
 

@@ -11,7 +11,7 @@ use axum::{
     http::{HeaderMap, HeaderValue, Method, StatusCode, header},
     middleware::{self, Next},
     response::{IntoResponse, Response},
-    routing::{any, get, patch, post, put},
+    routing::{any, delete, get, patch, post, put},
 };
 use r2d2_sqlite::rusqlite::{Connection, OptionalExtension};
 use serde_json::{Value, json};
@@ -27,6 +27,7 @@ use crate::{
     db::Pool,
     health, history, library, media, performance,
     performance::Limits,
+    playlists::{self, Cover},
     profile, scan,
     subsonic::{self, Failure, Params},
     videos,
@@ -260,6 +261,120 @@ async fn read_history(State(app): State<App>, RawQuery(query): RawQuery, headers
 
 async fn add_history(State(app): State<App>, headers: HeaderMap, Json(body): Json<Value>) -> Response {
     personalize(app, headers, move |conn, user| history::add(conn, user, &body)).await
+}
+
+/* Playlists. The rules are in playlists.rs */
+
+fn query_params(query: Option<String>) -> Params {
+    Params(serde_urlencoded::from_str(&query.unwrap_or_default()).unwrap_or_default())
+}
+
+async fn list_playlists(State(app): State<App>, headers: HeaderMap) -> Response {
+    signed_in(app, headers, |conn, user, _| playlists::outcome(playlists::list(conn, user))).await
+}
+
+async fn playlist_options(State(app): State<App>, headers: HeaderMap) -> Response {
+    signed_in(app, headers, |conn, user, _| playlists::outcome(playlists::options(conn, user))).await
+}
+
+async fn create_playlist(State(app): State<App>, headers: HeaderMap, Json(body): Json<Value>) -> Response {
+    signed_in(app, headers, move |conn, user, _| playlists::outcome(playlists::create_from(conn, user, &body))).await
+}
+
+async fn read_playlist(State(app): State<App>, UrlPath(id): UrlPath<String>, headers: HeaderMap) -> Response {
+    signed_in(app, headers, move |conn, user, _| playlists::outcome(playlists::read(conn, user, &id))).await
+}
+
+async fn update_playlist(
+    State(app): State<App>,
+    UrlPath(id): UrlPath<String>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> Response {
+    signed_in(app, headers, move |conn, user, _| {
+        playlists::outcome(playlists::update(conn, user, &id, &body).and_then(|()| playlists::read(conn, user, &id)))
+    })
+    .await
+}
+
+async fn delete_playlist(State(app): State<App>, UrlPath(id): UrlPath<String>, headers: HeaderMap) -> Response {
+    signed_in(app, headers, move |conn, user, _| playlists::outcome(playlists::delete(conn, user, &id).map(|()| json!({})))).await
+}
+
+async fn add_to_playlist(
+    State(app): State<App>,
+    UrlPath(id): UrlPath<String>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> Response {
+    signed_in(app, headers, move |conn, user, _| playlists::outcome(playlists::add(conn, user, &id, &body))).await
+}
+
+async fn reorder_playlist(
+    State(app): State<App>,
+    UrlPath(id): UrlPath<String>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> Response {
+    signed_in(app, headers, move |conn, user, _| {
+        playlists::outcome(playlists::reorder(conn, user, &id, &body).map(|()| json!({})))
+    })
+    .await
+}
+
+async fn remove_from_playlist(
+    State(app): State<App>,
+    UrlPath((id, index)): UrlPath<(String, usize)>,
+    RawQuery(query): RawQuery,
+    headers: HeaderMap,
+) -> Response {
+    let params = query_params(query);
+    signed_in(app, headers, move |conn, user, _| {
+        let song = params.get("song").unwrap_or_default();
+        playlists::outcome(playlists::remove(conn, user, &id, index, song).map(|()| json!({})))
+    })
+    .await
+}
+
+async fn playlist_candidates(
+    State(app): State<App>,
+    UrlPath(id): UrlPath<String>,
+    RawQuery(query): RawQuery,
+    headers: HeaderMap,
+) -> Response {
+    let params = query_params(query);
+    signed_in(app, headers, move |conn, user, _| {
+        let search = playlists::Search {
+            text: params.get("text").unwrap_or_default(),
+            genre: params.get("genre").unwrap_or_default(),
+            decade: params.get("decade").and_then(|decade| decade.parse().ok()),
+            only_favorites: params.get("favorites") == Some("true"),
+            only_new: params.get("new") == Some("true"),
+            offset: params.number("offset", 0).into(),
+        };
+        playlists::outcome(playlists::candidates(conn, user, &id, &search))
+    })
+    .await
+}
+
+async fn save_playlist_cover(
+    State(app): State<App>,
+    UrlPath(id): UrlPath<String>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    signed_in(app, headers, move |conn, user, _| {
+        playlists::outcome(playlists::save_cover(conn, user, &id, &body).map(|()| json!({})))
+    })
+    .await
+}
+
+async fn playlist_limits(State(app): State<App>, headers: HeaderMap) -> Response {
+    administer(app, headers, |conn, _, _| Ok(Ok(playlists::limits(conn)?))).await
+}
+
+async fn update_playlist_limits(State(app): State<App>, headers: HeaderMap, Json(body): Json<Value>) -> Response {
+    administer(app, headers, move |conn, _, _| playlists::update_limits(conn, &body)).await
 }
 
 async fn list_videos(State(app): State<App>, headers: HeaderMap) -> Response {
@@ -580,6 +695,9 @@ async fn stream(app: App, params: Arc<Params>, original: bool, request: Request)
 async fn cover(app: App, params: Arc<Params>, user: User, request: Request) -> Response {
     let Ok(_permit) = media::RESIZERS.acquire().await else { return media::placeholder() };
     let config = app.config.clone();
+    if let Some(key) = params.get("id").and_then(|id| id.strip_prefix("pl-")).map(str::to_owned) {
+        return playlist_cover(app, params, user, key, request).await;
+    }
     let file = app
         .db(move |conn, _| -> Result<_> {
             let source = params.get("id").map(|id| media::cover_source(conn, id, &user.id)).transpose()?.flatten();
@@ -591,6 +709,38 @@ async fn cover(app: App, params: Arc<Params>, user: User, request: Request) -> R
         Ok(Ok(None)) => media::placeholder(),
         Err(error) | Ok(Err(error)) => {
             tracing::warn!(%error, "could not produce a cover");
+            media::placeholder()
+        }
+    }
+}
+
+async fn playlist_cover(app: App, params: Arc<Params>, user: User, key: String, request: Request) -> Response {
+    enum Found {
+        File(std::path::PathBuf),
+        Ready(Response),
+    }
+    let config = app.config.clone();
+    let found = app
+        .db(move |conn, _| -> Result<Option<Found>> {
+            Ok(match playlists::cover(conn, &user.id, &key)? {
+                None => None,
+                Some(Cover::Albums(sources)) => {
+                    Some(Found::File(media::collage(&config, &sources, params.number("size", 1200))?))
+                }
+                Some(Cover::Color(color)) => Some(Found::Ready(media::color_cover(&color))),
+                Some(Cover::Image(content_type, data)) => {
+                    let headers = [(header::CONTENT_TYPE, content_type), (header::CACHE_CONTROL, PRIVATE_CACHE.into())];
+                    Some(Found::Ready((headers, data).into_response()))
+                }
+            })
+        })
+        .await;
+    match found {
+        Ok(Ok(Some(Found::File(file)))) => media::serve(&file, None, PRIVATE_CACHE, request).await,
+        Ok(Ok(Some(Found::Ready(response)))) => response,
+        Ok(Ok(None)) => media::placeholder(),
+        Err(error) | Ok(Err(error)) => {
+            tracing::warn!(%error, "could not produce the cover of a playlist");
             media::placeholder()
         }
     }
@@ -693,6 +843,14 @@ pub fn router(app: App) -> Router {
         .route("/api/me", get(read_profile).patch(update_profile))
         .route("/api/me/history", get(read_history).post(add_history))
         .route("/api/me/images/{kind}", get(image).put(save_image).delete(delete_image))
+        .route("/api/playlists", get(list_playlists).post(create_playlist))
+        .route("/api/playlists/options", get(playlist_options))
+        .route("/api/playlists/{id}", get(read_playlist).patch(update_playlist).delete(delete_playlist))
+        .route("/api/playlists/{id}/songs", post(add_to_playlist).put(reorder_playlist))
+        .route("/api/playlists/{id}/songs/{index}", delete(remove_from_playlist))
+        .route("/api/playlists/{id}/candidates", get(playlist_candidates))
+        .route("/api/playlists/{id}/cover", put(save_playlist_cover))
+        .route("/api/admin/playlists", get(playlist_limits).patch(update_playlist_limits))
         .route("/api/videos", get(list_videos))
         .route("/api/admin/videos", patch(update_videos))
         .route("/api/admin/videos/thumbnail", put(save_thumbnail))
@@ -965,8 +1123,167 @@ mod tests {
         assert_eq!(entries, [json!(id(1)), json!(id(0))]);
 
         assert_eq!(server.rest(&leo, &format!("getPlaylist?id={list}")).await["error"]["code"], 70);
-        assert_eq!(server.rest(&leo, &format!("deletePlaylist?id={list}")).await["error"]["code"], 50);
+        assert_eq!(server.rest(&leo, &format!("deletePlaylist?id={list}")).await["error"]["code"], 70);
         assert_eq!(server.rest(&ana, &format!("deletePlaylist?id={list}")).await["status"], "ok");
+    }
+
+    #[tokio::test]
+    async fn playlists_are_shared_only_with_whom_their_owner_wants() {
+        let server = Fixture::new();
+        server.scan();
+        auth::create_user(&server.app.pool.get().unwrap(), "eva", "purple monkey", false).unwrap();
+        let ana = server.login("ana", "correct horse").await.2;
+        let leo = server.login("leo", "battery staple").await.2;
+        let eva = server.login("eva", "purple monkey").await.2;
+        let found = server.rest(&ana, "search3?query=").await["searchResult3"]["song"].take();
+        let (one, two) = (found[0]["id"].clone(), found[1]["id"].clone());
+
+        let made = server.api(&leo, "POST", "playlists", json!({ "name": " Mix ", "songs": [one] }).to_string()).await.1;
+        let (id, eva_id) = (made["id"].as_str().unwrap().to_owned(), eva["id"].clone());
+        let path = format!("playlists/{id}");
+        assert_eq!((&made["name"], &made["visibility"], &made["entry"][0]["addedBy"]), (&json!("Mix"), &json!("private"), &json!("leo")));
+
+        // Private: it doesn't exist for anybody else, administrators included
+        for other in [&ana, &eva] {
+            assert_eq!(server.api(other, "GET", &path, "").await.0, 404);
+            assert_eq!(server.api(other, "GET", "playlists", "").await.1, json!([]));
+            assert_eq!(server.rest(other, &format!("getPlaylist?id={id}")).await["error"]["code"], 70);
+        }
+
+        // Shared to listen
+        let share = |can_add: bool| json!({ "visibility": "shared", "members": [{ "id": eva_id, "canAdd": can_add }] }).to_string();
+        assert_eq!(server.api(&leo, "PATCH", &path, share(false)).await.1["visibility"], "shared");
+        let seen = server.api(&eva, "GET", &path, "").await.1;
+        assert_eq!((&seen["canAdd"], &seen["isOwner"], &seen["members"]), (&json!(false), &json!(false), &Value::Null));
+        assert_eq!(server.rest(&eva, "getPlaylists").await["playlists"]["playlist"][0]["public"], false);
+        assert_eq!(server.api(&ana, "GET", &path, "").await.0, 404);
+        let add = |songs: Value, duplicates: &str| json!({ "songs": songs, "duplicates": duplicates }).to_string();
+        let songs = format!("{path}/songs");
+        assert_eq!(server.api(&eva, "POST", &songs, add(json!([two]), "add")).await.0, 403);
+        assert_eq!(server.rest(&eva, &format!("updatePlaylist?playlistId={id}&songIdToAdd={}", two.as_str().unwrap())).await["error"]["code"], 50);
+
+        // Shared to add: only their own songs can be removed, and nothing else changes
+        server.api(&leo, "PATCH", &path, share(true)).await;
+        assert_eq!(server.api(&eva, "POST", &songs, add(json!([one, two]), "ask")).await.1, json!({ "added": 0, "duplicates": 1 }));
+        assert_eq!(server.api(&eva, "POST", &songs, add(json!([one, two]), "skip")).await.1["added"], 1);
+        let seen = server.api(&eva, "GET", &path, "").await.1;
+        assert_eq!((&seen["entry"][1]["addedBy"], &seen["entry"][0]["canRemove"], &seen["entry"][1]["canRemove"]), (&json!("eva"), &json!(false), &json!(true)));
+        let song = |index: usize, id: &Value| format!("{path}/songs/{index}?song={}", id.as_str().unwrap());
+        assert_eq!(server.api(&eva, "DELETE", &song(0, &one), "").await.0, 403);
+        assert_eq!(server.rest(&eva, &format!("updatePlaylist?playlistId={id}&songIndexToRemove=0")).await["error"]["code"], 50);
+        assert_eq!(server.rest(&eva, &format!("createPlaylist?playlistId={id}")).await["error"]["code"], 50);
+        for body in [json!({ "name": "Mine" }), json!({ "visibility": "public" })] {
+            assert_eq!(server.api(&eva, "PATCH", &path, body.to_string()).await.0, 403);
+        }
+        assert_eq!(server.api(&eva, "DELETE", &path, "").await.0, 403);
+        assert_eq!(server.api(&eva, "PUT", &format!("{path}/cover"), JPEG).await.0, 403);
+
+        // The new order keeps who added each song, and only works on what the owner saw
+        let order = |songs: Value| json!({ "songs": songs }).to_string();
+        assert_eq!(server.api(&leo, "PUT", &songs, order(json!([two]))).await.0, 409);
+        assert_eq!(server.api(&eva, "PUT", &songs, order(json!([two, one]))).await.0, 403);
+        assert_eq!(server.api(&leo, "PUT", &songs, order(json!([two, one]))).await.0, 200);
+        let seen = server.api(&leo, "GET", &path, "").await.1;
+        assert_eq!((&seen["entry"][0]["id"], &seen["entry"][0]["addedBy"]), (&two, &json!("eva")));
+        assert_eq!(server.api(&leo, "DELETE", &song(0, &one), "").await.0, 409);
+        assert_eq!(server.api(&eva, "DELETE", &song(0, &two), "").await.0, 200);
+
+        // Another app that makes it "not public" doesn't take it away from anybody; private does
+        server.rest(&leo, &format!("updatePlaylist?playlistId={id}&public=false")).await;
+        assert_eq!(server.api(&eva, "GET", &path, "").await.0, 200);
+        server.api(&leo, "PATCH", &path, json!({ "visibility": "private" }).to_string()).await;
+        assert_eq!(server.api(&eva, "GET", &path, "").await.0, 404);
+        server.api(&leo, "PATCH", &path, json!({ "visibility": "public" }).to_string()).await;
+        assert_eq!(server.api(&ana, "GET", &path, "").await.1["canAdd"], false);
+    }
+
+    #[tokio::test]
+    async fn administrators_limit_playlists() {
+        let server = Fixture::new();
+        server.scan();
+        let ana = server.login("ana", "correct horse").await.2;
+        let leo = server.login("leo", "battery staple").await.2;
+        let found = server.rest(&ana, "search3?query=").await["searchResult3"]["song"].take();
+        let both = json!([found[0]["id"], found[1]["id"]]);
+        let limits = json!({ "songs": 1, "playlists": 1 }).to_string();
+        assert_eq!(server.api(&leo, "PATCH", "admin/playlists", limits.clone()).await.0, 403);
+        assert_eq!(server.api(&ana, "PATCH", "admin/playlists", json!({ "songs": 0 }).to_string()).await.0, 400);
+        assert_eq!(server.api(&ana, "PATCH", "admin/playlists", limits).await.0, 200);
+
+        let with = |songs: &Value| json!({ "name": "Mix", "songs": songs }).to_string();
+        assert_eq!(server.api(&leo, "POST", "playlists", with(&both)).await, (409, json!({ "error": "too_many_songs" })));
+        let made = server.api(&leo, "POST", "playlists", with(&json!([both[0]]))).await.1;
+        assert_eq!(server.api(&leo, "POST", "playlists", with(&json!([]))).await, (409, json!({ "error": "too_many_playlists" })));
+        assert_eq!(server.rest(&leo, "createPlaylist?name=Other").await["status"], "failed");
+        let id = made["id"].as_str().unwrap();
+        let more = format!("updatePlaylist?playlistId={id}&songIdToAdd={}", both[1].as_str().unwrap());
+        assert_eq!(server.rest(&leo, &more).await["status"], "failed");
+        // Administrators have no limits, and null takes one away without touching the other
+        assert_eq!(server.api(&ana, "POST", "playlists", with(&both)).await.0, 200);
+        let left = server.api(&ana, "PATCH", "admin/playlists", json!({ "songs": null }).to_string()).await.1;
+        assert_eq!(left, json!({ "songs": null, "playlists": 1 }));
+        assert_eq!(server.rest(&leo, &more).await["status"], "ok");
+
+        // Permissions
+        let user = format!("admin/users/{}", leo["id"].as_str().unwrap());
+        let deny = json!({ "permissions": { "createPlaylists": false, "sharePlaylists": false, "publishPlaylists": false } }).to_string();
+        assert_eq!(server.api(&ana, "PATCH", &user, deny).await.0, 200);
+        assert_eq!(server.api(&ana, "GET", "admin/users", "").await.1[1]["permissions"]["sharePlaylists"], false);
+        let options = server.api(&leo, "GET", "playlists/options", "").await.1;
+        assert_eq!((&options["permissions"]["createPlaylists"], &options["people"]), (&json!(false), &json!([])));
+        assert_eq!(server.api(&leo, "POST", "playlists", with(&json!([]))).await, (403, json!({ "error": "not_allowed" })));
+        let path = format!("playlists/{id}");
+        let share = json!({ "visibility": "shared", "members": [{ "id": ana["id"], "canAdd": true }] }).to_string();
+        assert_eq!(server.api(&leo, "PATCH", &path, share).await.0, 403);
+        assert_eq!(server.rest(&leo, &format!("updatePlaylist?playlistId={id}&public=true")).await["error"]["code"], 50);
+        assert_eq!(server.api(&leo, "GET", &path, "").await.1["visibility"], "private");
+    }
+
+    #[tokio::test]
+    async fn playlists_have_details_covers_and_songs_to_add() {
+        let server = Fixture::new();
+        server.scan();
+        let ana = server.login("ana", "correct horse").await.2;
+        let leo = server.login("leo", "battery staple").await.2;
+        let first = server.rest(&ana, "search3?query=First").await["searchResult3"]["song"][0]["id"].take();
+        let made = server.api(&ana, "POST", "playlists", json!({ "name": "Mix", "songs": [first] }).to_string()).await.1;
+        let path = format!("playlists/{}", made["id"].as_str().unwrap());
+
+        let find = async |query: &str| {
+            let found = server.api(&ana, "GET", &format!("{path}/candidates?{query}"), "").await.1;
+            found["songs"].as_array().unwrap().iter().map(|song| song["title"].as_str().unwrap().to_owned()).collect::<Vec<_>>()
+        };
+        assert_eq!(find("").await, ["First", "Second"]);
+        assert_eq!(find("new=true").await, ["Second"]);
+        assert_eq!(find("text=fir").await, ["First"]);
+        assert!(find("favorites=true").await.is_empty() && find("decade=1980").await.is_empty() && find("genre=Rock").await.is_empty());
+        server.rest(&ana, &format!("star?id={}", first.as_str().unwrap())).await;
+        assert_eq!(find("favorites=true").await, ["First"]);
+        assert_eq!(server.api(&leo, "GET", &format!("{path}/candidates"), "").await.0, 404);
+
+        for body in [json!({ "name": " " }), json!({ "cover": "red" }), json!({ "cover": "#12345é" }), json!({ "visibility": "all" })] {
+            assert_eq!(server.api(&ana, "PATCH", &path, body.to_string()).await.0, 400, "{body}");
+        }
+        let changed = server.api(&ana, "PATCH", &path, json!({ "comment": "For the road", "cover": "#a1b2c3" }).to_string()).await.1;
+        assert_eq!((&changed["comment"], &changed["cover"]), (&json!("For the road"), &json!("#a1b2c3")));
+        assert_ne!(changed["coverArt"], made["coverArt"]);
+
+        let art = async |session: &Value, id: &Value| {
+            let field = |name: &str| session[name].as_str().unwrap().to_owned();
+            let (u, t, s) = (field("username"), field("subsonicToken"), field("subsonicSalt"));
+            let uri = format!("/rest/getCoverArt?id={}&u={u}&t={t}&s={s}", id.as_str().unwrap());
+            let (status, headers, _) = server.send(Request::builder().uri(uri), Body::empty()).await;
+            (status.as_u16(), headers[header::CONTENT_TYPE].to_str().unwrap().to_owned())
+        };
+        assert_eq!(art(&ana, &changed["coverArt"]).await, (200, "image/svg+xml".into()));
+        assert_eq!(art(&leo, &changed["coverArt"]).await.0, 404);
+        assert_eq!(server.api(&ana, "PUT", &format!("{path}/cover"), "<svg/>").await.0, 400);
+        assert_eq!(server.api(&ana, "PUT", &format!("{path}/cover"), JPEG).await.0, 200);
+        let changed = server.api(&ana, "GET", &path, "").await.1;
+        assert_eq!((&changed["cover"], art(&ana, &changed["coverArt"]).await), (&json!("image"), (200, "image/jpeg".into())));
+        assert_eq!(server.api(&ana, "PATCH", &path, json!({ "comment": "" }).to_string()).await.1["comment"], Value::Null);
+        assert_eq!(server.api(&ana, "DELETE", &path, "").await.0, 200);
+        assert_eq!(server.api(&ana, "GET", &path, "").await.0, 404);
     }
 
     #[tokio::test]

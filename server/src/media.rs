@@ -171,11 +171,6 @@ pub fn cover_source(conn: &Connection, id: &str, user_id: &str) -> Result<Option
             "SELECT coalesce(image_path, (SELECT cover_source FROM albums WHERE artist_id = ?1 AND song_count > 0
                 AND cover_source IS NOT NULL ORDER BY year DESC LIMIT 1)) FROM artists WHERE id = ?1 AND ?2 <> ''"
         }
-        "pl" => {
-            "SELECT b.cover_source FROM playlists p JOIN playlist_songs i ON i.playlist_id = p.id
-             JOIN songs s ON s.id = i.song_id JOIN albums b ON b.id = s.album_id
-             WHERE p.id = ?1 AND (p.user_id = ?2 OR p.public) AND b.cover_source IS NOT NULL ORDER BY i.position LIMIT 1"
-        }
         _ => "SELECT b.cover_source FROM songs s JOIN albums b ON b.id = s.album_id WHERE s.id = ?1 AND ?2 <> ''",
     };
     let source: Option<Option<String>> = conn.query_row(sql, [key, user_id], |row| row.get(0)).optional()?;
@@ -210,12 +205,59 @@ pub fn cover(config: &Config, source: &Path, size: u32) -> Result<PathBuf> {
     let image = reader.decode()?;
     let image = if image.width().max(image.height()) > size { image.thumbnail(size, size) } else { image };
 
+    save_jpeg(&dir, output, &image.to_rgb8())
+}
+
+fn save_jpeg(dir: &Path, output: PathBuf, image: &image::RgbImage) -> Result<PathBuf> {
     let mut jpeg = Vec::new();
-    image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpeg, 85).encode_image(&image.to_rgb8())?;
+    image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpeg, 85).encode_image(image)?;
     let partial = dir.join(format!("{}.part", random_hex::<8>()));
     fs::write(&partial, jpeg)?;
     fs::rename(&partial, &output)?;
     Ok(output)
+}
+
+/// 4 or 9 covers in a square. One that can't be read leaves its place dark. Blocking.
+pub fn collage(config: &Config, sources: &[PathBuf], size: u32) -> Result<PathBuf> {
+    if let [source] = sources {
+        return cover(config, source, size);
+    }
+    let size = COVER_SIZES.iter().copied().find(|step| *step >= size).unwrap_or(1200);
+    let names: Vec<String> = sources
+        .iter()
+        .map(|source| {
+            let mtime = fs::metadata(source).and_then(|meta| meta.modified()).ok();
+            let mtime = mtime.and_then(|time| time.duration_since(UNIX_EPOCH).ok()).map_or(0, |time| time.as_millis());
+            format!("{}\0{mtime}", source.display())
+        })
+        .collect();
+    let dir = config.data_dir.join("covers");
+    let output = dir.join(format!("{}-{size}.jpg", &crate::auth::sha256(&names.join("\0"))[..32]));
+    if output.is_file() {
+        return Ok(output);
+    }
+    let side = if sources.len() >= 9 { 3 } else { 2 };
+    let cell = size.div_ceil(side);
+    let mut canvas = image::RgbImage::from_pixel(size, size, image::Rgb([29, 48, 53]));
+    for (index, source) in sources.iter().enumerate() {
+        let (column, row) = (index as u32 % side, index as u32 / side);
+        match cover(config, source, cell).and_then(|file| Ok(image::open(file)?)) {
+            Ok(image) => {
+                let image = image.resize_to_fill(cell, cell, image::imageops::FilterType::Triangle).to_rgb8();
+                image::imageops::replace(&mut canvas, &image, i64::from(column * cell), i64::from(row * cell));
+            }
+            Err(error) => tracing::warn!(%error, "a cover is missing in a collage"),
+        }
+    }
+    save_jpeg(&dir, output, &canvas)
+}
+
+/// The color, darker towards the bottom.
+pub fn color_cover(color: &str) -> Response {
+    let svg = format!(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="{color}"/><stop offset="1" stop-color="{color}" stop-opacity=".45"/></linearGradient></defs><path d="M0 0h96v96H0z"/><path fill="url(#a)" d="M0 0h96v96H0z"/></svg>"##
+    );
+    ([(header::CONTENT_TYPE, "image/svg+xml"), (header::CACHE_CONTROL, "private, max-age=604800")], svg).into_response()
 }
 
 /// Browsers draw the body of a 404 image, and the web client doesn't cache it, so a cover added later shows up.

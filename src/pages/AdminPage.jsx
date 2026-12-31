@@ -5,6 +5,7 @@ import SectionLayout from '../Components/Molecules/SectionLayout.jsx';
 import AboutPanel from '../Components/Organisms/AboutPanel.jsx';
 import LibraryScanPanel from '../Components/Organisms/LibraryScanPanel.jsx';
 import PerformancePanel from '../Components/Organisms/PerformancePanel.jsx';
+import PlaylistLimits from '../Components/Organisms/PlaylistLimits.jsx';
 import UserManager from '../Components/Organisms/UserManager.jsx';
 import VideoAdminPanel from '../Components/Organisms/VideoAdminPanel.jsx';
 import { useAuth } from '../hooks/useAuth.js';
@@ -17,6 +18,7 @@ const GROUPS = localized(() => [
     items: [
       { value: 'library', label: t('Library') },
       { value: 'videos', label: t('Videos') },
+      { value: 'playlists', label: t('Playlists') },
     ],
   },
   {
@@ -32,6 +34,7 @@ const PANELS = {
   users: UserManager,
   library: LibraryScanPanel,
   videos: VideoAdminPanel,
+  playlists: PlaylistLimits,
   performance: PerformancePanel,
   about: AboutPanel,
 };

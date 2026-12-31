@@ -8,7 +8,7 @@ import CollectionBrowser from '../Components/Organisms/CollectionBrowser.jsx';
 import { useRemoteData } from '../hooks/useRemoteData.js';
 import { useLibrary } from '../hooks/useLibrary.js';
 import { usePlayer } from '../hooks/usePlayer.js';
-import { createPlaylist, getPlaylists } from '../services/musicService.js';
+import { createPlaylist, getPlaylistOptions, getPlaylists } from '../services/playlistService.js';
 import { mapPlaylistToCard } from '../utils/mappers.js';
 import { toTimestamp } from '../utils/sortValues.js';
 import { localized, t } from '../i18n/index.js';
@@ -27,11 +27,13 @@ function PlaylistsPage() {
   const navigate = useNavigate();
   const { playItem } = usePlayer();
   const { playlistsVersion, notifyPlaylistsChanged } = useLibrary();
-  const { data: playlists, isLoading, error } = useRemoteData(getPlaylists, playlistsVersion);
+  const { data: playlists, isLoading, error } = useRemoteData(getPlaylists, playlistsVersion, { staleTime: 0 });
+  const { data: options } = useRemoteData(getPlaylistOptions, null, { staleTime: 0 });
+  const canCreate = options?.permissions.createPlaylists !== false;
 
   // The form opens with ?new=1 (also used by the sidebar's "New playlist" button)
   const [searchParams, setSearchParams] = useSearchParams();
-  const isCreating = searchParams.get('new') === '1';
+  const isCreating = canCreate && searchParams.get('new') === '1';
   const [name, setName] = useState('');
   const [formError, setFormError] = useState('');
 
@@ -51,8 +53,7 @@ function PlaylistsPage() {
       if (created?.id) navigate(`/playlist/${created.id}`);
       else closeForm();
     } catch (err) {
-      console.error(err);
-      setFormError(t("The playlist couldn't be created. Please try again."));
+      setFormError(err.message);
     }
   };
 
@@ -60,7 +61,7 @@ function PlaylistsPage() {
     <section>
       <div className="page-header-row">
         <Text text={t('Playlists')} variant="page" />
-        {!isCreating && (
+        {canCreate && !isCreating && (
           <Button text={t('New playlist')} variant="primary" icon="plus" onClick={() => setSearchParams({ new: '1' })} />
         )}
       </div>
@@ -73,6 +74,7 @@ function PlaylistsPage() {
             onChange={(event) => setName(event.target.value)}
             placeholder={t('Playlist name')}
             aria-label={t('Playlist name')}
+            maxLength={200}
             autoFocus
           />
           <Button text={t('Create')} variant="primary" disabled={!name.trim()} onClick={handleCreate} />
@@ -88,7 +90,7 @@ function PlaylistsPage() {
         searchPlaceholder={t('Filter by name')}
         isLoading={isLoading}
         error={error}
-        emptyMessage={t('You have no playlists yet. Create the first one with the “New playlist” button.')}
+        emptyMessage={canCreate ? t('You have no playlists yet. Create the first one with the “New playlist” button.') : t('Nobody has shared a playlist with you yet.')}
         renderItems={(visiblePlaylists) => (
           <CardGrid items={visiblePlaylists.map(mapPlaylistToCard)} onPlayItem={playItem} />
         )}

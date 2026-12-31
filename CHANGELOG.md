@@ -6,6 +6,23 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.4.0 - 2026-12-31
+
+Playlists: who can see them, who can add songs, and how they look.
+
+- **Privacy:** private, shared with the people you choose, or public in the server. Each person can only listen, or also add songs. In a playlist with several people, each song says who added it. Whoever was invited can only remove their own songs.
+- **Add songs** in the playlist: search, genre, decade, favorites, and only the ones that aren't there yet.
+- **Repeated songs:** *Add to playlist* says when a song is already there, and lets you add only the new ones.
+- **Cover:** 1, 4 or 9 album covers, a color or your own image.
+- **Description**, and **order**: by hand, or *Keep this order* after sorting by date, artist, plays or any other field.
+- **Administration → Playlists** limits the songs per playlist and the playlists per user. They don't apply to administrators.
+- **Administration → Users → Permissions** sets who can create playlists, share them or make them public. Everything is allowed until you change it, except for the guest, who can only create them.
+- Other Subsonic apps follow the same rules. A playlist shared with you appears there as not public.
+- Playlists of other people no longer offer changes that the server rejects.
+- **Fixed:** the *Add to playlist* button of the player bar didn't add the song.
+
+This version changes the database. The previous one is kept as `library.v6.db`.
+
 ## 3.3.12 - 2026-12-31
 
 - **No more stop button** in the player bar, nor its `X` shortcut. Pause does the same, and *Previous track* goes back to the start of the song.

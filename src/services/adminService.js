@@ -18,6 +18,7 @@ const MESSAGES = localized(() => ({
   invalid_image: t("The server didn't accept the thumbnail."),
   invalid_language: t("The server didn't accept that value."),
   invalid_performance: t("The server didn't accept that value."),
+  invalid_limit: t("The server didn't accept that value."),
   scan_running: t('The library is being scanned. Try again when it finishes.'),
   guest_account: t('The guest account has no data of its own.'),
   invalid_profile: t("The server didn't accept the profile of the backup."),
@@ -57,6 +58,9 @@ export const startScan = () => call('post', 'scan');
 export const getServerInfo = () => call('get', 'about');
 export const getPerformance = () => call('get', 'performance');
 export const updatePerformance = (changes) => call('patch', 'performance', changes);
+// { songs, playlists }, null without a limit
+export const getPlaylistLimits = () => call('get', 'playlists');
+export const updatePlaylistLimits = (changes) => call('patch', 'playlists', changes);
 export const runMaintenance = (action) => call('post', `performance/${action}`, undefined, undefined, MAINTENANCE_TIMEOUT_MS);
 
 // { matching } for the whole library, and items: [{ path, adjust?, probe?, sync?, manual?, loop?, song?, limits? }]
