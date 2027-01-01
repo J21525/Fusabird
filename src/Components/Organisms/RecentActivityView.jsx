@@ -6,6 +6,7 @@ import TabPanel from '../Molecules/TabPanel.jsx';
 import StatCard from '../Molecules/StatCard.jsx';
 import StatsSkeleton from '../Molecules/StatsSkeleton.jsx';
 import { usePlayer } from '../../hooks/usePlayer.js';
+import { useArtistPhoto } from '../../hooks/useArtistPhoto.js';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { loadActivity } from '../../services/activityService.js';
 import { getCoverArtUrl } from '../../services/subsonicClient.js';
@@ -23,6 +24,7 @@ const TABS = localized(() => [
 function RecentActivityView() {
   const [tab, setTab] = useState('songs');
   const { playQueue } = usePlayer();
+  const artistPhoto = useArtistPhoto();
   const { data, isLoading, error } = useRemoteData(loadActivity, null);
 
   if (isLoading) return <StatsSkeleton />;
@@ -43,7 +45,7 @@ function RecentActivityView() {
     ts: artist.ts,
     title: artist.name,
     subtitle: plural(artist.songs, '{count} song played recently', '{count} songs played recently'),
-    cover: artist.id ? getCoverArtUrl(`ar-${artist.id}`, 100) : '',
+    cover: artistPhoto(artist.id, 100),
     round: true,
     to: artist.id ? `/artist/${artist.id}` : undefined,
     meta: plural(artist.plays, '{count} play', '{count} plays'),

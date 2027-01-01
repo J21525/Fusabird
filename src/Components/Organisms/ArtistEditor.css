@@ -1,0 +1,154 @@
+.artist-images,
+.artist-links,
+.artist-lookup-list {
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.artist-images li,
+.artist-links li,
+.artist-lookup-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.artist-image {
+  flex-shrink: 0;
+  width: 88px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: var(--surface-2);
+}
+
+.artist-image.is-photo {
+  width: 56px;
+  margin-inline: 16px;
+  border-radius: 50%;
+}
+
+.artist-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.artist-image.is-logo img {
+  object-fit: contain;
+}
+
+.artist-image-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.artist-image-name .artist-credit {
+  display: block;
+  margin: 0;
+}
+
+.artist-images .btn-secondary,
+.artist-lookup-list .btn-secondary {
+  flex-shrink: 0;
+}
+
+.artist-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  align-self: stretch;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.artist-photos li {
+  position: relative;
+}
+
+.artist-photos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.artist-photos .btn-icon {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background-color: rgba(0, 0, 0, 0.65);
+  color: #fff;
+}
+
+.artist-links .rule-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.artist-links .rule-input + .rule-input {
+  flex: 2;
+}
+
+.artist-lookup-status {
+  margin: 0;
+}
+
+.artist-lookup-status:empty {
+  display: none;
+}
+
+.artist-lookup-list li {
+  justify-content: space-between;
+}
+
+.artist-lookup-list li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.artist-lookup-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.artist-lookup-photo {
+  display: block;
+  max-width: 160px;
+  max-height: 160px;
+  border-radius: 8px;
+}
+
+@media (max-width: 480px) {
+  .artist-images li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+
+  .artist-image {
+    grid-row: span 2;
+  }
+
+  .artist-images .btn-icon {
+    grid-column: 3;
+  }
+
+  .artist-images .btn-secondary {
+    grid-area: 2 / 2;
+    justify-self: start;
+  }
+
+  .artist-lookup-list li {
+    flex-wrap: wrap;
+  }
+}

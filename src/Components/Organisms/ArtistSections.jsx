@@ -13,6 +13,30 @@ import { mapVideoToCard } from '../../utils/mappers.js';
 import { t } from '../../i18n/index.js';
 import './ArtistSections.css';
 
+// A credit with its addresses as links
+function Credit({ text, className = '' }) {
+  return (
+    <p className={`artist-credit ${className}`.trim()}>
+      {text.split(/(https?:\/\/\S+)/).map((part, index) =>
+        index % 2 === 1 ? (
+          <a key={part} href={part} target="_blank" rel="noreferrer noopener">
+            {t('Original page')}
+          </a>
+        ) : (
+          part
+        ),
+      )}
+    </p>
+  );
+}
+
+const creditsOf = (profile) =>
+  [
+    [t('Photo'), profile?.photo?.credit],
+    [t('Banner'), profile?.banner?.credit],
+    [t('Logo'), profile?.logo?.credit],
+  ].filter(([, credit]) => credit);
+
 export function ArtistAbout({ profile, links }) {
   return (
     <div className="artist-about">
@@ -20,25 +44,21 @@ export function ArtistAbout({ profile, links }) {
         <section>
           <Text text={t('Biography')} variant="section" />
           <p className="artist-bio">{profile.bio}</p>
-          {(profile.bioCredit || profile.bioSource) && (
-            <p className="artist-credit">
-              {profile.bioCredit || t('Source')}
-              {profile.bioSource && (
-                <>
-                  {' · '}
-                  <a href={profile.bioSource} target="_blank" rel="noreferrer noopener">
-                    {new URL(profile.bioSource).hostname}
-                  </a>
-                </>
-              )}
-            </p>
-          )}
+          {(profile.bioCredit || profile.bioSource) && <Credit text={[profile.bioCredit || t('Source'), profile.bioSource].filter(Boolean).join(' · ')} />}
         </section>
       )}
       {profile?.aliases.length > 0 && (
         <section>
           <Text text={t('Other names')} variant="section" />
           <p className="artist-bio">{profile.aliases.join(' · ')}</p>
+        </section>
+      )}
+      {creditsOf(profile).length > 0 && (
+        <section>
+          <Text text={t('Images')} variant="section" />
+          {creditsOf(profile).map(([label, credit]) => (
+            <Credit key={label} text={`${label}: ${credit}`} />
+          ))}
         </section>
       )}
       <ExternalLinks links={links} />
@@ -68,7 +88,7 @@ export function ArtistGallery({ name, images }) {
           onClose={() => setOpen(null)}
           footer={
             <>
-              <p className="artist-credit artist-photo-credit">{image.credit}</p>
+              <Credit text={image.credit} className="artist-photo-credit" />
               <IconButton icon="chevron-left" label={t('Previous photo')} disabled={images.length < 2} onClick={() => move(-1)} />
               <span aria-live="polite">{`${open + 1} / ${images.length}`}</span>
               <IconButton icon="chevron-right" label={t('Next photo')} disabled={images.length < 2} onClick={() => move(1)} />

@@ -69,8 +69,8 @@ export const imageFileToAvatar = (file) =>
     image.src = objectUrl;
   });
 
-// Shrinks a large image (banner, wallpaper) to a lightweight JPEG for the local database
-export const imageFileToBlob = (file, maxSide = 1600) =>
+// Shrinks a large image (banner, wallpaper) to a lightweight file. type: 'image/webp' keeps the transparency
+export const imageFileToBlob = (file, maxSide = 1600, type = 'image/jpeg') =>
   new Promise((resolve, reject) => {
     if (!file || !/^image\/(png|jpe?g|webp|gif)$/.test(file.type)) {
       reject(new Error(t('Choose a PNG, JPG, WEBP or GIF image.')));
@@ -89,7 +89,7 @@ export const imageFileToBlob = (file, maxSide = 1600) =>
       canvas.height = Math.round(image.height * scale);
       canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(objectUrl);
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error(t("The image couldn't be processed.")))), 'image/jpeg', 0.82);
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error(t("The image couldn't be processed.")))), type, 0.82);
     };
     image.onerror = () => {
       URL.revokeObjectURL(objectUrl);

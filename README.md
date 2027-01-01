@@ -86,7 +86,9 @@ It is one small Rust program in one container. Your music and videos stay yours:
 
 **Artists**
 - A profile with their music, videos, photos, biography and links. Videos that belong to no song are here too, and play with their own sound.
-- The banner, the logo and the photos are read from the [folder of the artist](#images-of-an-artist).
+- The banner, the logo and the photos are read from the [folder of the artist](#images-of-an-artist), or uploaded by an administrator.
+- **Edit**, for administrators: images, biography, links and other names. Two spellings of the same artist ("AC/DC" and "ACDC") can share one page.
+- Administrators can turn on a search of biographies, photos and links in MusicBrainz, Wikipedia and Wikimedia Commons. It is off by default, sends only the name of the artist, and nothing is saved before you review it.
 
 **Now-playing screen**
 - Adapts to desktop, tablet, and phones in portrait or landscape. Cover or video and details on the left; queue, suggested queue, lyrics, controls, track details, visualizer and **video** on the right.
@@ -187,6 +189,8 @@ Music/
     ├── gallery/       ← up to 60 photos, with any name
     └── Album/
 ```
+
+An image uploaded from *Edit*, in the page of the artist, is used before the one of the folder. It is kept in the data of the server, and your music folder isn't changed.
 
 ## Music videos
 
@@ -337,7 +341,7 @@ When a version changes the database, the previous one is kept in the same volume
 |---|---|
 | MP3, FLAC, Ogg, Opus, M4A, WAV and more, with tags, covers and lyrics (embedded or `.lrc`) | Star ratings |
 | Original files with exact seeking, or MP3, Opus and AAC conversion (cached, needs `ffmpeg`) | Converting videos, and adaptive streaming |
-| Several users, each with their own profile, dated plays, favorites and playlists on all their devices | Artist biographies and photos from the Internet |
+| Several users, each with their own profile, dated plays, favorites and playlists on all their devices | |
 | `.mp4` music videos, only for signed-in users | |
 
 **Other Subsonic apps** can connect to `http://<server>:5068`. Passwords are stored as Argon2 hashes, so the app must send the password itself ("legacy" or "plain text" authentication in most apps), which requires HTTPS outside your home network. They follow the same rules for playlists: one shared with you appears as not public.

@@ -15,7 +15,12 @@ const MESSAGES = localized(() => ({
   video_not_found: t('That video is no longer in the library.'),
   invalid_video: t("The server didn't accept the video data."),
   invalid_song: t('That song is no longer in the library.'),
-  invalid_image: t("The server didn't accept the thumbnail."),
+  invalid_image: t("The server didn't accept the image."),
+  artist_not_found: t('That artist is no longer in the library.'),
+  invalid_artist: t("The server didn't accept the information. Check the address of the biography and the MusicBrainz ID."),
+  invalid_link: t('Every link needs a name and an address that starts with https://.'),
+  invalid_alias: t('Those other names can\'t be used. They must be different from the name of the artist, and 20 at most.'),
+  gallery_full: t('The gallery is full: it has room for 40 uploaded photos.'),
   invalid_language: t("The server didn't accept that value."),
   invalid_performance: t("The server didn't accept that value."),
   invalid_limit: t("The server didn't accept that value."),
@@ -61,6 +66,15 @@ export const updatePerformance = (changes) => call('patch', 'performance', chang
 // { songs, playlists }, null without a limit
 export const getPlaylistLimits = () => call('get', 'playlists');
 export const updatePlaylistLimits = (changes) => call('patch', 'playlists', changes);
+// { lookup }: whether the information of the artists can be looked for on the Internet
+export const getArtistOptions = () => call('get', 'artists');
+export const updateArtistOptions = (changes) => call('patch', 'artists', changes);
+const artistPath = (id) => `artists/${encodeURIComponent(id)}`;
+// changes: { bio, bioSource, bioCredit, links, musicBrainzId, aliases }
+export const updateArtist = (id, changes) => call('patch', artistPath(id), changes);
+// kind: 'photo', 'banner', 'logo' (one of each) or 'gallery'
+export const saveArtistImage = (id, kind, blob, credit = '') => call('put', `${artistPath(id)}/images/${kind}`, blob, { credit });
+export const deleteArtistImage = (imageId) => call('delete', `artist-images/${imageId}`);
 export const runMaintenance = (action) => call('post', `performance/${action}`, undefined, undefined, MAINTENANCE_TIMEOUT_MS);
 
 // { matching } for the whole library, and items: [{ path, adjust?, probe?, sync?, manual?, loop?, song?, limits? }]

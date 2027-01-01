@@ -4,6 +4,7 @@ import Button from '../Atoms/generalbutton.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
 import LazyImage from '../Atoms/generalLazyImage.jsx';
 import Skeleton from '../Atoms/generalSkeleton.jsx';
+import { useArtistPhoto } from '../../hooks/useArtistPhoto.js';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { profileName } from '../../utils/profileStorage.js';
 import { useDialogFocus } from '../../hooks/useDialogFocus.js';
@@ -62,7 +63,7 @@ function Reveal({ items }) {
 }
 
 // Builds the slides from the plays in the period
-const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, onCopy, copied }) => {
+const buildSlides = ({ artistPhoto, summary, habits, persona, name, periodLabel, onDownload, onCopy, copied }) => {
   const [topSong] = summary.topSongs;
   const [topArtist] = summary.topArtists;
   const [topGenre] = summary.topGenres;
@@ -107,7 +108,7 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
       render: () => (
         <>
           <p className="wrapped-text">{t('Your number 1 artist was')}</p>
-          {topArtist.id && <LazyImage className="wrapped-hero-cover round" src={getCoverArtUrl(`ar-${topArtist.id}`, 500)} />}
+          {topArtist.id && <LazyImage className="wrapped-hero-cover round" src={artistPhoto(topArtist.id, 500)} />}
           <h2 className="wrapped-title">{topArtist.name}</h2>
           <p className="wrapped-text">
             {plural(topArtist.plays, '{count} play', '{count} plays')}{artistShare > 0 && ` · ${t('{percent}% of your listening time', { percent: artistShare })}`}
@@ -125,7 +126,7 @@ const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, 
             items={summary.topArtists.slice(0, 5).map((artist) => ({
               key: artist.id ?? artist.name,
               title: artist.name,
-              cover: artist.id ? getCoverArtUrl(`ar-${artist.id}`, 100) : '',
+              cover: artistPhoto(artist.id, 100),
               round: true,
               value: number(artist.plays),
             }))}
@@ -267,6 +268,7 @@ const SOURCE_NOTES = localized(() => ({
 // hold to pause.
 function WrappedStory({ period, onClose }) {
   const { activeProfile } = useAuth();
+  const artistPhoto = useArtistPhoto();
   const { data, isLoading, error } = useRemoteData(loadWrappedPlays, {
     from: period.from,
     to: period.to,
@@ -303,7 +305,7 @@ function WrappedStory({ period, onClose }) {
 
   const slides = summary && summary.totalPlays > 0
     ? buildSlides({
-        summary, habits, persona, name, periodLabel, copied,
+        artistPhoto, summary, habits, persona, name, periodLabel, copied,
         onDownload: () => downloadWrappedImage({ name, periodLabel, summary, persona }),
         onCopy: async () => {
           try {

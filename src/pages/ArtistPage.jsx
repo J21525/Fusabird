@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
+import Button from '../Components/Atoms/generalbutton.jsx';
 import CoverImage from '../Components/Atoms/generalImage.jsx';
 import Text from '../Components/Atoms/generalText.jsx';
 import LazyImage from '../Components/Atoms/generalLazyImage.jsx';
@@ -11,15 +13,19 @@ import GenresBar from '../Components/Molecules/GenresBar.jsx';
 import LoadingView from '../Components/Molecules/LoadingView.jsx';
 import SectionFrame from '../Components/Molecules/SectionFrame.jsx';
 import { ArtistAbout, ArtistGallery, ArtistVideos } from '../Components/Organisms/ArtistSections.jsx';
+import ArtistEditor from '../Components/Organisms/ArtistEditor.jsx';
 import TrackList from '../Components/Organisms/TrackList.jsx';
 import CardGrid from '../Components/Organisms/CardGrid.jsx';
+import { useAuth } from '../hooks/useAuth.js';
 import { useRemoteData } from '../hooks/useRemoteData.js';
 import { useFavorites } from '../hooks/useFavorites.js';
 import { useSongList } from '../hooks/useSongList.js';
 import { usePlayer } from '../hooks/usePlayer.js';
 import { useVideoLibrary } from '../hooks/useVideoLibrary.js';
 import { getCoverArtUrl } from '../services/subsonicClient.js';
-import { getArtistPage } from '../services/musicService.js';
+import { getArtistPage, getArtists } from '../services/musicService.js';
+import { queryClient } from '../services/queryClient.js';
+import { getFunctionId } from '../utils/functionId.js';
 import { getArtistPhotoUrl, mapAlbumToCard } from '../utils/mappers.js';
 import { isFullAlbum, isSmallRelease } from '../utils/releaseKind.js';
 import { buildArtistLinks } from '../utils/externalLinks.js';
@@ -35,6 +41,12 @@ const videosOf = (entries, names, songs) => {
   return entries.filter((entry) => entry.songs.some((id) => songIds.has(id)) || (entry.artist && plainNames.has(plainName(entry.artist))));
 };
 
+// Other names move albums and songs between artists, so everything is asked for again
+const refreshArtists = (hasNewNames) => {
+  if (hasNewNames) queryClient.invalidateQueries();
+  else for (const loader of [getArtists, getArtistPage]) queryClient.invalidateQueries({ queryKey: [getFunctionId(loader)] });
+};
+
 function ArtistPage() {
   const { artistId } = useParams();
   const { data, isLoading, error } = useRemoteData(getArtistPage, artistId);
@@ -42,6 +54,8 @@ function ArtistPage() {
   const { toTracks, listPropsFor } = useSongList();
   const { isArtistFavorite, toggleArtistFavorite } = useFavorites();
   const { index } = useVideoLibrary();
+  const { isServerAdmin } = useAuth();
+  const [isEditing, setIsEditing] = useState(false);
   // The section is in the address, so it survives a reload
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -96,6 +110,7 @@ function ArtistPage() {
         }
       >
         <PlaybackActions tracks={toTracks(songs)} />
+        {isServerAdmin && profile && <Button text={t('Edit')} icon="edit" onClick={() => setIsEditing(true)} />}
         <div className="album-options">
           <IconButton
             icon={isFavorite ? 'heart' : 'heart-outline'}
@@ -149,6 +164,8 @@ function ArtistPage() {
           </>
         )}
       </SectionFrame>
+
+      {isEditing && <ArtistEditor artist={artist} profile={profile} onSaved={refreshArtists} onClose={() => setIsEditing(false)} />}
     </section>
   );
 }

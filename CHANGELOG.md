@@ -6,6 +6,15 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.5.1 - 2026-12-31
+
+Administrators write the profiles of the artists.
+
+- **Edit**, in the page of an artist, only for administrators: photo, banner, logo and gallery from the browser, biography with its source, links and MusicBrainz ID. Uploaded images are used before the ones of the music folder, which isn't changed.
+- **Other names** put the music of "AC/DC" and "ACDC" in one page. Removing the name separates them again. The search finds the artist by any of its names.
+- **Look for information on the Internet**, in *Administration → Library*. It is off by default. It adds a search to *Edit* that reads MusicBrainz, Wikipedia and Wikimedia Commons, with the license of each text and photo. Only the name of the artist is sent, and nothing is saved before you review it.
+- A new photo of an artist is also shown in User Activity and Wrapped.
+
 ## 3.5.0 - 2026-12-31
 
 Artist profiles.

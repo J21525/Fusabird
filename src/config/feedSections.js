@@ -39,7 +39,7 @@ import {
   loadStarredSongs,
   loadTopSongs,
 } from '../services/libraryData.js';
-import { getSongCoverUrl, mapAlbumToCard, mapPlaylistToCard, mapSongToCard, mapVideoToCard } from '../utils/mappers.js';
+import { mapAlbumToCard, mapPlaylistToCard, mapSongToCard, mapVideoToCard } from '../utils/mappers.js';
 import { shuffleArray } from '../utils/shuffle.js';
 import { getVideoIndex } from '../services/musicVideoService.js';
 import { historySince, rankHistorySongs } from '../utils/listeningHistory.js';

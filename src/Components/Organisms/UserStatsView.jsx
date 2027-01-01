@@ -4,6 +4,7 @@ import ExpandingPanel from '../Molecules/ExpandingPanel.jsx';
 import BarList from '../Molecules/BarList.jsx';
 import RankedList from '../Molecules/RankedList.jsx';
 import StatsSkeleton from '../Molecules/StatsSkeleton.jsx';
+import { useArtistPhoto } from '../../hooks/useArtistPhoto.js';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { loadUserStats } from '../../services/statsService.js';
 import { getCoverArtUrl } from '../../services/subsonicClient.js';
@@ -16,6 +17,7 @@ const number = (value) => value.toLocaleString(locale);
 
 // Statistics for the current account, as counted by the server
 function UserStatsView() {
+  const artistPhoto = useArtistPhoto();
   const { data: stats, isLoading, error } = useRemoteData(loadUserStats, null);
 
   if (isLoading) return <StatsSkeleton />;
@@ -54,7 +56,7 @@ function UserStatsView() {
           items={stats.topArtists.map((artist) => ({
             key: artist.id ?? artist.name,
             title: artist.name,
-            cover: artist.id ? getCoverArtUrl(`ar-${artist.id}`, 100) : '',
+            cover: artistPhoto(artist.id, 100),
             to: artist.id ? `/artist/${artist.id}` : undefined,
             round: true,
             valueLabel: plural(artist.plays, '{count} play', '{count} plays'),
