@@ -6,6 +6,16 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.5.3 - 2026-12-31
+
+Order your playlists in the list itself.
+
+- **Drag a song by its handle**, in the playlist. There is no longer a *Change order* window. With the keyboard, use the up and down arrows on the handle. The new order is saved at once.
+- **Move to position**, in the three dots of each song: write the exact number. It can be undone.
+- The handles are there when the list is in its own order, without filters. *Move to position* is always there.
+- On narrow phones, the heart of each song in your playlists is now only in the three dots and in the swipe to the left, so the name has room.
+- Fixed: opening the settings right after typing a search closed them.
+
 ## 3.5.2 - 2026-12-31
 
 - **One button fewer in playlists, albums and artists**: the `+` did the same as the three dots, which also have *Play next* and *Add to queue*. Favorites, Tracks and genres keep it, because they have no three dots.

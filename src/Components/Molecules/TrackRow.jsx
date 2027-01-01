@@ -11,10 +11,12 @@ import { getSongCoverUrl } from '../../utils/mappers.js';
 import { formatTime } from '../../utils/formatTime.js';
 import { burst } from '../../utils/particles.js';
 import { t } from '../../i18n/index.js';
+import '../Molecules/QueueItem.css';
 import '../Molecules/TrackRow.css';
 
 // song: a song as returned by the server
 // lead: 'number' (track number) or 'cover'. note: a short text under the artist
+// grip: { onPointerDown, onKeyDown }, to move the row by hand. place: see SongMenu
 function TrackRow({
   song,
   index,
@@ -28,6 +30,8 @@ function TrackRow({
   onRemove,
   onPlayNext,
   note,
+  grip,
+  place,
 }) {
   // Clicking the row plays it, unless the click landed on a link or button
   const video = useVideoFor(song);
@@ -56,6 +60,11 @@ function TrackRow({
       data-swipe-right={t('Play next')}
       data-swipe-left={isFavorite ? t('Remove from favorites') : t('Favorite')}
     >
+      {grip && (
+        <button type="button" className="queue-item-grip" aria-label={t('Move {name}. Drag it or use the up and down arrows', { name: song.title })} {...grip}>
+          <Icon name="grip" size={20} />
+        </button>
+      )}
       <div className="track-row-lead">
         {lead === 'cover' ? (
           <LazyImage className="track-row-cover" src={getSongCoverUrl(song, 100)} />
@@ -106,7 +115,7 @@ function TrackRow({
       {showPlays && <span className="track-row-cell col-plays">{song.playCount ?? 0}</span>}
 
       <div className="track-row-actions">
-        <SongMenu song={song} onRemove={onRemove && remove} />
+        <SongMenu song={song} place={place} onRemove={onRemove && remove} />
         {onRemove && (
           <span className="track-row-remove">
             <IconButton

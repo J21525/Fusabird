@@ -9,8 +9,8 @@ import { t } from '../../i18n/index.js';
 // Options of a song, album, artist or playlist. The order is always the same: play, keep, go to, remove.
 // loadTracks: async function with its songs. isSingle: only one, so there is nothing to shuffle.
 // favorite: { isOn, toggle(icon) }. links: [{ icon, label, to }], without the page that is already open.
-// removal: { icon, label, run(button) }. onStart: called when its songs start to play.
-function MediaActions({ name, loadTracks, isSingle = false, isEmpty = false, favorite, links = [], removal, onStart, onClose }) {
+// extra: another option, under the one of the playlists. removal: { icon, label, run(button) }. onStart: called when its songs start to play.
+function MediaActions({ name, loadTracks, isSingle = false, isEmpty = false, favorite, links = [], extra, removal, onStart, onClose }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { playShuffled, enqueueNext, enqueueLast } = usePlayer();
@@ -67,6 +67,7 @@ function MediaActions({ name, loadTracks, isSingle = false, isEmpty = false, fav
           </div>
         </>
       )}
+      {extra}
       {otherPages.length > 0 && <hr className="menu-divider" />}
       {otherPages.map((link) => (
         <MenuAction

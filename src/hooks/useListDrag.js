@@ -55,6 +55,7 @@ export const useListDrag = (scrollRef, onMove) => {
       isCancelled: false,
     };
     dragRef.current = drag;
+    const covered = parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0; // by a bar in front of the list
     event.preventDefault(); // no text selection
     event.currentTarget.focus({ focusVisible: false });
     list.classList.add('is-sorting');
@@ -62,8 +63,9 @@ export const useListDrag = (scrollRef, onMove) => {
 
     const paint = () => {
       const box = scroller.getBoundingClientRect();
-      if (drag.pointerY < box.top + EDGE_PX) scroller.scrollTop -= SCROLL_STEP;
-      else if (drag.pointerY > box.bottom - EDGE_PX) scroller.scrollTop += SCROLL_STEP;
+      // Only the way it is being dragged: a row can also be taken near an edge
+      if (drag.pointerY < Math.min(drag.startY, box.top + covered + EDGE_PX)) scroller.scrollTop -= SCROLL_STEP;
+      else if (drag.pointerY > Math.max(drag.startY, box.bottom - EDGE_PX)) scroller.scrollTop += SCROLL_STEP;
 
       const last = drag.rows.length - 1;
       const wanted = drag.pointerY - drag.startY + scroller.scrollTop - drag.startScroll;

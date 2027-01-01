@@ -75,3 +75,7 @@
   opacity: 0.5;
   cursor: default;
 }
+
+.move-to {
+  padding: 4px 12px 8px;
+}

@@ -43,6 +43,7 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  scroll-padding-top: 72px; /* the search bar stays in front of the content */
 }
 
 .main-content {

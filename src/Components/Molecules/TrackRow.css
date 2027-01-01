@@ -67,6 +67,23 @@
   justify-content: center;
 }
 
+/* Lists that are ordered by hand */
+.track-row .queue-item-grip {
+  margin: 0;
+}
+
+.is-sorting .track-row {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.is-sorting .track-row.is-dragged {
+  position: relative;
+  z-index: 1;
+  background-color: var(--surface);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--bg-app) 50%, rgb(0 0 0 / 0.4));
+  transition: none;
+}
+
 /* Video badge next to the duration */
 .track-row-cell.col-time {
   display: inline-flex;
@@ -101,5 +118,13 @@
     right: 0;
     left: auto;
     transform: none;
+  }
+}
+
+/* The name needs the room. Favorites are also in the options of the song, and in the swipe */
+@media (max-width: 480px) {
+  .track-list.is-movable .track-row-heart,
+  .track-list.is-movable .track-list-head-heart {
+    display: none;
   }
 }

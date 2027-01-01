@@ -7,6 +7,7 @@ import Pagination from '../Molecules/Pagination.jsx';
 import Button from '../Atoms/generalbutton.jsx';
 import Icon from '../Atoms/generalIcon.jsx';
 import { usePlayer } from '../../hooks/usePlayer.js';
+import { useListDrag } from '../../hooks/useListDrag.js';
 import { useCollectionView } from '../../hooks/useCollectionView.js';
 import { useVideoLibrary } from '../../hooks/useVideoLibrary.js';
 import { NO_FILTERS, describeFilters, matchesFilters } from '../../utils/trackFilters.js';
@@ -71,6 +72,8 @@ function SortHeader({ label, sortKey, sort, onSort, className }) {
 // onRemove(song, originalIndex): index in the original list (for playlists). canRemove(song): for some of them only.
 // noteOf(song): a short text under the artist. extraSorts: more sort options (a stable object).
 // onKeepOrder(orderedSongs): offers to save the order of the list.
+// onMove(from, to): the songs can be moved by hand, with positions of the original list. Dragging needs to see the list
+// in its own order, so it is only there without filters or another order.
 function TrackList({
   songs,
   lead = 'number',
@@ -87,9 +90,18 @@ function TrackList({
   noteOf,
   extraSorts,
   onKeepOrder,
+  onMove,
   emptyMessage = t('No songs to show.'),
 }) {
-  const entries = useMemo(() => songs.map((song, originalIndex) => ({ song, originalIndex })), [songs]);
+  // A row keeps its key when it moves. The same song can be in the list more than once
+  const entries = useMemo(() => {
+    const times = new Map();
+    return songs.map((song, originalIndex) => {
+      const time = times.get(song.id) ?? 0;
+      times.set(song.id, time + 1);
+      return { song, originalIndex, key: `${song.id}-${time}` };
+    });
+  }, [songs]);
   const [filters, setFilters] = useState(NO_FILTERS);
   const { findVideoFor } = useVideoLibrary();
   const tools = useMemo(() => ({ isFavorite, findVideoFor }), [isFavorite, findVideoFor]);
@@ -120,6 +132,16 @@ function TrackList({
   };
 
   const rowsRef = useRef(null);
+  const scrollRef = useRef(null);
+  const canDrag = Boolean(onMove) && songs.length > 1 && !view.sort && !isFiltering && !view.searchText;
+  const drag = useListDrag(scrollRef, (from, to) => onMove(view.pageStart + from, view.pageStart + to));
+  const gripOf = (index) => ({
+    onPointerDown: (event) => {
+      scrollRef.current = event.currentTarget.closest('.content-area');
+      drag.start(event, index);
+    },
+    onKeyDown: (event) => drag.moveWithKeys(event, index, view.pageItems.length),
+  });
   const cycleSort = (key) => animateList(rowsRef.current, () => view.cycleSort(key));
   const setSortKey = (key) => animateList(rowsRef.current, () => view.setSortKey(key));
   const toggleDirection = () => animateList(rowsRef.current, () => view.toggleDirection());
@@ -135,6 +157,7 @@ function TrackList({
   const leadWidth = lead === 'cover' ? 'calc(var(--row-cover) + 8px)' : '36px';
   const actionsWidth = onRemove ? '80px' : '40px';
   const columns = [
+    canDrag && '32px',
     leadWidth,
     'minmax(0, 2fr)',
     showAlbum && 'minmax(0, 1.2fr)',
@@ -145,11 +168,16 @@ function TrackList({
   ]
     .filter(Boolean)
     .join(' ');
-  const compactColumns = `${leadWidth} minmax(0, 1fr) 40px 40px`;
-  const touchColumns = `${leadWidth} minmax(0, 1fr) 44px 44px`;
+  const gripWidth = canDrag ? '32px ' : '';
+  const compactColumns = `${gripWidth}${leadWidth} minmax(0, 1fr) 40px 40px`;
+  const touchColumns = `${gripWidth}${leadWidth} minmax(0, 1fr) 44px 44px`;
+  const movableColumns = `32px ${leadWidth} minmax(0, 1fr) 44px`; // without the heart
 
   return (
-    <div className="track-list" style={{ '--cols': columns, '--cols-compact': compactColumns, '--cols-touch': touchColumns }}>
+    <div
+      className={`track-list${canDrag ? ' is-movable' : ''}`}
+      style={{ '--cols': columns, '--cols-compact': compactColumns, '--cols-touch': touchColumns, '--cols-movable': movableColumns }}
+    >
       {showToolbar && (
         <CollectionToolbar
           searchText={view.searchText}
@@ -177,13 +205,14 @@ function TrackList({
       )}
 
       <div className="track-list-header">
+        {canDrag && <span />}
         <span className="track-list-head-lead">{lead === 'number' ? '#' : ''}</span>
         <SortHeader label={t('Title')} sortKey="title" sort={view.sort} onSort={cycleSort} />
         {showAlbum && (
           <SortHeader label={t('Album')} sortKey="album" sort={view.sort} onSort={cycleSort} className="col-album" />
         )}
         <SortHeader label={t('Time')} sortKey="duration" sort={view.sort} onSort={cycleSort} className="col-time" />
-        <span />
+        <span className="track-list-head-heart" />
         {showPlays && (
           <SortHeader label={t('Plays')} sortKey="plays" sort={view.sort} onSort={cycleSort} className="col-plays" />
         )}
@@ -196,7 +225,7 @@ function TrackList({
         <ul className="track-list-body" ref={rowsRef}>
           {view.pageItems.map((entry, index) => (
             <TrackRow
-              key={`${entry.song.id}-${entry.originalIndex}`}
+              key={entry.key}
               song={entry.song}
               index={entry.originalIndex}
               lead={lead}
@@ -208,6 +237,8 @@ function TrackList({
               onToggleFavorite={onToggleFavorite}
               onPlayNext={playNext}
               note={noteOf?.(entry.song)}
+              grip={canDrag ? gripOf(index) : undefined}
+              place={onMove && songs.length > 1 ? { position: entry.originalIndex + 1, count: songs.length, onMove: (position) => animateList(rowsRef.current, () => onMove(entry.originalIndex, position - 1, { isExact: true })) } : undefined}
               onRemove={onRemove && (canRemove?.(entry.song) ?? true) ? () => onRemove(entry.song, entry.originalIndex) : undefined}
             />
           ))}

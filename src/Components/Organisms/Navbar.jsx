@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import SearchBar from '../Molecules/SearchBar.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
@@ -15,7 +15,7 @@ function Navbar({ isSidebarOpen, onToggleSidebar }) {
   const [query, setQuery] = useState(searchParams.get('q') ?? '');
   const timerRef = useRef(null);
   const { settings } = useSettings();
-  const { openSettings } = useUi();
+  const { openSettings, isSettingsOpen } = useUi();
   const { reload, isReloading } = useReloadData();
 
   const goToSearch = (value) => {
@@ -32,6 +32,11 @@ function Navbar({ isSidebarOpen, onToggleSidebar }) {
     clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => goToSearch(value), 400);
   };
+
+  // The search would change the page and close the settings
+  useEffect(() => {
+    if (isSettingsOpen) clearTimeout(timerRef.current);
+  }, [isSettingsOpen]);
 
   const handleSubmit = () => {
     clearTimeout(timerRef.current);

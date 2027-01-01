@@ -54,3 +54,9 @@
 .track-list {
   --cols-sm: var(--cols-compact);
 }
+
+@media (max-width: 480px) {
+  .track-list.is-movable {
+    --cols-sm: var(--cols-movable);
+  }
+}

@@ -79,7 +79,7 @@ It is one small Rust program in one container. Your music and videos stay yours:
 **Playlists**
 - Private, shared with the people you choose, or public in the server. Each person can only listen, or also add songs, and the list shows who added each one.
 - *Add songs* finds them by text, genre, decade or favorites, and hides the ones that are already there. You are asked before repeating a song.
-- A cover with 1, 4 or 9 album covers, a color or your own image. Order the songs by hand, or keep the order of any column.
+- A cover with 1, 4 or 9 album covers, a color or your own image. Drag the songs to order them, move one to an exact position, or keep the order of any column.
 - **Smart playlists** fill themselves with rules: genre, artist, year, plays, last played, favorite, date added, video and duration. They change on their own, and can be saved as a normal playlist.
 - The play queue can be saved as a playlist.
 - Suggestions of songs that go with each playlist, from what is heard in your own server. Nothing is sent outside.
