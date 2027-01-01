@@ -3,7 +3,7 @@ import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import Button from '../Atoms/generalbutton.jsx';
 import Icon from '../Atoms/generalIcon.jsx';
 import Input from '../Atoms/generalInput.jsx';
-import Select from '../Atoms/generalSelect.jsx';
+import FilterSelect from '../Molecules/FilterSelect.jsx';
 import Text from '../Atoms/generalText.jsx';
 import Dialog from '../Molecules/Dialog.jsx';
 import SongToAdd from '../Molecules/SongToAdd.jsx';
@@ -93,7 +93,7 @@ function SongPicker({ playlist, decades, onAdded, onClose }) {
             </button>
           ))}
           {genres?.length > 0 && (
-            <Select
+            <FilterSelect
               label={t('Genre')}
               options={[{ value: '', label: t('All genres') }, ...genres.map(({ value }) => ({ value, label: value }))]}
               value={filters.genre}
@@ -101,7 +101,7 @@ function SongPicker({ playlist, decades, onAdded, onClose }) {
             />
           )}
           {decades.length > 0 && (
-            <Select
+            <FilterSelect
               label={t('Decade')}
               options={[{ value: '', label: t('All decades') }, ...decades.map((decade) => ({ value: String(decade), label: t('{decade}s', { decade }) }))]}
               value={filters.decade}

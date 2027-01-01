@@ -6,6 +6,11 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.5.4 - 2026-12-31
+
+- **Filters and order look the same**: the search, the order, its direction, the quick filters, genres and decades have one shape and height, in every list and in *Add songs*. The filters in use are filled with color.
+- **A better arrangement**: first the search and the order, then the filters. *Keep this order* is next to the order.
+
 ## 3.5.3 - 2026-12-31
 
 Order your playlists in the list itself.

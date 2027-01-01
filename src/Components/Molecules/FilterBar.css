@@ -61,3 +61,82 @@
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }
+
+/* Lists of options, the order and the search of a list look like the filters */
+.filter-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 36px;
+  border: 1.5px solid var(--control);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: calc(13px * var(--text-scale));
+  font-weight: 600;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.filter-select:hover:not(.is-active) {
+  background-color: rgb(var(--fg-rgb) / 0.1);
+}
+
+.filter-select.is-active {
+  border-color: var(--fill);
+  background-color: var(--fill);
+  color: var(--on-fill);
+}
+
+.filter-select:focus-within:has(:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.filter-select .select {
+  box-sizing: border-box;
+  min-width: 0;
+  align-self: stretch;
+  padding: 0 34px 0 14px;
+  border: none;
+  outline: none;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  appearance: none;
+  field-sizing: content; /* as wide as the chosen option, where the browser can */
+  text-overflow: ellipsis;
+}
+
+/* The list that opens has the colors of the page, not the ones of the filter */
+.filter-select option {
+  background-color: var(--surface);
+  color: var(--text);
+}
+
+.filter-select .icon {
+  position: absolute;
+  right: 11px;
+  pointer-events: none;
+}
+
+.filter-select-prefix {
+  flex-shrink: 0;
+  padding-left: 14px;
+  cursor: pointer;
+}
+
+.filter-select-prefix + .select {
+  padding-left: 5px;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  .filter-select {
+    min-height: 44px;
+  }
+
+  :root .filter-select .select {
+    min-height: 0;
+  }
+}

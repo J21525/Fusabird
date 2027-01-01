@@ -1,14 +1,14 @@
 import Input from '../Atoms/generalInput.jsx';
 import Icon from '../Atoms/generalIcon.jsx';
-import Select from '../Atoms/generalSelect.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
+import FilterSelect from './FilterSelect.jsx';
 import { plural, t } from '../../i18n/index.js';
 import '../Molecules/SearchBar.css';
 import '../Molecules/CollectionToolbar.css';
 
 // Text filter, sort key and direction, plus a count summary ("1,234 items").
 // children: more filters, such as <FilterBar />
-// sortOptions: { key: { label } }
+// sortOptions: { key: { label } }. sortAction: a button about the order, next to it
 function CollectionToolbar({
   searchText,
   onSearchChange,
@@ -21,6 +21,7 @@ function CollectionToolbar({
   totalCount,
   isLoadingMore = false,
   defaultSortLabel = t('Original order'),
+  sortAction,
   children,
 }) {
   const selectOptions = [
@@ -54,11 +55,13 @@ function CollectionToolbar({
         </div>
 
         <div className="collection-sort">
-          <Select
+          <FilterSelect
             options={selectOptions}
             value={sort?.key ?? ''}
             onChange={onSortKeyChange}
             label={t('Sort by')}
+            prefix={t('Order:')}
+            isOn={false}
           />
           <IconButton
             icon={sort?.direction === 'desc' ? 'sort-down' : 'sort-up'}
@@ -66,6 +69,7 @@ function CollectionToolbar({
             disabled={!sort}
             onClick={onToggleDirection}
           />
+          {sortAction}
         </div>
       </div>
 

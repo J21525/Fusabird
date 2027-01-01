@@ -1,7 +1,7 @@
 .collection-toolbar {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
   margin-bottom: 16px;
 }
 
@@ -15,13 +15,74 @@
 
 .collection-search {
   flex: 1 1 260px;
+  box-sizing: border-box;
   max-width: 420px;
+  min-height: 36px;
+  padding-block: 0;
+  border: 1.5px solid var(--control);
+  border-radius: 999px;
+  background: none;
+}
+
+.collection-search:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+  border-color: var(--control);
+}
+
+.collection-search .btn-icon {
+  min-width: 0;
+  min-height: 0;
+  padding: 4px;
+  border-radius: 50%;
 }
 
 .collection-sort {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
+  min-width: 0;
+}
+
+.collection-sort > .btn-icon {
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1.5px solid var(--control);
+  border-radius: 50%;
+  color: var(--text);
+}
+
+.collection-sort > .btn-secondary {
+  min-height: 36px;
+  padding-block: 0;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  .collection-search,
+  .collection-sort > .btn-secondary {
+    min-height: 44px;
+  }
+
+  .collection-search .search-input {
+    min-height: 0;
+    align-self: stretch;
+  }
+
+  .collection-sort > .btn-icon {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* One under the other, from edge to edge */
+@media (max-width: 640px) {
+  .collection-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
 }
 
 .collection-summary {

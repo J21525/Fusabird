@@ -189,6 +189,7 @@ function TrackList({
           onToggleDirection={toggleDirection}
           filteredCount={view.filteredCount}
           totalCount={songs.length}
+          sortAction={onKeepOrder && view.sort && view.filteredCount === songs.length && <Button text={t('Keep this order')} onClick={() => onKeepOrder(orderedSongs)} />}
         >
           <FilterBar
             filters={filters}
@@ -196,11 +197,6 @@ function TrackList({
             onChange={(key, value) => changeFilters({ ...filters, [key]: value })}
             onClear={() => changeFilters(NO_FILTERS)}
           />
-          {onKeepOrder && view.sort && view.filteredCount === songs.length && (
-            <div>
-              <Button text={t('Keep this order')} onClick={() => onKeepOrder(orderedSongs)} />
-            </div>
-          )}
         </CollectionToolbar>
       )}
 

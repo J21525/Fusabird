@@ -1,5 +1,5 @@
 import Icon from '../Atoms/generalIcon.jsx';
-import Select from '../Atoms/generalSelect.jsx';
+import FilterSelect from './FilterSelect.jsx';
 import { locale, t } from '../../i18n/index.js';
 import '../Molecules/FilterBar.css';
 
@@ -23,7 +23,7 @@ function FilterBar({ filters, summary, onChange, onClear }) {
         </button>
       ))}
       {summary.genres.length > 0 && (
-        <Select
+        <FilterSelect
           label={t('Genre')}
           options={[{ value: '', label: t('All genres') }, ...summary.genres]}
           value={filters.genre}
@@ -31,7 +31,7 @@ function FilterBar({ filters, summary, onChange, onClear }) {
         />
       )}
       {summary.decades.length > 0 && (
-        <Select
+        <FilterSelect
           label={t('Decade')}
           options={[{ value: '', label: t('All decades') }, ...summary.decades]}
           value={filters.decade}
