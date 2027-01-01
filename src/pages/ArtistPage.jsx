@@ -109,7 +109,7 @@ function ArtistPage() {
           />
         }
       >
-        <PlaybackActions tracks={toTracks(songs)} />
+        <PlaybackActions tracks={toTracks(songs)} hasMenu />
         {isServerAdmin && profile && <Button text={t('Edit')} icon="edit" onClick={() => setIsEditing(true)} />}
         <div className="album-options">
           <IconButton

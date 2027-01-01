@@ -132,7 +132,7 @@ function PlaylistPage() {
           </>
         }
       >
-        <PlaybackActions tracks={toTracks(songs)} />
+        <PlaybackActions tracks={toTracks(songs)} hasMenu />
         {playlist.canAdd && options && <Button text={t('Add songs')} icon="playlist-add" onClick={() => setOpenDialog('songs')} />}
         {playlist.isOwner && options && <Button text={t('Edit')} icon="edit" onClick={() => setOpenDialog('edit')} />}
         {playlist.isOwner && playlist.isSmart && <Button text={t('Rules')} icon="tune" onClick={() => setOpenDialog('rules')} />}

@@ -92,7 +92,7 @@ function AlbumPage() {
           </>
         }
       >
-        <PlaybackActions tracks={toTracks(songs)} />
+        <PlaybackActions tracks={toTracks(songs)} hasMenu />
         <div className="album-options">
           <IconButton
             icon={isFavorite ? 'heart' : 'heart-outline'}

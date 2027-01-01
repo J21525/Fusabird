@@ -6,6 +6,10 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.5.2 - 2026-12-31
+
+- **One button fewer in playlists, albums and artists**: the `+` did the same as the three dots, which also have *Play next* and *Add to queue*. Favorites, Tracks and genres keep it, because they have no three dots.
+
 ## 3.5.1 - 2026-12-31
 
 Administrators write the profiles of the artists.
