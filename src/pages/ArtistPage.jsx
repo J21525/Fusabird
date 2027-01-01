@@ -150,10 +150,12 @@ function ArtistPage() {
               />
             </section>
 
-            <section className="page-section">
-              <Text text={t('Albums')} variant="section" />
-              <CardGrid items={albums} onPlayItem={playItem} emptyMessage={t('This artist has no full albums.')} />
-            </section>
+            {albums.length > 0 && (
+              <section className="page-section">
+                <Text text={t('Albums')} variant="section" />
+                <CardGrid items={albums} onPlayItem={playItem} />
+              </section>
+            )}
 
             {smallReleases.length > 0 && (
               <section className="page-section">

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import EmptyState from '../Molecules/EmptyState.jsx';
 import Button from '../Atoms/generalbutton.jsx';
 import Icon from '../Atoms/generalIcon.jsx';
 import IconButton from '../Atoms/generalIconButton.jsx';
@@ -27,7 +28,9 @@ function SettingsResults({ query }) {
           </SettingSearchContext.Provider>
         </section>
       ))}
-      <p className="settings-empty">{t('No setting has “{query}” in its name or description. Try another word.', { query })}</p>
+      <div className="settings-empty">
+        <EmptyState message={t('No setting has “{query}” in its name or description. Try another word.', { query })} mood="searching" isSmall />
+      </div>
     </div>
   );
 }

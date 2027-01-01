@@ -395,6 +395,7 @@ function WrappedStory({ period, onClose }) {
   } else if (!slide) {
     body = (
       <>
+        <img src="/images/fusa-sleeping.svg" alt="" width="150" height="150" />
         <h2 className="wrapped-title small">{t('No plays in this period')}</h2>
         <p className="wrapped-text">
           {period.source === 'page'

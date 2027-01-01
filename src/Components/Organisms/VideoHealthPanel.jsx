@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Button from '../Atoms/generalbutton.jsx';
 import Text from '../Atoms/generalText.jsx';
+import EmptyState from '../Molecules/EmptyState.jsx';
 import StatCard from '../Molecules/StatCard.jsx';
 import { getVideoHealth } from '../../services/adminService.js';
 import { locale, plural, t } from '../../i18n/index.js';
@@ -41,7 +42,7 @@ function VideoHealthPanel({ entries }) {
       </div>
 
       {error && <p className="admin-status is-error" role="alert">{error.message}</p>}
-      {videos && flagged.length === 0 && <p className="video-sync-message" role="status">{t('No problems found.')}</p>}
+      {videos && flagged.length === 0 && <EmptyState message={t('No problems found.')} mood="found" isSmall />}
       {flagged.length > 0 && (
         <ul className="video-list">
           {flagged.slice(0, visibleCount).map((video) => {

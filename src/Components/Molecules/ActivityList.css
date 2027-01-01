@@ -87,9 +87,3 @@
   flex-shrink: 0;
   text-align: right;
 }
-
-.activity-empty {
-  margin: 0;
-  font-size: calc(14px * var(--text-scale));
-  color: var(--text-muted);
-}

@@ -52,7 +52,7 @@ function PlaylistPage() {
   const { playlistsVersion, notifyPlaylistsChanged } = useLibrary();
   const { data: playlist, isLoading, error } = useRemoteData(fetchPlaylist, `${playlistId}|${playlistsVersion}`, REFRESH);
   const { data: options } = useRemoteData(getPlaylistOptions, null, { staleTime: 0 });
-  const [openDialog, setOpenDialog] = useState(null); // 'edit', 'songs' or 'rules'
+  const [openDialog, setOpenDialog] = useState(null); // 'edit', 'search', 'recommended' or 'rules'
   const navigate = useNavigate();
   const { toTracks, listPropsFor, playAll } = useSongList();
   const [actionError, setActionError] = useState('');
@@ -159,7 +159,8 @@ function PlaylistPage() {
         }
       >
         <PlaybackActions tracks={toTracks(songs)} hasMenu />
-        {playlist.canAdd && options && <Button text={t('Add songs')} icon="playlist-add" onClick={() => setOpenDialog('songs')} />}
+        {/* While it is empty, the buttons are in the place of the songs */}
+        {playlist.canAdd && options && songs.length > 0 && <Button text={t('Add songs')} icon="playlist-add" onClick={() => setOpenDialog('search')} />}
         {playlist.isOwner && options && <Button text={t('Edit')} icon="edit" onClick={() => setOpenDialog('edit')} />}
         {playlist.isOwner && playlist.isSmart && <Button text={t('Rules')} icon="tune" onClick={() => setOpenDialog('rules')} />}
         {playlist.isSmart && songs.length > 0 && options?.permissions.createPlaylists && <Button text={t('Save as normal playlist')} icon="playlist" onClick={saveAsNormal} />}
@@ -181,7 +182,15 @@ function PlaylistPage() {
         extraSorts={playlist.isSmart ? undefined : PLAYLIST_SORTS}
         onKeepOrder={playlist.isOwner && !playlist.isSmart ? keepOrder : undefined}
         onMove={playlist.isOwner && !playlist.isSmart ? moveSong : undefined}
-        emptyMessage={playlist.isSmart ? t('No song follows the rules of this playlist now. They will appear when there are.') : playlist.canAdd ? t('This playlist is empty. Use “Add songs”, or “Add to playlist” in the options of any song.') : t('This playlist is empty.')}
+        emptyMessage={playlist.isSmart ? t('No song follows the rules of this playlist now. They will appear when there are.') : playlist.canAdd ? t('This playlist is empty. Look for songs, or start with some that go with what you listen to.') : t('This playlist is empty.')}
+        emptyActions={
+          playlist.canAdd && options && (
+            <>
+              <Button text={t('Search songs')} variant="primary" icon="search" onClick={() => setOpenDialog('search')} />
+              <Button text={t('See recommendations')} icon="playlist-add" onClick={() => setOpenDialog('recommended')} />
+            </>
+          )
+        }
         {...listPropsFor(songs)}
       />
 
@@ -189,7 +198,7 @@ function PlaylistPage() {
 
       {openDialog === 'rules' && <SmartPlaylistEditor playlist={playlist} onSaved={() => { closeDialog(); notifyPlaylistsChanged(); }} onClose={closeDialog} />}
       {openDialog === 'edit' && <PlaylistEditor playlist={playlist} options={options} onSaved={notifyPlaylistsChanged} onClose={closeDialog} />}
-      {openDialog === 'songs' && <SongPicker playlist={playlist} decades={options.decades} onAdded={notifyPlaylistsChanged} onClose={closeDialog} />}
+      {['search', 'recommended'].includes(openDialog) && <SongPicker playlist={playlist} decades={options.decades} initialView={openDialog} onAdded={notifyPlaylistsChanged} onClose={closeDialog} />}
     </section>
   );
 }

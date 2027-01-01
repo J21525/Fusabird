@@ -6,6 +6,16 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.5.5 - 2026-12-31
+
+Fusa is there when there is nothing to show.
+
+- **Every empty result has its hummingbird**: with a record when there is nothing yet, with a magnifying glass when nothing matches, and asleep when nothing was played. It is in Home, playlists, albums, artists, genres, tracks, favorites, searches, filters, User Activity, Wrapped, lyrics, suggested queue, settings and videos.
+- **Home says what happens** when the server has no music or can't be reached. It used to be blank.
+- **Add songs from an empty playlist**: *Search songs* and *See recommendations*, in the place of the list. *Add songs* now has both parts, and the recommended songs can be added one by one or all at once.
+- An empty playlist gets recommendations from your favorites and your most played songs. In a new account, they are songs of the library at random.
+- An artist without full albums no longer shows an empty *Albums* section.
+
 ## 3.5.4 - 2026-12-31
 
 - **Filters and order look the same**: the search, the order, its direction, the quick filters, genres and decades have one shape and height, in every list and in *Add songs*. The filters in use are filled with color.

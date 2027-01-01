@@ -1,4 +1,4 @@
-import Text from '../Atoms/generalText.jsx';
+import EmptyState from '../Molecules/EmptyState.jsx';
 import StatCard from '../Molecules/StatCard.jsx';
 import ExpandingPanel from '../Molecules/ExpandingPanel.jsx';
 import BarList from '../Molecules/BarList.jsx';
@@ -21,9 +21,9 @@ function UserStatsView() {
   const { data: stats, isLoading, error } = useRemoteData(loadUserStats, null);
 
   if (isLoading) return <StatsSkeleton />;
-  if (error || !stats) return <Text text={t("Your statistics couldn't be loaded.")} />;
+  if (error || !stats) return <EmptyState message={t("Your statistics couldn't be loaded.")} mood="offline" />;
   if (stats.totalPlays === 0) {
-    return <Text text={t('There are no plays on your account yet. Listen to something and check back.')} />;
+    return <EmptyState message={t('There are no plays on your account yet. Listen to something and check back.')} mood="sleeping" />;
   }
 
   return (

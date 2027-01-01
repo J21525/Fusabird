@@ -4,7 +4,7 @@ import { t } from '../../i18n/index.js';
 
 // Responsive card grid (albums, songs or playlists)
 function CardGrid({ items, onPlayItem, emptyMessage = t('Nothing to show.') }) {
-  if (items.length === 0) return <EmptyState message={emptyMessage} />;
+  if (items.length === 0) return <EmptyState message={emptyMessage} mood="empty" />;
 
   return (
     <div className="grid-songs">

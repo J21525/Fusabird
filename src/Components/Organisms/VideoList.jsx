@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Button from '../Atoms/generalbutton.jsx';
+import EmptyState from '../Molecules/EmptyState.jsx';
 import Text from '../Atoms/generalText.jsx';
 import TextField from '../Atoms/generalTextField.jsx';
 import SegmentedControl from '../Molecules/SegmentedControl.jsx';
@@ -47,7 +48,11 @@ function VideoList({ entries }) {
       </div>
 
       {matching.length === 0 ? (
-        <p className="video-sync-message" role="status">{filter === 'attention' && !text ? t('All the videos are fine.') : t('No videos found.')}</p>
+        <EmptyState
+          message={filter === 'attention' && !text ? t('All the videos are fine.') : t('No videos found.')}
+          mood={filter === 'attention' && !text ? 'found' : 'searching'}
+          isSmall
+        />
       ) : (
         <ul className="video-list">
           {matching.slice(0, visibleCount).map((entry) => (

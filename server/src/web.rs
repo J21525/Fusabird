@@ -1418,6 +1418,13 @@ mod tests {
         let ideas = server.api(&leo, "GET", &format!("{normal}/suggestions"), "").await.1;
         assert!(ideas["songs"].as_array().unwrap().iter().all(|song| song["id"] != json!(first)));
         assert_eq!(server.api(&ana, "GET", &format!("{normal}/suggestions"), "").await.0, 404);
+
+        // An empty one has ideas too: from what its owner listens to, or any song for someone who starts
+        for session in [&leo, &ana] {
+            let empty = server.api(session, "POST", "playlists", json!({ "name": "Empty" }).to_string()).await.1;
+            let ideas = server.api(session, "GET", &format!("playlists/{}/suggestions", empty["id"].as_str().unwrap()), "").await.1;
+            assert!(!ideas["songs"].as_array().unwrap().is_empty());
+        }
     }
 
     #[test]

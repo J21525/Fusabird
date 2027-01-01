@@ -492,29 +492,44 @@ pub fn preview(conn: &Connection, user: &User, rules: &Value) -> Done<Value> {
 }
 
 /// Songs that go with the ones of a playlist: heard close to them by anybody in this server, or of the same artists and
-/// genres. Only the songs are said, never who heard them.
+/// genres. Only the songs are said, never who heard them. An empty playlist starts from the favorites and the most played
+/// songs of the person who asks, and without them, from any song.
 pub fn suggestions(conn: &Connection, user: &User, id: &str) -> Done<Value> {
     open_to(conn, user, id)?;
-    let ranked: Vec<(String, String)> = conn
+    let pair = |row: &r2d2_sqlite::rusqlite::Row| Ok((row.get(0)?, row.get(1)?));
+    let mut ranked: Vec<(String, String)> = conn
         .prepare(
             "WITH mine AS MATERIALIZED (SELECT DISTINCT song_id FROM playlist_songs WHERE playlist_id = ?1),
-               heard AS MATERIALIZED (SELECT user_id, played_at FROM plays WHERE song_id IN (SELECT song_id FROM mine)
+               seed AS MATERIALIZED (
+                 SELECT song_id FROM mine
+                 UNION ALL
+                 SELECT * FROM (SELECT item_id FROM annotations
+                                WHERE user_id = ?2 AND item_type = 'song' AND (starred_at IS NOT NULL OR play_count > 0)
+                                  AND NOT EXISTS (SELECT 1 FROM mine)
+                                ORDER BY starred_at IS NOT NULL DESC, play_count DESC LIMIT 50)),
+               heard AS MATERIALIZED (SELECT user_id, played_at FROM plays WHERE song_id IN (SELECT song_id FROM seed)
                          ORDER BY played_at DESC LIMIT 1000),
                points AS (
                  SELECT q.song_id, 3.0 AS value FROM heard h
                  JOIN plays q ON q.user_id = h.user_id AND q.played_at BETWEEN h.played_at - 1800000 AND h.played_at + 1800000
                  UNION ALL
                  SELECT s.id, 4.0 FROM songs s
-                 WHERE s.artist_id IN (SELECT t.artist_id FROM songs t WHERE t.id IN (SELECT song_id FROM mine))
+                 WHERE s.artist_id IN (SELECT t.artist_id FROM songs t WHERE t.id IN (SELECT song_id FROM seed))
                  UNION ALL
                  SELECT g.song_id, 2.0 FROM song_genres g
-                 WHERE g.genre IN (SELECT o.genre FROM song_genres o WHERE o.song_id IN (SELECT song_id FROM mine)))
+                 WHERE g.genre IN (SELECT o.genre FROM song_genres o WHERE o.song_id IN (SELECT song_id FROM seed)))
              SELECT s.id, s.artist_id FROM points p JOIN songs s ON s.id = p.song_id
              WHERE s.missing = 0 AND s.id NOT IN (SELECT song_id FROM mine)
              GROUP BY s.id ORDER BY min(sum(p.value), 30) * (0.5 + abs(random() % 1000) / 1000.0) DESC LIMIT 200",
         )?
-        .query_map([id], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .query_map([id, &user.id], pair)?
         .collect::<Result<_, _>>()?;
+    if ranked.is_empty() && entries(conn, id)?.is_empty() {
+        ranked = conn
+            .prepare("SELECT id, artist_id FROM songs WHERE missing = 0 ORDER BY random() LIMIT 200")?
+            .query_map([], pair)?
+            .collect::<Result<_, _>>()?;
+    }
     let mut by_artist: HashMap<&str, usize> = HashMap::new();
     let mut songs = Vec::new();
     for (song, artist) in &ranked {

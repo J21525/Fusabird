@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import Text from '../Atoms/generalText.jsx';
+import EmptyState from '../Molecules/EmptyState.jsx';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { getLyrics } from '../../services/musicService';
 import { scrollElementInContainer } from '../../utils/scrollToElement.js';
@@ -23,7 +24,7 @@ function LyricsView({ trackId, currentTime, onSeek, variant = 'panel' }) {
   }, [activeIndex]);
 
   if (isLoading) return <Text text={t('Looking for lyrics...')} />;
-  if (!lyrics) return <Text text={t('No lyrics available for this song.')} />;
+  if (!lyrics) return <EmptyState message={t('No lyrics available for this song.')} mood="listening" isSmall />;
 
   // Lines fade with their distance from the current one
   const lineOpacity = (index) => {

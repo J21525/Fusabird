@@ -48,7 +48,7 @@ function AdminPage() {
   const section = Object.hasOwn(PANELS, asked) ? asked : 'users';
   const Panel = PANELS[section];
 
-  if (!isServerAdmin) return <EmptyState message={t('Only administrators can open this page.')} />;
+  if (!isServerAdmin) return <EmptyState message={t('Only administrators can open this page.')} mood="sleeping" />;
 
   return (
     <section>

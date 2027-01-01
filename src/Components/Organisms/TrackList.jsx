@@ -70,6 +70,7 @@ function SortHeader({ label, sortKey, sort, onSort, className }) {
 // Song list with filtering, column sorting and pagination.
 // onPlaySong(index, orderedSongs): the queue is built from the songs as displayed (filtered and sorted).
 // onRemove(song, originalIndex): index in the original list (for playlists). canRemove(song): for some of them only.
+// emptyActions: buttons under emptyMessage
 // noteOf(song): a short text under the artist. extraSorts: more sort options (a stable object).
 // onKeepOrder(orderedSongs): offers to save the order of the list.
 // onMove(from, to): the songs can be moved by hand, with positions of the original list. Dragging needs to see the list
@@ -92,6 +93,7 @@ function TrackList({
   onKeepOrder,
   onMove,
   emptyMessage = t('No songs to show.'),
+  emptyActions,
 }) {
   // A row keeps its key when it moves. The same song can be in the list more than once
   const entries = useMemo(() => {
@@ -152,7 +154,7 @@ function TrackList({
       view.resetPage();
     });
 
-  if (songs.length === 0) return <EmptyState message={emptyMessage} mood="empty" />;
+  if (songs.length === 0) return <EmptyState message={emptyMessage} mood="empty">{emptyActions}</EmptyState>;
 
   const leadWidth = lead === 'cover' ? 'calc(var(--row-cover) + 8px)' : '36px';
   const actionsWidth = onRemove ? '80px' : '40px';
@@ -216,7 +218,7 @@ function TrackList({
       </div>
 
       {view.filteredCount === 0 ? (
-        <EmptyState message={t('No songs match these filters. Remove one of them or change the text.')} />
+        <EmptyState message={t('No songs match these filters. Remove one of them or change the text.')} mood="searching" />
       ) : (
         <ul className="track-list-body" ref={rowsRef}>
           {view.pageItems.map((entry, index) => (

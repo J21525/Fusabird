@@ -1,5 +1,6 @@
 import Text from '../Atoms/generalText.jsx';
 import Button from '../Atoms/generalbutton.jsx';
+import EmptyState from '../Molecules/EmptyState.jsx';
 import QueueItem from '../Molecules/QueueItem.jsx';
 import { usePlayer } from '../../hooks/usePlayer.js';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
@@ -38,8 +39,8 @@ function SuggestedQueueView({ track }) {
       <Text text={t("Your current queue doesn't change until you play one of these songs.")} />
 
       {isLoading && <Text text={t('Generating suggestions...')} />}
-      {error && !data && <Text text={t("The suggested queue couldn't be generated.")} />}
-      {data && tracks.length === 0 && <Text text={t('No suggestions for this song.')} />}
+      {error && !data && <EmptyState message={t("The suggested queue couldn't be generated.")} mood="offline" isSmall />}
+      {data && tracks.length === 0 && <EmptyState message={t('No suggestions for this song.')} mood="listening" isSmall />}
 
       <ul className="panel-list">
         {tracks.map((suggested, index) => (

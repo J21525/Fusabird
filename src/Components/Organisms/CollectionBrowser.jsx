@@ -49,7 +49,7 @@ function CollectionBrowser({
       />
 
       {view.filteredCount === 0 ? (
-        <EmptyState message={t('No items match the filter.')} />
+        <EmptyState message={t('No items match the filter.')} mood="searching" />
       ) : (
         renderItems(view.pageItems)
       )}

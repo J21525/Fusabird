@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import Text from '../Atoms/generalText.jsx';
 import ActivityList from '../Molecules/ActivityList.jsx';
 import SegmentedControl from '../Molecules/SegmentedControl.jsx';
 import TabPanel from '../Molecules/TabPanel.jsx';
+import EmptyState from '../Molecules/EmptyState.jsx';
 import StatCard from '../Molecules/StatCard.jsx';
 import StatsSkeleton from '../Molecules/StatsSkeleton.jsx';
 import { usePlayer } from '../../hooks/usePlayer.js';
@@ -28,7 +28,7 @@ function RecentActivityView() {
   const { data, isLoading, error } = useRemoteData(loadActivity, null);
 
   if (isLoading) return <StatsSkeleton />;
-  if (error || !data) return <Text text={t("Your activity couldn't be loaded.")} />;
+  if (error || !data) return <EmptyState message={t("Your activity couldn't be loaded.")} mood="offline" />;
 
   const songItems = data.songs.map((item, index, all) => ({
     key: item.song.id,

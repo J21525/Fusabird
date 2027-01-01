@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
+import EmptyState from './EmptyState.jsx';
 import LazyImage from '../Atoms/generalLazyImage.jsx';
 import { groupByDay, relativeTime } from '../../utils/timeLabels.js';
 import '../Molecules/ActivityList.css';
 
 // Activity list grouped by day. items: [{ key, ts, title, subtitle?, cover?, round?, to?, onPlay?, meta? }]
 function ActivityList({ items, emptyText }) {
-  if (items.length === 0) return <p className="activity-empty">{emptyText}</p>;
+  if (items.length === 0) return <EmptyState message={emptyText} mood="sleeping" />;
 
   return (
     <div className="activity-list">
