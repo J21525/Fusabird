@@ -675,6 +675,8 @@ pub enum Cover {
     /// Covers of the albums, one or as a grid.
     Albums(Vec<PathBuf>),
     Color(String),
+    /// As it is, for images with transparency.
+    File(PathBuf),
     Image(String, Vec<u8>),
 }
 

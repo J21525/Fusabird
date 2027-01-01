@@ -1,4 +1,5 @@
 mod admin;
+mod artists;
 mod auth;
 mod config;
 mod db;

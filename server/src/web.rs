@@ -22,6 +22,7 @@ use tower_http::{
 
 use crate::{
     admin::{self, Outcome, Rejection},
+    artists,
     auth::{self, AuthError, Guard, User},
     config::Config,
     db::Pool,
@@ -261,6 +262,48 @@ async fn read_history(State(app): State<App>, RawQuery(query): RawQuery, headers
 
 async fn add_history(State(app): State<App>, headers: HeaderMap, Json(body): Json<Value>) -> Response {
     personalize(app, headers, move |conn, user| history::add(conn, user, &body)).await
+}
+
+/* Artists */
+
+async fn read_artist(State(app): State<App>, UrlPath(id): UrlPath<String>, headers: HeaderMap) -> Response {
+    let config = app.config.clone();
+    signed_in(app, headers, move |conn, _, _| artists::read(conn, &config.music_dir, &id)).await
+}
+
+async fn update_artist(
+    State(app): State<App>,
+    UrlPath(id): UrlPath<String>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> Response {
+    administer(app, headers, move |conn, _, _| artists::update(conn, &id, &body)).await
+}
+
+async fn save_artist_image(
+    State(app): State<App>,
+    UrlPath((id, kind)): UrlPath<(String, String)>,
+    RawQuery(query): RawQuery,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    let params = query_params(query);
+    administer(app, headers, move |conn, _, _| {
+        artists::save_image(conn, &id, &kind, params.get("credit").unwrap_or_default(), &body)
+    })
+    .await
+}
+
+async fn delete_artist_image(State(app): State<App>, UrlPath(image): UrlPath<i64>, headers: HeaderMap) -> Response {
+    administer(app, headers, move |conn, _, _| artists::delete_image(conn, image)).await
+}
+
+async fn artist_settings(State(app): State<App>, headers: HeaderMap) -> Response {
+    administer(app, headers, |conn, _, _| Ok(Ok(json!({ "lookup": artists::lookup(conn)? })))).await
+}
+
+async fn update_artist_settings(State(app): State<App>, headers: HeaderMap, Json(body): Json<Value>) -> Response {
+    administer(app, headers, move |conn, _, _| artists::set_lookup(conn, &body)).await
 }
 
 /* Playlists. The rules are in playlists.rs */
@@ -703,8 +746,9 @@ async fn stream(app: App, params: Arc<Params>, original: bool, request: Request)
 async fn cover(app: App, params: Arc<Params>, user: User, request: Request) -> Response {
     let Ok(_permit) = media::RESIZERS.acquire().await else { return media::placeholder() };
     let config = app.config.clone();
-    if let Some(key) = params.get("id").and_then(|id| id.strip_prefix("pl-")).map(str::to_owned) {
-        return playlist_cover(app, params, user, key, request).await;
+    let id = params.get("id").unwrap_or_default().to_owned();
+    if ["pl-", "ar-", "im-", "if-"].iter().any(|kind| id.starts_with(kind)) {
+        return composed_cover(app, params, user, id, request).await;
     }
     let file = app
         .db(move |conn, _| -> Result<_> {
@@ -722,7 +766,8 @@ async fn cover(app: App, params: Arc<Params>, user: User, request: Request) -> R
     }
 }
 
-async fn playlist_cover(app: App, params: Arc<Params>, user: User, key: String, request: Request) -> Response {
+/// Covers of playlists and artists, which may be uploaded images.
+async fn composed_cover(app: App, params: Arc<Params>, user: User, id: String, request: Request) -> Response {
     enum Found {
         File(std::path::PathBuf),
         Ready(Response),
@@ -730,8 +775,17 @@ async fn playlist_cover(app: App, params: Arc<Params>, user: User, key: String, 
     let config = app.config.clone();
     let found = app
         .db(move |conn, _| -> Result<Option<Found>> {
-            Ok(match playlists::cover(conn, &user.id, &key)? {
+            let found = match id.strip_prefix("pl-") {
+                Some(key) => playlists::cover(conn, &user.id, key)?,
+                None => match artists::image(conn, &config.music_dir, &id)? {
+                    // An artist without a photo has the cover of an album
+                    None => media::cover_source(conn, &id, &user.id)?.map(|source| Cover::Albums(vec![source])),
+                    found => found,
+                },
+            };
+            Ok(match found {
                 None => None,
+                Some(Cover::File(file)) => Some(Found::File(file)),
                 Some(Cover::Albums(sources)) => {
                     Some(Found::File(media::collage(&config, &sources, params.number("size", 1200))?))
                 }
@@ -748,7 +802,7 @@ async fn playlist_cover(app: App, params: Arc<Params>, user: User, key: String, 
         Ok(Ok(Some(Found::Ready(response)))) => response,
         Ok(Ok(None)) => media::placeholder(),
         Err(error) | Ok(Err(error)) => {
-            tracing::warn!(%error, "could not produce the cover of a playlist");
+            tracing::warn!(%error, "could not produce a cover");
             media::placeholder()
         }
     }
@@ -851,6 +905,11 @@ pub fn router(app: App) -> Router {
         .route("/api/me", get(read_profile).patch(update_profile))
         .route("/api/me/history", get(read_history).post(add_history))
         .route("/api/me/images/{kind}", get(image).put(save_image).delete(delete_image))
+        .route("/api/artists/{id}", get(read_artist))
+        .route("/api/admin/artists", get(artist_settings).patch(update_artist_settings))
+        .route("/api/admin/artists/{id}", patch(update_artist))
+        .route("/api/admin/artists/{id}/images/{kind}", put(save_artist_image))
+        .route("/api/admin/artist-images/{image}", delete(delete_artist_image))
         .route("/api/playlists", get(list_playlists).post(create_playlist))
         .route("/api/playlists/options", get(playlist_options))
         .route("/api/playlists/{id}", get(read_playlist).patch(update_playlist).delete(delete_playlist))
@@ -1384,6 +1443,99 @@ mod tests {
         assert_eq!(find(json!({ "minutes": 2 }), None), "cb");
         let random = find(json!({ "sort": "random" }), None);
         assert_eq!((random.len(), find(json!({ "sort": "random" }), None)), (3, random));
+    }
+
+    #[tokio::test]
+    async fn administrators_write_the_profile_of_an_artist() {
+        let server = Fixture::new();
+        // Artist/Album/song, with images in the folder of the artist
+        let music = server.dir.path().join("music");
+        fs::create_dir_all(music.join("Band/Album")).unwrap();
+        fs::create_dir_all(music.join("Band/gallery")).unwrap();
+        fs::rename(music.join("First.wav"), music.join("Band/Album/First.wav")).unwrap();
+        for name in ["banner.png", "logo.png", "gallery/live.png", "private.png"] {
+            image::RgbImage::new(4, 4).save(music.join("Band").join(name)).unwrap();
+        }
+        server.scan();
+        // The songs of the fixture have no tags, so each one gets its own artist here
+        {
+            let conn = server.app.pool.get().unwrap();
+            for (path, name) in [("Band/Album/First.wav", "AC/DC"), ("Second.wav", "ACDC")] {
+                let id = scan::name_id(&[name]);
+                let album = scan::name_id(&[name, "Album"]);
+                conn.execute("INSERT INTO artists (id, name) VALUES (?1, ?2)", [&id, name]).unwrap();
+                conn.execute("INSERT INTO albums (id, name, artist_id, artist, song_count, created_at) VALUES (?1, 'Album', ?2, ?3, 1, 1)", [&album, &id, name]).unwrap();
+                conn.execute("UPDATE songs SET artist = ?1, album_artist = ?1, artist_id = ?2, album_id = ?3 WHERE path = ?4", [name, &id, &album, path]).unwrap();
+            }
+        }
+        let ana = server.login("ana", "correct horse").await.2;
+        let leo = server.login("leo", "battery staple").await.2;
+        let (band, other) = (scan::name_id(&["AC/DC"]), scan::name_id(&["ACDC"]));
+        let (path, admin_path) = (format!("artists/{band}"), format!("admin/artists/{band}"));
+        let art = async |id: &str| {
+            let field = |name: &str| leo[name].as_str().unwrap().to_owned();
+            let uri = format!("/rest/getCoverArt?id={id}&u={}&t={}&s={}", field("username"), field("subsonicToken"), field("subsonicSalt"));
+            let (status, headers, body) = server.send(Request::builder().uri(uri), Body::empty()).await;
+            (status.as_u16(), headers[header::CONTENT_TYPE].to_str().unwrap().to_owned(), body)
+        };
+
+        // The folder, and nothing else from it
+        let read = server.api(&leo, "GET", &path, "").await.1;
+        assert_eq!((&read["bio"], &read["photo"], read["gallery"].as_array().unwrap().len()), (&json!(""), &Value::Null, 1));
+        assert_eq!(art(read["banner"]["cover"].as_str().unwrap()).await.1, "image/jpeg");
+        assert_eq!(art(read["logo"]["cover"].as_str().unwrap()).await.1, "image/png");
+        for name in ["private.png", "../Second.wav", "Album/First.wav"] {
+            assert_eq!(art(&format!("if-{band}:1:{name}")).await.0, 404, "{name}");
+        }
+
+        // Only administrators write
+        let changes = json!({ "bio": " Rock. ", "bioSource": "https://example.org/a", "links": [{ "label": "Web", "url": "https://example.org" }] }).to_string();
+        assert_eq!(server.api(&leo, "PATCH", &admin_path, changes.clone()).await.0, 403);
+        assert_eq!(server.api(&leo, "PUT", &format!("{admin_path}/images/photo"), JPEG).await.0, 403);
+        assert_eq!(server.api(&ana, "PATCH", &admin_path, changes).await.0, 200);
+        let read = server.api(&leo, "GET", &path, "").await.1;
+        assert_eq!((&read["bio"], &read["links"][0]["label"]), (&json!("Rock."), &json!("Web")));
+        assert_eq!(server.rest(&leo, &format!("getArtistInfo2?id={band}")).await["artistInfo2"]["biography"], "Rock.");
+        for wrong in [
+            json!({ "bioSource": "javascript:alert(1)" }), json!({ "links": [{ "label": "x", "url": "data:text/html,x" }] }),
+            json!({ "links": [{ "label": "", "url": "https://a.b" }] }), json!({ "musicBrainzId": "x" }), json!({ "aliases": ["ac/dc"] }),
+            json!({ "bio": "a".repeat(10_001) }),
+        ] {
+            assert_eq!(server.api(&ana, "PATCH", &admin_path, wrong.to_string()).await.0, 400, "{wrong}");
+        }
+
+        // An uploaded photo changes the id of the cover, and the one before is gone
+        let cover = async || server.rest(&leo, &format!("getArtist?id={band}")).await["artist"]["coverArt"].as_str().unwrap().to_owned();
+        let before = cover().await;
+        assert_eq!(server.api(&ana, "PUT", &format!("{admin_path}/images/photo?credit=Ana"), JPEG).await.0, 200);
+        let after = cover().await;
+        assert_ne!(before, after);
+        assert_eq!(art(&after).await.2, JPEG);
+        server.api(&ana, "PUT", &format!("{admin_path}/images/photo"), JPEG).await;
+        let photo = server.api(&leo, "GET", &path, "").await.1["photo"].take();
+        assert_eq!(server.app.pool.get().unwrap().query_row("SELECT count(*) FROM artist_images", [], |row| row.get::<_, i64>(0)).unwrap(), 1);
+        assert_eq!(server.api(&ana, "PUT", &format!("{admin_path}/images/photo"), "<svg/>").await.0, 400);
+        assert_eq!(server.api(&ana, "DELETE", &format!("admin/artist-images/{}", photo["id"]), "").await.0, 200);
+        assert_eq!(cover().await, before);
+
+        // Joining two names, and going back
+        server.rest(&leo, &format!("star?artistId={other}")).await;
+        let names = |list: Value| json!({ "aliases": list }).to_string();
+        let albums = async |id: &str| server.rest(&leo, &format!("getArtist?id={id}")).await["artist"]["album"].as_array().map_or(0, Vec::len);
+        let search = async || server.rest(&leo, "search3?query=acdc").await["searchResult3"]["artist"].clone();
+        assert_eq!(server.api(&ana, "PATCH", &admin_path, names(json!(["ACDC"]))).await.0, 200);
+        assert_eq!((albums(&band).await, albums(&other).await), (2, 0));
+        assert_eq!((search().await[0]["id"].clone(), search().await.as_array().unwrap().len()), (json!(band), 1));
+        assert!(server.rest(&leo, &format!("getArtist?id={band}")).await["artist"]["starred"].is_string());
+        // The one that was joined can't have names of its own
+        assert_eq!(server.api(&ana, "PATCH", &format!("admin/artists/{other}"), names(json!(["Else"]))).await.0, 400);
+        assert_eq!(server.api(&ana, "PATCH", &admin_path, names(json!([]))).await.0, 200);
+        assert_eq!((albums(&band).await, albums(&other).await), (1, 1));
+
+        assert_eq!(server.api(&ana, "GET", "admin/artists", "").await.1, json!({ "lookup": false }));
+        assert_eq!(server.api(&leo, "PATCH", "admin/artists", json!({ "lookup": true }).to_string()).await.0, 403);
+        assert_eq!(server.api(&ana, "PATCH", "admin/artists", json!({ "lookup": true }).to_string()).await.1, json!({ "lookup": true }));
+        assert_eq!(server.api(&leo, "GET", "artists/nobody", "").await.0, 404);
     }
 
     #[tokio::test]

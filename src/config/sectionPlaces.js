@@ -16,6 +16,7 @@ export const SECTION_PAGES = localized(() => [
   { id: 'home', label: t('Home'), description: t('Genres'), original: 'top' },
   { id: 'search', label: t('Search'), description: t('Songs, albums, artists and playlists'), original: 'top' },
   { id: 'album', label: t('Album'), description: t('Genres, record label and links'), original: 'right' },
+  { id: 'artist', label: t('Artist'), description: t('Music, videos, photos and about'), original: 'top' },
   { id: 'activity', label: t('User Activity'), description: t('Recent activity and statistics'), original: 'top' },
   { id: 'wrapped', label: t('Wrapped'), description: t('Periods'), original: 'top' },
   { id: 'nowPlaying', label: t('Now playing'), description: t('Queue, lyrics and the other views'), original: 'bottom' },

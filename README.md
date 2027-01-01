@@ -84,6 +84,10 @@ It is one small Rust program in one container. Your music and videos stay yours:
 - The play queue can be saved as a playlist.
 - Suggestions of songs that go with each playlist, from what is heard in your own server. Nothing is sent outside.
 
+**Artists**
+- A profile with their music, videos, photos, biography and links. Videos that belong to no song are here too, and play with their own sound.
+- The banner, the logo and the photos are read from the [folder of the artist](#images-of-an-artist).
+
 **Now-playing screen**
 - Adapts to desktop, tablet, and phones in portrait or landscape. Cover or video and details on the left; queue, suggested queue, lyrics, controls, track details, visualizer and **video** on the right.
 - Floating mini video in the bottom right corner when minimized.
@@ -168,6 +172,20 @@ If you forget the administrator's password, set a new one from the command line:
 
 ```bash
 echo "a-long-password" | docker compose run --rm -T fusabird fusabird reset-password admin
+```
+
+## Images of an artist
+
+With the `Artist/Album/song` layout, the folder of an artist can have its images (`.jpg`, `.png` or `.webp`):
+
+```
+Music/
+└── Artist/
+    ├── artist.jpg     ← photo. Without it, the cover of an album is used
+    ├── banner.jpg     ← wide image at the top of the page ("fanart" also works)
+    ├── logo.png       ← shown instead of the name. It can be transparent
+    ├── gallery/       ← up to 60 photos, with any name
+    └── Album/
 ```
 
 ## Music videos

@@ -165,11 +165,13 @@ pub fn prepare(config: &Config) -> Result<()> {
 /// Image file, or audio file with embedded art, for a cover id.
 pub fn cover_source(conn: &Connection, id: &str, user_id: &str) -> Result<Option<PathBuf>> {
     let (kind, key) = id.split_once('-').unwrap_or(("", id));
+    // The photo of an artist has the version of its image after a `_`
+    let key = if kind == "ar" { key.split('_').next().unwrap_or(key) } else { key };
     let sql = match kind {
         "al" => "SELECT cover_source FROM albums WHERE id = ?1 AND ?2 <> ''",
         "ar" => {
-            "SELECT coalesce(image_path, (SELECT cover_source FROM albums WHERE artist_id = ?1 AND song_count > 0
-                AND cover_source IS NOT NULL ORDER BY year DESC LIMIT 1)) FROM artists WHERE id = ?1 AND ?2 <> ''"
+            "SELECT cover_source FROM albums WHERE artist_id = ?1 AND song_count > 0 AND cover_source IS NOT NULL AND ?2 <> ''
+             ORDER BY year DESC LIMIT 1"
         }
         _ => "SELECT b.cover_source FROM songs s JOIN albums b ON b.id = s.album_id WHERE s.id = ?1 AND ?2 <> ''",
     };

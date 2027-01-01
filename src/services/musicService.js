@@ -1,5 +1,6 @@
 import { subsonicClient } from './subsonicClient';
 import { apiClient } from './apiClient';
+import { getArtistProfile } from './artistService.js';
 import { getPlaylists } from './playlistService.js';
 
 // Every Subsonic response is wrapped in "subsonic-response"
@@ -43,11 +44,6 @@ export const getArtistDetails = async (artistId) => {
   return unwrap(data).artist; // includes artist.album[]
 };
 
-export const getArtistInfo = async (artistId) => {
-  const { data } = await subsonicClient.get('/getArtistInfo2', { params: { id: artistId } });
-  return unwrap(data).artistInfo2 ?? {};
-};
-
 // The songs of every album of an artist
 export const getArtistTracks = async (artistId) => {
   const albums = (await getArtistDetails(artistId))?.album ?? [];
@@ -59,13 +55,13 @@ export const getArtistPage = async (artistId) => {
   const artist = await getArtistDetails(artistId);
   const albums = artist?.album ?? [];
 
-  const [info, albumsWithSongs] = await Promise.all([
-    getArtistInfo(artistId).catch(() => ({})), // extra info is optional
+  const [profile, albumsWithSongs] = await Promise.all([
+    getArtistProfile(artistId).catch(() => null), // the page works without it
     Promise.all(albums.map((album) => getAlbumDetails(album.id).catch(() => null))),
   ]);
 
   const songs = albumsWithSongs.flatMap((album) => album?.song ?? []);
-  return { artist, info, songs };
+  return { artist, profile, songs };
 };
 
 /* Songs */

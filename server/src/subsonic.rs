@@ -208,6 +208,17 @@ fn random_songs(conn: &Connection, user: &User, params: &Params) -> Result<Vec<V
     )?)
 }
 
+/// The id may be the one of a song or an album of the artist.
+fn artist_info(conn: &Connection, _user: &User, params: &Params) -> Result<Value, Failure> {
+    let found = library::rows(
+        conn,
+        "SELECT nullif(bio, '') AS biography, nullif(musicbrainz_id, '') AS musicBrainzId FROM artist_profiles
+         WHERE artist_id IN (SELECT ?1 UNION SELECT artist_id FROM songs WHERE id = ?1 UNION SELECT artist_id FROM albums WHERE id = ?1)",
+        &[&params.require("id")?],
+    )?;
+    Ok(found.into_iter().next().unwrap_or_else(|| json!({})))
+}
+
 /// Same artist first, then the same genre.
 fn similar_songs(conn: &Connection, user: &User, params: &Params) -> Result<Vec<Value>, Failure> {
     let id = params.require("id")?;
@@ -402,8 +413,8 @@ pub fn dispatch(conn: &mut Connection, user: &User, endpoint: &str, params: &Par
             .into();
             json!({ "artist": artist })
         }
-        "getArtistInfo" => json!({ "artistInfo": {} }),
-        "getArtistInfo2" => json!({ "artistInfo2": {} }),
+        "getArtistInfo" => json!({ "artistInfo": artist_info(conn, user, params)? }),
+        "getArtistInfo2" => json!({ "artistInfo2": artist_info(conn, user, params)? }),
 
         "getSong" => {
             let id = params.require("id")?;

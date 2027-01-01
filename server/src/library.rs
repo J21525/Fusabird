@@ -36,7 +36,8 @@ const ALBUM: &str = concat!(
 );
 
 const ARTIST: &str = concat!(
-    "SELECT r.id, r.name, 'ar-' || r.id AS coverArt,
+    "SELECT r.id, r.name, 'ar-' || r.id || coalesce('_' || (SELECT max(i.id) FROM artist_images i
+            WHERE i.artist_id = r.id AND i.kind = 'photo'), '') AS coverArt,
         (SELECT count(*) FROM albums b WHERE b.artist_id = r.id AND b.song_count > 0) AS albumCount, ",
     iso!("a.starred_at"),
     " AS starred

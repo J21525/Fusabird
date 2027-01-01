@@ -39,7 +39,7 @@ import {
   loadStarredSongs,
   loadTopSongs,
 } from '../services/libraryData.js';
-import { getSongCoverUrl, mapAlbumToCard, mapPlaylistToCard, mapSongToCard } from '../utils/mappers.js';
+import { getSongCoverUrl, mapAlbumToCard, mapPlaylistToCard, mapSongToCard, mapVideoToCard } from '../utils/mappers.js';
 import { shuffleArray } from '../utils/shuffle.js';
 import { getVideoIndex } from '../services/musicVideoService.js';
 import { historySince, rankHistorySongs } from '../utils/listeningHistory.js';
@@ -250,17 +250,9 @@ const hourDistance = (first, second) => Math.min(Math.abs(first - second), 24 - 
 
 const VIDEO_SECTION_SIZE = 12;
 
-const videoCard = (song, entry) => ({
-  ...mapSongToCard(song),
-  variant: 'video',
-  cover: getSongCoverUrl(song, 640),
-  video: entry,
-  previewVideo: true,
-});
-
 const cardsFromEntries = async (entries) => {
   const songs = await Promise.all(entries.map((entry) => getSong(entry.songs[0]).catch(() => null)));
-  return songs.map((song, position) => (song ? videoCard(song, entries[position]) : null)).filter(Boolean);
+  return songs.map((song, position) => (song ? mapVideoToCard(song, entries[position]) : null)).filter(Boolean);
 };
 
 const withSong = (index) => index.entries.filter((entry) => entry.songs.length > 0);
@@ -289,7 +281,7 @@ const withVideoSection = (id, title, subtitle, loadSongs, minimum = 3) => ({
       .filter(({ entry }) => entry)
       .slice(0, VIDEO_SECTION_SIZE);
     if (pairs.length < minimum) return EMPTY;
-    return { title, subtitle, items: pairs.map(({ song, entry }) => videoCard(song, entry)) };
+    return { title, subtitle, items: pairs.map(({ song, entry }) => mapVideoToCard(song, entry)) };
   },
 });
 

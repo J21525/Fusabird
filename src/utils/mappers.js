@@ -45,6 +45,15 @@ export const mapSongToCard = (song) => ({
   track: mapSongToTrack(song),
 });
 
+// Wide card with a frame of the video. entry: from the video catalog
+export const mapVideoToCard = (song, entry) => ({
+  ...mapSongToCard(song),
+  variant: 'video',
+  cover: getSongCoverUrl(song, 640),
+  video: entry,
+  previewVideo: true,
+});
+
 export const mapAlbumToCard = (album) => ({
   id: album.id,
   kind: 'album',

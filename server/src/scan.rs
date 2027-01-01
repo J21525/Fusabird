@@ -191,7 +191,8 @@ fn read_track(file: &Found) -> Result<Track> {
 }
 
 /// Stable id derived from the name, so rescans and rebuilt databases produce the same links.
-fn name_id(parts: &[&str]) -> String {
+/// Id of an artist or album, from its name.
+pub fn name_id(parts: &[&str]) -> String {
     let key = parts.iter().map(|part| part.to_lowercase()).collect::<Vec<_>>().join("\0");
     hex::encode(&Md5::digest(key.as_bytes())[..11])
 }
@@ -199,7 +200,12 @@ fn name_id(parts: &[&str]) -> String {
 fn upsert_artist(tx: &Transaction, name: &str) -> Result<String> {
     let id = name_id(&[name]);
     tx.prepare_cached("INSERT INTO artists (id, name) VALUES (?1, ?2) ON CONFLICT DO NOTHING")?.execute([&id, name])?;
-    Ok(id)
+    // A name joined to another artist
+    let owner = tx
+        .prepare_cached("SELECT artist_id FROM artist_aliases WHERE alias_id = ?1")?
+        .query_row([&id], |row| row.get(0))
+        .optional()?;
+    Ok(owner.unwrap_or(id))
 }
 
 fn save(tx: &Transaction, track: &Track, existing: Option<&str>, report: &mut Report) -> Result<String> {
@@ -286,12 +292,16 @@ fn save(tx: &Transaction, track: &Track, existing: Option<&str>, report: &mut Re
     Ok(id)
 }
 
-fn image_in(dir: &Path, names: &[&str]) -> Option<String> {
+pub fn is_image(path: &Path) -> bool {
+    IMAGES.contains(&extension(path).as_str())
+}
+
+pub fn image_in(dir: &Path, names: &[&str]) -> Option<String> {
     let mut images: Vec<(usize, PathBuf)> = fs::read_dir(dir)
         .ok()?
         .flatten()
         .map(|entry| entry.path())
-        .filter(|path| IMAGES.contains(&extension(path).as_str()))
+        .filter(|path| is_image(path))
         .filter_map(|path| {
             let stem = path.file_stem()?.to_str()?.to_lowercase();
             Some((names.iter().position(|name| *name == stem)?, path))
@@ -300,6 +310,14 @@ fn image_in(dir: &Path, names: &[&str]) -> Option<String> {
     images.sort();
     images.into_iter().next().and_then(|(_, path)| path.to_str().map(str::to_owned))
 }
+
+/// Artists of the search, which are also found by their other names.
+pub const SEARCH_ARTISTS: &str = "DELETE FROM search WHERE kind = 'artist';
+    INSERT INTO search (kind, id, text)
+        SELECT 'artist', id, name || coalesce((SELECT ' ' || group_concat(l.name, ' ') FROM artist_aliases l WHERE l.artist_id = a.id), '')
+        FROM artists a
+        WHERE EXISTS (SELECT 1 FROM songs s WHERE s.missing = 0 AND (s.artist_id = a.id))
+           OR EXISTS (SELECT 1 FROM albums b WHERE b.song_count > 0 AND b.artist_id = a.id);";
 
 /// Derived data: album totals, covers, artist images and the search index.
 fn refresh_derived(tx: &Transaction, music_dir: &Path) -> Result<()> {
@@ -312,11 +330,9 @@ fn refresh_derived(tx: &Transaction, music_dir: &Path) -> Result<()> {
                      GROUP BY genre ORDER BY count(*) DESC LIMIT 1);
          DELETE FROM search;
          INSERT INTO search (kind, id, text) SELECT 'song', id, title || ' ' || artist || ' ' || album FROM songs WHERE missing = 0;
-         INSERT INTO search (kind, id, text) SELECT 'album', id, name || ' ' || artist FROM albums WHERE song_count > 0;
-         INSERT INTO search (kind, id, text) SELECT 'artist', id, name FROM artists a
-            WHERE EXISTS (SELECT 1 FROM songs s WHERE s.missing = 0 AND (s.artist_id = a.id))
-               OR EXISTS (SELECT 1 FROM albums b WHERE b.song_count > 0 AND b.artist_id = a.id);",
+         INSERT INTO search (kind, id, text) SELECT 'album', id, name || ' ' || artist FROM albums WHERE song_count > 0;",
     )?;
+    tx.execute_batch(SEARCH_ARTISTS)?;
 
     let albums: Vec<(String, String, String, Option<String>)> = tx
         .prepare(

@@ -6,6 +6,17 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MINOR**: new or changed features that keep existing installations working.
 - **PATCH**: fixes, translations, texts and small usability improvements.
 
+## 3.5.0 - 2026-12-31
+
+Artist profiles.
+
+- The page of an artist has sections: **Music, Videos, Photos and About**. Only the ones with something are shown, and *Settings → Personalization* can put them at another side.
+- **Images from the folder of the artist**, next to `artist.jpg`: `banner`, `logo` and a `gallery` folder. The logo replaces the name at the top.
+- **Videos without a song** (interviews, for example) are in the page of their artist, and play with their own sound. The music pauses.
+- Other Subsonic apps receive the biography too.
+
+This version changes the database. The previous one is kept as `library.v8.db`.
+
 ## 3.4.2 - 2026-12-31
 
 - **Save as playlist**, in the queue: it keeps the songs of the queue, in their order, as a new playlist. It follows the permissions and limits of your account.
